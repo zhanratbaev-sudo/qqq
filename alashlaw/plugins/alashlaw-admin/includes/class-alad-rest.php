@@ -25,6 +25,10 @@ class ALAD_Rest {
 		self::r( '/import', 'POST', 'import', 'alash_content' );
 		self::r( '/articles/delete', 'POST', 'articles_delete', 'alash_content' );
 		self::r( '/links', 'GET,POST', 'links', 'alash_content' );
+		self::r( '/adilet', 'POST', 'adilet', 'alash_content' );
+		self::r( '/blog', 'GET,POST', 'blog', 'alash_content' );
+		self::r( '/blog/delete', 'POST', 'blog_delete', 'alash_content' );
+		self::r( '/upload', 'POST', 'upload', 'alash_content' );
 		self::r( '/news', 'GET,POST', 'news', 'alash_content' );
 		self::r( '/users', 'GET', 'users', 'alash_users' );
 		self::r( '/users/role', 'POST', 'user_role', 'alash_users' );
@@ -58,6 +62,7 @@ class ALAD_Rest {
 			'site'  => ALS_Front::site_url(),
 			'ai'    => self::ai_on(),
 			'laws'  => array( 'acts' => count( $cat['laws'] ), 'articles' => array_sum( array_map( function ( $l ) { return count( $l['articles'] ); }, $cat['laws'] ) ), 'imported' => (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . ALS_Data::t_art() ) ), // phpcs:ignore WordPress.DB
+			'blog'  => count( ALS_Blog::all( false ) ),
 			'users' => array( 'total' => (int) count_users()['total_users'], 'week' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->users} WHERE user_registered >= %s", gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ) ) ) ), // phpcs:ignore WordPress.DB
 		);
 		if ( self::ai_on() ) {
@@ -180,6 +185,52 @@ class ALAD_Rest {
 		return is_array( $l ) ? $l : array( 'ts' => null, 'rows' => array() );
 	}
 
+	/** Загрузка официального текста с adilet.zan.kz сервером сайта (по коду документа или ссылке). */
+	public static function adilet( WP_REST_Request $r ) {
+		$law  = sanitize_key( (string) $r->get_param( 'law' ) );
+		$lang = 'kz' === $r->get_param( 'lang' ) ? 'kz' : 'ru';
+		$n    = ALS_Data::fetch_adilet( $law, $lang, esc_url_raw( (string) $r->get_param( 'url' ) ) );
+		if ( is_wp_error( $n ) ) {
+			return array( 'ok' => false, 'error' => $n->get_error_message() );
+		}
+		self::act( 'laws.adilet', array( 'law' => $law, 'lang' => $lang, 'articles' => $n ) );
+		return array( 'ok' => true, 'n' => $n );
+	}
+
+	/* ---------- блог ---------- */
+	public static function blog( WP_REST_Request $r ) {
+		if ( 'POST' === $r->get_method() ) {
+			$p  = (array) $r->get_param( 'post' );
+			$id = ALS_Blog::save( $p, isset( $p['id'] ) ? (int) $p['id'] : 0 );
+			if ( is_wp_error( $id ) ) {
+				return $id;
+			}
+			self::act( 'blog.save', array( 'id' => $id, 'title' => isset( $p['title_kz'] ) ? mb_substr( (string) $p['title_kz'], 0, 60 ) : '' ) );
+		}
+		return array( 'posts' => ALS_Blog::all( false, true ) );
+	}
+	public static function blog_delete( WP_REST_Request $r ) {
+		$id = (int) $r->get_param( 'id' );
+		if ( ALS_Blog::PT === get_post_type( $id ) ) {
+			wp_delete_post( $id, true );
+			self::act( 'blog.delete', array( 'id' => $id ) );
+		}
+		return array( 'posts' => ALS_Blog::all( false, true ) );
+	}
+	/** Обложка статьи: картинка уже сжата в браузере (до 1600 px). */
+	public static function upload( WP_REST_Request $r ) {
+		$d = (string) $r->get_param( 'image' );
+		if ( ! preg_match( '#^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$#', $d, $m ) || strlen( $m[2] ) > 4000000 ) {
+			return new WP_Error( 'alad', 'Неверное изображение', array( 'status' => 400 ) );
+		}
+		$bin = base64_decode( $m[2] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
+		if ( ! $bin || ! @getimagesizefromstring( $bin ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			return new WP_Error( 'alad', 'Неверное изображение', array( 'status' => 400 ) );
+		}
+		$up = wp_upload_bits( 'alash-blog-' . gmdate( 'Ymd-His' ) . '.' . ( 'jpeg' === $m[1] ? 'jpg' : $m[1] ), null, $bin );
+		return empty( $up['error'] ) ? array( 'url' => $up['url'] ) : new WP_Error( 'alad', $up['error'], array( 'status' => 500 ) );
+	}
+
 	public static function news( WP_REST_Request $r ) {
 		if ( 'POST' === $r->get_method() ) {
 			$lines = array();
@@ -235,18 +286,25 @@ class ALAD_Rest {
 		if ( 'POST' === $r->get_method() ) {
 			$s   = ALA_Settings::get();
 			$new = array( 'model' => (string) $r->get_param( 'model' ), 'grounding' => (bool) $r->get_param( 'grounding' ), 'per_ip' => (int) $r->get_param( 'per_ip' ), 'daily' => (int) $r->get_param( 'daily' ), 'keep_days' => (int) $r->get_param( 'keep_days' ) );
-			$k   = $r->get_param( 'keys' );
-			if ( is_string( $k ) && '' !== trim( $k ) ) {
-				$new['keys'] = sanitize_textarea_field( $k );
-			} elseif ( $r->get_param( 'clearKeys' ) ) {
-				$new['keys'] = '';
+			$list = array_values( array_filter( preg_split( '/[\s,]+/', (string) $s['keys'] ) ) );
+			$add  = $r->get_param( 'addKeys' );
+			if ( is_string( $add ) && '' !== trim( $add ) ) {
+				$list = array_merge( $list, array_filter( array_map( 'sanitize_text_field', preg_split( '/[\s,]+/', $add ) ) ) );
 			}
+			if ( null !== $r->get_param( 'removeKey' ) ) {
+				unset( $list[ (int) $r->get_param( 'removeKey' ) ] );
+			}
+			if ( $r->get_param( 'clearKeys' ) ) {
+				$list = array();
+			}
+			$new['keys'] = implode( "\n", array_unique( $list ) );
 			ALA_Settings::save( array_merge( $s, $new ) );
-			self::act( 'ai.settings', array( 'model' => $new['model'], 'keys_changed' => isset( $new['keys'] ) ) );
+			self::act( 'ai.settings', array( 'model' => $new['model'], 'keys' => count( array_filter( explode( "\n", $new['keys'] ) ) ) ) );
 		}
 		$s = ALA_Settings::get();
 		return array(
-			'keys'      => array_map( function ( $k ) { return substr( $k, 0, 4 ) . '…' . substr( $k, -4 ); }, ALA_Settings::keys() ),
+			'keys'      => array_map( function ( $k ) { return substr( $k, 0, 4 ) . '…' . substr( $k, -4 ); }, array_values( array_filter( preg_split( '/[\s,]+/', (string) ALA_Settings::get()['keys'] ) ) ) ),
+			'constKey'  => defined( 'ALASHLAW_GEMINI_KEY' ),
 			'model'     => $s['model'], 'modelOk' => get_option( 'alashlaw_ai_model_ok', '' ), 'grounding' => (bool) $s['grounding'],
 			'per_ip'    => (int) $s['per_ip'], 'daily' => (int) $s['daily'], 'keep_days' => (int) $s['keep_days'],
 			'lastError' => (string) get_option( 'alashlaw_ai_last_error', '' ),

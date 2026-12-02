@@ -23,10 +23,20 @@
 
 Маршруты:
 * `#/` — главная;
-* `#/zan?q=&b=` — законы;
-* `#/zan/<id>/<статья>` — закон и статья;
-* `#/test/law|cyber` — тесты;
-* `#/kabinet` — кабинет.
+* `#/zan?q=&b=&ty=` — законы с фильтрами;
+* `#/zan/b/<отрасль>` и `#/zan/t/<вид>` — дочерние страницы;
+* `#/zan/<id>/<статья>` — страница закона и статья;
+* `#/blog`, `#/blog/<slug>` — блог;
+* `#/cyber`, `#/help`, `#/about` — разделы;
+* `#/kabinet[/name|nick|password|saved|forgot]` — аккаунт и настройки;
+* `#/ai`, `#/ai/cyber` — чат (плагин AI).
+
+Смена страниц идёт через View Transitions. Фильтры законов обновляют только список с коротким затуханием: высота блока удерживается, прокрутка не сбрасывается. Путь «хлебные крошки» строится функцией `pick()`.
+
+Блог: тип записей `alash_post`, REST `blog` и `blog/<slug>`; редактируется в приложении администратора.
+Голос: `MediaRecorder` + `AnalyserNode` (волна) → `POST ai/transcribe` (Gemini, аудио inline); запасной вариант — Web Speech API.
+Открытие без правил перезаписи: `ALS_Front::early()` и `ALAD_App::early()` на `init` по пути запроса; при простых ссылках — `?alashlaw=app` / `?alash_admin=app`.
+Устаревший nonce (кэш‑плагины): `admin-ajax.php?action=alashlaw_nonce` → повтор запроса.
 
 Кабинет: `account/register|login|logout|me|data`. После входа сервер возвращает новый REST‑nonce. Чтобы nonce был действителен сразу, в `$_COOKIE` текущего запроса подставляется новая cookie.
 

@@ -22,8 +22,10 @@ t('у каждого закона известные отрасли', db.laws.ev
 t('у каждой статьи номер и оба языка', db.laws.every((l) => l.articles.every((a) => a.n && a.kz && a.ru && a.sum_kz && a.sum_ru)));
 t('коды adilet в правильном формате', db.laws.every((l) => !l.doc || /^[KZPUV](\d{10}|\d{9}_)$/.test(l.doc)), db.laws.filter((l) => l.doc && !/^[KZPUV](\d{10}|\d{9}_)$/.test(l.doc)).map((l) => l.doc).join(','));
 t('покрыты все 15 отраслей из ТЗ', ['constitution', 'civil', 'criminal', 'admin', 'labour', 'family', 'tax', 'land', 'housing', 'consumer', 'education', 'social', 'business', 'data', 'procedure'].every((b) => db.laws.some((l) => l.branches.includes(b))));
-const quiz = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/alashlaw-site/web/data/quiz.json'), 'utf8'));
-t('тесты: правильный ответ в пределах вариантов', ['law', 'cyber'].every((k) => quiz[k].every((q) => q.a >= 0 && q.a < q.o_kz.length && q.o_kz.length === q.o_ru.length)));
+const blog = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/alashlaw-site/web/data/blog.json'), 'utf8'));
+t('блог: у статей есть slug, заголовок и текст на двух языках', blog.length > 0 && blog.every((b) => b.slug && b.title_kz && b.title_ru && b.body_kz && b.body_ru));
+const icons = fs.readFileSync(path.join(ROOT, 'plugins/alashlaw-site/web/assets/js/icons.js'), 'utf8');
+t('у каждой отрасли есть фирменная иконка', db.branches.every((b) => new RegExp('\\b' + b.icon + ': \\{').test(icons)), db.branches.filter((b) => !new RegExp('\\b' + b.icon + ': \\{').test(icons)).map((b) => b.icon).join(','));
 
 console.log('2. Поиск (RAG)');
 const { retrieve, server } = require(path.join(ROOT, 'server/server.js'));
@@ -53,6 +55,13 @@ console.log('3. Сервер');
 	t('после входа кабинет знает пользователя', me1.user && me1.user.email === email);
 	const bad = await fetch(base + '/api/account/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'wrong-pass' }) });
 	t('неверный пароль отклоняется', bad.status === 401);
+	const pr = await (await fetch(base + '/api/account/profile', { method: 'POST', headers: { 'Content-Type': 'application/json', cookie: ck }, body: JSON.stringify({ nick: 'tester', theme: 'dark', lang: 'ru' }) })).json();
+	t('профиль: ник, тема и язык сохраняются', pr.user && pr.user.nick === 'tester' && pr.user.theme === 'dark' && pr.user.lang === 'ru');
+	const pw = await fetch(base + '/api/account/password', { method: 'POST', headers: { 'Content-Type': 'application/json', cookie: ck }, body: JSON.stringify({ current: 'password123', new: 'newpassword1' }) });
+	const lg2 = await fetch(base + '/api/account/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'newpassword1' }) });
+	t('смена пароля работает', pw.status === 200 && lg2.status === 200);
+	const bl = await (await fetch(base + '/api/blog')).json();
+	t('блог отдаётся', bl.posts && bl.posts.length === blog.length);
 	t('manifest отдаётся', (await fetch(base + '/manifest.webmanifest')).ok);
 	const c = await fetch(base + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'law', lang: 'ru', messages: [{ role: 'user', text: 'test' }] }) });
 	t('/api/chat без ключа → 503 (приложение включает офлайн‑режим)', c.status === 503 || !!process.env.GEMINI_API_KEY);

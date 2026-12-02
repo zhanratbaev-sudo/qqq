@@ -13,6 +13,7 @@ class ALA_Rest {
 		add_action( 'rest_api_init', function () {
 			register_rest_route( ALS_NS, '/chat', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'chat' ), 'permission_callback' => '__return_true' ) );
 			register_rest_route( ALS_NS, '/feedback', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'feedback' ), 'permission_callback' => '__return_true' ) );
+			register_rest_route( ALS_NS, '/ai/transcribe', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'transcribe' ), 'permission_callback' => '__return_true' ) );
 			register_rest_route( ALS_NS, '/ai/history', array( 'methods' => array( 'GET', 'POST' ), 'callback' => array( __CLASS__, 'history' ), 'permission_callback' => 'is_user_logged_in' ) );
 		} );
 	}
@@ -44,6 +45,22 @@ class ALA_Rest {
 			'reply' => $res['reply'], 'sources' => wp_json_encode( $res['sources'] ), 'model' => $res['model'], 'who' => $who, 'user_id' => get_current_user_id(),
 		) );
 		return array( 'reply' => $res['reply'], 'sources' => $res['sources'], 'id' => $id );
+	}
+
+	public static function transcribe( WP_REST_Request $r ) {
+		$k   = 'ala_tr_' . ALA_Settings::who();
+		$cnt = (int) get_transient( $k );
+		if ( $cnt >= 30 ) {
+			return new WP_Error( 'ala_rate', 'rate limit', array( 'status' => 429 ) );
+		}
+		set_transient( $k, $cnt + 1, 10 * MINUTE_IN_SECONDS );
+		$mime = (string) $r->get_param( 'mime' );
+		$data = preg_replace( '/[^A-Za-z0-9+\/=]/', '', (string) $r->get_param( 'data' ) );
+		if ( ! preg_match( '#^audio/(webm|mp4|mpeg|ogg|wav|x-m4a|aac)#', $mime ) || strlen( $data ) < 100 || strlen( $data ) > 8000000 ) {
+			return new WP_Error( 'ala_bad', 'bad audio', array( 'status' => 400 ) );
+		}
+		$t = ALA_AI::transcribe( preg_replace( '/;.*$/', '', $mime ), $data, 'ru' === $r->get_param( 'lang' ) ? 'ru' : 'kz' );
+		return is_wp_error( $t ) ? $t : array( 'text' => $t );
 	}
 
 	public static function feedback( WP_REST_Request $r ) {

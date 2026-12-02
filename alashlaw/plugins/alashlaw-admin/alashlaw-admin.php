@@ -2,11 +2,10 @@
 /**
  * Plugin Name:       ALASHLAW — Админ
  * Plugin URI:        https://alashlaw.com/
- * Description:       Приложение администратора ALASHLAW (PWA, /alash-admin/): обзор и статистика, диалоги ИИ с проверкой «верно/ошибка», база законов (импорт официальных текстов, проверка ссылок), новости законодательства, пользователи и роли (Администратор, Модератор, Контент‑менеджер, Аналитик), настройки и тестирование ИИ, журнал действий. Работает вместе с «ALASHLAW — Сайт».
- * Version:           2.0.0
+ * Description:       Приложение администратора ALASHLAW (PWA, /alash-admin/): обзор и статистика, блог, диалоги ИИ с проверкой «верно/ошибка», база законов (загрузка официальных текстов с adilet, проверка ссылок), новости законодательства, пользователи и роли (Администратор, Модератор, Контент‑менеджер, Аналитик), настройки и тестирование ИИ, журнал действий. Работает вместе с «ALASHLAW — Сайт».
+ * Version:           3.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
- * Requires Plugins:  alashlaw-site
  * Author:            ALASHLAW
  * License:           GPL-2.0-or-later
  * Text Domain:       alashlaw-admin
@@ -14,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALAD_VERSION', '2.0.0' );
+define( 'ALAD_VERSION', '3.0.0' );
 define( 'ALAD_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALAD_URL', plugin_dir_url( __FILE__ ) );
 define( 'ALAD_NS', 'alashlaw-admin/v1' );
@@ -47,10 +46,10 @@ add_action( 'plugins_loaded', function () {
 
 add_action( 'admin_menu', function () {
 	add_menu_page( 'ALASHLAW', 'ALASHLAW', 'alash_panel', 'alashlaw-admin', function () {
-		echo '<div class="wrap"><h1>ALASHLAW</h1><p>Управление сайтом — в приложении администратора (удобно на телефоне, можно установить на экран «Домой»):</p><p><a class="button button-primary button-hero" href="' . esc_url( home_url( '/alash-admin/' ) ) . '" target="_blank">Открыть приложение</a></p></div>';
+		echo '<div class="wrap"><h1>ALASHLAW</h1><p>Управление сайтом — в приложении администратора (удобно на телефоне, можно установить на экран «Домой»):</p><p><a class="button button-primary button-hero" href="' . esc_url( ALAD_App::url() ) . '" target="_blank">Открыть приложение</a></p></div>';
 	}, 'dashicons-book-alt', 3 );
 } );
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function ( $l ) {
-	array_unshift( $l, '<a href="' . esc_url( home_url( '/alash-admin/' ) ) . '" target="_blank">Открыть приложение</a>' );
+	array_unshift( $l, '<a href="' . esc_url( ALAD_App::url() ) . '" target="_blank">Открыть приложение</a>' );
 	return $l;
 } );

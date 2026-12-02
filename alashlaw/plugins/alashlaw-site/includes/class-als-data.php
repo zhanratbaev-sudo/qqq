@@ -187,6 +187,42 @@ class ALS_Data {
 		return $n;
 	}
 
+	/**
+	 * Загрузка официального текста прямо с adilet.zan.kz (сервер сайта скачивает страницу документа,
+	 * убирает разметку и делит текст на статьи). Нужен код документа (doc) или ссылка $url.
+	 * @return int|WP_Error количество статей
+	 */
+	public static function fetch_adilet( $law_id, $lang, $url = '' ) {
+		$law = self::law( $law_id );
+		if ( ! $law ) {
+			return new WP_Error( 'als', 'unknown law' );
+		}
+		if ( ! $url ) {
+			if ( empty( $law['doc'] ) ) {
+				return new WP_Error( 'als', 'Нет кода документа adilet — укажите ссылку' );
+			}
+			$url = 'https://adilet.zan.kz/' . ( 'kz' === $lang ? 'kaz' : 'rus' ) . '/docs/' . $law['doc'];
+		}
+		if ( ! preg_match( '#^https://(www\.)?adilet\.zan\.kz/#', $url ) ) {
+			return new WP_Error( 'als', 'Только ссылки adilet.zan.kz' );
+		}
+		$r = wp_remote_get( $url, array( 'timeout' => 45, 'redirection' => 5, 'user-agent' => 'Mozilla/5.0 (compatible; ALASHLAW/3.0; +' . home_url( '/' ) . ')', 'headers' => array( 'Accept-Language' => 'kz' === $lang ? 'kk,ru' : 'ru,kk' ) ) );
+		if ( is_wp_error( $r ) ) {
+			return $r;
+		}
+		if ( 200 !== (int) wp_remote_retrieve_response_code( $r ) ) {
+			return new WP_Error( 'als', 'adilet: HTTP ' . wp_remote_retrieve_response_code( $r ) );
+		}
+		$html = (string) wp_remote_retrieve_body( $r );
+		$html = preg_replace( '#<(script|style|noscript|header|footer|nav)[^>]*>.*?</\1>#si', ' ', $html );
+		$html = preg_replace( '#<\s*(br|/p|/div|/h\d|/li|/tr)\s*/?>#i', "\n", $html );
+		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = preg_replace( "/[ \t\x{00A0}]+/u", ' ', $text );
+		$text = preg_replace( "/\n\s*\n+/", "\n", $text );
+		$n    = self::import( $law_id, $lang, $text, $url );
+		return $n ? $n : new WP_Error( 'als', 'Статьи не найдены на странице (возможно, adilet изменил вёрстку) — вставьте текст вручную' );
+	}
+
 	/* ---------- RAG: поиск по базе ---------- */
 	public static function terms( $q ) {
 		$q  = mb_strtolower( (string) $q );

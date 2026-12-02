@@ -153,12 +153,13 @@
 		el.setAttribute('role', 'textbox');
 		el.setAttribute('aria-label', native.getAttribute('placeholder') || '');
 		el.setAttribute('aria-multiline', native.tagName === 'TEXTAREA' ? 'true' : 'false');
-		el.tabIndex = 0;
+		el.tabIndex = -1;
+		el.addEventListener('pointerdown', function (e) { e.preventDefault(); }); // без фокуса → браузер не прокручивает страницу
 		native.parentNode.insertBefore(el, native);
 		native.hidden = true; native.tabIndex = -1; native.setAttribute('aria-hidden', 'true');
 		native.setAttribute('readonly', 'readonly'); native.setAttribute('inputmode', 'none');
 		var self = {
-			el: el, native: native, multi: native.tagName === 'TEXTAREA', onEnter: opts.onEnter || null, kbLang: opts.lang || (/^(email|password|url)$/.test(native.type) ? 'en' : null), mask: native.type === 'password', enter: opts.enter || null,
+			el: el, native: native, multi: native.tagName === 'TEXTAREA', onEnter: opts.onEnter || null, onMic: opts.onMic || null, kbLang: opts.lang || (/^(email|password|url)$/.test(native.type) ? 'en' : null), mask: native.type === 'password', enter: opts.enter || null,
 			get value() { return native.value; },
 			set value(v) { native.value = v; render(); native.dispatchEvent(new Event('input', { bubbles: true })); },
 			get placeholder() { return native.getAttribute('placeholder') || ''; },
@@ -183,7 +184,7 @@
 		var kb = document.createElement('div');
 		kb.className = p; kb.hidden = true; kb.setAttribute('role', 'group'); kb.setAttribute('aria-label', 'Keyboard');
 		var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-		kb.innerHTML = '<div class="' + p + '__bar">' + (SR ? '<button type="button" tabindex="-1" class="' + p + '__mic" aria-label="Voice"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>' : '') +
+		kb.innerHTML = '<div class="' + p + '__bar">' + (true ? '<button type="button" tabindex="-1" class="' + p + '__mic" aria-label="Voice"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>' : '') +
 			'<div class="' + p + '__sug"><button type="button" tabindex="-1"></button><button type="button" tabindex="-1" class="' + p + '__best"></button><button type="button" tabindex="-1"></button></div>' +
 			'<button type="button" tabindex="-1" class="' + p + '__hide" aria-label="Hide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div>' +
 			'<div class="' + p + '__keys"></div><div class="' + p + '__pop" aria-hidden="true"></div>';
@@ -300,7 +301,7 @@
 		kb.addEventListener('pointerdown', function (e) {
 			e.preventDefault();
 			if (e.target.closest('.' + p + '__hide')) { hide(); return; }
-			if (e.target.closest('.' + p + '__mic')) { voice(); return; }
+			if (e.target.closest('.' + p + '__mic')) { if (field && field.onMic) field.onMic(); else voice(); return; }
 			var s = e.target.closest('.' + p + '__sug button');
 			if (s) { if (s.textContent) { s.classList.add('is-down'); downs[e.pointerId] = s; pick(s.textContent); } return; }
 			if (!e.target.closest('.' + p + '__keys')) return;
@@ -334,10 +335,20 @@
 			if (field && field !== f) field.el.classList.remove('is-active');
 			field = f; f.el.classList.add('is-active');
 			if (f.kbLang && ORDER.indexOf(f.kbLang) > -1 && f.kbLang !== lang) { lang = f.kbLang; mode = 'abc'; }
-			var wasHidden = kb.hidden; kb.hidden = false; draw(); setShift(autoCap(), true); setH();
+			var wasHidden = kb.hidden || !!hT; clearTimeout(hT); hT = 0; kb.hidden = false; draw(); setShift(autoCap(), true);
+			if (wasHidden) { kb.classList.add('is-enter'); void kb.offsetHeight; requestAnimationFrame(function () { kb.classList.remove('is-enter'); }); }
+			setH();
 			if (wasHidden && o.onShow) o.onShow(f);
 		}
-		function hide() { if (field) field.el.classList.remove('is-active'); kb.hidden = true; setH(); if (o.onHide) o.onHide(); }
+		var hT = 0;
+		function hide() {
+			if (kb.hidden) return;
+			if (field) field.el.classList.remove('is-active');
+			kb.classList.add('is-enter');
+			document.documentElement.style.setProperty('--kb-h', '0px'); document.body.classList.remove('al-kb-open');
+			hT = setTimeout(function () { kb.hidden = true; kb.classList.remove('is-enter'); hT = 0; }, 320);
+			if (o.onHide) o.onHide();
+		}
 		/* тап вне клавиатуры и поля — спрятать */
 		document.addEventListener('pointerdown', function (e) {
 			if (kb.hidden) return;
@@ -345,7 +356,7 @@
 			hide();
 		}, true);
 		return {
-			el: kb, show: show, hide: hide, isOpen: function () { return !kb.hidden; }, current: function () { return field; },
+			el: kb, show: show, hide: hide, isOpen: function () { return !kb.hidden && !hT; }, setVal: function (v) { setVal(v); changed(); }, current: function () { return field; },
 			bind: function (f) { f.el.addEventListener('click', function () { show(f); }); f.el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(f); } }); return f; },
 			learn: learn
 		};

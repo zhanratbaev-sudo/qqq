@@ -9,6 +9,7 @@ class ALAD_App {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'rewrites' ) );
 		add_filter( 'query_vars', function ( $v ) { $v[] = 'alash_admin'; return $v; } );
+		add_action( 'init', array( __CLASS__, 'early' ), 99 );
 		add_action( 'template_redirect', array( __CLASS__, 'serve' ), 0 );
 	}
 
@@ -16,6 +17,21 @@ class ALAD_App {
 		add_rewrite_rule( '^alash-admin/?$', 'index.php?alash_admin=app', 'top' );
 		add_rewrite_rule( '^alash-admin/manifest\.webmanifest$', 'index.php?alash_admin=manifest', 'top' );
 		add_rewrite_rule( '^alash-admin/sw\.js$', 'index.php?alash_admin=sw', 'top' );
+	}
+
+	/** Открывается по самому адресу запроса — не зависит от правил перезаписи и домена. */
+	public static function early() {
+		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! class_exists( 'ALS_Front' ) ) {
+			return;
+		}
+		$p   = ALS_Front::path();
+		$map = array( 'alash-admin' => 'app', 'alash-admin/manifest.webmanifest' => 'manifest', 'alash-admin/sw.js' => 'sw' );
+		if ( isset( $_GET['alash_admin'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$p = array_search( sanitize_key( wp_unslash( $_GET['alash_admin'] ) ), $map, true ); // phpcs:ignore WordPress.Security.NonceVerification
+		}
+		if ( $p && isset( $map[ $p ] ) ) {
+			self::output( $map[ $p ] );
+		}
 	}
 
 	public static function url( $p = '' ) {
@@ -27,9 +43,12 @@ class ALAD_App {
 		if ( ! $w && isset( $_GET['alash_admin'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			$w = sanitize_key( wp_unslash( $_GET['alash_admin'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		}
-		if ( ! $w ) {
-			return;
+		if ( $w ) {
+			self::output( $w );
 		}
+	}
+
+	public static function output( $w ) {
 		if ( 'manifest' === $w ) {
 			header( 'Content-Type: application/manifest+json; charset=utf-8' );
 			echo wp_json_encode( array(
@@ -46,9 +65,14 @@ class ALAD_App {
 			exit;
 		}
 		global $wp_query;
-		$wp_query->is_404 = false;
+		if ( $wp_query ) {
+			$wp_query->is_404 = false;
+		}
 		status_header( 200 );
 		nocache_headers();
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
 		$v    = ALAD_VERSION . '.' . filemtime( ALAD_DIR . 'app/admin.js' ) . filemtime( ALAD_DIR . 'app/admin.css' );
 		$html = (string) file_get_contents( ALAD_DIR . 'app/index.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		$html = preg_replace_callback( '#(href|src)="\./([^"]+)"#', function ( $m ) use ( $v ) {
@@ -65,6 +89,7 @@ class ALAD_App {
 			'sw'      => self::url( 'sw.js' ),
 			'logged'  => is_user_logged_in(),
 			'allowed' => current_user_can( 'alash_panel' ),
+			'ajax'    => admin_url( 'admin-ajax.php' ),
 		);
 		$html = str_replace( '<!--ALAD:CONFIG-->', '<script>window.ALAD=' . wp_json_encode( $cfg, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ';</script>', $html );
 		header( 'Content-Type: text/html; charset=utf-8' );

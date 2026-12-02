@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       ALASHLAW — Сайт
  * Plugin URI:        https://alashlaw.com/
- * Description:       Сайт ALASHLAW: главная, законы РК по статьям (kz/ru), тесты, личный кабинет (регистрация и вход), своя клавиатура ҚАЗ/РУС/ENG на телефоне, PWA. ИИ‑помощник — отдельный плагин «ALASHLAW — AI», приложение администратора — «ALASHLAW — Админ».
- * Version:           2.0.0
+ * Description:       Сайт ALASHLAW: главная, законы РК (у каждого закона своя страница, полный текст с adilet), блог, личный кабинет с настройками (профиль, аватар, язык, тема, пароль), своя клавиатура ҚАЗ/РУС/ENG на телефоне, PWA. ИИ‑помощник — отдельный плагин «ALASHLAW — AI», приложение администратора — «ALASHLAW — Админ».
+ * Version:           3.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALS_VERSION', '2.0.0' );
+define( 'ALS_VERSION', '3.0.0' );
 define( 'ALS_FILE', __FILE__ );
 define( 'ALS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALS_URL', plugin_dir_url( __FILE__ ) );
@@ -23,9 +23,11 @@ require_once ALS_DIR . 'includes/class-als-data.php';
 require_once ALS_DIR . 'includes/class-als-front.php';
 require_once ALS_DIR . 'includes/class-als-account.php';
 require_once ALS_DIR . 'includes/class-als-rest.php';
+require_once ALS_DIR . 'includes/class-als-blog.php';
 
 register_activation_hook( __FILE__, function () {
 	ALS_Data::install();
+	ALS_Blog::seed();
 	ALS_Front::rewrites();
 	flush_rewrite_rules();
 	if ( ! wp_next_scheduled( 'alashlaw_check_links' ) ) {
@@ -42,6 +44,8 @@ add_action( 'plugins_loaded', function () {
 	ALS_Front::init();
 	ALS_Account::init();
 	ALS_Rest::init();
+	ALS_Blog::init();
+	add_action( 'init', array( 'ALS_Blog', 'seed' ), 20 );
 	add_action( 'alashlaw_check_links', array( 'ALS_Data', 'check_links' ) );
 }, 5 );
 

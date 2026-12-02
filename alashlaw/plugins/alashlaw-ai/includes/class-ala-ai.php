@@ -163,6 +163,23 @@ class ALA_AI {
 		return new WP_Error( 'al_api', 'AI error', array( 'status' => 502 ) );
 	}
 
+	/** Голос → текст (Gemini понимает аудио). $mime: audio/webm, audio/mp4, audio/ogg, audio/wav… */
+	public static function transcribe( $mime, $b64, $lang ) {
+		$keys = ALA_Settings::keys();
+		if ( ! $keys ) {
+			return new WP_Error( 'ala_no_key', 'AI not configured', array( 'status' => 503 ) );
+		}
+		$body = array(
+			'contents'         => array( array( 'role' => 'user', 'parts' => array(
+				array( 'inlineData' => array( 'mimeType' => $mime, 'data' => $b64 ) ),
+				array( 'text' => 'Расшифруй это голосовое сообщение дословно. Язык — казахский или русский (вероятнее: ' . ( 'ru' === $lang ? 'русский' : 'казахский' ) . '). Верни только текст сообщения, без пояснений и кавычек. Если речи нет — верни пустую строку.' ),
+			) ) ),
+			'generationConfig' => array( 'temperature' => 0, 'maxOutputTokens' => 1024 ),
+		);
+		$res = self::request( $body, $keys );
+		return is_wp_error( $res ) ? $res : trim( $res['text'] );
+	}
+
 	/** Источники: ссылки поиска Google (grounding) + официальные ссылки найденных в базе актов. */
 	public static function sources( $json, $hits, $lang ) {
 		$out  = array();

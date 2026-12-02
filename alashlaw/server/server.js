@@ -22,6 +22,7 @@ const GROUNDING = process.env.ALASH_GROUNDING !== '0';
 const MODELS = [...new Set([process.env.GEMINI_MODEL, 'gemini-3.1-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'].filter(Boolean))];
 const LAWS = JSON.parse(fs.readFileSync(path.join(SITE, 'data/laws.json'), 'utf8'));
 const CYBER = JSON.parse(fs.readFileSync(path.join(SITE, 'data/cyber.json'), 'utf8'));
+const BLOG = JSON.parse(fs.readFileSync(path.join(SITE, 'data/blog.json'), 'utf8'));
 const PROMPT = { law: fs.readFileSync(path.join(AI, 'prompts/law.md'), 'utf8'), cyber: fs.readFileSync(path.join(AI, 'prompts/cyber.md'), 'utf8') };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
@@ -112,7 +113,7 @@ function hashPw(pw, salt) { salt = salt || crypto.randomBytes(16).toString('hex'
 function checkPw(pw, h) { const [salt, x] = String(h).split(':'); const y = crypto.scryptSync(pw, salt, 32).toString('hex'); return x && crypto.timingSafeEqual(Buffer.from(x, 'hex'), Buffer.from(y, 'hex')); }
 function cookie(req, n) { const m = new RegExp('(?:^|;\\s*)' + n + '=([^;]+)').exec(req.headers.cookie || ''); return m ? m[1] : ''; }
 function me(req) { const email = sessions.get(cookie(req, 'al_sid')); const u = email && users()[email]; return u ? { email, u } : null; }
-const pub = (email, u) => ({ user: { name: u.name, email }, data: u.data || { saved: [], results: [] } });
+const pub = (email, u) => ({ user: { name: u.name, nick: u.nick || '', email, avatar: u.avatar || '', lang: u.lang || '', theme: u.theme || '', since: String(u.created || '').slice(0, 10) }, data: u.data || { saved: [] } });
 function login(res, email) { const sid = crypto.randomBytes(24).toString('hex'); sessions.set(sid, email); res.setHeader('Set-Cookie', `al_sid=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000`); }
 
 /* ---------- лимит и журнал ---------- */
@@ -132,6 +133,40 @@ async function api(req, res, p) {
 	const M = req.method;
 	if (p === 'health') return send(res, 200, { ok: true, ai: KEYS.length > 0, grounding: GROUNDING, laws: LAWS.laws.length });
 	if (p === 'laws') return send(res, 200, LAWS);
+	if (p === 'blog') return send(res, 200, { posts: BLOG.map(({ body_kz, body_ru, ...x }) => x) });
+	if (p.startsWith('blog/')) { const b = BLOG.find((x) => x.slug === p.slice(5)); return b ? send(res, 200, b) : send(res, 404, { message: 'not found' }); }
+	if (p === 'account/forgot' && M === 'POST') { await readBody(req); return send(res, 200, { ok: true }); } // локально писем нет
+	if (p === 'account/profile' && M === 'POST') {
+		const m = me(req); if (!m) return send(res, 401, { message: 'not logged in' });
+		const b = await readBody(req), all = users(), u = all[m.email];
+		if (b.name != null) { const n = String(b.name).trim().slice(0, 60); if (n.length < 2) return send(res, 400, { message: 'Атыңызды жазыңыз / Укажите имя' }); u.name = n; }
+		if (b.nick != null) u.nick = String(b.nick).trim().slice(0, 40);
+		if (['kz', 'ru'].includes(b.lang)) u.lang = b.lang;
+		if (['light', 'dark', 'auto'].includes(b.theme)) u.theme = b.theme;
+		if (b.removeAvatar) u.avatar = '';
+		saveUsers(all); return send(res, 200, pub(m.email, u));
+	}
+	if (p === 'account/avatar' && M === 'POST') {
+		const m = me(req); if (!m) return send(res, 401, { message: 'not logged in' });
+		const b = await readBody(req), all = users();
+		if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(b.image || '')) || b.image.length > 700000) return send(res, 400, { message: 'Сурет қате / Неверное изображение' });
+		all[m.email].avatar = b.image; saveUsers(all); return send(res, 200, pub(m.email, all[m.email]));
+	}
+	if (p === 'account/password' && M === 'POST') {
+		const m = me(req); if (!m) return send(res, 401, { message: 'not logged in' });
+		const b = await readBody(req), all = users();
+		if (!checkPw(String(b.current || ''), all[m.email].pw)) return send(res, 401, { message: 'Қазіргі құпиясөз қате / Текущий пароль неверный' });
+		if (String(b.new || '').length < 8) return send(res, 400, { message: 'Кемінде 8 таңба / Не менее 8 символов' });
+		all[m.email].pw = hashPw(String(b.new)); saveUsers(all); return send(res, 200, pub(m.email, all[m.email]));
+	}
+	if (p === 'ai/transcribe' && M === 'POST') {
+		const b = await readBody(req);
+		if (!/^audio\//.test(String(b.mime || '')) || String(b.data || '').length < 100) return send(res, 400, { message: 'bad audio' });
+		try {
+			const r = await gemini({ contents: [{ role: 'user', parts: [{ inlineData: { mimeType: String(b.mime).split(';')[0], data: String(b.data) } }, { text: 'Расшифруй это голосовое сообщение дословно. Язык — казахский или русский. Верни только текст, без пояснений. Если речи нет — пустую строку.' }] }], generationConfig: { temperature: 0, maxOutputTokens: 1024 } });
+			return send(res, 200, { text: r.text.trim() });
+		} catch (e) { return send(res, e.code || 502, { message: String(e.message || e) }); }
+	}
 	if (p === 'account/me') { const m = me(req); return m ? send(res, 200, pub(m.email, m.u)) : send(res, 401, { message: 'not logged in' }); }
 	if (p === 'account/register' && M === 'POST') {
 		const b = await readBody(req), email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 60), pw = String(b.password || '');
@@ -140,7 +175,7 @@ async function api(req, res, p) {
 		if (pw.length < 8) return send(res, 400, { message: 'Құпиясөз кемінде 8 таңба / Пароль не менее 8 символов' });
 		if (!b.consent) return send(res, 400, { message: 'Келісім қажет / Нужно согласие' });
 		const u = users(); if (u[email]) return send(res, 409, { message: 'Бұл email тіркелген / Email уже зарегистрирован' });
-		u[email] = { name, pw: hashPw(pw), created: new Date().toISOString(), data: { saved: [], results: [] }, chats: [] }; saveUsers(u);
+		u[email] = { name, nick: email.split('@')[0], pw: hashPw(pw), created: new Date().toISOString(), data: { saved: [] }, chats: [] }; saveUsers(u);
 		login(res, email); return send(res, 200, pub(email, u[email]));
 	}
 	if (p === 'account/login' && M === 'POST') {

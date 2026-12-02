@@ -10,6 +10,7 @@ class ALS_Front {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'rewrites' ) );
 		add_filter( 'query_vars', function ( $v ) { $v[] = 'alashlaw'; return $v; } );
+		add_action( 'init', array( __CLASS__, 'early' ), 99 );
 		add_action( 'template_redirect', array( __CLASS__, 'serve' ), 0 );
 		add_filter( 'redirect_canonical', function ( $r ) { return get_query_var( 'alashlaw' ) ? false : $r; } );
 	}
@@ -20,8 +21,33 @@ class ALS_Front {
 		add_rewrite_rule( '^alashlaw-sw\.js$', 'index.php?alashlaw=sw', 'top' );
 	}
 
+	/** Путь запроса относительно адреса сайта (работает на любом домене и в подпапке, без правил перезаписи). */
+	public static function path() {
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) : '';
+		$base = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		if ( $base && 0 === strpos( $uri, $base ) ) {
+			$uri = substr( $uri, strlen( $base ) );
+		}
+		return trim( preg_replace( '#^index\.php/?#', '', ltrim( $uri, '/' ) ), '/' );
+	}
+
+	/** Ранний вывод по адресу — не зависит от ЧПУ и flush_rewrite_rules. */
+	public static function early() {
+		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return;
+		}
+		$map = array( 'alash' => 'app', 'alashlaw.webmanifest' => 'manifest', 'alashlaw-sw.js' => 'sw' );
+		$p   = self::path();
+		if ( isset( $_GET['alashlaw'] ) && in_array( $_GET['alashlaw'], array( 'app', 'manifest', 'sw' ), true ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$p = array_search( sanitize_key( wp_unslash( $_GET['alashlaw'] ) ), $map, true ); // phpcs:ignore WordPress.Security.NonceVerification
+		}
+		if ( isset( $map[ $p ] ) ) {
+			'app' === $map[ $p ] ? self::app() : ( 'manifest' === $map[ $p ] ? self::manifest() : self::sw() );
+		}
+	}
+
 	public static function site_url() {
-		return ! empty( ALS_Data::settings()['front'] ) ? home_url( '/' ) : home_url( '/alash/' );
+		return ! empty( ALS_Data::settings()['front'] ) ? home_url( '/' ) : ( get_option( 'permalink_structure' ) ? home_url( '/alash/' ) : add_query_arg( 'alashlaw', 'app', home_url( '/' ) ) );
 	}
 
 	public static function serve() {
@@ -50,8 +76,13 @@ class ALS_Front {
 	/** Адреса файлов в index.html → адреса плагина, плюс настройки для скриптов. */
 	public static function app() {
 		global $wp_query;
-		$wp_query->is_404 = false;
+		if ( $wp_query ) {
+			$wp_query->is_404 = false;
+		}
 		status_header( 200 );
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // кэш‑плагины не должны кэшировать nonce
+		}
 		nocache_headers();
 		$web  = ALS_URL . 'web/';
 		$v    = ALS_VERSION . '.' . filemtime( ALS_DIR . 'web/assets/js/site.js' ) . filemtime( ALS_DIR . 'web/assets/css/site.css' );
@@ -73,6 +104,8 @@ class ALS_Front {
 			'ai'      => (bool) apply_filters( 'alashlaw_ai_active', false ),
 			'site'    => untrailingslashit( home_url() ),
 			'reg'     => ! empty( ALS_Data::settings()['registration'] ),
+			'ajax'    => admin_url( 'admin-ajax.php' ),
+			'blogUrl' => esc_url_raw( rest_url( ALS_NS . '/blog' ) ),
 		);
 		if ( get_option( 'permalink_structure' ) ) {
 			$cfg['swScope'] = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
@@ -84,7 +117,7 @@ class ALS_Front {
 		exit;
 	}
 
-	private static function manifest() {
+	public static function manifest() {
 		header( 'Content-Type: application/manifest+json; charset=utf-8' );
 		$m    = json_decode( (string) file_get_contents( ALS_DIR . 'web/manifest.webmanifest' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		$home = self::site_url();
@@ -103,7 +136,7 @@ class ALS_Front {
 		exit;
 	}
 
-	private static function sw() {
+	public static function sw() {
 		header( 'Content-Type: text/javascript; charset=utf-8' );
 		header( 'Service-Worker-Allowed: /' );
 		header( 'Cache-Control: no-cache' );

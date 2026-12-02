@@ -1,8 +1,8 @@
 <?php
 /**
- * Личный кабинет: регистрация, вход, выход, данные пользователя (сохранённые законы, результаты тестов).
- * Аккаунты — обычные пользователи WordPress (роль «Подписчик»), пароли хранит и хэширует WordPress.
- * Собираются только имя и email (с согласия), см. ТЗ п. 6.1.
+ * Личный кабинет: регистрация, вход, выход, «забыли пароль», профиль (имя, ник, аватар),
+ * настройки (язык, тема), смена пароля, сохранённые законы.
+ * Аккаунты — пользователи WordPress (роль «Подписчик»). Собираются только имя и email (с согласия).
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -14,33 +14,40 @@ class ALS_Account {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		// После входа cookie ещё нет в $_COOKIE текущего запроса — подставляем, чтобы новый nonce был действителен.
 		add_action( 'set_logged_in_cookie', function ( $cookie ) { $_COOKIE[ LOGGED_IN_COOKIE ] = $cookie; } );
+		// Свежий REST‑nonce (если страница была закэширована и nonce устарел).
+		$nonce = function () { nocache_headers(); wp_send_json( array( 'nonce' => wp_create_nonce( 'wp_rest' ), 'logged' => is_user_logged_in() ) ); };
+		add_action( 'wp_ajax_alashlaw_nonce', $nonce );
+		add_action( 'wp_ajax_nopriv_alashlaw_nonce', $nonce );
 	}
 
 	public static function routes() {
 		$pub = '__return_true';
-		register_rest_route( ALS_NS, '/account/me', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'me' ), 'permission_callback' => $pub ) );
-		register_rest_route( ALS_NS, '/account/register', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'register' ), 'permission_callback' => $pub ) );
-		register_rest_route( ALS_NS, '/account/login', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'login' ), 'permission_callback' => $pub ) );
-		register_rest_route( ALS_NS, '/account/logout', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'logout' ), 'permission_callback' => $pub ) );
-		register_rest_route( ALS_NS, '/account/data', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'data' ), 'permission_callback' => 'is_user_logged_in' ) );
+		$in  = 'is_user_logged_in';
+		foreach ( array(
+			array( 'me', 'GET', 'me', $pub ), array( 'register', 'POST', 'register', $pub ), array( 'login', 'POST', 'login', $pub ), array( 'logout', 'POST', 'logout', $pub ),
+			array( 'forgot', 'POST', 'forgot', $pub ), array( 'data', 'POST', 'data', $in ), array( 'profile', 'POST', 'profile', $in ), array( 'avatar', 'POST', 'avatar', $in ), array( 'password', 'POST', 'password', $in ),
+		) as $r ) {
+			register_rest_route( ALS_NS, '/account/' . $r[0], array( 'methods' => $r[1], 'callback' => array( __CLASS__, $r[2] ), 'permission_callback' => $r[3] ) );
+		}
 	}
 
 	public static function payload( $user = null ) {
 		$user = $user ? $user : wp_get_current_user();
-		$out  = array( 'user' => null, 'nonce' => wp_create_nonce( 'wp_rest' ), 'data' => array( 'saved' => array(), 'results' => array() ) );
+		$out  = array( 'user' => null, 'nonce' => wp_create_nonce( 'wp_rest' ), 'data' => array( 'saved' => array() ) );
 		if ( $user && $user->ID ) {
 			$d           = get_user_meta( $user->ID, self::META, true );
-			$out['user'] = array( 'id' => $user->ID, 'name' => $user->display_name, 'email' => $user->user_email, 'staff' => user_can( $user, 'alash_panel' ) );
+			$out['user'] = array(
+				'id' => $user->ID, 'name' => $user->display_name, 'nick' => (string) get_user_meta( $user->ID, 'nickname', true ), 'email' => $user->user_email,
+				'avatar' => (string) get_user_meta( $user->ID, 'alash_avatar', true ), 'lang' => (string) get_user_meta( $user->ID, 'alash_lang', true ), 'theme' => (string) get_user_meta( $user->ID, 'alash_theme', true ),
+				'since' => substr( $user->user_registered, 0, 10 ), 'staff' => user_can( $user, 'alash_panel' ),
+			);
 			$out['data'] = wp_parse_args( is_array( $d ) ? $d : array(), $out['data'] );
 		}
 		return $out;
 	}
 
 	public static function me() {
-		if ( ! is_user_logged_in() ) {
-			return new WP_Error( 'als_guest', 'not logged in', array( 'status' => 401 ) );
-		}
-		return self::payload();
+		return is_user_logged_in() ? self::payload() : new WP_Error( 'als_guest', 'not logged in', array( 'status' => 401 ) );
 	}
 
 	private static function throttle( $key, $max ) {
@@ -52,7 +59,6 @@ class ALS_Account {
 		set_transient( $k, $n + 1, 10 * MINUTE_IN_SECONDS );
 		return false;
 	}
-
 	private static function err( $kz, $ru, $code = 400 ) {
 		return new WP_Error( 'als_acc', $kz . ' / ' . $ru, array( 'status' => $code ) );
 	}
@@ -88,7 +94,7 @@ class ALS_Account {
 		for ( $i = 2; username_exists( $login ); $i++ ) {
 			$login = $base . $i;
 		}
-		$id = wp_insert_user( array( 'user_login' => $login, 'user_email' => $email, 'user_pass' => $pass, 'display_name' => $name, 'first_name' => $name, 'role' => 'subscriber' ) );
+		$id = wp_insert_user( array( 'user_login' => $login, 'user_email' => $email, 'user_pass' => $pass, 'display_name' => $name, 'first_name' => $name, 'nickname' => $login, 'role' => 'subscriber' ) );
 		if ( is_wp_error( $id ) ) {
 			return self::err( 'Тіркелу мүмкін болмады', 'Не удалось зарегистрироваться', 500 );
 		}
@@ -123,20 +129,97 @@ class ALS_Account {
 		return self::payload( null );
 	}
 
-	public static function data( WP_REST_Request $r ) {
+	/** «Забыли пароль»: письмо со ссылкой (стандартный механизм WordPress). Ответ всегда одинаковый — не раскрываем, есть ли email. */
+	public static function forgot( WP_REST_Request $r ) {
+		if ( self::throttle( 'forgot', 5 ) ) {
+			return self::err( 'Тым көп әрекет', 'Слишком много попыток', 429 );
+		}
+		$email = sanitize_email( (string) $r->get_param( 'email' ) );
+		$user  = $email ? get_user_by( 'email', $email ) : null;
+		if ( $user ) {
+			retrieve_password( $user->user_login );
+		}
+		return array( 'ok' => true );
+	}
+
+	public static function profile( WP_REST_Request $r ) {
 		$id = get_current_user_id();
-		$d  = get_user_meta( $id, self::META, true );
-		$d  = is_array( $d ) ? $d : array( 'saved' => array(), 'results' => array() );
+		$u  = array( 'ID' => $id );
+		if ( null !== $r->get_param( 'name' ) ) {
+			$name = sanitize_text_field( mb_substr( (string) $r->get_param( 'name' ), 0, 60 ) );
+			if ( mb_strlen( $name ) < 2 ) {
+				return self::err( 'Атыңызды жазыңыз', 'Укажите имя' );
+			}
+			$u['display_name'] = $name;
+			$u['first_name']   = $name;
+		}
+		if ( null !== $r->get_param( 'nick' ) ) {
+			$u['nickname'] = sanitize_text_field( mb_substr( (string) $r->get_param( 'nick' ), 0, 40 ) );
+		}
+		if ( count( $u ) > 1 ) {
+			wp_update_user( $u );
+		}
+		if ( in_array( $r->get_param( 'lang' ), array( 'kz', 'ru' ), true ) ) {
+			update_user_meta( $id, 'alash_lang', $r->get_param( 'lang' ) );
+		}
+		if ( in_array( $r->get_param( 'theme' ), array( 'light', 'dark', 'auto' ), true ) ) {
+			update_user_meta( $id, 'alash_theme', $r->get_param( 'theme' ) );
+		}
+		if ( $r->get_param( 'removeAvatar' ) ) {
+			delete_user_meta( $id, 'alash_avatar' );
+		}
+		return self::payload();
+	}
+
+	/** Аватар: картинка уже уменьшена в браузере (до 256 px), приходит как data:image/(jpeg|png|webp);base64. */
+	public static function avatar( WP_REST_Request $r ) {
+		$d = (string) $r->get_param( 'image' );
+		if ( ! preg_match( '#^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$#', $d, $m ) || strlen( $m[2] ) > 700000 ) {
+			return self::err( 'Сурет қате', 'Неверное изображение' );
+		}
+		$bin = base64_decode( $m[2] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
+		$img = $bin ? @getimagesizefromstring( $bin ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		if ( ! $img || $img[0] > 1024 || $img[1] > 1024 ) {
+			return self::err( 'Сурет қате', 'Неверное изображение' );
+		}
+		$id  = get_current_user_id();
+		$ext = 'jpeg' === $m[1] ? 'jpg' : $m[1];
+		$up  = wp_upload_bits( 'alash-avatar-' . $id . '-' . wp_generate_password( 6, false ) . '.' . $ext, null, $bin );
+		if ( ! empty( $up['error'] ) ) {
+			return self::err( 'Жүктеу мүмкін болмады', 'Не удалось загрузить', 500 );
+		}
+		$old = (string) get_user_meta( $id, 'alash_avatar_file', true );
+		if ( $old && file_exists( $old ) ) {
+			wp_delete_file( $old );
+		}
+		update_user_meta( $id, 'alash_avatar', esc_url_raw( $up['url'] ) );
+		update_user_meta( $id, 'alash_avatar_file', $up['file'] );
+		return self::payload();
+	}
+
+	public static function password( WP_REST_Request $r ) {
+		$u = wp_get_current_user();
+		if ( self::throttle( 'pw', 8 ) ) {
+			return self::err( 'Тым көп әрекет', 'Слишком много попыток', 429 );
+		}
+		if ( ! wp_check_password( (string) $r->get_param( 'current' ), $u->user_pass, $u->ID ) ) {
+			return self::err( 'Қазіргі құпиясөз қате', 'Текущий пароль неверный', 401 );
+		}
+		$new = (string) $r->get_param( 'new' );
+		if ( strlen( $new ) < 8 ) {
+			return self::err( 'Жаңа құпиясөз кемінде 8 таңба', 'Новый пароль не менее 8 символов' );
+		}
+		wp_set_password( $new, $u->ID );
+		return self::signin( $u->ID ); // wp_set_password завершает сессии — входим заново
+	}
+
+	public static function data( WP_REST_Request $r ) {
+		$id    = get_current_user_id();
+		$d     = get_user_meta( $id, self::META, true );
+		$d     = is_array( $d ) ? $d : array( 'saved' => array() );
 		$saved = $r->get_param( 'saved' );
 		if ( is_array( $saved ) ) {
 			$d['saved'] = array_slice( array_values( array_filter( array_map( 'sanitize_key', $saved ) ) ), 0, 200 );
-		}
-		$res = $r->get_param( 'results' );
-		if ( is_array( $res ) ) {
-			$d['results'] = array();
-			foreach ( array_slice( $res, 0, 50 ) as $x ) {
-				$d['results'][] = array( 'set' => isset( $x['set'] ) && 'cyber' === $x['set'] ? 'cyber' : 'law', 'ok' => (int) ( isset( $x['ok'] ) ? $x['ok'] : 0 ), 'n' => (int) ( isset( $x['n'] ) ? $x['n'] : 0 ), 'pct' => (int) ( isset( $x['pct'] ) ? $x['pct'] : 0 ), 'date' => substr( sanitize_text_field( isset( $x['date'] ) ? $x['date'] : '' ), 0, 10 ) );
-			}
 		}
 		update_user_meta( $id, self::META, $d );
 		return array( 'ok' => true );
