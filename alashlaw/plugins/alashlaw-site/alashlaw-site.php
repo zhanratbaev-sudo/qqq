@@ -1,0 +1,73 @@
+<?php
+/**
+ * Plugin Name:       ALASHLAW — Сайт
+ * Plugin URI:        https://alashlaw.com/
+ * Description:       Сайт ALASHLAW: главная, законы РК по статьям (kz/ru), тесты, личный кабинет (регистрация и вход), своя клавиатура ҚАЗ/РУС/ENG на телефоне, PWA. ИИ‑помощник — отдельный плагин «ALASHLAW — AI», приложение администратора — «ALASHLAW — Админ».
+ * Version:           2.0.0
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
+ * Author:            ALASHLAW
+ * License:           GPL-2.0-or-later
+ * Text Domain:       alashlaw-site
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'ALS_VERSION', '2.0.0' );
+define( 'ALS_FILE', __FILE__ );
+define( 'ALS_DIR', plugin_dir_path( __FILE__ ) );
+define( 'ALS_URL', plugin_dir_url( __FILE__ ) );
+define( 'ALS_NS', 'alashlaw/v1' );
+
+require_once ALS_DIR . 'includes/class-als-data.php';
+require_once ALS_DIR . 'includes/class-als-front.php';
+require_once ALS_DIR . 'includes/class-als-account.php';
+require_once ALS_DIR . 'includes/class-als-rest.php';
+
+register_activation_hook( __FILE__, function () {
+	ALS_Data::install();
+	ALS_Front::rewrites();
+	flush_rewrite_rules();
+	if ( ! wp_next_scheduled( 'alashlaw_check_links' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', 'alashlaw_check_links' );
+	}
+} );
+register_deactivation_hook( __FILE__, function () {
+	flush_rewrite_rules();
+	wp_clear_scheduled_hook( 'alashlaw_check_links' );
+} );
+
+add_action( 'plugins_loaded', function () {
+	ALS_Data::maybe_upgrade();
+	ALS_Front::init();
+	ALS_Account::init();
+	ALS_Rest::init();
+	add_action( 'alashlaw_check_links', array( 'ALS_Data', 'check_links' ) );
+}, 5 );
+
+/** Настройки сайта в консоли WordPress (основное управление — в приложении администратора). */
+add_action( 'admin_menu', function () {
+	add_options_page( 'ALASHLAW — Сайт', 'ALASHLAW — Сайт', 'manage_options', 'alashlaw-site', function () {
+		if ( isset( $_POST['als_save'] ) && check_admin_referer( 'als_save' ) ) {
+			ALS_Data::save_settings( array(
+				'front'        => empty( $_POST['front'] ) ? 0 : 1,
+				'registration' => empty( $_POST['registration'] ) ? 0 : 1,
+				'cors'         => sanitize_textarea_field( wp_unslash( isset( $_POST['cors'] ) ? $_POST['cors'] : '' ) ),
+			) );
+			echo '<div class="notice notice-success"><p>Сохранено</p></div>';
+		}
+		$s = ALS_Data::settings();
+		?>
+		<div class="wrap"><h1>ALASHLAW — Сайт</h1>
+		<p>Сайт: <a href="<?php echo esc_url( ALS_Front::site_url() ); ?>" target="_blank"><?php echo esc_html( ALS_Front::site_url() ); ?></a><?php if ( class_exists( 'ALAD_App' ) ) : ?> · Приложение администратора: <a href="<?php echo esc_url( home_url( '/alash-admin/' ) ); ?>" target="_blank"><?php echo esc_html( home_url( '/alash-admin/' ) ); ?></a><?php endif; ?></p>
+		<form method="post"><?php wp_nonce_field( 'als_save' ); ?>
+			<table class="form-table">
+				<tr><th>Главная страница</th><td><label><input type="checkbox" name="front" value="1" <?php checked( $s['front'] ); ?>> Показывать сайт ALASHLAW на главной (иначе — по адресу /alash/)</label></td></tr>
+				<tr><th>Регистрация</th><td><label><input type="checkbox" name="registration" value="1" <?php checked( $s['registration'] ); ?>> Посетители могут создавать аккаунт (личный кабинет)</label></td></tr>
+				<tr><th>Разрешённые сайты (CORS)</th><td><textarea name="cors" rows="3" class="large-text code"><?php echo esc_textarea( $s['cors'] ); ?></textarea></td></tr>
+			</table>
+			<p><button class="button button-primary" name="als_save" value="1">Сохранить</button></p>
+		</form></div>
+		<?php
+	} );
+} );

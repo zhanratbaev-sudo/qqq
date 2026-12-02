@@ -1,0 +1,94 @@
+/* ALASHLAW — AI: полноэкранный чат (телефон и компьютер). Использует токены сайта (site.css). */
+.alc{ position:fixed; z-index:120; top:0; left:0; right:0; bottom:var(--kb-h,0px); display:flex; flex-direction:column; background:var(--bg); animation:alc-in .28s var(--ease); }
+@keyframes alc-in{ from{ opacity:0; transform:translateY(12px); } }
+body.alc-open{ overflow:hidden; }
+body.alc-open .al-tabbar,body.alc-open .al-fab{ display:none !important; }
+
+.alc-top{ flex:none; display:flex; align-items:center; gap:8px; height:calc(56px + env(safe-area-inset-top)); padding:env(safe-area-inset-top) 8px 0; border-bottom:1px solid var(--line); }
+.alc-ib{ display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:var(--ink-2); }
+.alc-ib:hover{ background:var(--bg-2); }
+.alc-ib svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.alc-mode{ display:grid; grid-template-columns:1fr 1fr; margin:0 auto; padding:3px; border-radius:999px; background:var(--bg-2); }
+.alc-mode button{ height:34px; padding:0 16px; border-radius:999px; font-size:14px; font-weight:500; color:var(--muted); white-space:nowrap; }
+.alc-mode button.is-on{ background:var(--bg); color:var(--ink); box-shadow:0 1px 3px rgba(11,18,32,.12); }
+@media (prefers-color-scheme:dark){ .alc-mode button.is-on{ background:var(--bg-3); } }
+
+.alc-body{ flex:1; min-height:0; display:flex; }
+.alc-hist{ display:none; flex-direction:column; width:280px; flex:none; border-right:1px solid var(--line); padding:12px; overflow-y:auto; }
+@media (min-width:960px){ .alc-hist{ display:flex; } .alc-top [data-alc-hist]{ display:none; } }
+.alc-hist.is-sheet{ display:flex; position:fixed; z-index:130; top:0; left:0; bottom:0; width:min(320px,86vw); padding-top:calc(12px + env(safe-area-inset-top)); background:var(--bg); box-shadow:0 0 0 100vmax rgba(11,18,32,.35); animation:alc-side .25s var(--ease); }
+@keyframes alc-side{ from{ transform:translateX(-100%); } }
+.alc-hist__new{ display:flex; align-items:center; gap:8px; height:44px; padding:0 12px; border-radius:var(--r-sm); font-weight:500; box-shadow:inset 0 0 0 1px var(--line); }
+.alc-hist__new:hover{ background:var(--bg-2); }
+.alc-hist h4{ margin:20px 12px 6px; font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.alc-hist ul{ display:grid; gap:2px; }
+.alc-hist li button{ width:100%; padding:10px 12px; border-radius:var(--r-sm); text-align:left; font-size:14px; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.alc-hist li button:hover{ background:var(--bg-2); }
+.alc-hist li button.is-on{ background:var(--bg-2); color:var(--ink); font-weight:500; }
+.alc-hist li small{ display:block; font-size:12px; color:var(--muted); font-weight:400; }
+.alc-hist__empty{ padding:8px 12px; font-size:14px; color:var(--muted); }
+.alc-hist__acc{ margin-top:auto; padding:12px; font-size:13px; color:var(--muted); }
+.alc-hist__acc a{ color:var(--link); }
+
+.alc-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.alc-log{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.alc-col{ width:100%; max-width:760px; margin:0 auto; padding:24px 16px 16px; display:flex; flex-direction:column; gap:28px; }
+@media (min-width:768px){ .alc-col{ padding:40px 24px 24px; } }
+
+.alc-u{ align-self:flex-end; max-width:min(85%,600px); padding:12px 16px; border-radius:20px 20px 6px 20px; background:var(--bg-2); white-space:pre-wrap; word-wrap:break-word; font-size:16px; }
+.alc-u small{ display:block; margin-bottom:4px; font-size:13px; color:var(--muted); }
+.alc-a{ display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; font-size:16px; line-height:1.65; }
+.alc-a__ic{ display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--brand); color:var(--brand-ink); }
+.alc-a__ic svg{ width:18px; height:18px; }
+.alc-md{ min-width:0; color:var(--ink); word-wrap:break-word; }
+.alc-md > *:first-child{ margin-top:4px; }
+.alc-md h3{ margin:20px 0 6px; font-size:16px; font-weight:600; }
+.alc-md p{ margin:0 0 10px; }
+.alc-md ul,.alc-md ol{ margin:0 0 10px; padding-left:22px; }
+.alc-md ul{ list-style:disc; } .alc-md ol{ list-style:decimal; }
+.alc-md li{ margin:4px 0; }
+.alc-md a{ color:var(--link); text-decoration:underline; text-underline-offset:2px; word-break:break-word; }
+.alc-md code{ font-size:14px; padding:1px 5px; border-radius:5px; background:var(--bg-2); }
+.alc-md em{ color:var(--muted); }
+.alc-md blockquote{ margin:0 0 10px; padding:8px 14px; border-left:3px solid var(--line); color:var(--ink-2); }
+.alc-src{ display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.alc-src a{ display:inline-flex; align-items:center; max-width:100%; height:30px; padding:0 12px; border-radius:999px; font-size:13px; color:var(--ink-2); box-shadow:inset 0 0 0 1px var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.alc-src a:hover{ background:var(--bg-2); }
+.alc-tools{ display:flex; gap:2px; margin-top:8px; margin-left:-8px; }
+.alc-tools button{ display:grid; place-items:center; width:34px; height:34px; border-radius:50%; color:var(--muted); }
+.alc-tools button:hover{ background:var(--bg-2); color:var(--ink); }
+.alc-tools button.is-on{ color:var(--ink); }
+.alc-tools svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.alc-dots{ display:inline-flex; gap:5px; padding-top:10px; }
+.alc-dots i{ width:7px; height:7px; border-radius:50%; background:var(--muted); animation:alc-dot 1.2s infinite; }
+.alc-dots i:nth-child(2){ animation-delay:.15s; } .alc-dots i:nth-child(3){ animation-delay:.3s; }
+@keyframes alc-dot{ 0%,80%,100%{ opacity:.25; } 40%{ opacity:1; } }
+
+.alc-hello{ display:flex; flex-direction:column; align-items:center; text-align:center; padding-top:8vh; }
+.alc-hello .alc-a__ic{ width:52px; height:52px; }
+.alc-hello .alc-a__ic svg{ width:28px; height:28px; }
+.alc-hello h2{ margin-top:20px; font-size:clamp(24px,4vw,30px); font-weight:700; letter-spacing:-.02em; }
+.alc-hello p{ margin-top:8px; max-width:480px; color:var(--muted); }
+.alc-sugg{ display:grid; grid-template-columns:1fr; gap:8px; width:100%; margin-top:32px; text-align:left; }
+@media (min-width:640px){ .alc-sugg{ grid-template-columns:1fr 1fr; } }
+.alc-sugg button{ display:flex; flex-direction:column; gap:2px; padding:14px 16px; border-radius:var(--r); text-align:left; box-shadow:inset 0 0 0 1px var(--line); transition:background .2s; }
+.alc-sugg button:hover{ background:var(--bg-2); }
+.alc-sugg b{ font-size:15px; font-weight:600; }
+.alc-sugg span{ font-size:14px; color:var(--muted); }
+
+.alc-bottom{ flex:none; width:100%; max-width:760px; margin:0 auto; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); }
+body.al-kb-open .alc-bottom{ padding-bottom:8px; }
+.alc-file{ display:flex; align-items:center; gap:8px; margin-bottom:8px; padding:8px 8px 8px 14px; border-radius:var(--r-sm); background:var(--bg-2); font-size:14px; }
+.alc-file span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.alc-form{ display:flex; align-items:flex-end; gap:4px; padding:6px; border-radius:26px; background:var(--bg); box-shadow:inset 0 0 0 1px var(--line),0 6px 24px -14px rgba(11,18,32,.25); }
+.alc-form:focus-within,.alc-form.is-focus{ box-shadow:inset 0 0 0 1.5px var(--ink-2),0 6px 24px -14px rgba(11,18,32,.25); }
+.alc-form textarea,.alc-form .al-vfield{ flex:1; min-width:0; min-height:40px; max-height:180px; padding:9px 6px; border:0; outline:0; resize:none; background:none; font-size:16px; line-height:22px; overflow-y:auto; color:var(--ink); }
+.alc-form textarea::placeholder{ color:var(--muted); }
+.alc-clip{ display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:50%; color:var(--muted); cursor:pointer; }
+.alc-clip:hover{ background:var(--bg-2); }
+.alc-clip svg,.alc-send svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.alc-send{ display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:50%; background:var(--brand); color:var(--brand-ink); transition:opacity .2s; }
+.alc-send:disabled{ opacity:.3; }
+.alc-disc{ margin-top:8px; font-size:12px; line-height:1.45; color:var(--muted); text-align:center; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer; }
+.alc-disc.is-open{ display:block; }
+.alc-status{ font-size:12px; color:var(--warn); text-align:center; margin-bottom:6px; }

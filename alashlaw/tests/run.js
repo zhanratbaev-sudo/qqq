@@ -3,7 +3,7 @@
  * Автотесты ALASHLAW (без зависимостей):  node tests/run.js
  *  1. база законов: структура, уникальные id, оба языка, ссылки adilet;
  *  2. поиск (RAG) находит нужные статьи;
- *  3. сервер: /api/health, статика, офлайн‑ответ без ключа;
+ *  3. сервер: /api/health, главная с чатом, аккаунты, офлайн‑ответ без ключа;
  *  4. PHP: синтаксис всех файлов плагина (если установлен php).
  */
 'use strict';
@@ -13,7 +13,7 @@ let fail = 0, ok = 0;
 const t = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (info ? ' — ' + info : '')); } };
 
 console.log('1. База законов');
-const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/data/laws.json'), 'utf8'));
+const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/alashlaw-site/web/data/laws.json'), 'utf8'));
 const ids = new Set(), br = new Set(db.branches.map((b) => b.id));
 db.laws.forEach((l) => ids.add(l.id));
 t('id законов уникальны', ids.size === db.laws.length);
@@ -22,7 +22,7 @@ t('у каждого закона известные отрасли', db.laws.ev
 t('у каждой статьи номер и оба языка', db.laws.every((l) => l.articles.every((a) => a.n && a.kz && a.ru && a.sum_kz && a.sum_ru)));
 t('коды adilet в правильном формате', db.laws.every((l) => !l.doc || /^[KZPUV](\d{10}|\d{9}_)$/.test(l.doc)), db.laws.filter((l) => l.doc && !/^[KZPUV](\d{10}|\d{9}_)$/.test(l.doc)).map((l) => l.doc).join(','));
 t('покрыты все 15 отраслей из ТЗ', ['constitution', 'civil', 'criminal', 'admin', 'labour', 'family', 'tax', 'land', 'housing', 'consumer', 'education', 'social', 'business', 'data', 'procedure'].every((b) => db.laws.some((l) => l.branches.includes(b))));
-const quiz = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/data/quiz.json'), 'utf8'));
+const quiz = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/alashlaw-site/web/data/quiz.json'), 'utf8'));
 t('тесты: правильный ответ в пределах вариантов', ['law', 'cyber'].every((k) => quiz[k].every((q) => q.a >= 0 && q.a < q.o_kz.length && q.o_kz.length === q.o_ru.length)));
 
 console.log('2. Поиск (RAG)');
@@ -42,7 +42,17 @@ console.log('3. Сервер');
 	const h = await (await fetch(base + '/api/health')).json();
 	t('/api/health отвечает', h.ok === true && h.laws === db.laws.length);
 	const html = await (await fetch(base + '/')).text();
-	t('index.html отдаётся', /ALASH LAW/.test(html));
+	t('главная отдаётся и подключает чат ИИ', /ALASH/.test(html) && /ai\/chat\.js/.test(html));
+	const me0 = await fetch(base + '/api/account/me');
+	t('кабинет: гость получает 401', me0.status === 401);
+	const email = 't' + Date.now() + '@mail.kz';
+	const rg = await fetch(base + '/api/account/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Тест', email, password: 'password123', consent: true }) });
+	const ck = (rg.headers.get('set-cookie') || '').split(';')[0];
+	t('регистрация работает', rg.status === 200 && !!ck);
+	const me1 = await (await fetch(base + '/api/account/me', { headers: { cookie: ck } })).json();
+	t('после входа кабинет знает пользователя', me1.user && me1.user.email === email);
+	const bad = await fetch(base + '/api/account/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'wrong-pass' }) });
+	t('неверный пароль отклоняется', bad.status === 401);
 	t('manifest отдаётся', (await fetch(base + '/manifest.webmanifest')).ok);
 	const c = await fetch(base + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'law', lang: 'ru', messages: [{ role: 'user', text: 'test' }] }) });
 	t('/api/chat без ключа → 503 (приложение включает офлайн‑режим)', c.status === 503 || !!process.env.GEMINI_API_KEY);
@@ -53,7 +63,7 @@ console.log('3. Сервер');
 	try {
 		execFileSync('php', ['-v'], { stdio: 'ignore' });
 		const php = [];
-		(function walk(d) { for (const f of fs.readdirSync(d)) { const a = path.join(d, f); if (fs.statSync(a).isDirectory()) walk(a); else if (f.endsWith('.php')) php.push(a); } })(path.join(ROOT, 'wordpress'));
+		(function walk(d) { for (const f of fs.readdirSync(d)) { const a = path.join(d, f); if (fs.statSync(a).isDirectory()) walk(a); else if (f.endsWith('.php')) php.push(a); } })(path.join(ROOT, 'plugins'));
 		for (const f of php) { let good = true; try { execFileSync('php', ['-l', f], { stdio: 'pipe' }); } catch (e) { good = false; } t('php -l ' + path.relative(ROOT, f), good); }
 	} catch (e) { console.log('  (php не установлен — пропущено)'); }
 	console.log(`\n${ok} пройдено, ${fail} ошибок`);

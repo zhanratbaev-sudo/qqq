@@ -1,4 +1,4 @@
-# ALASH LAW — публикация приложения (alashlaw/app) на GitHub Pages.
+# ALASH LAW — публикация статической версии сайта (сайт + чат) на GitHub Pages.
 # Включите: Settings → Pages → Source: GitHub Actions.
 name: alashlaw-pages
 on:
@@ -26,9 +26,11 @@ jobs:
           node-version: 22
       - name: Tests
         run: cd alashlaw && node tests/run.js
+      - name: Build
+        run: cd alashlaw && node tools/build.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: alashlaw/app
+          path: alashlaw/dist/static
       - id: deployment
         uses: actions/deploy-pages@v4

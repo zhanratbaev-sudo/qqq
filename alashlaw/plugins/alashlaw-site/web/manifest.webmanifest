@@ -1,0 +1,22 @@
+{
+  "name": "ALASH LAW — Қазақстан заңдары",
+  "short_name": "ALASH LAW",
+  "description": "Қазақстан заңдары түсінікті тілмен, AI құқықтық көмекші, цифрлық қауіпсіздік.",
+  "lang": "kk",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "AI", "url": "./#/ai" },
+    { "name": "Заңдар", "url": "./#/zan" }
+  ]
+}

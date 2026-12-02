@@ -1,43 +1,45 @@
 #!/usr/bin/env node
 /*!
- * ALASH LAW — локальный сервер (без зависимостей, Node.js 18+).
- *   node server/server.js            → http://localhost:8080
- * Отдаёт приложение из ../app и API ИИ:
- *   GET  /api/health     — проверка (есть ли ключ ИИ)
- *   POST /api/chat       — {mode:'law'|'cyber', lang, messages:[{role,text}], file?} → {reply, sources, id}
- *   POST /api/feedback   — {id, rating}
- * Переменные окружения: GEMINI_API_KEY (обязательно для ИИ; можно несколько через запятую),
- *   GEMINI_MODEL (по умолчанию gemini-3.1-flash-lite), PORT (8080), ALASH_GROUNDING=0 — отключить поиск Google.
- * Ключ хранится только на сервере и никогда не уходит в браузер.
+ * ALASH LAW — локальный сервер для запуска из GitHub (Node.js 18+, без зависимостей).
+ *   npm start   →  http://localhost:8080
+ * Собирает то же, что WordPress: сайт (plugins/alashlaw-site/web) + чат (plugins/alashlaw-ai/assets) и API:
+ *   GET  /api/health · /api/laws
+ *   POST /api/account/register|login|logout · GET /api/account/me · POST /api/account/data
+ *   POST /api/chat · /api/feedback · GET|POST /api/ai/history
+ * .env: GEMINI_API_KEY (можно несколько через запятую), GEMINI_MODEL, PORT, ALASH_GROUNDING=0.
+ * Аккаунты хранятся в server/data/users.json (пароли — scrypt), сессия — httpOnly‑cookie.
  */
 'use strict';
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
-const APP = path.join(ROOT, 'app');
-const PORT = +process.env.PORT || 8080;
+const SITE = path.join(ROOT, 'plugins/alashlaw-site/web'), AI = path.join(ROOT, 'plugins/alashlaw-ai');
+const DATA = path.join(__dirname, 'data');
 loadEnv(path.join(ROOT, '.env'));
+const PORT = +process.env.PORT || 8080;
 const KEYS = String(process.env.GEMINI_API_KEY || '').split(/[\s,]+/).filter(Boolean);
 const GROUNDING = process.env.ALASH_GROUNDING !== '0';
 const MODELS = [...new Set([process.env.GEMINI_MODEL, 'gemini-3.1-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'].filter(Boolean))];
-const LAWS = JSON.parse(fs.readFileSync(path.join(APP, 'data/laws.json'), 'utf8'));
-const CYBER = JSON.parse(fs.readFileSync(path.join(APP, 'data/cyber.json'), 'utf8'));
-const PROMPT = { law: fs.readFileSync(path.join(ROOT, 'prompts/law.md'), 'utf8'), cyber: fs.readFileSync(path.join(ROOT, 'prompts/cyber.md'), 'utf8') };
-const LOG = path.join(ROOT, 'server', 'logs');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+const LAWS = JSON.parse(fs.readFileSync(path.join(SITE, 'data/laws.json'), 'utf8'));
+const CYBER = JSON.parse(fs.readFileSync(path.join(SITE, 'data/cyber.json'), 'utf8'));
+const PROMPT = { law: fs.readFileSync(path.join(AI, 'prompts/law.md'), 'utf8'), cyber: fs.readFileSync(path.join(AI, 'prompts/cyber.md'), 'utf8') };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
-function loadEnv(f) { try { fs.readFileSync(f, 'utf8').split(/\r?\n/).forEach((l) => { const m = /^\s*([A-Z_]+)\s*=\s*(.*)\s*$/.exec(l); if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, ''); }); } catch (e) { /* нет .env — ок */ } }
+function loadEnv(f) { try { fs.readFileSync(f, 'utf8').split(/\r?\n/).forEach((l) => { const m = /^\s*([A-Z_]+)\s*=\s*(.*)\s*$/.exec(l); if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, ''); }); } catch (e) { /* без .env */ } }
 
-/* ---------- RAG: поиск по базе ALASHLAW (каталог законов + статьи) ---------- */
-const STOP = /^(и|в|на|по|о|об|с|к|за|из|у|не|ли|ма|ме|бе|ба|және|мен|туралы|бойынша|үшін|что|как|мне|меня|я|менің|қалай|не|это|мой|моя)$/;
+/* Страница сайта с подключённым чатом (как делает WordPress, когда включён плагин ИИ) */
+function sitePage() {
+	return fs.readFileSync(path.join(SITE, 'index.html'), 'utf8')
+		.replace('<!--ALASH:HEAD-->', '<link rel="stylesheet" href="./ai/chat.css">')
+		.replace('<!--ALASH:FOOT-->', '<script src="./ai/docs.js"></script>\n<script src="./ai/chat.js"></script>');
+}
+
+/* ---------- RAG ---------- */
+const STOP = /^(и|в|на|по|о|об|с|к|за|из|у|не|ли|без|для|при|от|до|ма|ме|бе|ба|және|мен|туралы|бойынша|үшін|что|как|мне|меня|я|менің|қалай|не|это|мой|моя)$/;
 const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е');
 function terms(q) { return norm(q).replace(/[«»"'.,;:!?()]/g, ' ').split(/\s+/).filter((w) => w && w.length > 1 && !STOP.test(w)).map((w) => (/^\d/.test(w) ? w : w.length > 5 ? w.slice(0, Math.max(4, w.length - 3)) : w)); }
 function retrieve(q, mode) {
-	const ts = terms(q), nums = (q.match(/\b\d{1,4}\b/g) || []);
-	const hits = [];
+	const ts = terms(q), nums = q.match(/\b\d{1,4}\b/g) || [], hits = [];
 	for (const law of LAWS.laws) {
 		if (mode === 'cyber' && !law.branches.some((b) => ['digital', 'data', 'criminal'].includes(b))) continue;
 		const lh = norm([law.kz, law.ru, law.sum_kz, law.sum_ru, law.tags].join(' '));
@@ -50,47 +52,38 @@ function retrieve(q, mode) {
 		}
 		if (ls >= 2) hits.push({ s: ls, law, a: null });
 	}
-	hits.sort((x, y) => y.s - x.s);
-	return hits.slice(0, 8);
+	return hits.sort((x, y) => y.s - x.s).slice(0, 8);
 }
-function adilet(law, lang) { return law.doc ? `https://adilet.zan.kz/${lang === 'ru' ? 'rus' : 'kaz'}/docs/${law.doc}` : `https://adilet.zan.kz/ (${lang === 'ru' ? 'поиск: ' + law.ru : 'іздеу: ' + law.kz})`; }
+const adilet = (law, lang) => (law.doc ? `https://adilet.zan.kz/${lang === 'ru' ? 'rus' : 'kaz'}/docs/${law.doc}` : `https://adilet.zan.kz/ (${lang === 'ru' ? 'поиск: ' + law.ru : 'іздеу: ' + law.kz})`);
 function contextBlock(hits, mode, lang) {
-	const out = hits.map((h) => h.a
-		? `- ${h.law.ru} / ${h.law.kz} — ст. ${h.a.n} «${h.a.ru}»: ${h.a.sum_ru} [${adilet(h.law, lang)}]`
-		: `- ${h.law.ru} / ${h.law.kz}: ${h.law.sum_ru}${h.law.note_ru ? ' ВНИМАНИЕ: ' + h.law.note_ru : ''} [${adilet(h.law, lang)}]`);
+	const out = hits.map((h) => (h.a ? `- ${h.law.ru} / ${h.law.kz} — ст. ${h.a.n} «${h.a.ru}» [краткое изложение]: ${h.a.sum_ru} [${adilet(h.law, lang)}]` : `- ${h.law.ru} / ${h.law.kz}: ${h.law.sum_ru}${h.law.note_ru ? ' ВНИМАНИЕ: ' + h.law.note_ru : ''} [${adilet(h.law, lang)}]`));
 	if (mode === 'cyber') out.push('Алгоритм при мошенничестве: ' + CYBER.algorithm_ru.join(' → '), 'Официальные ресурсы: ' + CYBER.resources.map((r) => r.url).join(', '));
 	return out.length ? out.join('\n') : '(в базе ALASHLAW нет точных совпадений — опирайся на общие знания законодательства РК и обязательно отсылай к adilet.zan.kz)';
 }
 
 /* ---------- Gemini ---------- */
 async function gemini(body) {
-	if (!KEYS.length) throw Object.assign(new Error('no key'), { code: 503 });
-	let lastErr = null;
-	for (const key of KEYS) {
-		for (const model of MODELS) {
-			const b = JSON.parse(JSON.stringify(body));
-			if (model.startsWith('gemini-2.5-flash')) b.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-			else if (model.startsWith('gemini-3')) b.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
-			for (let attempt = 0; attempt < 2; attempt++) {
-				let res;
-				try {
-					res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(b), signal: AbortSignal.timeout(60000) });
-				} catch (e) { lastErr = e; break; }
-				const j = await res.json().catch(() => ({}));
-				if (res.ok) { const text = (j.candidates?.[0]?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join(''); if (text) return { text, json: j, model }; lastErr = new Error('empty: ' + (j.candidates?.[0]?.finishReason || '')); break; }
-				const msg = j.error?.message || '';
-				lastErr = new Error(`${model}: HTTP ${res.status} ${msg.slice(0, 160)}`);
-				if (res.status === 400 && /thinking/i.test(msg)) { delete b.generationConfig.thinkingConfig; continue; }
-				if (res.status === 400 && /tool|search|grounding/i.test(msg) && b.tools) { delete b.tools; continue; } // модель не поддерживает поиск — без него
-				break;
-			}
+	if (!KEYS.length) throw Object.assign(new Error('AI not configured'), { code: 503 });
+	let last = null;
+	for (const key of KEYS) for (const model of MODELS) {
+		const b = JSON.parse(JSON.stringify(body));
+		if (model.startsWith('gemini-2.5-flash')) b.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+		else if (model.startsWith('gemini-3')) b.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+		for (let i = 0; i < 3; i++) {
+			let res;
+			try { res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(b), signal: AbortSignal.timeout(60000) }); } catch (e) { last = e; break; }
+			const j = await res.json().catch(() => ({}));
+			if (res.ok) { const text = (j.candidates?.[0]?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join(''); if (text) return { text, json: j, model }; last = new Error('empty'); break; }
+			const msg = j.error?.message || ''; last = new Error(`${model}: HTTP ${res.status} ${msg.slice(0, 160)}`);
+			if (res.status === 400 && /thinking/i.test(msg)) { delete b.generationConfig.thinkingConfig; continue; }
+			if (res.status === 400 && /tool|search|grounding/i.test(msg) && b.tools) { delete b.tools; continue; }
+			break;
 		}
 	}
-	throw lastErr || new Error('AI error');
+	throw last || new Error('AI error');
 }
 function sourcesOf(j, hits, lang) {
-	const out = [], seen = new Set();
-	const add = (title, url) => { if (url && !seen.has(url) && /^https?:\/\//.test(url)) { seen.add(url); out.push({ title, url }); } };
+	const out = [], seen = new Set(), add = (title, url) => { if (url && !seen.has(url) && /^https?:\/\//.test(url)) { seen.add(url); out.push({ title, url }); } };
 	for (const c of j?.candidates?.[0]?.groundingMetadata?.groundingChunks || []) if (c.web) add(c.web.title || c.web.uri, c.web.uri);
 	for (const h of hits.slice(0, 3)) if (h.law.doc) add((lang === 'ru' ? h.law.ru : h.law.kz).slice(0, 60), adilet(h.law, lang));
 	return out.slice(0, 6);
@@ -99,44 +92,93 @@ async function chat(req) {
 	const mode = req.mode === 'cyber' ? 'cyber' : 'law', lang = req.lang === 'ru' ? 'ru' : 'kz';
 	const msgs = (Array.isArray(req.messages) ? req.messages : []).slice(-12).map((m) => ({ role: m.role === 'model' ? 'model' : 'user', text: String(m.text || '').slice(0, 6000) })).filter((m) => m.text);
 	if (!msgs.length || msgs[msgs.length - 1].role !== 'user') throw Object.assign(new Error('empty'), { code: 400 });
-	const q = msgs[msgs.length - 1].text, hits = retrieve(q + ' ' + (req.file?.text || '').slice(0, 2000), mode);
-	const contents = msgs.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
-	const last = contents[contents.length - 1];
+	const q = msgs[msgs.length - 1].text, hits = retrieve(q + ' ' + String(req.file?.text || '').slice(0, 2000), mode);
+	const contents = msgs.map((m) => ({ role: m.role, parts: [{ text: m.text }] })), last = contents[contents.length - 1];
 	if (req.file?.text) last.parts.push({ text: `\n\n=== Документ пользователя «${String(req.file.name || '').slice(0, 80)}» ===\n${String(req.file.text).slice(0, 60000)}` });
 	if (req.file?.data && req.file?.mime === 'application/pdf') last.parts.push({ inlineData: { mimeType: 'application/pdf', data: String(req.file.data) } });
 	const sys = PROMPT[mode].replace('{{LANG}}', lang === 'ru' ? 'русский' : 'қазақ тілі').replace('{{CONTEXT}}', contextBlock(hits, mode, lang));
 	const body = { systemInstruction: { parts: [{ text: sys }] }, contents, generationConfig: { temperature: 0.25, maxOutputTokens: 3072 } };
 	if (GROUNDING) body.tools = [{ google_search: {} }];
-	const r = await gemini(body);
-	const id = crypto.randomUUID();
-	log({ id, ts: new Date().toISOString(), mode, lang, q: q.slice(0, 500), model: r.model, reply: r.text.slice(0, 4000) });
+	const r = await gemini(body), id = crypto.randomUUID();
+	jsonl('dialogs.jsonl', { id, ts: new Date().toISOString(), mode, lang, q: q.slice(0, 500), model: r.model, reply: r.text.slice(0, 4000) });
 	return { reply: r.text.trim(), sources: sourcesOf(r.json, hits, lang), id };
 }
-function log(row) { try { fs.mkdirSync(LOG, { recursive: true }); fs.appendFileSync(path.join(LOG, 'dialogs.jsonl'), JSON.stringify(row) + '\n'); } catch (e) { /* журнал не обязателен */ } }
 
-/* ---------- лимит запросов: 20 сообщений за 10 минут с IP ---------- */
-const hitsByIp = new Map();
-function limited(ip) { const now = Date.now(), arr = (hitsByIp.get(ip) || []).filter((t) => now - t < 600000); arr.push(now); hitsByIp.set(ip, arr); return arr.length > 20; }
+/* ---------- аккаунты (локальные) ---------- */
+const USERS_F = path.join(DATA, 'users.json'), sessions = new Map();
+function users() { try { return JSON.parse(fs.readFileSync(USERS_F, 'utf8')); } catch (e) { return {}; } }
+function saveUsers(u) { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(USERS_F, JSON.stringify(u, null, 1)); }
+function hashPw(pw, salt) { salt = salt || crypto.randomBytes(16).toString('hex'); return salt + ':' + crypto.scryptSync(pw, salt, 32).toString('hex'); }
+function checkPw(pw, h) { const [salt, x] = String(h).split(':'); const y = crypto.scryptSync(pw, salt, 32).toString('hex'); return x && crypto.timingSafeEqual(Buffer.from(x, 'hex'), Buffer.from(y, 'hex')); }
+function cookie(req, n) { const m = new RegExp('(?:^|;\\s*)' + n + '=([^;]+)').exec(req.headers.cookie || ''); return m ? m[1] : ''; }
+function me(req) { const email = sessions.get(cookie(req, 'al_sid')); const u = email && users()[email]; return u ? { email, u } : null; }
+const pub = (email, u) => ({ user: { name: u.name, email }, data: u.data || { saved: [], results: [] } });
+function login(res, email) { const sid = crypto.randomBytes(24).toString('hex'); sessions.set(sid, email); res.setHeader('Set-Cookie', `al_sid=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000`); }
+
+/* ---------- лимит и журнал ---------- */
+const rl = new Map();
+function limited(ip) { const now = Date.now(), a = (rl.get(ip) || []).filter((t) => now - t < 600000); a.push(now); rl.set(ip, a); return a.length > 20; }
+function jsonl(f, row) { try { fs.mkdirSync(path.join(__dirname, 'logs'), { recursive: true }); fs.appendFileSync(path.join(__dirname, 'logs', f), JSON.stringify(row) + '\n'); } catch (e) { /* не обязательно */ } }
 
 /* ---------- HTTP ---------- */
 function send(res, code, obj, type) { res.writeHead(code, { 'Content-Type': type || 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(typeof obj === 'string' || Buffer.isBuffer(obj) ? obj : JSON.stringify(obj)); }
-function body(req) { return new Promise((ok, no) => { let n = 0; const ch = []; req.on('data', (d) => { n += d.length; if (n > 12e6) { no(new Error('too big')); req.destroy(); } else ch.push(d); }); req.on('end', () => { try { ok(JSON.parse(Buffer.concat(ch).toString('utf8') || '{}')); } catch (e) { no(e); } }); }); }
+function readBody(req) { return new Promise((ok, no) => { let n = 0; const ch = []; req.on('data', (d) => { n += d.length; if (n > 12e6) { no(new Error('too big')); req.destroy(); } else ch.push(d); }); req.on('end', () => { try { ok(JSON.parse(Buffer.concat(ch).toString('utf8') || '{}')); } catch (e) { no(e); } }); }); }
+function serveFile(res, base, rel) {
+	const f = path.join(base, path.normalize('/' + rel).replace(/^[/\\]+/, ''));
+	if (!f.startsWith(base)) return send(res, 403, 'forbidden', 'text/plain');
+	fs.readFile(f, (err, data) => { if (err) return send(res, 404, 'not found', 'text/plain'); res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': /\.(webmanifest)$|sw\.js$/.test(f) ? 'no-cache' : 'public, max-age=300' }); res.end(data); });
+}
+async function api(req, res, p) {
+	const M = req.method;
+	if (p === 'health') return send(res, 200, { ok: true, ai: KEYS.length > 0, grounding: GROUNDING, laws: LAWS.laws.length });
+	if (p === 'laws') return send(res, 200, LAWS);
+	if (p === 'account/me') { const m = me(req); return m ? send(res, 200, pub(m.email, m.u)) : send(res, 401, { message: 'not logged in' }); }
+	if (p === 'account/register' && M === 'POST') {
+		const b = await readBody(req), email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 60), pw = String(b.password || '');
+		if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { message: 'Email дұрыс емес / Неверный email' });
+		if (name.length < 2) return send(res, 400, { message: 'Атыңызды жазыңыз / Укажите имя' });
+		if (pw.length < 8) return send(res, 400, { message: 'Құпиясөз кемінде 8 таңба / Пароль не менее 8 символов' });
+		if (!b.consent) return send(res, 400, { message: 'Келісім қажет / Нужно согласие' });
+		const u = users(); if (u[email]) return send(res, 409, { message: 'Бұл email тіркелген / Email уже зарегистрирован' });
+		u[email] = { name, pw: hashPw(pw), created: new Date().toISOString(), data: { saved: [], results: [] }, chats: [] }; saveUsers(u);
+		login(res, email); return send(res, 200, pub(email, u[email]));
+	}
+	if (p === 'account/login' && M === 'POST') {
+		const b = await readBody(req), email = String(b.email || '').trim().toLowerCase(), u = users()[email];
+		if (!u || !checkPw(String(b.password || ''), u.pw)) return send(res, 401, { message: 'Email немесе құпиясөз қате / Неверный email или пароль' });
+		login(res, email); return send(res, 200, pub(email, u));
+	}
+	if (p === 'account/logout' && M === 'POST') { sessions.delete(cookie(req, 'al_sid')); res.setHeader('Set-Cookie', 'al_sid=; Path=/; Max-Age=0'); return send(res, 200, { user: null }); }
+	if (p === 'account/data' && M === 'POST') {
+		const m = me(req); if (!m) return send(res, 401, { message: 'not logged in' });
+		const b = await readBody(req), all = users(), d = all[m.email].data || {};
+		if (Array.isArray(b.saved)) d.saved = b.saved.map(String).slice(0, 200);
+		if (Array.isArray(b.results)) d.results = b.results.slice(0, 50).map((r) => ({ set: r.set === 'cyber' ? 'cyber' : 'law', ok: +r.ok || 0, n: +r.n || 0, pct: +r.pct || 0, date: String(r.date || '').slice(0, 10) }));
+		all[m.email].data = d; saveUsers(all); return send(res, 200, { ok: true });
+	}
+	if (p === 'ai/history') {
+		const m = me(req); if (!m) return send(res, 401, { message: 'not logged in' });
+		const all = users(), list = all[m.email].chats || [];
+		if (M === 'GET') return send(res, 200, { chats: list });
+		const c = (await readBody(req)).chat; if (!c || !c.id) return send(res, 400, { message: 'bad' });
+		all[m.email].chats = [{ id: String(c.id).slice(0, 40), mode: c.mode === 'cyber' ? 'cyber' : 'law', title: String(c.title || '').slice(0, 80), ts: +c.ts || Date.now(), messages: (c.messages || []).slice(-40) }].concat(list.filter((x) => x.id !== c.id)).slice(0, 60);
+		saveUsers(all); return send(res, 200, { ok: true });
+	}
+	if (p === 'chat' && M === 'POST') {
+		if (limited(req.socket.remoteAddress || '')) return send(res, 429, { message: 'rate limit' });
+		try { return send(res, 200, await chat(await readBody(req))); } catch (e) { return send(res, e.code || 502, { message: String(e.message || e) }); }
+	}
+	if (p === 'feedback' && M === 'POST') { const b = await readBody(req); jsonl('dialogs.jsonl', { feedback: String(b.id || '').slice(0, 64), rating: +b.rating || 0 }); return send(res, 200, { ok: true }); }
+	return send(res, 404, { message: 'not found' });
+}
 const server = http.createServer(async (req, res) => {
 	const u = new URL(req.url, 'http://x');
 	try {
-		if (u.pathname === '/api/health') return send(res, 200, { ok: true, ai: KEYS.length > 0, grounding: GROUNDING, laws: LAWS.laws.length });
-		if (u.pathname === '/api/chat' && req.method === 'POST') {
-			const ip = req.socket.remoteAddress || '';
-			if (limited(ip)) return send(res, 429, { message: 'rate limit' });
-			try { return send(res, 200, await chat(await body(req))); } catch (e) { return send(res, e.code || 502, { message: String(e.message || e) }); }
-		}
-		if (u.pathname === '/api/feedback' && req.method === 'POST') { const b = await body(req); log({ feedback: String(b.id || '').slice(0, 64), rating: +b.rating || 0, ts: new Date().toISOString() }); return send(res, 200, { ok: true }); }
-		// статика
-		let p = decodeURIComponent(u.pathname); if (p.endsWith('/')) p += 'index.html';
-		const f = path.join(APP, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
-		if (!f.startsWith(APP)) return send(res, 403, 'forbidden', 'text/plain');
-		fs.readFile(f, (err, data) => { if (err) return send(res, 404, 'not found', 'text/plain'); res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': /\.(html|webmanifest)$|sw\.js$/.test(f) ? 'no-cache' : 'public, max-age=3600' }); res.end(data); });
+		if (u.pathname.startsWith('/api/')) return await api(req, res, u.pathname.slice(5));
+		if (u.pathname === '/' || u.pathname === '/index.html') return send(res, 200, sitePage(), TYPES['.html']);
+		if (u.pathname.startsWith('/ai/')) return serveFile(res, path.join(AI, 'assets'), u.pathname.slice(4));
+		return serveFile(res, SITE, decodeURIComponent(u.pathname));
 	} catch (e) { send(res, 500, { message: 'server error' }); }
 });
-if (require.main === module) server.listen(PORT, () => console.log(`ALASH LAW → http://localhost:${PORT}  (ИИ: ${KEYS.length ? 'включён, ключей: ' + KEYS.length : 'нет GEMINI_API_KEY — офлайн-режим'})`));
-module.exports = { retrieve, contextBlock, server };
+if (require.main === module) server.listen(PORT, () => console.log(`ALASH LAW → http://localhost:${PORT}  (AI: ${KEYS.length ? 'ключей: ' + KEYS.length : 'нет GEMINI_API_KEY — офлайн-режим'})`));
+module.exports = { retrieve, contextBlock, server, sitePage };
