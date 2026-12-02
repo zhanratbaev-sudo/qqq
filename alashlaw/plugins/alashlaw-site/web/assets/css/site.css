@@ -25,7 +25,7 @@
 	color-scheme:dark;
 }
 @media (min-width:768px){ :root{ --gut:28px; --bar:60px; } }
-@media (min-width:1024px){ :root{ --rail:84px; } }
+@media (min-width:1024px){ :root{ --rail:76px; } }
 
 *,*::before,*::after{ box-sizing:border-box; }
 html{ -webkit-text-size-adjust:100%; background:var(--bg); }
@@ -90,18 +90,18 @@ img{ max-width:100%; display:block; }
 	.al-acc{ display:none; }
 	.al-lang button{ padding:0 7px; font-size:11px; height:26px; }
 }
-@media (min-width:1024px){ .al-bar__menu,.al-bar__search{ display:none; } .al-bar__in{ padding:0 var(--gut) 0 22px; } }
-.al-crumbs{ display:flex; align-items:center; gap:2px; max-width:calc(var(--wrap) + var(--gut) * 2); margin:0 auto; padding:0 var(--gut) 8px; overflow-x:auto; scrollbar-width:none; font-size:13px; white-space:nowrap; }
+@media (min-width:1024px){ .al-bar__menu,.al-bar__search{ display:none; } .al-bar__in{ padding:0 var(--gut) 0 20px; } }
+.al-crumbs{ display:flex; align-items:center; gap:2px; max-width:calc(var(--wrap) + var(--gut) * 2); margin:0 auto; padding:12px var(--gut) 0; overflow-x:auto; scrollbar-width:none; font-size:13px; white-space:nowrap; }
 .al-crumbs::-webkit-scrollbar{ display:none; }
 .al-crumbs a{ color:var(--accent); padding:2px; }
 .al-crumbs span{ color:var(--muted); max-width:62vw; overflow:hidden; text-overflow:ellipsis; }
 .al-crumbs .ali{ width:13px; height:13px; color:var(--muted); margin:0 2px; }
-@media (min-width:1024px){ .al-crumbs{ padding-left:calc(var(--gut) + var(--rail)); max-width:calc(var(--wrap) + var(--gut) * 2 + var(--rail)); } }
+
 
 /* ---------- меню слева (ноутбук): иконки, при наведении — название ---------- */
 .al-rail{ display:none; }
 @media (min-width:1024px){
-	.al-rail{ position:fixed; z-index:55; left:16px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:4px; padding:6px; border-radius:999px; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); box-shadow:inset 0 0 0 .5px var(--line-2),var(--shadow-float); }
+	.al-rail{ position:fixed; z-index:55; left:0; top:calc(var(--bar) + env(safe-area-inset-top) + 20px); display:flex; flex-direction:column; gap:4px; padding:8px 8px 8px 6px; border-radius:0 26px 26px 0; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); box-shadow:inset -.5px 0 0 var(--line-2),inset 0 .5px 0 var(--line-2),inset 0 -.5px 0 var(--line-2),var(--shadow-float); }
 	.al-rail a,.al-rail button{ position:relative; display:grid; place-items:center; width:48px; height:48px; border-radius:50%; color:var(--ink-2); transition:background-color .2s,color .2s,transform .35s var(--spring); }
 	.al-rail a:hover,.al-rail button:hover{ background:var(--fill); color:var(--ink); }
 	.al-rail a:active,.al-rail button:active{ transform:scale(.92); }
@@ -114,9 +114,8 @@ img{ max-width:100%; display:block; }
 
 /* ---------- страница ---------- */
 .al-main{ min-height:70dvh; padding-bottom:calc(var(--dock) + 48px + env(safe-area-inset-bottom)); }
-@media (min-width:1024px){ .al-main{ padding-left:var(--rail); } }
 .wrap{ width:100%; max-width:calc(var(--wrap) + var(--gut) * 2); margin:0 auto; padding:0 var(--gut); }
-.wrap--narrow > *{ max-width:760px; }
+.wrap.wrap--narrow{ max-width:calc(760px + var(--gut) * 2); }
 .page{ padding-top:14px; animation:al-in .4s var(--ease) both; }
 @keyframes al-in{ from{ opacity:0; transform:translateY(6px); } }
 .lt{ font-size:clamp(28px,5vw,38px); line-height:1.12; font-weight:800; letter-spacing:-.025em; text-wrap:balance; }
@@ -308,7 +307,6 @@ mark{ background:rgba(250,204,21,.38); color:inherit; border-radius:3px; }
 
 /* ---------- плавающее меню: 5 вкладок, Alash.ai в центре чуть выше ---------- */
 .al-dock{ position:fixed; z-index:60; left:50%; bottom:calc(12px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:grid; grid-template-columns:repeat(5,1fr); align-items:center; width:min(420px,calc(100% - 24px)); height:var(--dock); padding:5px; border-radius:999px; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); box-shadow:inset 0 .5px 0 var(--rim),inset 0 0 0 .5px var(--line-2),var(--shadow-float); transition:transform .5s var(--ease),opacity .25s; }
-@media (min-width:1024px){ .al-dock{ margin-left:calc(var(--rail) / 2); } }
 .al-dock__it{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; height:100%; border-radius:999px; font-size:10.5px; font-weight:600; color:var(--muted); transition:color .25s,background-color .25s,transform .35s var(--spring); }
 .al-dock__it:active,.al-dock__ai:active{ transform:scale(.92); transition-duration:.1s; }
 .al-dock__it .ali{ width:24px; height:24px; }
@@ -483,3 +481,6 @@ mark{ background:rgba(250,204,21,.38); color:inherit; border-radius:3px; }
 .al-kb__pop.is-on{ opacity:1; transform:translate(-50%,-100%) scale(1); }
 
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+
+/* ноутбук: содержимое по центру экрана и никогда не заходит под меню слева */
+@media (min-width:1024px){ .al-crumbs,.wrap{ max-width:min(calc(var(--wrap) + var(--gut) * 2),calc(100vw - var(--rail) * 2 - 24px)); } .wrap.wrap--narrow{ max-width:min(calc(760px + var(--gut) * 2),calc(100vw - var(--rail) * 2 - 24px)); } }

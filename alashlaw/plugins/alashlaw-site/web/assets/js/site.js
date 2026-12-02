@@ -502,7 +502,7 @@
 		ALI.fill(box);
 	}
 	$('#al-sres').addEventListener('click', function (e) { var c = e.target.closest('[data-sq]'); if (c) { setField(sq, c.getAttribute('data-sq')); runSearch(); } if (e.target.closest('a')) remember(sq.value.trim()); });
-	$('[data-search]').addEventListener('click', openSearch);
+	$$('[data-search]').forEach(function (b) { b.addEventListener('click', openSearch); });
 	$('[data-search-x]').addEventListener('click', closeSearch);
 	sov.addEventListener('click', function (e) { if (e.target === sov) closeSearch(); if (e.target.closest('a')) closeSearch(); });
 	var sT = 0; sq.addEventListener('input', function () { clearTimeout(sT); sT = setTimeout(runSearch, 120); });
