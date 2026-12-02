@@ -170,7 +170,7 @@ async function api(req, res, p) {
 	}
 	if (p === 'account/me') { const m = me(req); return m ? send(res, 200, pub(m.email, m.u)) : send(res, 401, { message: 'not logged in' }); }
 	if (p === 'account/register' && M === 'POST') {
-		const b = await readBody(req), lg = String(b.login || '').trim().toLowerCase(), email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 60) || lg, pw = String(b.password || '');
+		const b = await readBody(req), email = String(b.email || '').trim().toLowerCase(), lg = (String(b.login || '').trim() || email.split('@')[0].replace(/[^a-z0-9._-]/gi, '')).toLowerCase(), name = String(b.name || '').trim().slice(0, 60) || lg, pw = String(b.password || '');
 		if (!/^[a-z0-9._-]{3,30}$/.test(lg)) return send(res, 400, { message: 'Логин: 3–30 латын әрпі / Логин: 3–30 латинских букв, цифр' });
 		if (pw.length < 8) return send(res, 400, { message: 'Құпиясөз кемінде 8 таңба / Пароль не менее 8 символов' });
 		if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { message: 'Email дұрыс емес / Неверный email' });
