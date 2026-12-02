@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — AI
  * Plugin URI:        https://alashlaw.com/
  * Description:       ИИ‑помощник «Алаш»: режимы «Право» (законы РК) и «Кибер» (цифровая безопасность) на Google Gemini: полноэкранный чат с голосовым вводом, сияющая кнопка ИИ в плавающем меню, несколько API‑ключей, RAG по базе законов, источники, анализ PDF/DOCX, история в кабинете, журнал и оценки. Работает вместе с плагином «ALASHLAW — Сайт».
- * Version:           3.0.0
+ * Version:           3.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALA_VERSION', '3.0.0' );
+define( 'ALA_VERSION', '3.1.0' );
 define( 'ALA_FILE', __FILE__ );
 define( 'ALA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALA_URL', plugin_dir_url( __FILE__ ) );
@@ -55,6 +55,10 @@ add_action( 'admin_menu', function () {
 			ALA_Settings::save( array( 'keys' => implode( "\n", array_unique( $keys ) ), 'model' => sanitize_text_field( $p['model'] ), 'grounding' => empty( $p['grounding'] ) ? 0 : 1 ) );
 			echo '<div class="notice notice-success"><p>Сохранено</p></div>';
 		}
+		$probe = null;
+		if ( isset( $_POST['ala_probe'] ) && check_admin_referer( 'ala_save' ) && class_exists( 'ALA_AI' ) ) {
+			$probe = ALA_AI::probe();
+		}
 		$s    = ALA_Settings::get();
 		$err  = get_option( 'alashlaw_ai_last_error' );
 		$keys = array_values( array_filter( preg_split( '/[\s,]+/', (string) $s['keys'] ) ) );
@@ -75,8 +79,14 @@ add_action( 'admin_menu', function () {
 				<tr><th>Модель</th><td><input name="model" value="<?php echo esc_attr( $s['model'] ); ?>" class="regular-text code"> <span class="description">последняя рабочая: <code><?php echo esc_html( get_option( 'alashlaw_ai_model_ok', '—' ) ); ?></code></span></td></tr>
 				<tr><th>Поиск Google</th><td><label><input type="checkbox" name="grounding" value="1" <?php checked( $s['grounding'] ); ?>> Проверять ответ поиском и показывать источники</label></td></tr>
 			</table>
-			<p><button class="button button-primary" name="ala_save" value="1">Сохранить</button></p>
+			<p><button class="button button-primary" name="ala_save" value="1">Сохранить</button> <button class="button" name="ala_probe" value="1">Проверить ИИ</button></p>
 		</form>
+		<?php if ( $probe ) : ?>
+			<h2>Проверка ИИ</h2>
+			<table class="widefat striped" style="max-width:900px"><tbody>
+			<?php foreach ( $probe as $r ) : ?><tr><td style="width:30px"><?php echo $r['ok'] ? '✅' : '⚠️'; ?></td><td style="width:120px"><code><?php echo esc_html( $r['key'] ); ?></code></td><td><?php echo esc_html( $r['text'] ); ?></td></tr><?php endforeach; ?>
+			</tbody></table>
+		<?php endif; ?>
 		<script>
 		(function(){var box=document.getElementById('ala-keys');
 		document.getElementById('ala-add').onclick=function(){var p=box.querySelector('.ala-key').cloneNode(true);p.querySelector('input').value='';box.appendChild(p);p.querySelector('input').focus();};

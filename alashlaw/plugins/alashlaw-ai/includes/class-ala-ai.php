@@ -46,6 +46,9 @@ class ALA_AI {
 	 * @return array|WP_Error {reply, sources, model, hits}
 	 */
 	public static function ask( $req ) {
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors — несколько попыток ключей/моделей
+		}
 		$keys = ALA_Settings::keys();
 		if ( ! $keys ) {
 			return new WP_Error( 'al_no_key', 'AI not configured', array( 'status' => 503 ) );
@@ -161,6 +164,31 @@ class ALA_AI {
 		}
 		update_option( 'alashlaw_ai_last_error', current_time( 'mysql' ) . ' — ' . implode( ' | ', array_slice( $errs, -4 ) ), false );
 		return new WP_Error( 'al_api', 'AI error', array( 'status' => 502 ) );
+	}
+
+	/** Проверка ИИ: короткий запрос по каждому ключу (без поиска), с точной ошибкой Google. */
+	public static function probe() {
+		$out  = array();
+		$body = array( 'contents' => array( array( 'role' => 'user', 'parts' => array( array( 'text' => 'Ответь одним словом: работает' ) ) ) ), 'generationConfig' => array( 'temperature' => 0, 'maxOutputTokens' => 20 ) );
+		$keys = ALA_Settings::keys();
+		if ( ! $keys ) {
+			return array( array( 'key' => '—', 'ok' => false, 'text' => 'Нет API‑ключей. Добавьте ключ Gemini (Google AI Studio → Get API key).' ) );
+		}
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		}
+		$t0 = microtime( true );
+		foreach ( $keys as $k ) {
+			delete_option( 'alashlaw_ai_last_error' );
+			$r     = self::request( $body, array( $k ) );
+			$out[] = array( 'key' => substr( $k, 0, 4 ) . '…' . substr( $k, -4 ), 'ok' => ! is_wp_error( $r ), 'text' => is_wp_error( $r ) ? (string) get_option( 'alashlaw_ai_last_error', $r->get_error_message() ) : 'Работает · модель ' . $r['model'] . ' · ' . round( microtime( true ) - $t0, 1 ) . ' с' );
+			$t0    = microtime( true );
+		}
+		$host = wp_remote_get( 'https://generativelanguage.googleapis.com/', array( 'timeout' => 10 ) );
+		if ( is_wp_error( $host ) ) {
+			$out[] = array( 'key' => 'сеть', 'ok' => false, 'text' => 'Сервер сайта не может открыть generativelanguage.googleapis.com: ' . $host->get_error_message() . ' — попросите хостинг разрешить исходящие HTTPS‑запросы.' );
+		}
+		return $out;
 	}
 
 	/** Голос → текст (Gemini понимает аудио). $mime: audio/webm, audio/mp4, audio/ogg, audio/wav… */

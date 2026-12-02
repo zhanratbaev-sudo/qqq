@@ -1601,5 +1601,80 @@
    "ru": "Конституционная реформа 2022 года: создан Конституционный Суд, граждане могут обращаться в него напрямую.",
    "law": "cl-constcourt"
   }
+ ],
+ "groups": [
+  {
+   "id": "state",
+   "kz": "Конституция және мемлекет",
+   "ru": "Конституция и государство",
+   "icon": "columns",
+   "branches": [
+    "constitution",
+    "state"
+   ]
+  },
+  {
+   "id": "family",
+   "kz": "Азамат пен отбасы",
+   "ru": "Гражданин и семья",
+   "icon": "people",
+   "branches": [
+    "civil",
+    "family",
+    "education"
+   ]
+  },
+  {
+   "id": "work",
+   "kz": "Еңбек және әлеуметтік қорғау",
+   "ru": "Труд и соцзащита",
+   "icon": "briefcase",
+   "branches": [
+    "labour",
+    "social"
+   ]
+  },
+  {
+   "id": "home",
+   "kz": "Жер және тұрғын үй",
+   "ru": "Земля и жильё",
+   "icon": "house",
+   "branches": [
+    "land",
+    "housing"
+   ]
+  },
+  {
+   "id": "money",
+   "kz": "Бизнес, салық, тұтынушы",
+   "ru": "Бизнес, налоги, потребитель",
+   "icon": "wallet",
+   "branches": [
+    "business",
+    "tax",
+    "consumer"
+   ]
+  },
+  {
+   "id": "justice",
+   "kz": "Құқық бұзушылық және сот",
+   "ru": "Правонарушения и суд",
+   "icon": "gavel",
+   "branches": [
+    "criminal",
+    "admin",
+    "procedure"
+   ]
+  },
+  {
+   "id": "digital",
+   "kz": "Цифрлық қауіпсіздік",
+   "ru": "Цифровая безопасность",
+   "icon": "shieldlock",
+   "branches": [
+    "digital",
+    "data"
+   ]
+  }
  ]
 }

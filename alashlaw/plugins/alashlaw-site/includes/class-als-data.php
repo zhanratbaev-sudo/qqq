@@ -97,7 +97,8 @@ class ALS_Data {
 	 */
 	public static function merged() {
 		$c = get_transient( 'alashlaw_merged' );
-		if ( is_array( $c ) ) {
+		$ver = ALS_VERSION . '.' . (int) @filemtime( ALS_DIR . 'web/data/laws.json' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		if ( is_array( $c ) && isset( $c['_v'] ) && $c['_v'] === $ver ) {
 			return $c;
 		}
 		global $wpdb;
@@ -135,6 +136,7 @@ class ALS_Data {
 				array_unshift( $cat['news'], array( 'date' => $p[0], 'kz' => $p[1], 'ru' => $p[2] ) );
 			}
 		}
+		$cat['_v'] = $ver; // каталог пересобирается после обновления плагина
 		set_transient( 'alashlaw_merged', $cat, DAY_IN_SECONDS );
 		return $cat;
 	}

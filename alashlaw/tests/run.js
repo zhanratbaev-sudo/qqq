@@ -25,7 +25,13 @@ t('покрыты все 15 отраслей из ТЗ', ['constitution', 'civil
 const blog = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugins/alashlaw-site/web/data/blog.json'), 'utf8'));
 t('блог: у статей есть slug, заголовок и текст на двух языках', blog.length > 0 && blog.every((b) => b.slug && b.title_kz && b.title_ru && b.body_kz && b.body_ru));
 const icons = fs.readFileSync(path.join(ROOT, 'plugins/alashlaw-site/web/assets/js/icons.js'), 'utf8');
-t('у каждой отрасли есть фирменная иконка', db.branches.every((b) => new RegExp('\\b' + b.icon + ': \\{').test(icons)), db.branches.filter((b) => !new RegExp('\\b' + b.icon + ': \\{').test(icons)).map((b) => b.icon).join(','));
+const hasIc = (n) => new RegExp('\\b' + n + ': \\{').test(icons) || new RegExp('\\b' + n + ": '").test(icons);
+t('у каждой отрасли есть иконка (своя или псевдоним)', db.branches.every((b) => hasIc(b.icon)), db.branches.filter((b) => !hasIc(b.icon)).map((b) => b.icon).join(','));
+t('отрасли сгруппированы: каждая в одной группе, у групп есть иконки', Array.isArray(db.groups) && db.groups.length >= 5 && db.groups.length <= 9 && db.branches.every((b) => db.groups.filter((g) => g.branches.includes(b.id)).length === 1) && db.groups.every((g) => hasIc(g.icon)));
+t('ИИ‑логотип — плоский казахский орнамент', /ornament: \{/.test(icons));
+const php = (f) => fs.readFileSync(path.join(ROOT, 'plugins', f), 'utf8');
+t('вход через eGov подключён (OIDC, ИИН хранится хэшем)', /ALS_Egov::init\(\)/.test(php('alashlaw-site/alashlaw-site.php')) && /hash_hmac/.test(php('alashlaw-site/includes/class-als-egov.php')) && !/update_user_meta\([^;]*'alash_iin'\s*,/.test(php('alashlaw-site/includes/class-als-egov.php')));
+t('проверка ИИ: кнопка в WordPress и в приложении', /ala_probe/.test(php('alashlaw-ai/alashlaw-ai.php')) && /ai\/probe/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && /ai\/probe/.test(php('alashlaw-admin/app/admin.js')));
 
 console.log('2. Поиск (RAG)');
 const { retrieve, server } = require(path.join(ROOT, 'server/server.js'));

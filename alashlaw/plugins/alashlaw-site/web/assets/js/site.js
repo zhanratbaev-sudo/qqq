@@ -17,7 +17,8 @@
 	/* ============================================================ тексты */
 	var T = {
 		kz: {
-			tab_laws: 'Заңдар', tab_acc: 'Аккаунт', home: 'Басты', laws: 'Заңдар', blog: 'Блог', cyber: 'Цифрлық қауіпсіздік', help: 'Азаматқа көмек', about: 'Жоба туралы', account: 'Аккаунт', settings: 'Баптаулар', menu: 'Мәзір',
+			tab_laws: 'Заңдар', tab_acc: 'Аккаунт', tab_home: 'Басты', home: 'Басты', laws: 'Заңдар', blog: 'Блог', cyber: 'Цифрлық қауіпсіздік', help: 'Азаматқа көмек', about: 'Жоба туралы', account: 'Аккаунт', settings: 'Баптаулар', menu: 'Мәзір',
+			alash: 'Алаш', groups: 'Құқық салалары', popular: 'Жиі іздейтіндер', recent: 'Соңғы іздеулер', all_laws: 'Барлық заңдар', egov_btn: 'eGov арқылы кіру', egov_note: 'Кіру eGov арқылы: аты-жөніңіз және ЖСН автоматты түрде алынады.', or_email: 'немесе email арқылы', egov_err: 'eGov арқылы кіру сәтсіз аяқталды. Қайталап көріңіз.',
 			intro_t: 'Мен — Алаш', intro_p: 'Сіздің AI көмекшіңіз. Заң, құқық немесе цифрлық қауіпсіздік бойынша кез келген сұрақ қойыңыз.',
 			hero_t: 'Қазақстан заңдары — түсінікті тілмен', hero_p: 'Заңды, бапты және оның қарапайым түсіндірмесін табыңыз. Ал жағдайыңызды төмендегі Алашқа жазыңыз.',
 			search_ph: 'Алимент, 188-бап, демалыс…', acts: 'нормативтік акт', arts: 'негізгі бап', branches_n: 'құқық саласы',
@@ -42,7 +43,8 @@
 			help_how: 'Мемлекеттік органға қалай жүгінуге болады', help_steps: ['Мәселені нақты сипаттаңыз: не болды, қашан, кім.', 'Қай орган жауапты екенін анықтаңыз (әкімдік, полиция, инспекция, сот).', 'eotinish.kz арқылы немесе ХҚКО-да өтініш беріңіз — жауап берудің заңды мерзімі бар.', 'Жауап қанағаттандырмаса — жоғары тұрған органға немесе сотқа шағымданыңыз.', 'Жағдайыңызды Алашқа жазыңыз — ол өтініш жобасын дайындап береді.']
 		},
 		ru: {
-			tab_laws: 'Законы', tab_acc: 'Аккаунт', home: 'Главная', laws: 'Законы', blog: 'Блог', cyber: 'Цифровая безопасность', help: 'Помощь гражданам', about: 'О проекте', account: 'Аккаунт', settings: 'Настройки', menu: 'Меню',
+			tab_laws: 'Законы', tab_acc: 'Аккаунт', tab_home: 'Главная', home: 'Главная', laws: 'Законы', blog: 'Блог', cyber: 'Цифровая безопасность', help: 'Помощь гражданам', about: 'О проекте', account: 'Аккаунт', settings: 'Настройки', menu: 'Меню',
+			alash: 'Алаш', groups: 'Отрасли права', popular: 'Часто ищут', recent: 'Недавние запросы', all_laws: 'Все законы', egov_btn: 'Войти через eGov', egov_note: 'Вход через eGov: ФИО и ИИН подтягиваются автоматически.', or_email: 'или через email', egov_err: 'Не удалось войти через eGov. Попробуйте ещё раз.',
 			intro_t: 'Я — Алаш', intro_p: 'Ваш AI‑помощник. Задайте любой вопрос о законе, правах или цифровой безопасности.',
 			hero_t: 'Законы Казахстана — понятным языком', hero_p: 'Найдите закон, статью и её простое объяснение. А свою ситуацию опишите Алашу внизу.',
 			search_ph: 'Алименты, ст. 188, отпуск…', acts: 'нормативных актов', arts: 'ключевых статей', branches_n: 'отраслей права',
@@ -67,6 +69,7 @@
 			help_how: 'Как обратиться в госорган', help_steps: ['Опишите проблему конкретно: что случилось, когда, кто.', 'Определите ответственный орган (акимат, полиция, инспекция, суд).', 'Подайте обращение через eotinish.kz или в ЦОН — у ответа есть законный срок.', 'Не устраивает ответ — обжалуйте в вышестоящий орган или в суд.', 'Опишите ситуацию Алашу — он подготовит проект обращения.']
 		}
 	};
+	var POP = { kz: ['Алимент', 'Жұмыстан шығару', 'Еңбек демалысы', '188-бап ұрлық', 'Алаяқтық', 'Тауарды қайтару', 'Мұрагерлік', 'Жер учаскесі'], ru: ['Алименты', 'Увольнение', 'Отпуск', 'ст. 188 кража', 'Мошенничество', 'Возврат товара', 'Наследство', 'Земельный участок'] };
 	var lang = ls('al_lang') || (/^ru/i.test(navigator.language || '') ? 'ru' : 'kz');
 	function t(k) { return T[lang][k] != null ? T[lang][k] : T.kz[k]; }
 	function L(o, k) { if (!o) return ''; var a = (k ? k + '_' : '') + lang, b = (k ? k + '_' : '') + (lang === 'kz' ? 'ru' : 'kz'); return o[a] || o[b] || ''; }
@@ -83,7 +86,7 @@
 	matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (themePref() === 'auto') applyTheme('auto'); });
 
 	/* ============================================================ данные */
-	var DB = { laws: [], branches: [], news: [] }, CY = null, BLOG = null, byId = {}, brById = {};
+	var DB = { laws: [], branches: [], news: [], groups: [] }, CY = null, BLOG = null, byId = {}, brById = {}, grById = {};
 	function load(p) { return fetch(/^https?:|^\//.test(p) ? p : BASE + p, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
 	function adilet(law, l) { l = l || lang; return law.doc ? 'https://adilet.zan.kz/' + (l === 'ru' ? 'rus' : 'kaz') + '/docs/' + law.doc : 'https://www.google.com/search?q=' + encodeURIComponent('site:adilet.zan.kz ' + (l === 'ru' ? law.ru : law.kz)); }
 	function loadBlog() { if (BLOG) return Promise.resolve(BLOG); return load(CFG.blogUrl || 'data/blog.json').then(function (j) { BLOG = (j.posts || j).map(function (p, i) { p.slug = p.slug || ('p' + i); return p; }); return BLOG; }).catch(function () { BLOG = []; return BLOG; }); }
@@ -99,6 +102,7 @@
 		var ts = terms(q), words = ts.filter(function (w) { return !/^\d/.test(w); }), num = artNum(q), laws = [], arts = [];
 		DB.laws.forEach(function (law) {
 			if (o.branch && law.branches.indexOf(o.branch) < 0) return;
+			if (o.group && !law.branches.some(function (b) { return grById[o.group] && grById[o.group].branches.indexOf(b) > -1; })) return;
 			if (o.type && law.type !== o.type) return;
 			var h = law._h || (law._h = hay(law)), s = 0;
 			words.forEach(function (w) { if (h.indexOf(w) > -1) s += norm(L(law)).indexOf(w) > -1 ? 3 : 1; });
@@ -118,11 +122,12 @@
 	function hl(text, q) { var s = esc(text); terms(q || '').filter(function (w) { return w.length > 2 && !/^\d/.test(w); }).forEach(function (w) { s = s.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[а-яёәіңғүұқөһa-z]*)', 'gi'), '<mark>$1</mark>'); }); return s; }
 	function artLabel(n) { return lang === 'ru' ? 'ст. ' + n : n + '-бап'; }
 	var TYPE_IC = { constitution: 'landmark', code: 'book', constitutional_law: 'flag', law: 'doc' };
-	function lawIcon(l) { var b = brById[l.branches[0]]; return l.type === 'constitution' ? 'landmark' : (b ? b.icon : TYPE_IC[l.type]); }
+	function groupOf(l) { var g = null; (DB.groups || []).some(function (x) { if (l.branches.some(function (b) { return x.branches.indexOf(b) > -1; })) { g = x; return true; } }); return g; }
+	function lawIcon(l) { var g = groupOf(l); return l.type === 'constitution' ? 'columns' : (g ? g.icon : TYPE_IC[l.type]); }
 
 	/* ============================================================ разметка‑помощники */
-	function row(href, title, sub, o) { o = o || {}; return '<a class="row press' + (o.ic ? ' has-ic' : '') + '" href="' + href + '"' + (o.ext ? ' target="_blank" rel="noopener"' : '') + '>' + (o.ic ? '<span class="row__ic' + (o.solid ? ' row__ic--solid' : '') + '">' + ic(o.ic) + '</span>' : '') + (o.num != null ? '<span class="num">' + esc(o.num) + '<small>' + esc(t('art')) + '</small></span>' : '') + '<span class="row__main"><span class="row__t">' + (o.raw ? title : esc(title)) + '</span>' + (sub ? '<span class="row__s">' + (o.raw ? sub : esc(sub)) + '</span>' : '') + '</span>' + (o.v ? '<span class="row__v">' + esc(o.v) + '</span>' : '') + '<span class="row__chev">' + ic(o.ext ? 'ext' : 'chev', { anim: false }) + '</span></a>'; }
-	function lawRow(l, q) { return row('#/zan/' + l.id, hl(L(l), q), '<b style="color:rgb(var(--tint));font-weight:600">' + esc(t('t_' + l.type)) + '</b> · ' + hl(L(l, 'sum'), q), { ic: lawIcon(l), raw: true, v: l.articles.length ? l.articles.length + ' ' + t('n_arts') : '' }); }
+	function row(href, title, sub, o) { o = o || {}; return '<a class="row press' + (o.ic ? ' has-ic' : '') + '" href="' + href + '"' + (o.ext ? ' target="_blank" rel="noopener"' : '') + '>' + (o.ic ? '<span class="row__ic' + (o.soft ? ' row__ic--soft' : '') + '">' + ic(o.ic) + '</span>' : '') + (o.num != null ? '<span class="num">' + esc(o.num) + '<small>' + esc(t('art')) + '</small></span>' : '') + '<span class="row__main"><span class="row__t">' + (o.raw ? title : esc(title)) + '</span>' + (sub ? '<span class="row__s">' + (o.raw ? sub : esc(sub)) + '</span>' : '') + '</span>' + (o.v ? '<span class="row__v">' + esc(o.v) + '</span>' : '') + '<span class="row__chev">' + ic(o.ext ? 'ext' : 'chev', { anim: false }) + '</span></a>'; }
+	function lawRow(l, q) { return row('#/zan/' + l.id, hl(L(l), q), esc(t('t_' + l.type)) + ' · ' + hl(L(l, 'sum'), q), { ic: lawIcon(l), soft: true, raw: true, v: l.articles.length ? l.articles.length + ' ' + t('n_arts') : '' }); }
 	function artRow(l, a, q) { return row('#/zan/' + l.id + '/' + a.n, hl(L(a), q), esc(L(l)), { num: a.n, raw: true }); }
 	function secHead(icn, title, href) { return '<div class="sec__h"><span class="sec__ic">' + ic(icn) + '</span><h2>' + esc(title) + '</h2>' + (href ? '<a class="sec__more" href="' + href + '">' + esc(t('all')) + ic('chev', { anim: false }) + '</a>' : '') + '</div>'; }
 	function md(src) {
@@ -130,114 +135,118 @@
 		function inl(s) { return s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>'); }
 		function fp() { if (para.length) { out.push('<p>' + inl(para.join('<br>')) + '</p>'); para = []; } }
 		function fl() { if (list) { out.push('<' + list.t + '>' + list.i.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join('') + '</' + list.t + '>'); list = null; } }
-		lines.forEach(function (ln) { var m; if (/^\s*$/.test(ln)) { fp(); fl(); return; } if ((m = /^#{1,4}\s+(.*)$/.exec(ln))) { fp(); fl(); out.push('<h3>' + inl(m[1]) + '</h3>'); return; } if ((m = /^\s*[-•]\s+(.*)$/.exec(ln))) { fp(); if (!list || list.t !== 'ul') { fl(); list = { t: 'ul', i: [] }; } list.i.push(m[1]); return; } if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(ln))) { fp(); if (!list || list.t !== 'ol') { fl(); list = { t: 'ol', i: [] }; } list.i.push(m[1]); return; } fl(); para.push(ln); });
+		lines.forEach(function (ln) { var m; if (/^\s*$/.test(ln)) { fp(); fl(); return; } if ((m = /^\s*!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)\s*$/.exec(ln))) { fp(); fl(); out.push('<figure class="prose__img"><img src="' + m[2] + '" alt="' + m[1] + '" loading="lazy">' + (m[1] ? '<figcaption>' + m[1] + '</figcaption>' : '') + '</figure>'); return; } if ((m = /^#{1,4}\s+(.*)$/.exec(ln))) { fp(); fl(); out.push('<h3>' + inl(m[1]) + '</h3>'); return; } if ((m = /^\s*[-•]\s+(.*)$/.exec(ln))) { fp(); if (!list || list.t !== 'ul') { fl(); list = { t: 'ul', i: [] }; } list.i.push(m[1]); return; } if ((m = /^\s*\d+[.)]\s+(.*)$/.exec(ln))) { fp(); if (!list || list.t !== 'ol') { fl(); list = { t: 'ol', i: [] }; } list.i.push(m[1]); return; } fl(); para.push(ln); });
 		fp(); fl(); return out.join('');
 	}
-	var TAG = { project: ['t-about', 'star'], cyber: ['t-cyber', 'cyber'], labour: ['t-laws', 'briefcase'], tax: ['t-blog', 'coins'], family: ['t-help', 'family'] };
-	function postTag(p) { return TAG[p.tag] || ['t-blog', 'news']; }
-	function postCard(p) { var tg = postTag(p); return '<a class="post press ' + tg[0] + '" href="#/blog/' + esc(p.slug) + '"><span class="post__cover">' + (p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : ic(tg[1])) + '</span><span class="post__body"><span class="post__meta">' + esc(fmtDate(p.date)) + '</span><span class="post__t">' + esc(L(p, 'title')) + '</span><span class="post__x">' + esc(L(p, 'excerpt')) + '</span></span></a>'; }
+	var TAG = { project: ['c-about', 'ornament'], cyber: ['c-cyber', 'shieldlock'], labour: ['c-laws', 'briefcase'], tax: ['c-blog', 'wallet'], family: ['c-help', 'people'] };
+	function postTag(p) { return TAG[p.tag] || ['c-blog', 'news']; }
+	function postCard(p) { var tg = postTag(p); return '<a class="post ' + tg[0] + '" href="#/blog/' + esc(p.slug) + '"><span class="post__cover">' + (p.cover ? '<img src="' + esc(p.cover) + '" alt="" loading="lazy">' : ic(tg[1])) + '</span><span class="post__body"><span class="post__t">' + esc(L(p, 'title')) + '</span><span class="post__meta">' + esc(fmtDate(p.date)) + '</span><span class="post__x">' + esc(L(p, 'excerpt')) + '</span></span></a>'; }
 	function fmtDate(d) { if (!d) return ''; var p = d.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
 	function seg(items, cur, attr) { return '<div class="seg" role="tablist">' + items.map(function (x) { return '<button type="button" ' + attr + '="' + x[0] + '" class="' + (x[0] === cur ? 'is-on' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '<i class="seg__thumb"></i></div>'; }
-	function segThumb(box, instant) { $$('.seg', box).forEach(function (s) { var on = $('.is-on', s), th = $('.seg__thumb', s); if (!on || !th) return; if (instant) th.style.transition = 'none'; th.style.width = on.offsetWidth + 'px'; th.style.transform = 'translateX(' + (on.offsetLeft - 3) + 'px)'; if (instant) { void th.offsetWidth; th.style.transition = ''; } }); }
-	function foot() { return '<footer class="foot"><span class="al-word">ALASH<span>LAW</span></span><p class="fine" style="margin-top:8px">' + esc(t('foot_p')) + '</p><div class="foot__links"><a href="https://adilet.zan.kz/" target="_blank" rel="noopener">adilet.zan.kz</a><a href="https://egov.kz/" target="_blank" rel="noopener">egov.kz</a><a href="https://eotinish.kz/" target="_blank" rel="noopener">eotinish.kz</a><a href="https://cert.gov.kz/" target="_blank" rel="noopener">cert.gov.kz</a><a href="#/about">' + esc(t('about')) + '</a></div><p class="fine" style="margin-top:12px">© ALASHLAW · alashlaw.com</p></footer>'; }
+	function segThumb(box, instant) { $$('.seg', box).forEach(function (s) { var on = $('.is-on', s), th = $('.seg__thumb', s); if (!on || !th) return; if (instant) th.style.transition = 'none'; th.style.width = on.offsetWidth + 'px'; th.style.transform = 'translateX(' + (on.offsetLeft - 2) + 'px)'; if (instant) { void th.offsetWidth; th.style.transition = ''; } }); }
+	function foot() { return '<footer class="foot"><span class="al-word" style="font-size:15px">ALASH<span>LAW</span></span><p class="fine" style="margin-top:8px">' + esc(t('foot_p')) + '</p><div class="foot__links"><a href="https://adilet.zan.kz/" target="_blank" rel="noopener">adilet.zan.kz</a><a href="https://egov.kz/" target="_blank" rel="noopener">egov.kz</a><a href="https://eotinish.kz/" target="_blank" rel="noopener">eotinish.kz</a><a href="https://cert.gov.kz/" target="_blank" rel="noopener">cert.gov.kz</a><a href="#/about">' + esc(t('about')) + '</a></div><p class="fine" style="margin-top:12px">© ALASHLAW · alashlaw.com</p></footer>'; }
 
 	/* ============================================================ страницы */
 	var P = {};
+	function groupTiles() { return '<div class="tiles">' + (DB.groups || []).map(function (g) { var c = DB.laws.filter(function (l) { return l.branches.some(function (b) { return g.branches.indexOf(b) > -1; }); }).length; return '<a class="tile" href="#/zan/g/' + g.id + '"><span class="tile__ic">' + ic(g.icon) + '</span><b>' + esc(L(g)) + '</b><small>' + c + ' ' + esc(t('acts')) + '</small></a>'; }).join('') + '</div>'; }
 	P.home = function () {
 		var nArts = DB.laws.reduce(function (s, l) { return s + l.articles.length; }, 0);
-		var pop = [['family', '139'], ['labour', '56'], ['criminal', '190'], ['civil-general', '178'], ['labour', '88'], ['constitution', '16']].map(function (x) { var l = byId[x[0]], a = l && l.articles.filter(function (y) { return y.n === x[1]; })[0]; return a ? artRow(l, a, '') : ''; }).join('');
+		var pop = [['family', '139'], ['labour', '56'], ['criminal', '190'], ['civil-general', '178'], ['labour', '88']].map(function (x) { var l = byId[x[0]], a = l && l.articles.filter(function (y) { return y.n === x[1]; })[0]; return a ? artRow(l, a, '') : ''; }).join('');
 		var signs = CY ? (L(CY.topics[0], 'signs') || []).slice(0, 3) : [];
 		return '<div class="wrap page">' +
-			'<section class="hero"><span class="hero__deco">' + ic('scale') + '</span><p class="kicker">KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.</p><h1 class="lt">' + esc(t('hero_t')) + '</h1><p class="lead">' + esc(t('hero_p')) + '</p>' +
-			'<form class="al-field" id="hero-form" role="search"><span class="al-field__ic">' + ic('search', { anim: false }) + '</span><input type="search" id="hero-q" autocomplete="off" placeholder="' + esc(t('search_ph')) + '" enterkeyhint="search"></form>' +
-			'<p class="hero__stats"><span><b>' + DB.laws.length + '</b> ' + esc(t('acts')) + '</span><span><b>' + nArts + '</b> ' + esc(t('arts')) + '</span><span><b>' + DB.branches.length + '</b> ' + esc(t('branches_n')) + '</span></p></section>' +
-			'<section class="sec t-laws">' + secHead('scale', t('sec_branches'), '#/zan') + '<div class="tiles">' + DB.branches.map(function (b) { var c = DB.laws.filter(function (l) { return l.branches.indexOf(b.id) > -1; }).length; return '<a class="tile press" href="#/zan/b/' + b.id + '"><span class="tile__ic">' + ic(b.icon) + '</span><b>' + esc(L(b)) + '</b><small>' + c + ' ' + esc(t('acts')) + '</small></a>'; }).join('') + '</div></section>' +
-			'<section class="sec t-laws">' + secHead('bookmark', t('sec_popular')) + '<div class="list">' + pop + '</div></section>' +
-			'<section class="sec t-blog">' + secHead('news', t('sec_blog'), '#/blog') + '<div class="posts" id="home-posts"></div></section>' +
-			'<section class="sec t-cyber"><div class="band"><span class="band__deco">' + ic('cyber') + '</span><p class="kicker">ALASH · CYBER</p><h2 class="lt" style="font-size:clamp(24px,4vw,32px);margin-top:8px">' + esc(t('sec_cyber')) + '</h2><p class="lead">' + esc(t('cy_lead')) + '</p><ul class="signs">' + signs.map(function (s) { return '<li>' + ic('alert', { anim: false }) + '<span>' + esc(s) + '</span></li>'; }).join('') + '</ul><div class="actions"><button type="button" class="btn" data-ai="cyber" data-ai-only>' + ic('cyber', { anim: false }) + esc(t('cy_check')) + '</button><a class="btn btn--glass" href="#/cyber">' + esc(t('more')) + '</a></div></div></section>' +
-			'<section class="sec t-help">' + secHead('help', t('sec_help'), '#/help') + '<div class="list">' + t('help_items').slice(0, 4).map(function (h) { return row(h[3], h[1], h[2], { ic: h[0], ext: /^http/.test(h[3]) }); }).join('') + '</div></section>' +
-			(DB.news && DB.news.length ? '<section class="sec t-about">' + secHead('flag', lang === 'ru' ? 'Изменения в законодательстве' : 'Заңнамадағы өзгерістер') + '<div class="list">' + DB.news.map(function (n) { return row(n.law && byId[n.law] ? '#/zan/' + n.law : '#/zan', L(n), fmtDate(n.date), { ic: 'flag' }); }).join('') + '</div></section>' : '') +
-			'<section class="sec t-about"><div class="band"><span class="band__deco">' + ic('star') + '</span><p class="kicker">ALASH</p><h2 class="lt" style="font-size:clamp(24px,4vw,32px);margin-top:8px">' + esc(t('sec_about')) + '</h2><p class="lead">' + esc(t('about_goal')) + '</p><div class="actions"><a class="btn btn--glass" href="#/about">' + esc(t('more')) + '</a></div></div></section>' +
+			'<section class="hero"><p class="kicker">KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.</p><h1 class="lt">' + esc(t('hero_t')) + '</h1><p class="lead">' + esc(t('hero_p')) + '</p>' +
+			'<form class="al-field" id="hero-form" role="search"><span class="al-field__ic">' + ic('search') + '</span><input type="search" id="hero-q" autocomplete="off" placeholder="' + esc(t('search_ph')) + '" enterkeyhint="search"></form>' +
+			'<p class="hero__stats"><span><b>' + DB.laws.length + '</b> ' + esc(t('acts')) + '</span><span><b>' + nArts + '</b> ' + esc(t('arts')) + '</span></p></section>' +
+			'<section class="sec c-laws">' + secHead('scale', t('groups'), '#/zan') + groupTiles() + '</section>' +
+			'<section class="sec c-laws">' + secHead('bookmark', t('sec_popular')) + '<div class="list">' + pop + '</div></section>' +
+			'<section class="sec c-blog">' + secHead('news', t('sec_blog'), '#/blog') + '<div class="posts" id="home-posts"></div></section>' +
+			'<section class="sec c-cyber">' + secHead('shieldlock', t('sec_cyber'), '#/cyber') + '<p class="lead" style="margin:0 4px 12px">' + esc(t('cy_lead')) + '</p><ul class="list signs">' + signs.map(function (x) { return '<li>' + ic('alert') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul><div class="actions"><button type="button" class="btn" data-ai="cyber" data-ai-only>' + ic('shieldlock') + esc(t('cy_check')) + '</button></div></section>' +
+			'<section class="sec c-help">' + secHead('help', t('sec_help'), '#/help') + '<div class="list">' + t('help_items').slice(0, 4).map(function (h) { return row(h[3], h[1], h[2], { ic: h[0], ext: /^http/.test(h[3]) }); }).join('') + '</div></section>' +
+			'<section class="sec c-about">' + secHead('info', t('sec_about'), '#/about') + '<div class="callout"><p>' + esc(t('about_goal')) + '</p></div></section>' +
 			foot() + '</div>';
 	};
 	P.home.after = function () {
-		var f = $('#hero-form'), q = $('#hero-q');
+		var q = $('#hero-q');
 		bindField(q, { onEnter: goSearch, enter: lang === 'ru' ? 'Найти' : 'Іздеу' });
-		f.addEventListener('submit', function (e) { e.preventDefault(); goSearch(); });
-		function goSearch() { var v = q.value.trim(); if (KB) KB.hide(); go('#/zan' + (v ? '?q=' + encodeURIComponent(v) : '')); }
-		loadBlog().then(function (b) { var h = $('#home-posts'); if (h) h.innerHTML = b.slice(0, 3).map(postCard).join(''); });
+		$('#hero-form').addEventListener('submit', function (e) { e.preventDefault(); goSearch(); });
+		function goSearch() { var v = q.value.trim(); if (KB) KB.hide(); remember(v); go('#/zan' + (v ? '?q=' + encodeURIComponent(v) : '')); }
+		loadBlog().then(function (b) { var h = $('#home-posts'); if (h) { h.innerHTML = b.slice(0, 3).map(postCard).join(''); ALI.fill(h); } });
 	};
 
 	/* --- законы --- */
-	var F = { q: '', b: '', ty: '' };
+	var F = { q: '', g: '', ty: '' };
 	P.zan = function (p, q) {
-		if (q.q != null) F.q = q.q; if (q.b != null) F.b = q.b; if (q.ty != null) F.ty = q.ty;
-		return '<div class="wrap page t-laws"><h1 class="lt">' + esc(t('laws')) + '</h1><p class="lead">' + esc(t('laws_p')) + '</p>' +
-			'<div class="toolbar"><form class="al-field" id="zan-form" role="search"><span class="al-field__ic">' + ic('search', { anim: false }) + '</span><input type="search" id="zan-q" autocomplete="off" placeholder="' + esc(t('search_ph')) + '" value="' + esc(F.q) + '"></form>' +
+		if (q.q != null) F.q = q.q; if (q.g != null) F.g = q.g; if (q.ty != null) F.ty = q.ty;
+		return '<div class="wrap page c-laws"><h1 class="lt">' + esc(t('laws')) + '</h1><p class="lead">' + esc(t('laws_p')) + '</p>' +
+			'<div class="toolbar"><form class="al-field" id="zan-form" role="search"><span class="al-field__ic">' + ic('search') + '</span><input type="search" id="zan-q" autocomplete="off" placeholder="' + esc(t('search_ph')) + '" value="' + esc(F.q) + '"></form>' +
 			'<div style="margin-top:10px">' + seg([['', t('t_all')], ['constitution', t('t_constitution')], ['code', t('t_code')], ['law', t('t_law')]], F.ty, 'data-ty') + '</div>' +
-			'<div class="chips" id="zan-br">' + [{ id: '', kz: t('all'), ru: t('all'), icon: 'scale' }].concat(DB.branches).map(function (b) { return '<button type="button" class="chip' + (F.b === b.id ? ' is-on' : '') + '" data-b="' + b.id + '">' + ic(b.icon, { anim: false }) + esc(L(b)) + '</button>'; }).join('') + '</div></div>' +
+			'<div class="chips" id="zan-g">' + [{ id: '', kz: t('all'), ru: t('all') }].concat(DB.groups || []).map(function (g) { return '<button type="button" class="chip' + (F.g === g.id ? ' is-on' : '') + '" data-g="' + g.id + '">' + esc(L(g)) + '</button>'; }).join('') + '</div></div>' +
 			'<div class="results" id="zan-res">' + zanResults() + '</div>' + foot() + '</div>';
 	};
 	function zanResults() {
-		var ty = F.ty === 'law' ? '' : F.ty, r = search(F.q, { branch: F.b, type: ty });
+		var ty = F.ty === 'law' ? '' : F.ty, r = search(F.q, { group: F.g, type: ty });
 		var laws = F.ty === 'law' ? r.laws.filter(function (l) { return l.type === 'law' || l.type === 'constitutional_law'; }) : r.laws;
 		var h = '';
 		if (F.q && r.arts.length) h += '<p class="sub">' + esc(t('arts_found')) + '</p><div class="list">' + r.arts.slice(0, 8).map(function (x) { return artRow(x.law, x.a, F.q); }).join('') + '</div>';
 		if (laws.length) h += (F.q && r.arts.length ? '<p class="sub">' + esc(t('acts_found')) + '</p>' : '') + '<div class="list">' + laws.map(function (l) { return lawRow(l, F.q); }).join('') + '</div>';
 		return h || '<p class="empty">' + esc(t('empty')) + '</p>';
 	}
-	/* Плавное обновление списка: без прыжков — высота держится, содержимое сменяется через короткое затухание */
 	function swapResults() {
 		var box = $('#zan-res'); if (!box) return;
 		box.style.minHeight = box.offsetHeight + 'px'; box.classList.add('is-swap');
 		clearTimeout(swapResults.t);
-		swapResults.t = setTimeout(function () { box.innerHTML = zanResults(); ALI.fill(box); box.classList.remove('is-swap'); requestAnimationFrame(function () { box.style.minHeight = ''; }); }, 140);
-		var hash = '#/zan' + qs({ q: F.q, b: F.b, ty: F.ty }); if (location.hash !== hash) history.replaceState(null, '', hash);
+		swapResults.t = setTimeout(function () { box.innerHTML = zanResults(); ALI.fill(box); box.classList.remove('is-swap'); setTimeout(function () { box.style.minHeight = ''; }, 200); }, 120);
+		var hash = '#/zan' + qs({ q: F.q, g: F.g, ty: F.ty }); if (location.hash !== hash) history.replaceState(null, '', hash);
 	}
 	function qs(o) { var a = []; for (var k in o) if (o[k]) a.push(k + '=' + encodeURIComponent(o[k])); return a.length ? '?' + a.join('&') : ''; }
 	P.zan.after = function () {
 		var q = $('#zan-q'), tq = 0;
-		bindField(q, { onEnter: function () { KB.hide(); } });
-		q.addEventListener('input', function () { clearTimeout(tq); tq = setTimeout(function () { F.q = q.value.trim(); swapResults(); }, 160); });
-		$('#zan-form').addEventListener('submit', function (e) { e.preventDefault(); if (KB) KB.hide(); });
+		bindField(q, { onEnter: function () { KB.hide(); remember(q.value.trim()); } });
+		q.addEventListener('input', function () { clearTimeout(tq); tq = setTimeout(function () { F.q = q.value.trim(); swapResults(); }, 180); });
+		$('#zan-form').addEventListener('submit', function (e) { e.preventDefault(); if (KB) KB.hide(); remember(q.value.trim()); });
 		main.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('[data-ty]'); if (!b) return; $$('[data-ty]').forEach(function (x) { x.classList.toggle('is-on', x === b); }); segThumb(main); F.ty = b.getAttribute('data-ty'); swapResults(); });
-		$('#zan-br').addEventListener('click', function (e) { var b = e.target.closest('[data-b]'); if (!b) return; $$('#zan-br .chip').forEach(function (x) { x.classList.toggle('is-on', x === b); }); F.b = b.getAttribute('data-b'); b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); swapResults(); });
+		$('#zan-g').addEventListener('click', function (e) { var b = e.target.closest('[data-g]'); if (!b) return; $$('#zan-g .chip').forEach(function (x) { x.classList.toggle('is-on', x === b); }); F.g = b.getAttribute('data-g'); var c = $('#zan-g'); c.scrollTo({ left: b.offsetLeft - c.offsetWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); swapResults(); });
 		segThumb(main, true);
 	};
 
-	/* --- отрасль --- */
+	/* --- группа отраслей и отрасль --- */
+	P.group = function (p) {
+		var g = grById[p[2]]; if (!g) return P.zan(p, {});
+		var list = DB.laws.filter(function (l) { return l.branches.some(function (b) { return g.branches.indexOf(b) > -1; }); });
+		return '<div class="wrap page c-laws"><span class="tile__ic" style="width:48px;height:48px;border-radius:14px">' + ic(g.icon, { size: 26 }) + '</span><h1 class="lt" style="margin-top:12px">' + esc(L(g)) + '</h1><p class="lead">' + list.length + ' ' + esc(t('acts')) + '</p>' +
+			(g.branches.length > 1 ? g.branches.map(function (bid) { var b = brById[bid], ls2 = list.filter(function (l) { return l.branches.indexOf(bid) > -1; }); return b && ls2.length ? '<p class="sub">' + esc(L(b)) + '</p><div class="list">' + ls2.map(function (l) { return lawRow(l, ''); }).join('') + '</div>' : ''; }).join('') : '<div class="list" style="margin-top:16px">' + list.map(function (l) { return lawRow(l, ''); }).join('') + '</div>') + foot() + '</div>';
+	};
 	P.branch = function (p) {
 		var b = brById[p[2]]; if (!b) return P.zan(p, {});
 		var list = DB.laws.filter(function (l) { return l.branches.indexOf(b.id) > -1; });
-		return '<div class="wrap page t-laws"><div class="sec__h" style="padding:0;margin-top:8px"><span class="sec__ic" style="width:52px;height:52px;border-radius:16px">' + ic(b.icon, { size: 28 }) + '</span></div><h1 class="lt" style="margin-top:12px">' + esc(L(b)) + '</h1><p class="lead">' + list.length + ' ' + esc(t('acts')) + '</p>' +
-			'<div class="list" style="margin-top:20px">' + list.map(function (l) { return lawRow(l, ''); }).join('') + '</div>' + foot() + '</div>';
+		return '<div class="wrap page c-laws"><h1 class="lt">' + esc(L(b)) + '</h1><p class="lead">' + list.length + ' ' + esc(t('acts')) + '</p><div class="list" style="margin-top:16px">' + list.map(function (l) { return lawRow(l, ''); }).join('') + '</div>' + foot() + '</div>';
 	};
 	P.types = function (p) {
 		var ty = p[2], list = DB.laws.filter(function (l) { return ty === 'law' ? l.type === 'law' : l.type === ty; });
-		return '<div class="wrap page t-laws"><h1 class="lt">' + esc(t('t_' + ty)) + '</h1><p class="lead">' + list.length + ' ' + esc(t('acts')) + '</p><div class="list" style="margin-top:20px">' + list.map(function (l) { return lawRow(l, ''); }).join('') + '</div>' + foot() + '</div>';
+		return '<div class="wrap page c-laws"><h1 class="lt">' + esc(t('t_' + ty)) + '</h1><p class="lead">' + list.length + ' ' + esc(t('acts')) + '</p><div class="list" style="margin-top:16px">' + list.map(function (l) { return lawRow(l, ''); }).join('') + '</div>' + foot() + '</div>';
 	};
 
-	/* --- закон: своя страница, полный текст (если загружен с adilet) или ключевые статьи --- */
+	/* --- закон --- */
 	P.law = function (p) {
 		var law = byId[p[1]]; if (!law) return P.zan(p, {});
 		var off = law.articles.some(function (a) { return a.official; }), saved = ACC.user && (ACC.data.saved || []).indexOf(law.id) > -1;
-		return '<div class="wrap wrap--narrow page t-laws"><section class="g g--tint law-head"><span class="badge">' + ic(lawIcon(law), { anim: false, size: 14 }) + esc(t('t_' + law.type)) + ' · ' + law.year + '</span><h1 class="lt">' + esc(L(law)) + '</h1><p class="lead">' + esc(L(law, 'sum')) + '</p>' +
-			(L(law, 'note') ? '<p class="note">' + ic('alert', { anim: false }) + '<span>' + esc(L(law, 'note')) + '</span></p>' : '') +
-			'<div class="actions"><button type="button" class="btn btn--sm" data-ask data-ai-only>' + ic('chat', { anim: false }) + esc(t('ask')) + '</button><a class="btn btn--sm btn--glass" href="' + esc(adilet(law, lang)) + '" target="_blank" rel="noopener">' + ic('ext', { anim: false }) + esc(law.doc ? t('official_' + lang) : t('find_adilet')) + '</a><button type="button" class="btn btn--sm btn--glass" data-save>' + ic(saved ? 'bookmarkf' : 'bookmark', { anim: false }) + esc(saved ? t('saved') : t('save')) + '</button></div>' +
-			(law.doc ? '' : '<p class="fine" style="margin-top:12px">' + esc(t('link_search')) + '</p>') + '</section>' +
+		return '<div class="wrap wrap--narrow page c-laws"><section class="law-head"><span class="badge">' + ic(lawIcon(law)) + esc(t('t_' + law.type)) + ' · ' + law.year + '</span><h1 class="lt">' + esc(L(law)) + '</h1><p class="lead">' + esc(L(law, 'sum')) + '</p>' +
+			(L(law, 'note') ? '<p class="note">' + ic('alert') + '<span>' + esc(L(law, 'note')) + '</span></p>' : '') +
+			'<div class="actions"><button type="button" class="btn btn--sm" data-ask data-ai-only>' + ic('chat') + esc(t('ask')) + '</button><a class="btn btn--sm btn--plain" href="' + esc(adilet(law, lang)) + '" target="_blank" rel="noopener">' + ic('ext') + esc(law.doc ? t('official_' + lang) : t('find_adilet')) + '</a><button type="button" class="btn btn--sm btn--plain" data-save>' + ic(saved ? 'bookmarkf' : 'bookmark') + esc(saved ? t('saved') : t('save')) + '</button></div>' +
+			(law.doc ? '' : '<p class="fine" style="margin-top:10px">' + esc(t('link_search')) + '</p>') + '</section>' +
 			(law.articles.length ? '<p class="sub">' + esc(off ? t('full_text') : t('key_arts')) + ' · ' + law.articles.length + '</p>' +
-				(law.articles.length > 6 ? '<form class="al-field" id="in-law" style="margin-bottom:12px"><span class="al-field__ic">' + ic('search', { anim: false }) + '</span><input type="search" id="in-law-q" autocomplete="off" placeholder="' + esc(t('in_law_ph')) + '"></form><nav class="toc">' + law.articles.slice(0, 60).map(function (a) { return '<a href="#/zan/' + law.id + '/' + esc(a.n) + '">' + esc(a.n) + '</a>'; }).join('') + '</nav>' : '') +
-				'<div class="list" id="arts">' + arts(law, p[2]) + '</div><p class="fine" style="margin:10px 4px">' + esc(off ? t('official_src') : t('summary_src')) + '</p>'
-				: '<p class="note" style="background:rgba(var(--tint),.08)">' + ic('info', { anim: false }) + '<span>' + esc(t('no_arts')) + '</span></p>') + foot() + '</div>';
+				(law.articles.length > 6 ? '<form class="al-field" id="in-law" style="margin-bottom:10px"><span class="al-field__ic">' + ic('search') + '</span><input type="search" id="in-law-q" autocomplete="off" placeholder="' + esc(t('in_law_ph')) + '"></form><nav class="toc">' + law.articles.slice(0, 80).map(function (a) { return '<a href="#/zan/' + law.id + '/' + esc(a.n) + '">' + esc(a.n) + '</a>'; }).join('') + '</nav>' : '') +
+				'<div class="list" id="arts">' + arts(law, p[2]) + '</div><p class="fine" style="margin:10px 16px">' + esc(off ? t('official_src') : t('summary_src')) + '</p>'
+				: '<p class="note" style="background:var(--card)">' + ic('info') + '<span>' + esc(t('no_arts')) + '</span></p>') + foot() + '</div>';
 	};
 	function arts(law, open, q) {
 		var list = law.articles.filter(function (a) { if (!q) return true; var n = artNum(q) || (/^\d+$/.test(q.trim()) ? q.trim() : null); return n ? a.n === n || a.n.indexOf(n) === 0 : hay(a).indexOf(norm(q)) > -1; });
-		return list.map(function (a) { var o = open === a.n; return '<div class="art' + (o ? ' is-open is-hl' : '') + '" id="art-' + esc(a.n) + '"><button type="button" class="art__h press" data-art="' + esc(a.n) + '"><span class="num">' + esc(a.n) + '<small>' + esc(t('art')) + '</small></span><b>' + hl(L(a), q) + '</b><span class="art__chev">' + ic('chev', { anim: false }) + '</span></button><div class="art__body"><div><p class="art__text">' + hl(L(a, 'sum'), q) + '</p><div class="actions art__act"><button type="button" class="btn btn--sm" data-ask-art="' + esc(a.n) + '" data-ai-only>' + esc(t('ask')) + '</button></div></div></div></div>'; }).join('') || '<p class="empty">' + esc(t('empty')) + '</p>';
+		return list.map(function (a) { var o = open === a.n; return '<div class="art' + (o ? ' is-open is-hl' : '') + '" id="art-' + esc(a.n) + '"><button type="button" class="art__h" data-art="' + esc(a.n) + '"><span class="num">' + esc(a.n) + '<small>' + esc(t('art')) + '</small></span><b>' + hl(L(a), q) + '</b><span class="art__chev">' + ic('chev') + '</span></button><div class="art__body"><div><p class="art__text">' + hl(L(a, 'sum'), q) + '</p><div class="actions art__act"><button type="button" class="btn btn--sm btn--plain" data-ask-art="' + esc(a.n) + '" data-ai-only>' + ic('chat') + esc(t('ask')) + '</button></div></div></div></div>'; }).join('') || '<p class="empty">' + esc(t('empty')) + '</p>';
 	}
 	P.law.after = function (p) {
 		var law = byId[p[1]]; if (!law) return;
 		main.onclick = function (e) {
-			var h = e.target.closest('[data-art]'); if (h) { var a = h.parentNode; a.classList.toggle('is-open'); return; }
+			var h = e.target.closest('[data-art]'); if (h) { h.parentNode.classList.toggle('is-open'); return; }
 			if (e.target.closest('[data-save]')) { toggleSave(law.id); return; }
 			var b = e.target.closest('[data-ask],[data-ask-art]'); if (!b) return;
 			var art = b.hasAttribute('data-ask-art') ? law.articles.filter(function (x) { return x.n === b.getAttribute('data-ask-art'); })[0] : null;
@@ -245,38 +254,37 @@
 				: (lang === 'ru' ? 'Кратко: что регулирует «' + L(law) + '» и какие главные права и обязанности граждан там закреплены?' : 'Қысқаша: «' + L(law) + '» нені реттейді және азаматтардың негізгі құқықтары мен міндеттері қандай?'));
 		};
 		var iq = $('#in-law-q');
-		if (iq) { bindField(iq, { onEnter: function () { KB.hide(); } }); var tt = 0; iq.addEventListener('input', function () { clearTimeout(tt); tt = setTimeout(function () { var box = $('#arts'); box.style.minHeight = box.offsetHeight + 'px'; box.innerHTML = arts(law, null, iq.value.trim()); ALI.fill(box); requestAnimationFrame(function () { box.style.minHeight = ''; }); }, 160); }); $('#in-law').addEventListener('submit', function (e) { e.preventDefault(); }); }
+		if (iq) { bindField(iq, { onEnter: function () { KB.hide(); } }); var tt = 0; iq.addEventListener('input', function () { clearTimeout(tt); tt = setTimeout(function () { var box = $('#arts'); box.style.minHeight = box.offsetHeight + 'px'; box.innerHTML = arts(law, null, iq.value.trim()); ALI.fill(box); setTimeout(function () { box.style.minHeight = ''; }, 200); }, 160); }); $('#in-law').addEventListener('submit', function (e) { e.preventDefault(); }); }
 		if (p[2]) setTimeout(function () { var el = document.getElementById('art-' + p[2]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
 	};
 
 	/* --- блог --- */
-	P.blog = function () { return '<div class="wrap page t-blog"><h1 class="lt">' + esc(t('blog')) + '</h1><div class="posts posts--grid" id="blog-list" style="margin-top:20px"></div>' + foot() + '</div>'; };
+	P.blog = function () { return '<div class="wrap page c-blog"><h1 class="lt">' + esc(t('blog')) + '</h1><div class="posts" id="blog-list" style="margin-top:16px"></div>' + foot() + '</div>'; };
 	P.blog.after = function () { loadBlog().then(function (b) { var el = $('#blog-list'); if (el) { el.innerHTML = b.map(postCard).join('') || '<p class="empty">' + esc(t('none')) + '</p>'; ALI.fill(el); } }); };
-	P.post = function (p) { return '<div class="wrap wrap--narrow page" id="post-box"></div>'; };
+	P.post = function () { return '<div class="wrap wrap--narrow page" id="post-box"></div>'; };
 	P.post.after = function (p) {
 		loadBlog().then(function (b) {
 			var post = b.filter(function (x) { return x.slug === p[1]; })[0], box = $('#post-box'); if (!box) return;
 			if (!post) { box.innerHTML = '<p class="empty">' + esc(t('none')) + '</p>'; return; }
 			var full = post.body_kz || post.body_ru ? Promise.resolve(post) : load(CFG.blogUrl ? CFG.blogUrl + '/' + post.slug : 'data/blog.json').catch(function () { return post; });
-			full.then(function (fp) { var tg = postTag(fp); box.className += ' ' + tg[0]; box.innerHTML = '<article class="article"><div class="post__cover">' + (fp.cover ? '<img src="' + esc(fp.cover) + '" alt="">' : ic(tg[1])) + '</div><p class="kicker" style="margin-top:20px">' + esc(fmtDate(fp.date)) + '</p><h1 class="lt" style="margin-top:8px">' + esc(L(fp, 'title')) + '</h1><div class="prose">' + md(L(fp, 'body')) + '</div><div class="actions"><button type="button" class="btn" data-ai="law" data-ai-only>' + ic('chat', { anim: false }) + esc(t('ask')) + '</button></div></article>' + foot(); setCrumbs([[t('home'), '#/'], [t('blog'), '#/blog'], [L(fp, 'title')]]); });
+			full.then(function (fp) { var tg = postTag(fp); box.className += ' ' + tg[0]; box.innerHTML = '<article class="article"><p class="fine">' + esc(fmtDate(fp.date)) + '</p><h1 class="lt" style="margin-top:6px">' + esc(L(fp, 'title')) + '</h1><div class="post__cover">' + (fp.cover ? '<img src="' + esc(fp.cover) + '" alt="">' : ic(tg[1])) + '</div><div class="prose">' + md(L(fp, 'body')) + '</div><div class="actions"><button type="button" class="btn" data-ai="law" data-ai-only>' + ic('chat') + esc(t('ask')) + '</button></div></article>' + foot(); ALI.fill(box); setCrumbs([[t('home'), '#/'], [t('blog'), '#/blog'], [L(fp, 'title')]]); });
 		});
 	};
 
 	/* --- кибер, помощь, о проекте --- */
 	P.cyber = function () {
 		var c = CY || { topics: [], resources: [] };
-		return '<div class="wrap wrap--narrow page t-cyber"><p class="kicker">ALASH · CYBER</p><h1 class="lt" style="margin-top:8px">' + esc(t('cyber')) + '</h1><p class="lead">' + esc(t('cy_lead')) + '</p><div class="actions"><button type="button" class="btn" data-ai="cyber" data-ai-only>' + ic('cyber', { anim: false }) + esc(t('cy_check')) + '</button></div>' +
-			c.topics.map(function (tp) { return '<p class="sub">' + esc(L(tp)) + '</p><div class="g card-pad"><ul class="signs" style="margin:0">' + (L(tp, 'signs') || []).map(function (s) { return '<li>' + ic('alert', { anim: false }) + '<span>' + esc(s) + '</span></li>'; }).join('') + '</ul></div>'; }).join('') +
-			'<p class="sub">' + esc(t('cy_alg')) + '</p><ol class="list steps">' + (L(c, 'algorithm') || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+		return '<div class="wrap wrap--narrow page c-cyber"><h1 class="lt">' + esc(t('cyber')) + '</h1><p class="lead">' + esc(t('cy_lead')) + '</p><div class="actions"><button type="button" class="btn" data-ai="cyber" data-ai-only>' + ic('shieldlock') + esc(t('cy_check')) + '</button></div>' +
+			c.topics.map(function (tp) { return '<p class="sub">' + esc(L(tp)) + '</p><ul class="list signs">' + (L(tp, 'signs') || []).map(function (x) { return '<li>' + ic('alert') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul>'; }).join('') +
+			'<p class="sub">' + esc(t('cy_alg')) + '</p><ol class="list steps">' + (L(c, 'algorithm') || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
 			'<p class="sub">' + esc(t('resources')) + '</p><div class="list">' + c.resources.map(function (r) { return row(r.url, r.title, r.url.replace(/^https?:\/\//, ''), { ic: 'globe', ext: true }); }).join('') + '</div>' + foot() + '</div>';
 	};
 	P.help = function () {
-		return '<div class="wrap wrap--narrow page t-help"><h1 class="lt">' + esc(t('help')) + '</h1><p class="lead">' + esc(t('help_lead')) + '</p><div class="list" style="margin-top:20px">' + t('help_items').map(function (h) { return row(h[3], h[1], h[2], { ic: h[0], ext: /^http/.test(h[3]) }); }).join('') + '</div>' +
-			'<p class="sub">' + esc(t('help_how')) + '</p><ol class="list steps">' + t('help_steps').map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol><div class="actions"><button type="button" class="btn" data-ai="law" data-ai-only>' + ic('chat', { anim: false }) + esc(t('ask')) + '</button></div>' + foot() + '</div>';
+		return '<div class="wrap wrap--narrow page c-help"><h1 class="lt">' + esc(t('help')) + '</h1><p class="lead">' + esc(t('help_lead')) + '</p><div class="list" style="margin-top:16px">' + t('help_items').map(function (h) { return row(h[3], h[1], h[2], { ic: h[0], ext: /^http/.test(h[3]) }); }).join('') + '</div>' +
+			'<p class="sub">' + esc(t('help_how')) + '</p><ol class="list steps">' + t('help_steps').map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><div class="actions"><button type="button" class="btn" data-ai="law" data-ai-only>' + ic('chat') + esc(t('ask')) + '</button></div>' + foot() + '</div>';
 	};
 	P.about = function () {
-		return '<div class="wrap wrap--narrow page t-about"><p class="kicker">ALASH</p><h1 class="lt" style="margin-top:8px">' + esc(t('about')) + '</h1><p class="lead">' + esc(t('about_lead')) + '</p><div class="g card-pad" style="margin-top:20px"><p>' + esc(t('about_body')) + '</p><p style="margin-top:12px;font-weight:600">' + esc(t('about_goal')) + '</p><p class="fine" style="margin-top:12px">' + esc(t('about_tech')) + '</p></div>' +
-			'<p class="kicker" style="margin-top:28px;text-align:center">KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.</p>' + foot() + '</div>';
+		return '<div class="wrap wrap--narrow page c-about"><p class="kicker">ALASH</p><h1 class="lt" style="margin-top:6px">' + esc(t('about')) + '</h1><p class="lead">' + esc(t('about_lead')) + '</p><div class="callout" style="margin-top:16px"><p>' + esc(t('about_body')) + '</p><p style="margin-top:12px;font-weight:600">' + esc(t('about_goal')) + '</p><p class="fine" style="margin-top:10px">' + esc(t('about_tech')) + '</p></div><p class="kicker" style="margin-top:24px;text-align:center">KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.</p>' + foot() + '</div>';
 	};
 
 	/* ============================================================ аккаунт и настройки (как в iPhone) */
@@ -287,57 +295,60 @@
 		return fetch(API + (API.indexOf('?') > -1 ? path.replace('?', '&') : path), { method: method || (body ? 'POST' : 'GET'), headers: h, credentials: 'include', body: body ? JSON.stringify(body) : undefined })
 			.then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
 				if (r.status === 403 && j.code === 'rest_cookie_invalid_nonce' && !retried) return refreshNonce().then(function () { return api(path, body, method, true); });
-				if (!r.ok) { var e = new Error(j.message || r.status); e.status = r.status; throw e; } return j; }); });
+				if (!r.ok) { var e = new Error(j.message || r.status); e.status = r.status; e.code = j.code; throw e; } return j; }); });
 	}
 	function setUser(j) {
 		ACC.user = j && j.user || null; if (j && j.nonce) ACC.nonce = j.nonce; ACC.data = (j && j.data) || { saved: [] };
 		if (ACC.user && ACC.user.theme && ACC.user.theme !== themePref()) { ls('al_theme', ACC.user.theme); applyTheme(); }
 		if (ACC.user && ACC.user.lang && ACC.user.lang !== lang) setLang(ACC.user.lang, true);
-		dockAva(); fire('account', ACC);
+		avatars(); fire('account', ACC);
 	}
-	function dockAva() { var el = $('#al-dock-ava'); if (!el) return; el.innerHTML = ACC.user && ACC.user.avatar ? '<img src="' + esc(ACC.user.avatar) + '" alt="">' : ic('user'); }
-	function avaHTML(u, cam) { return '<span class="ava-wrap"><span class="ava">' + (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="">' : esc((u.name || '?').charAt(0).toUpperCase())) + '</span>' + (cam ? '<span class="ava__cam">' + ic('camera', { anim: false }) + '</span>' : '') + '</span>'; }
+	function avatars() { var img = ACC.user && ACC.user.avatar ? '<img src="' + esc(ACC.user.avatar) + '" alt="">' : ic('user'); var a = $('#al-dock-ava'), b = $('#al-bar-ava'); if (a) a.innerHTML = img; if (b) b.innerHTML = img; }
+	function avaHTML(u, cam) { return '<span class="ava-wrap"><span class="ava">' + (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="">' : esc((u.name || '?').charAt(0).toUpperCase())) + '</span>' + (cam ? '<span class="ava__cam">' + ic('camera') + '</span>' : '') + '</span>'; }
 	function toggleSave(id) {
 		if (!ACC.user) { toast(t('login_need')); go('#/kabinet'); return; }
 		var s = ACC.data.saved || [], i = s.indexOf(id); if (i > -1) s.splice(i, 1); else s.unshift(id);
 		ACC.data.saved = s.slice(0, 200); api('account/data', { saved: ACC.data.saved }).catch(function () {});
 		toast(i > -1 ? '—' : t('saved')); render(true);
 	}
-	function settingsGroups(u) {
-		var tp = themePref();
-		return '<p class="sub">' + esc(t('app')) + '</p><div class="list">' +
-			'<div class="row has-ic row--seg"><span class="row__ic row__ic--solid" style="--tint:0,122,255">' + ic('globe', { anim: false }) + '</span><span class="row__main"><span class="row__t">' + esc(t('language')) + '</span></span>' + seg([['kz', 'Қазақша'], ['ru', 'Русский']], lang, 'data-lang') + '</div>' +
-			'<div class="row has-ic row--seg"><span class="row__ic row__ic--solid" style="--tint:88,86,214">' + ic('moon', { anim: false }) + '</span><span class="row__main"><span class="row__t">' + esc(t('theme')) + '</span></span>' + seg([['light', t('light')], ['dark', t('dark')], ['auto', t('auto')]], tp, 'data-theme-set') + '</div></div>';
-	}
+	var THEMES = function () { return [['light', t('light')], ['dark', t('dark')], ['auto', t('auto')]]; }, LANGS = [['kz', 'Қазақша'], ['ru', 'Русский']];
+	function labelOf(list, v) { var x = list.filter(function (y) { return y[0] === v; })[0]; return x ? x[1] : ''; }
+	function settingsRows() { return '<div class="list">' + row('#/kabinet/lang', t('language'), '', { ic: 'globe', v: labelOf(LANGS, lang) }).replace('class="row__ic"', 'class="row__ic" style="--c:#007AFF"') + row('#/kabinet/theme', t('theme'), '', { ic: 'moon', v: labelOf(THEMES(), themePref()) }).replace('class="row__ic"', 'class="row__ic" style="--c:#5856D6"') + '</div>'; }
+	function choicePage(title, list, cur, attr) { return '<div class="wrap wrap--narrow page c-acc"><h1 class="lt">' + esc(title) + '</h1><div class="list" style="margin-top:16px">' + list.map(function (x) { return '<button type="button" class="row" ' + attr + '="' + x[0] + '"><span class="row__main"><span class="row__t">' + esc(x[1]) + '</span></span>' + (x[0] === cur ? '<span class="row__check">' + ic('check') + '</span>' : '') + '</button>'; }).join('') + '</div></div>'; }
 	P.kabinet = function (p) {
-		var sub = p[1];
-		if (ACC.on === false) return '<div class="wrap wrap--narrow page t-acc"><h1 class="lt">' + esc(t('account')) + '</h1><p class="lead">' + esc(t('acc_off')) + '</p>' + settingsGroups() + foot() + '</div>';
-		if (sub === 'forgot') return '<div class="wrap wrap--narrow page t-acc"><h1 class="lt">' + esc(t('forgot_t')) + '</h1><p class="lead">' + esc(t('forgot_p')) + '</p><form class="form g card-pad" id="f-forgot" style="margin-top:20px" novalidate><div class="al-field"><span class="al-field__ic">' + ic('mail', { anim: false }) + '</span><input name="email" type="email" placeholder="name@mail.kz" autocomplete="email"></div><p class="err" hidden></p><button class="btn btn--block">' + esc(t('forgot_btn')) + '</button></form></div>';
+		var sub = p[1], E = CFG.egov || {};
+		if (sub === 'theme') return choicePage(t('theme'), THEMES(), themePref(), 'data-theme-set');
+		if (sub === 'lang') return choicePage(t('language'), LANGS, lang, 'data-lang');
+		if (sub === 'settings') return '<div class="wrap wrap--narrow page c-acc"><h1 class="lt">' + esc(t('settings')) + '</h1><p class="sub">' + esc(t('app')) + '</p>' + settingsRows() + '</div>';
+		if (ACC.on === false) return '<div class="wrap wrap--narrow page c-acc"><h1 class="lt">' + esc(t('account')) + '</h1><p class="lead">' + esc(t('acc_off')) + '</p><p class="sub">' + esc(t('app')) + '</p>' + settingsRows() + foot() + '</div>';
+		if (sub === 'forgot') return '<div class="wrap wrap--narrow page c-acc"><h1 class="lt">' + esc(t('forgot_t')) + '</h1><p class="lead">' + esc(t('forgot_p')) + '</p><form class="form callout" id="f-forgot" style="margin-top:16px" novalidate><div class="al-field"><span class="al-field__ic">' + ic('mail') + '</span><input name="email" type="email" placeholder="name@mail.kz" autocomplete="email"></div><p class="err" hidden></p><button class="btn btn--block">' + esc(t('forgot_btn')) + '</button></form></div>';
 		var u = ACC.user;
 		if (!u) {
-			var reg = accTab === 'reg';
-			return '<div class="wrap wrap--narrow page t-acc"><h1 class="lt">' + esc(t('account')) + '</h1><p class="lead">' + esc(t('acc_lead')) + '</p>' +
-				'<div class="g card-pad" style="margin-top:20px">' + seg([['login', t('login')], ['reg', t('register')]], accTab, 'data-tab') +
-				'<form class="form" id="f-acc" style="margin-top:16px" novalidate>' + (reg ? '<div class="al-field"><span class="al-field__ic">' + ic('user', { anim: false }) + '</span><input name="name" type="text" placeholder="' + esc(t('name')) + '" autocomplete="name" maxlength="60"></div>' : '') +
-				'<div class="al-field"><span class="al-field__ic">' + ic('mail', { anim: false }) + '</span><input name="email" type="email" placeholder="Email" autocomplete="email"></div>' +
-				'<div class="al-field"><span class="al-field__ic">' + ic('key', { anim: false }) + '</span><input name="password" type="password" placeholder="' + esc(reg ? t('pass_hint') : t('password')) + '" autocomplete="' + (reg ? 'new-password' : 'current-password') + '"></div>' +
+			var reg = accTab === 'reg', egovBtn = E.enabled ? '<a class="btn btn--egov btn--block" href="' + esc(E.url) + '">' + ic('egov') + esc(t('egov_btn')) + '</a><p class="fine" style="text-align:center">' + esc(t('egov_note')) + '</p>' : '';
+			var emailForm = E.only ? '' : (E.enabled ? '<p class="or">' + esc(t('or_email')) + '</p>' : '') + seg([['login', t('login')], ['reg', t('register')]], accTab, 'data-tab') +
+				'<form class="form" id="f-acc" novalidate>' + (reg ? '<div class="al-field"><span class="al-field__ic">' + ic('user') + '</span><input name="name" type="text" placeholder="' + esc(t('name')) + '" autocomplete="name" maxlength="60"></div>' : '') +
+				'<div class="al-field"><span class="al-field__ic">' + ic('mail') + '</span><input name="email" type="email" placeholder="Email" autocomplete="email"></div>' +
+				'<div class="al-field"><span class="al-field__ic">' + ic('key') + '</span><input name="password" type="password" placeholder="' + esc(reg ? t('pass_hint') : t('password')) + '" autocomplete="' + (reg ? 'new-password' : 'current-password') + '"></div>' +
 				(reg ? '<label class="check"><input type="checkbox" name="consent"><span>' + esc(t('consent')) + '</span></label>' : '') + '<p class="err" hidden></p><button class="btn btn--block">' + esc(reg ? t('register') : t('login')) + '</button>' +
-				(reg ? '' : '<a class="link" href="#/kabinet/forgot" style="text-align:center;font-size:15px">' + esc(t('forgot')) + '</a>') + '</form></div>' + settingsGroups() + foot() + '</div>';
+				(reg ? '' : '<a class="link" href="#/kabinet/forgot" style="text-align:center;font-size:15px">' + esc(t('forgot')) + '</a>') + '</form>';
+			return '<div class="wrap wrap--narrow page c-acc"><h1 class="lt">' + esc(t('account')) + '</h1><p class="lead">' + esc(t('acc_lead')) + '</p>' +
+				(/egov_error/.test(location.search) ? '<p class="note">' + ic('alert') + '<span>' + esc(t('egov_err')) + '</span></p>' : '') +
+				'<div class="callout form" style="margin-top:16px">' + egovBtn + emailForm + '</div><p class="sub">' + esc(t('app')) + '</p>' + settingsRows() + foot() + '</div>';
 		}
 		if (sub === 'name' || sub === 'nick') return editPage(sub, sub === 'name' ? t('name') : t('nick'), sub === 'name' ? u.name : u.nick);
-		if (sub === 'password') return '<div class="wrap wrap--narrow page t-acc"><h1 class="lt">' + esc(t('change_pw')) + '</h1><form class="form g card-pad" id="f-pw" style="margin-top:20px" novalidate><div class="al-field"><span class="al-field__ic">' + ic('key', { anim: false }) + '</span><input name="current" type="password" placeholder="' + esc(t('cur_pw')) + '" autocomplete="current-password"></div><div class="al-field"><span class="al-field__ic">' + ic('lock', { anim: false }) + '</span><input name="new" type="password" placeholder="' + esc(t('new_pw')) + ' · ' + esc(t('pass_hint')) + '" autocomplete="new-password"></div><p class="err" hidden></p><button class="btn btn--block">' + esc(t('save_btn')) + '</button></form></div>';
-		if (sub === 'saved') { var sv = (ACC.data.saved || []).map(function (id) { return byId[id]; }).filter(Boolean); return '<div class="wrap wrap--narrow page t-laws"><h1 class="lt">' + esc(t('saved_laws')) + '</h1><div class="list" style="margin-top:20px">' + (sv.length ? sv.map(function (l) { return lawRow(l, ''); }).join('') : '<p class="empty">' + esc(t('none')) + '</p>') + '</div></div>'; }
+		if (sub === 'password') return '<div class="wrap wrap--narrow page c-acc"><h1 class="lt">' + esc(t('change_pw')) + '</h1><form class="form callout" id="f-pw" style="margin-top:16px" novalidate><div class="al-field"><span class="al-field__ic">' + ic('key') + '</span><input name="current" type="password" placeholder="' + esc(t('cur_pw')) + '" autocomplete="current-password"></div><div class="al-field"><span class="al-field__ic">' + ic('lock') + '</span><input name="new" type="password" placeholder="' + esc(t('new_pw')) + '" autocomplete="new-password"></div><p class="err" hidden></p><button class="btn btn--block">' + esc(t('save_btn')) + '</button></form></div>';
+		if (sub === 'saved') { var sv = (ACC.data.saved || []).map(function (id) { return byId[id]; }).filter(Boolean); return '<div class="wrap wrap--narrow page c-laws"><h1 class="lt">' + esc(t('saved_laws')) + '</h1><div class="list" style="margin-top:16px">' + (sv.length ? sv.map(function (l) { return lawRow(l, ''); }).join('') : '<p class="empty">' + esc(t('none')) + '</p>') + '</div></div>'; }
 		var nChats = 0; try { nChats = (JSON.parse(localStorage.getItem('al_chats3') || '[]') || []).length; } catch (e) {}
-		return '<div class="wrap wrap--narrow page t-acc"><div class="g prof"><label class="press" style="cursor:pointer">' + avaHTML(u, true) + '<input type="file" accept="image/*" id="ava-file" hidden></label><b>' + esc(u.name) + '</b><span>' + (u.nick ? '@' + esc(u.nick) + ' · ' : '') + esc(u.email) + '</span></div>' +
+		return '<div class="wrap wrap--narrow page c-acc"><div class="prof"><label style="cursor:pointer">' + avaHTML(u, true) + '<input type="file" accept="image/*" id="ava-file" hidden></label><b>' + esc(u.name) + '</b><span>' + (u.nick ? '@' + esc(u.nick) + ' · ' : '') + esc(u.iin ? (lang === 'ru' ? 'ИИН ' : 'ЖСН ') + u.iin : u.email) + '</span></div>' +
 			'<p class="sub">' + esc(t('profile')) + '</p><div class="list">' + row('#/kabinet/name', t('name'), '', { ic: 'user', v: u.name }) + row('#/kabinet/nick', t('nick'), '', { ic: 'pen', v: u.nick ? '@' + u.nick : '' }) +
-			(u.avatar ? '<button type="button" class="row press has-ic" data-ava-rm><span class="row__ic">' + ic('trash', { anim: false }) + '</span><span class="row__main"><span class="row__t">' + esc(t('remove_photo')) + '</span></span></button>' : '') + '</div>' +
-			settingsGroups(u) +
-			'<p class="sub">' + esc(t('mine')) + '</p><div class="list">' + row('#/kabinet/saved', t('saved_laws'), '', { ic: 'bookmark', v: String((ACC.data.saved || []).length) }) + (CFG.ai ? '<button type="button" class="row press has-ic" data-ai="law"><span class="row__ic">' + ic('chat', { anim: false }) + '</span><span class="row__main"><span class="row__t">' + esc(t('chats')) + '</span></span><span class="row__v">' + nChats + '</span><span class="row__chev">' + ic('chev', { anim: false }) + '</span></button>' : '') + '</div>' +
-			'<p class="sub">' + esc(t('security')) + '</p><div class="list">' + row('#/kabinet/password', t('change_pw'), '', { ic: 'lock' }) + '</div>' +
-			'<div class="list" style="margin-top:20px"><button type="button" class="row press" data-logout><span class="row__main"><span class="row__t" style="color:var(--bad);text-align:center">' + esc(t('logout')) + '</span></span></button></div>' +
-			'<p class="fine" style="text-align:center;margin-top:14px">' + esc(t('since')) + ' ' + esc(fmtDate(u.since)) + '</p>' + foot() + '</div>';
+			(u.avatar ? '<button type="button" class="row has-ic" data-ava-rm><span class="row__ic" style="--c:#8E8E93">' + ic('trash') + '</span><span class="row__main"><span class="row__t">' + esc(t('remove_photo')) + '</span></span></button>' : '') + '</div>' +
+			'<p class="sub">' + esc(t('app')) + '</p>' + settingsRows() +
+			'<p class="sub">' + esc(t('mine')) + '</p><div class="list">' + row('#/kabinet/saved', t('saved_laws'), '', { ic: 'bookmark', v: String((ACC.data.saved || []).length) }) + (CFG.ai ? '<button type="button" class="row has-ic" data-ai="law"><span class="row__ic">' + ic('chat') + '</span><span class="row__main"><span class="row__t">' + esc(t('chats')) + '</span></span><span class="row__v">' + nChats + '</span><span class="row__chev">' + ic('chev') + '</span></button>' : '') + '</div>' +
+			(u.egov ? '' : '<p class="sub">' + esc(t('security')) + '</p><div class="list">' + row('#/kabinet/password', t('change_pw'), '', { ic: 'lock' }) + '</div>') +
+			'<div class="list" style="margin-top:24px"><button type="button" class="row" data-logout><span class="row__main"><span class="row__t" style="color:var(--bad);text-align:center">' + esc(t('logout')) + '</span></span></button></div>' +
+			'<p class="fine" style="text-align:center;margin-top:12px">' + esc(t('since')) + ' ' + esc(fmtDate(u.since)) + '</p>' + foot() + '</div>';
 	};
-	function editPage(key, label, val) { return '<div class="wrap wrap--narrow page t-acc"><h1 class="lt">' + esc(label) + '</h1><form class="form g card-pad" id="f-edit" style="margin-top:20px" data-key="' + key + '" novalidate><div class="al-field"><span class="al-field__ic">' + ic(key === 'name' ? 'user' : 'pen', { anim: false }) + '</span><input name="v" type="text" maxlength="' + (key === 'name' ? 60 : 40) + '" value="' + esc(val || '') + '" placeholder="' + esc(label) + '"></div><p class="err" hidden></p><button class="btn btn--block">' + esc(t('save_btn')) + '</button></form></div>'; }
+	function editPage(key, label, val) { return '<div class="wrap wrap--narrow page c-acc"><h1 class="lt">' + esc(label) + '</h1><form class="form callout" id="f-edit" style="margin-top:16px" data-key="' + key + '" novalidate><div class="al-field"><span class="al-field__ic">' + ic(key === 'name' ? 'user' : 'pen') + '</span><input name="v" type="text" maxlength="' + (key === 'name' ? 60 : 40) + '" value="' + esc(val || '') + '" placeholder="' + esc(label) + '"></div><p class="err" hidden></p><button class="btn btn--block">' + esc(t('save_btn')) + '</button></form></div>'; }
 	P.kabinet.after = function (p) {
 		segThumb(main, true);
 		$$('input[type=text],input[type=email],input[type=password]', main).forEach(function (inp) { bindField(inp, { enter: 'OK', onEnter: function () { KB.hide(); } }); });
@@ -345,7 +356,7 @@
 			var b;
 			if ((b = e.target.closest('[data-tab]'))) { accTab = b.getAttribute('data-tab'); render(true); return; }
 			if ((b = e.target.closest('[data-lang]'))) { setLang(b.getAttribute('data-lang')); if (ACC.user) api('account/profile', { lang: lang }).catch(function () {}); return; }
-			if ((b = e.target.closest('[data-theme-set]'))) { var v = b.getAttribute('data-theme-set'); ls('al_theme', v); applyTheme(v); $$('[data-theme-set]').forEach(function (x) { x.classList.toggle('is-on', x === b); }); segThumb(main); if (ACC.user) api('account/profile', { theme: v }).catch(function () {}); return; }
+			if ((b = e.target.closest('[data-theme-set]'))) { var v = b.getAttribute('data-theme-set'); ls('al_theme', v); applyTheme(v); render(true); if (ACC.user) api('account/profile', { theme: v }).catch(function () {}); return; }
 			if (e.target.closest('[data-logout]')) { api('account/logout', {}).then(setUser).catch(function () { setUser(null); }).then(function () { render(true); }); return; }
 			if (e.target.closest('[data-ava-rm]')) { api('account/profile', { removeAvatar: true }).then(function (j) { setUser(j); render(true); }); }
 		};
@@ -356,7 +367,6 @@
 		var fp = $('#f-pw'); if (fp) fp.addEventListener('submit', function (e) { e.preventDefault(); if (KB) KB.hide(); api('account/password', { current: fp.current.value, new: fp['new'].value }).then(function (j) { setUser(j); toast(t('done')); go('#/kabinet'); }).catch(function (x) { err(fp, x.message); }); });
 		var af = $('#ava-file'); if (af) af.addEventListener('change', function () { var file = af.files && af.files[0]; if (!file) return; shrink(file, 256).then(function (data) { return api('account/avatar', { image: data }); }).then(function (j) { setUser(j); render(true); toast(t('done')); }).catch(function (x) { toast(x.message || t('err_net')); }); });
 	};
-	/* картинка → квадрат 256 px JPEG (в браузере, до отправки) */
 	function shrink(file, size) {
 		return new Promise(function (ok, no) {
 			var img = new Image(), url = URL.createObjectURL(file);
@@ -365,26 +375,23 @@
 		});
 	}
 
-	/* ============================================================ меню (бургер) */
+	/* ============================================================ меню (бургер, телефон) */
 	function menuHTML() {
-		var br = DB.branches.map(function (b) { return row('#/zan/b/' + b.id, L(b), '', { ic: b.icon }); }).join('');
-		var ty = [['constitution', 'landmark'], ['code', 'book'], ['constitutional_law', 'flag'], ['law', 'doc']].map(function (x) { return row('#/zan/t/' + x[0], t('t_' + x[0]), '', { ic: x[1] }); }).join('');
-		function tree(id, icn, title, kids) { return '<div class="tree" data-tree="' + id + '"><button type="button" class="row press has-ic" data-tree-t><span class="row__ic">' + ic(icn) + '</span><span class="row__main"><span class="row__t">' + esc(title) + '</span></span><span class="row__chev">' + ic('chev', { anim: false }) + '</span></button><div class="tree__kids"><div>' + kids + '</div></div></div>'; }
-		return '<div class="list t-laws">' + row('#/', t('home'), '', { ic: 'home' }) + row('#/zan', t('laws'), DB.laws.length + ' ' + t('acts'), { ic: 'scale' }) + tree('types', 'doc', t('types'), ty) + tree('br', 'gavel', t('branches'), br) + '</div>' +
-			'<p class="sub">ALASH</p><div class="list">' + '<div class="t-blog">' + row('#/blog', t('blog'), '', { ic: 'news' }) + '</div><div class="t-cyber">' + row('#/cyber', t('cyber'), '', { ic: 'cyber' }) + '</div><div class="t-help">' + row('#/help', t('help'), '', { ic: 'help' }) + '</div><div class="t-about">' + row('#/about', t('about'), '', { ic: 'star' }) + '</div></div>' +
-			'<p class="sub">' + esc(t('account')) + '</p><div class="list t-acc">' + row('#/kabinet', ACC.user ? ACC.user.name : t('login'), ACC.user ? ACC.user.email : '', { ic: 'user' }) + '</div>' + settingsGroups();
+		var gr = (DB.groups || []).map(function (g) { return row('#/zan/g/' + g.id, L(g), '', { ic: g.icon, soft: true }); }).join('');
+		var ty = [['constitution', 'columns'], ['code', 'book'], ['constitutional_law', 'flag'], ['law', 'doc']].map(function (x) { return row('#/zan/t/' + x[0], t('t_' + x[0]), '', { ic: x[1], soft: true }); }).join('');
+		function tree(id, icn, title, kids, c) { return '<div class="tree" data-tree="' + id + '"><button type="button" class="row has-ic" data-tree-t><span class="row__ic" style="--c:' + c + '">' + ic(icn) + '</span><span class="row__main"><span class="row__t">' + esc(title) + '</span></span><span class="row__chev">' + ic('chev') + '</span></button><div class="tree__kids"><div>' + kids + '</div></div></div>'; }
+		function r2(href, title, icn, c) { return row(href, title, '', { ic: icn }).replace('class="row__ic"', 'class="row__ic" style="--c:' + c + '"'); }
+		return '<div class="list">' + r2('#/', t('home'), 'house', '#8E8E93') + r2('#/zan', t('laws'), 'book', '#1D5BD8') + tree('types', 'doc', t('types'), ty, '#0A84FF') + tree('groups', 'scale', t('groups'), gr, '#0A2A66') + r2('#/blog', t('blog'), 'news', '#E8890C') + r2('#/cyber', t('cyber'), 'shieldlock', '#6E4BD8') + r2('#/help', t('help'), 'help', '#0E9F6E') + r2('#/about', t('about'), 'info', '#0A2A66') + '</div>' +
+			'<div class="list" style="margin-top:20px">' + r2('#/kabinet', ACC.user ? ACC.user.name : t('account'), 'user', '#5856D6') + r2('#/kabinet/settings', t('settings'), 'globe', '#8E8E93') + '</div>';
 	}
 	var menu = $('#al-menu');
-	function openMenu() { $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); menu.classList.remove('is-out'); menu.hidden = false; document.body.classList.add('al-menu-open'); requestAnimationFrame(function () { segThumb(menu, true); }); }
-	function closeMenu() { if (menu.hidden) return; menu.classList.add('is-out'); document.body.classList.remove('al-menu-open'); setTimeout(function () { menu.hidden = true; menu.classList.remove('is-out'); }, 300); }
+	function openMenu() { $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); menu.classList.remove('is-out'); menu.hidden = false; document.body.classList.add('al-menu-open'); }
+	function closeMenu() { if (menu.hidden) return; menu.classList.add('is-out'); document.body.classList.remove('al-menu-open'); setTimeout(function () { menu.hidden = true; menu.classList.remove('is-out'); }, 250); }
 	$('[data-menu]').addEventListener('click', openMenu);
 	$('[data-menu-x]').addEventListener('click', closeMenu);
 	menu.addEventListener('click', function (e) {
 		if (e.target === menu) { closeMenu(); return; }
 		var tr = e.target.closest('[data-tree-t]'); if (tr) { tr.parentNode.classList.toggle('is-open'); return; }
-		var b;
-		if ((b = e.target.closest('[data-lang]'))) { setLang(b.getAttribute('data-lang')); $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); segThumb(menu, true); return; }
-		if ((b = e.target.closest('[data-theme-set]'))) { var v = b.getAttribute('data-theme-set'); ls('al_theme', v); applyTheme(v); $$('[data-theme-set]', menu).forEach(function (x) { x.classList.toggle('is-on', x === b); }); segThumb(menu); return; }
 		if (e.target.closest('a')) closeMenu();
 	});
 
@@ -392,12 +399,21 @@
 	var sov = $('#al-search-ov'), sq = $('#al-sq');
 	function openSearch() { sov.hidden = false; ALI.fill(sov); if (sq._vf) KB.show(sq._vf); else setTimeout(function () { sq.focus(); }, 60); runSearch(); }
 	function closeSearch() { sov.hidden = true; if (KB) KB.hide(); }
-	function runSearch() { var q = sq.value.trim(), r = search(q, {}); $('#al-sres').innerHTML = q ? (r.arts.length ? '<div class="list t-laws">' + r.arts.slice(0, 6).map(function (x) { return artRow(x.law, x.a, q); }).join('') + '</div>' : '') + (r.laws.length ? '<div class="list t-laws" style="margin-top:12px">' + r.laws.slice(0, 8).map(function (l) { return lawRow(l, q); }).join('') + '</div>' : '') || '<p class="empty">' + esc(t('empty')) + '</p>' : ''; ALI.fill($('#al-sres')); }
+	function remember(v) { if (!v) return; var r = (ls('al_recent') || []).filter(function (x) { return x !== v; }); r.unshift(v); ls('al_recent', r.slice(0, 6)); }
+	function chipsHTML(list) { return '<div class="chips" style="flex-wrap:wrap;margin:0;padding:0 4px">' + list.map(function (x) { return '<button type="button" class="chip" data-sq="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>'; }
+	function runSearch() {
+		var q = sq.value.trim(), box = $('#al-sres');
+		if (!q) { var rec = ls('al_recent') || []; box.innerHTML = (rec.length ? '<p class="sub">' + esc(t('recent')) + '</p>' + chipsHTML(rec) : '') + '<p class="sub">' + esc(t('popular')) + '</p>' + chipsHTML(POP[lang]); return; }
+		var r = search(q, {});
+		box.innerHTML = (r.arts.length ? '<p class="sub">' + esc(t('arts_found')) + '</p><div class="list">' + r.arts.slice(0, 6).map(function (x) { return artRow(x.law, x.a, q); }).join('') + '</div>' : '') + (r.laws.length ? '<p class="sub">' + esc(t('acts_found')) + '</p><div class="list">' + r.laws.slice(0, 8).map(function (l) { return lawRow(l, q); }).join('') + '</div>' : '') || '<p class="empty">' + esc(t('empty')) + '</p>';
+		ALI.fill(box);
+	}
+	$('#al-sres').addEventListener('click', function (e) { var c = e.target.closest('[data-sq]'); if (c) { setField(sq, c.getAttribute('data-sq')); runSearch(); } if (e.target.closest('a')) remember(sq.value.trim()); });
 	$('[data-search]').addEventListener('click', openSearch);
 	$('[data-search-x]').addEventListener('click', closeSearch);
 	sov.addEventListener('click', function (e) { if (e.target === sov) closeSearch(); if (e.target.closest('a')) closeSearch(); });
 	var sT = 0; sq.addEventListener('input', function () { clearTimeout(sT); sT = setTimeout(runSearch, 120); });
-	$('#al-sform').addEventListener('submit', function (e) { e.preventDefault(); var v = sq.value.trim(); closeSearch(); go('#/zan' + (v ? '?q=' + encodeURIComponent(v) : '')); });
+	$('#al-sform').addEventListener('submit', function (e) { e.preventDefault(); var v = sq.value.trim(); remember(v); closeSearch(); go('#/zan' + (v ? '?q=' + encodeURIComponent(v) : '')); });
 
 	/* ============================================================ клавиатура ALASH (телефон) */
 	var KB = null;
@@ -421,16 +437,17 @@
 		if (!p[0]) return ['home', [[t('home')]]];
 		if (p[0] === 'zan') {
 			if (!p[1]) return ['zan', [[t('home'), '#/'], [t('laws')]]];
+			if (p[1] === 'g') return ['group', [[t('home'), '#/'], [t('laws'), '#/zan'], [L(grById[p[2]]) || '']]];
 			if (p[1] === 'b') return ['branch', [[t('home'), '#/'], [t('laws'), '#/zan'], [L(brById[p[2]]) || '']]];
 			if (p[1] === 't') return ['types', [[t('home'), '#/'], [t('laws'), '#/zan'], [t('t_' + p[2])]]];
-			var law = byId[p[1]], b = law && brById[law.branches[0]], c = [[t('home'), '#/'], [t('laws'), '#/zan']];
-			if (b) c.push([L(b), '#/zan/b/' + b.id]);
+			var law = byId[p[1]], g = law && groupOf(law), c = [[t('home'), '#/'], [t('laws'), '#/zan']];
+			if (g) c.push([L(g), '#/zan/g/' + g.id]);
 			c.push(p[2] ? [law ? shortTitle(L(law)) : '', '#/zan/' + p[1]] : [law ? shortTitle(L(law)) : '']);
 			if (p[2]) c.push([artLabel(p[2])]);
 			return ['law', c];
 		}
 		if (p[0] === 'blog') return p[1] ? ['post', [[t('home'), '#/'], [t('blog'), '#/blog'], ['…']]] : ['blog', [[t('home'), '#/'], [t('blog')]]];
-		if (P[p[0]]) { var c2 = [[t('home'), '#/'], [t(p[0] === 'kabinet' ? 'account' : p[0]), p[1] ? '#/' + p[0] : null]]; if (p[1]) c2.push([{ name: t('name'), nick: t('nick'), password: t('change_pw'), saved: t('saved_laws'), forgot: t('forgot_t') }[p[1]] || p[1]]); return [p[0], c2]; }
+		if (P[p[0]]) { var c2 = [[t('home'), '#/'], [t(p[0] === 'kabinet' ? 'account' : p[0]), p[1] ? '#/' + p[0] : null]]; if (p[1]) c2.push([{ name: t('name'), nick: t('nick'), password: t('change_pw'), saved: t('saved_laws'), forgot: t('forgot_t'), theme: t('theme'), lang: t('language'), settings: t('settings') }[p[1]] || p[1]]); return [p[0], c2]; }
 		return ['home', [[t('home')]]];
 	}
 	function shortTitle(s) { return s.replace(/^«(.+)»\s.*$/, '$1').replace(/ Қазақстан Республикасының| Республики Казахстан/g, '').slice(0, 48); }
@@ -438,7 +455,7 @@
 		var el = $('#al-crumbs');
 		if (c.length < 2) { el.hidden = true; return; }
 		el.hidden = false;
-		el.innerHTML = c.map(function (x, i) { return (i ? '<svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg>' : '') + (x[1] && i < c.length - 1 ? '<a href="' + x[1] + '">' + esc(x[0]) + '</a>' : '<span>' + esc(x[0]) + '</span>'); }).join('');
+		el.innerHTML = c.map(function (x, i) { return (i ? ic('chev') : '') + (x[1] && i < c.length - 1 ? '<a href="' + x[1] + '">' + esc(x[0]) + '</a>' : '<span>' + esc(x[0]) + '</span>'); }).join('');
 		requestAnimationFrame(function () { el.scrollLeft = el.scrollWidth; });
 	}
 	function render(keepScroll) {
@@ -450,7 +467,9 @@
 			main.innerHTML = html; ALI.fill(main); if (fn.after) fn.after(p, r.q);
 			setCrumbs(pr[1]);
 			if (!keepScroll) window.scrollTo(0, 0);
-			$$('[data-tab]', $('#al-dock')).forEach(function (a) { var k = a.getAttribute('data-tab'); a.classList.toggle('is-on', k === (key === 'law' || key === 'branch' || key === 'types' ? 'zan' : key)); });
+			var navKey = /^(law|branch|types|group)$/.test(key) ? 'zan' : key === 'post' ? 'blog' : key;
+			$$('[data-tab]', $('#al-dock')).forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('data-tab') === navKey); });
+			$$('[data-nav]', $('#al-bar')).forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('data-nav') === navKey); });
 			document.title = (key === 'home' ? 'ALASH LAW — ' + t('hero_t') : (pr[1][pr[1].length - 1][0] + ' — ALASH LAW'));
 			if (!window.CFG_NO_AI && !CFG.ai) $$('[data-ai-only]', main).forEach(function (x) { x.remove(); });
 		};
@@ -459,7 +478,7 @@
 		if (document.startViewTransition && !keepScroll && cur.key && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap); else swap();
 		cur.key = key + (p[1] || '');
 	}
-	window.addEventListener('hashchange', function () { render(); });
+	window.addEventListener('hashchange', function () { if (!sov.hidden) closeSearch(); closeMenu(); render(); });
 
 	/* ============================================================ ИИ: кнопка в центре меню */
 	function openAI(mode, q) { if (!CFG.ai) return; ALASH._pendingAsk = q || null; go(mode === 'cyber' ? '#/ai/cyber' : '#/ai'); }
@@ -485,8 +504,9 @@
 
 	applyTheme(); staticI18n(); ALI.fill(document);
 	Promise.all([load(CFG.lawsUrl || 'data/laws.json'), load('data/cyber.json').catch(function () { return null; })]).then(function (r) {
-		DB = r[0]; CY = r[1]; DB.laws.forEach(function (l) { byId[l.id] = l; }); DB.branches.forEach(function (b) { brById[b.id] = b; });
+		DB = r[0]; CY = r[1]; DB.laws.forEach(function (l) { byId[l.id] = l; }); DB.branches.forEach(function (b) { brById[b.id] = b; }); (DB.groups || []).forEach(function (g) { grById[g.id] = g; });
 		render(); fire('ready'); showIntro();
 	}).catch(function () { main.innerHTML = '<p class="empty">Data error</p>'; });
+	avatars();
 	api('account/me').then(function (j) { ACC.on = true; setUser(j); if (/^#\/kabinet|^#\/zan\//.test(location.hash)) render(true); }).catch(function (e) { ACC.on = e.status === 401 || e.status === 403; setUser(null); if (/^#\/kabinet/.test(location.hash)) render(true); });
 })();

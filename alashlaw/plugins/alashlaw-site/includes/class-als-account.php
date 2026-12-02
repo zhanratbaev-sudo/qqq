@@ -40,6 +40,7 @@ class ALS_Account {
 				'id' => $user->ID, 'name' => $user->display_name, 'nick' => (string) get_user_meta( $user->ID, 'nickname', true ), 'email' => $user->user_email,
 				'avatar' => (string) get_user_meta( $user->ID, 'alash_avatar', true ), 'lang' => (string) get_user_meta( $user->ID, 'alash_lang', true ), 'theme' => (string) get_user_meta( $user->ID, 'alash_theme', true ),
 				'since' => substr( $user->user_registered, 0, 10 ), 'staff' => user_can( $user, 'alash_panel' ),
+				'egov' => (bool) get_user_meta( $user->ID, 'alash_egov', true ), 'iin' => (string) get_user_meta( $user->ID, 'alash_iin_mask', true ),
 			);
 			$out['data'] = wp_parse_args( is_array( $d ) ? $d : array(), $out['data'] );
 		}
@@ -64,7 +65,7 @@ class ALS_Account {
 	}
 
 	public static function register( WP_REST_Request $r ) {
-		if ( empty( ALS_Data::settings()['registration'] ) ) {
+		if ( empty( ALS_Data::settings()['registration'] ) || ( class_exists( 'ALS_Egov' ) && ALS_Egov::only() ) ) {
 			return self::err( 'Тіркелу уақытша жабық', 'Регистрация временно закрыта', 403 );
 		}
 		if ( self::throttle( 'reg', 5 ) ) {

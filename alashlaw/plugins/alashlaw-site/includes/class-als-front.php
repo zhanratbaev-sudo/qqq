@@ -21,6 +21,28 @@ class ALS_Front {
 		add_rewrite_rule( '^alashlaw-sw\.js$', 'index.php?alashlaw=sw', 'top' );
 	}
 
+	/** Страница не должна попадать в кэш (LiteSpeed, WP Rocket, W3TC, SG, Cloudflare APO): в ней свежий nonce. */
+	public static function no_cache() {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		do_action( 'litespeed_control_set_nocache', 'alashlaw' );
+		if ( ! headers_sent() ) {
+			header( 'Cache-Control: no-cache, no-store, must-revalidate, max-age=0' );
+			header( 'X-LiteSpeed-Cache-Control: no-cache' );
+		}
+	}
+
+	/** Сброс кэша популярных плагинов (после установки/обновления/настроек). */
+	public static function purge_caches() {
+		if ( function_exists( 'rocket_clean_domain' ) ) { rocket_clean_domain(); }
+		if ( function_exists( 'w3tc_flush_all' ) ) { w3tc_flush_all(); }
+		if ( function_exists( 'wp_cache_clear_cache' ) ) { wp_cache_clear_cache(); }
+		if ( function_exists( 'sg_cachepress_purge_cache' ) ) { sg_cachepress_purge_cache(); }
+		do_action( 'litespeed_purge_all' );
+		wp_cache_flush();
+	}
+
 	/** Путь запроса относительно адреса сайта (работает на любом домене и в подпапке, без правил перезаписи). */
 	public static function path() {
 		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) : '';
@@ -33,11 +55,18 @@ class ALS_Front {
 
 	/** Ранний вывод по адресу — не зависит от ЧПУ и flush_rewrite_rules. */
 	public static function early() {
-		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || 'cli' === PHP_SAPI || empty( $_SERVER['REQUEST_URI'] ) ) {
 			return;
 		}
 		$map = array( 'alash' => 'app', 'alashlaw.webmanifest' => 'manifest', 'alashlaw-sw.js' => 'sw' );
 		$p   = self::path();
+		/* Главная: отдаём сайт сразу, до темы, мобильных/AMP‑плагинов и редиректов (на телефоне открывалась другая страница). */
+		if ( '' === $p && ! empty( ALS_Data::settings()['front'] ) ) {
+			$skip = array_diff( array_keys( $_GET ), array( 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'yclid', 'egov_error', 'amp' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			if ( ! $skip && 'GET' === ( isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : 'GET' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+				self::app();
+			}
+		}
 		if ( isset( $_GET['alashlaw'] ) && in_array( $_GET['alashlaw'], array( 'app', 'manifest', 'sw' ), true ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			$p = array_search( sanitize_key( wp_unslash( $_GET['alashlaw'] ) ), $map, true ); // phpcs:ignore WordPress.Security.NonceVerification
 		}
@@ -80,9 +109,7 @@ class ALS_Front {
 			$wp_query->is_404 = false;
 		}
 		status_header( 200 );
-		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-			define( 'DONOTCACHEPAGE', true ); // кэш‑плагины не должны кэшировать nonce
-		}
+		self::no_cache();
 		nocache_headers();
 		$web  = ALS_URL . 'web/';
 		$v    = ALS_VERSION . '.' . filemtime( ALS_DIR . 'web/assets/js/site.js' ) . filemtime( ALS_DIR . 'web/assets/css/site.css' );
@@ -106,6 +133,7 @@ class ALS_Front {
 			'reg'     => ! empty( ALS_Data::settings()['registration'] ),
 			'ajax'    => admin_url( 'admin-ajax.php' ),
 			'blogUrl' => esc_url_raw( rest_url( ALS_NS . '/blog' ) ),
+			'egov'    => class_exists( 'ALS_Egov' ) ? array( 'enabled' => ALS_Egov::ready(), 'only' => ALS_Egov::only(), 'url' => ALS_Egov::start_url() ) : null,
 		);
 		if ( get_option( 'permalink_structure' ) ) {
 			$cfg['swScope'] = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );

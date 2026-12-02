@@ -25,7 +25,7 @@
 			disc: 'AI көмекшісі ұсынған ақпарат таныстыру және ақпараттық мақсатта берілген. Ол кәсіби заңгерлік кеңес немесе мемлекеттік органның ресми шешімі болып табылмайды. Нақты құқықтық жағдай бойынша білікті маманға жүгіну ұсынылады.',
 			think: 'Алаш ойланып жатыр', copied: 'Көшірілді', thanks: 'Рахмет!', off_t: 'Қазір AI серверіне қосылу мүмкін емес. ALASHLAW базасынан табылғандар:', off_none: 'Базадан сәйкес бап табылмады. Сұрақты басқаша жазыңыз немесе adilet.zan.kz сайтынан іздеңіз.', off_cyber: 'Қазір AI серверіне қосылу мүмкін емес. Негізгі ұсыныстар:',
 			analyze: 'Осы құжатты талдаңыз: негізгі мазмұны, тәуекелдер, қолданылатын заң нормалары.', err_file: 'Тек PDF, DOCX немесе TXT, 8 МБ-қа дейін.', rate: 'Сұрақтар тым көп. Бірнеше минуттан кейін қайталаңыз.', sync: 'Тарих барлық құрылғыда сақталуы үшін', sync_a: 'аккаунтқа кіріңіз',
-			listen: 'Сөйлеңіз, мен тыңдап тұрмын…', decode: 'Дауысты мәтінге айналдырып жатырмын', no_mic: 'Микрофонға рұқсат жоқ. Браузер баптауларынан рұқсат беріңіз.', no_voice: 'Дауысты тану мүмкін болмады. Қайталап көріңіз немесе жазыңыз.', kbd: 'Пернетақта', stop: 'Жіберу', cancel: 'Болдырмау'
+			listen: 'Тыңдап тұрмын…', conn: 'Микрофон қосылуда…', decode: 'Сөзіңізді танып жатырмын…', err_nokey: 'Алаш әлі қосылмаған: әкімші API кілтін қосуы керек. Төменде — ALASHLAW базасынан табылғандар.', err_blocked: 'Сайт серверіне сұрау жетпеді (REST API жабық немесе кэш). Бетті жаңартып көріңіз.', err_ai: 'Алаш қазір жауап бере алмады. Себебі: ', no_mic: 'Микрофонға рұқсат жоқ. Браузер баптауларынан рұқсат беріңіз.', no_voice: 'Дауысты тану мүмкін болмады. Қайталап көріңіз немесе жазыңыз.', kbd: 'Пернетақта', stop: 'Жіберу', cancel: 'Болдырмау'
 		},
 		ru: {
 			law: 'Право', cyber: 'Кибер', ph: 'Напишите Алашу…', ph_c: 'Вставьте сообщение…', new_chat: 'Новый диалог', today: 'Сегодня', earlier: 'Ранее', empty: 'Диалогов пока нет',
@@ -37,32 +37,31 @@
 			disc: 'Информация AI помощника носит ознакомительный и информационный характер. Она не является профессиональной юридической консультацией или официальным решением государственного органа. По конкретной правовой ситуации рекомендуется обратиться к квалифицированному специалисту.',
 			think: 'Алаш думает', copied: 'Скопировано', thanks: 'Спасибо!', off_t: 'Сейчас нет связи с сервером AI. Найдено в базе ALASHLAW:', off_none: 'В базе не найдено подходящих статей. Переформулируйте вопрос или найдите на adilet.zan.kz.', off_cyber: 'Сейчас нет связи с сервером AI. Основные рекомендации:',
 			analyze: 'Проанализируйте этот документ: суть, риски, применимые нормы закона.', err_file: 'Только PDF, DOCX или TXT до 8 МБ.', rate: 'Слишком много вопросов. Повторите через несколько минут.', sync: 'Чтобы история сохранялась на всех устройствах,', sync_a: 'войдите в аккаунт',
-			listen: 'Говорите, я слушаю…', decode: 'Превращаю голос в текст', no_mic: 'Нет доступа к микрофону. Разрешите его в настройках браузера.', no_voice: 'Не удалось распознать голос. Повторите или напишите.', kbd: 'Клавиатура', stop: 'Отправить', cancel: 'Отмена'
+			listen: 'Слушаю…', conn: 'Подключаю микрофон…', decode: 'Распознаю речь…', err_nokey: 'Алаш ещё не подключён: администратор должен добавить API‑ключ. Ниже — найденное в базе ALASHLAW.', err_blocked: 'Запрос не дошёл до сервера сайта (REST API закрыт или кэш). Обновите страницу.', err_ai: 'Алаш сейчас не смог ответить. Причина: ', no_mic: 'Нет доступа к микрофону. Разрешите его в настройках браузера.', no_voice: 'Не удалось распознать голос. Повторите или напишите.', kbd: 'Клавиатура', stop: 'Отправить', cancel: 'Отмена'
 		}
 	};
 	function tx(k) { var l = A.lang(); return TX[l][k] != null ? TX[l][k] : TX.kz[k]; }
 	function sv(d, w) { return '<svg class="i" viewBox="0 0 24 24"' + (w ? ' width="' + w + '" height="' + w + '"' : '') + '>' + d + '</svg>'; }
 	var S = {
-		down: sv('<path d="m6 9 6 6 6-6"/>'), menu: sv('<path d="M4 7h16M4 12h10M4 17h16"/>'), plus: sv('<path d="M12 5v14M5 12h14"/>'), edit: sv('<path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="M13 6.5l4 4"/>'),
+		down: sv('<path d="m6 9 6 6 6-6"/>'), back: sv('<path d="m14.5 6-6 6 6 6"/>'), menu: sv('<path d="M4 7h16M4 12h10M4 17h16"/>'), plus: sv('<path d="M12 5v14M5 12h14"/>'), edit: sv('<path d="M4.5 19.5h4l10-10-4-4-10 10z"/><path d="M13 6.5l4 4"/>'),
 		up: sv('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'), mic: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'), kbd: sv('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
 		x: sv('<path d="M6 6l12 12M18 6 6 18"/>'), copy: sv('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'), spk: sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
 		yes: sv('<path d="M7 10.5v9.5H4v-9.5zM7 10.5 11 3.5a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 6.5A2 2 0 0 1 17.7 21H7"/>'), no: sv('<g transform="rotate(180 12 12)"><path d="M7 10.5v9.5H4v-9.5zM7 10.5 11 3.5a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 6.5A2 2 0 0 1 17.7 21H7"/></g>'),
 		clip: sv('<path d="m20.5 11.5-8.2 8.2a5.3 5.3 0 0 1-7.5-7.5l8.2-8.2a3.5 3.5 0 0 1 5 5l-8.2 8.2a1.8 1.8 0 0 1-2.5-2.5l7.6-7.6"/>'), ext: sv('<path d="M14 4.5h5.5V10M19.5 4.5l-8.5 8.5M17.5 14v5.5h-13v-13H10"/>'), stop: '<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
-		spark: '<svg viewBox="0 0 32 32"><use href="#i-spark"/></svg>'
+		spark: window.ALI ? ALI.svg('ornament') : ''
 	};
 
 	/* ---------- разметка ---------- */
 	var box = document.createElement('div');
 	box.className = 'alc'; box.id = 'alc'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-	box.innerHTML = '<div class="al-ambient" aria-hidden="true"><i></i><i></i><i></i></div>' +
-		'<header class="alc-top"><button type="button" class="alc-ib" data-alc-close aria-label="×">' + S.down + '</button><div class="alc-mode" id="alc-mode"></div><div class="alc-top__r"><button type="button" class="alc-ib" data-alc-hist aria-label="History">' + S.menu + '</button><button type="button" class="alc-ib" data-alc-new aria-label="New">' + S.edit + '</button></div></header>' +
+	box.innerHTML = '<header class="alc-top"><button type="button" class="alc-ib" data-alc-close aria-label="Back">' + S.back + '</button><div class="alc-mode" id="alc-mode"></div><div class="alc-top__r"><button type="button" class="alc-ib" data-alc-hist aria-label="History">' + S.menu + '</button><button type="button" class="alc-ib" data-alc-new aria-label="New">' + S.edit + '</button></div></header>' +
 		'<div class="alc-body"><aside class="alc-hist" id="alc-hist"></aside><main class="alc-main"><div class="alc-log" id="alc-log"><div class="alc-col" id="alc-col"></div></div>' +
 		'<div class="alc-bottom" id="alc-bottom"><div class="alc-strip" id="alc-strip"></div><div class="alc-file" id="alc-file" hidden></div>' +
 		'<form class="alc-form" id="alc-form" autocomplete="off"><label class="alc-plus" aria-label="PDF / DOCX"><input type="file" id="alc-fi" accept=".pdf,.docx,.txt" hidden>' + S.clip + '</label>' +
 		'<textarea id="alc-in" rows="1" maxlength="4000"></textarea><button type="button" class="alc-act is-mic" id="alc-act" aria-label="Mic">' + S.mic + '</button></form>' +
+		'<div class="alc-voice" id="alc-voice" data-state="conn" hidden><p class="alc-voice__txt" id="alc-vt"></p><div class="alc-wave" id="alc-wave">' + new Array(29).join('<i></i>') + '</div><span class="alc-voice__time" id="alc-vtime">0:00</span>' +
+		'<div class="alc-voice__ctl"><button type="button" class="alc-ib alc-v-kbd" data-v-kbd aria-label="Keyboard">' + S.kbd + '</button><button type="button" class="alc-rec" data-v-stop aria-label="Send">' + S.up + '</button><button type="button" class="alc-ib alc-v-x" data-v-x aria-label="Cancel">' + S.x + '</button></div></div>' +
 		'<p class="alc-disc" id="alc-disc"></p></div>' +
-		'<div class="alc-voice" id="alc-voice" hidden><div class="alc-voice__txt is-hint" id="alc-vt"></div><div class="alc-wave" id="alc-wave">' + new Array(25).join('<i></i>') + '</div><div class="alc-voice__time" id="alc-vtime">0:00</div>' +
-		'<div class="alc-voice__ctl"><button type="button" class="alc-ib" data-v-kbd aria-label="Keyboard">' + S.kbd + '</button><button type="button" class="alc-rec" data-v-stop aria-label="Send">' + S.stop + '</button><button type="button" class="alc-ib" data-v-x aria-label="Cancel">' + S.x + '</button></div></div>' +
 		'</main></div>';
 	document.getElementById('al').appendChild(box);
 	var col = $('#alc-col'), logEl = $('#alc-log'), input = $('#alc-in'), hist = $('#alc-hist'), act = $('#alc-act'), voiceEl = $('#alc-voice'), bottom = $('#alc-bottom');
@@ -125,14 +124,14 @@
 	function render() {
 		$('#alc-mode').innerHTML = '<div class="seg">' + ['law', 'cyber'].map(function (k) { return '<button type="button" data-m="' + k + '" class="' + (k === mode ? 'is-on' : '') + '">' + esc(tx(k)) + '</button>'; }).join('') + '<i class="seg__thumb"></i></div>';
 		thumb();
-		col.innerHTML = cur.messages.length ? cur.messages.map(msg).join('') : '<div class="alc-hello"><span class="al-spark"><i class="al-spark__glow"></i><i class="al-spark__ring"></i><svg viewBox="0 0 32 32"><use href="#i-spark"/></svg></span><h2>' + esc(tx('hi')) + (A.account.user ? ', ' + esc(A.account.user.name.split(' ')[0]) : '') + '</h2><p>' + esc(tx(mode === 'cyber' ? 'hello_cyber' : 'hello_law')) + '</p></div>';
+		col.innerHTML = cur.messages.length ? cur.messages.map(msg).join('') : '<div class="alc-hello"><span class="al-orn alc-orn-big">' + S.spark + '</span><h2>' + esc(tx('hi')) + (A.account.user ? ', ' + esc(A.account.user.name.split(' ')[0]) : '') + '</h2><p>' + esc(tx(mode === 'cyber' ? 'hello_cyber' : 'hello_law')) + '</p></div>';
 		if (busy && busy === cur.id) col.insertAdjacentHTML('beforeend', '<div class="alc-a"><span class="alc-a__who"><span class="alc-mini">' + S.spark + '</span>Алаш</span><span class="alc-think">' + esc(tx('think')) + '…</span></div>');
 		$('#alc-strip').innerHTML = cur.messages.length ? '' : tx(mode === 'cyber' ? 's_cyber' : 's_law').map(function (s, i) { return '<button type="button" data-s="' + i + '">' + esc(s) + '</button>'; }).join('');
 		input.setAttribute('placeholder', tx(mode === 'cyber' ? 'ph_c' : 'ph')); if (input._vf) input._vf.render();
 		$('#alc-disc').textContent = tx('disc');
 		updAct(); renderHist(); scroll();
 	}
-	function thumb() { requestAnimationFrame(function () { var s = $('#alc-mode .seg'), on = s && $('.is-on', s), th = s && $('.seg__thumb', s); if (on && th) { th.style.width = on.offsetWidth + 'px'; th.style.transform = 'translateX(' + (on.offsetLeft - 3) + 'px)'; } }); }
+	function thumb() { requestAnimationFrame(function () { var s = $('#alc-mode .seg'), on = s && $('.is-on', s), th = s && $('.seg__thumb', s); if (on && th) { th.style.width = on.offsetWidth + 'px'; th.style.transform = 'translateX(' + (on.offsetLeft - 2) + 'px)'; } }); }
 	function scroll() { requestAnimationFrame(function () { logEl.scrollTop = logEl.scrollHeight; }); }
 	if (window.ResizeObserver) new ResizeObserver(function () { if (!box.hidden) logEl.scrollTop = logEl.scrollHeight; }).observe(logEl);
 	function renderHist() {
@@ -200,13 +199,12 @@
 		var chat = cur; busy = chat.id; touchChat(); render();
 		var body = { mode: chat.mode, lang: A.lang(), session: chat.id, messages: chat.messages.filter(function (m) { return m.text; }).slice(-12).map(function (m) { return { role: m.role === 'user' ? 'user' : 'model', text: m.text }; }) };
 		if (file) body.file = file.kind === 'pdf' ? { name: file.name, mime: file.mime, data: file.data } : { name: file.name, text: file.text };
-		var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 90000), h = { 'Content-Type': 'application/json' };
-		if (A.account.nonce) h['X-WP-Nonce'] = A.account.nonce;
-		fetch(API + 'chat', { method: 'POST', headers: h, credentials: 'include', body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
-			.then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 429) return { reply: tx('rate') }; if (!r.ok || !j.reply) throw new Error(r.status); return j; }); })
-			.then(function (j) { chat.messages.push({ role: 'ai', text: j.reply, sources: j.sources || [], id: j.id || null }); })
-			.catch(function () { chat.messages.push({ role: 'ai', text: offline(text, chat.mode), sources: [] }); })
-			.then(function () { clearTimeout(to); busy = false; touchChat(); if (cur === chat && !box.hidden) { render(); if (speakNext) { var i = chat.messages.length - 1, b = $('[data-say="' + i + '"]', col); if (b) b.classList.add('is-on'); speak(chat.messages[i].text, b); } } speakNext = false; });
+		A.api('chat', body).then(function (j) { if (!j.reply) throw new Error('empty'); chat.messages.push({ role: 'ai', text: j.reply, sources: j.sources || [], id: j.id || null }); })
+			.catch(function (e) {
+				var why = e.status === 429 ? tx('rate') : e.status === 503 ? tx('err_nokey') : (e.status === 401 || e.status === 403 || e.status === 404) ? tx('err_blocked') + ' (' + (e.code || e.status) + ')' : e.status ? tx('err_ai') + (e.message || e.status) : '';
+				chat.messages.push({ role: 'ai', text: (why ? why + '\n\n' : '') + (e.status === 429 ? '' : offline(text, chat.mode)), sources: [], err: true });
+			})
+			.then(function () { busy = false; touchChat(); if (cur === chat && !box.hidden) { render(); if (speakNext) { var i = chat.messages.length - 1, b = $('[data-say="' + i + '"]', col); if (b) b.classList.add('is-on'); speak(chat.messages[i].text, b); } } speakNext = false; });
 	}
 	function offline(q, m) {
 		var L = A.L, CY = A.cyber();
@@ -218,7 +216,8 @@
 
 	/* ============================================================ голосовой режим */
 	var V = null, bars = $$('#alc-wave i');
-	function vtext(s, cls) { var el = $('#alc-vt'); el.className = 'alc-voice__txt' + (cls ? ' ' + cls : ''); el.textContent = s; el.scrollTop = el.scrollHeight; }
+	function vtext(s) { var el = $('#alc-vt'); el.textContent = s; }
+	function vstate(st, txt) { voiceEl.setAttribute('data-state', st); vtext(txt || ''); }
 	function pickMime() { var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']; for (var i = 0; i < c.length; i++) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i]; return ''; }
 	function startVoice() {
 		if (V || busy) return;
@@ -226,7 +225,7 @@
 		var kb = A.kb(); if (kb) kb.hide();
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { A.toast(tx('no_mic')); return; }
 		V = { chunks: [], live: '', t0: Date.now(), raf: 0, timer: 0 };
-		bottom.hidden = true; voiceEl.hidden = false; voiceEl.classList.remove('is-out', 'is-busy'); vtext(tx('listen'), 'is-hint');
+		bottom.classList.add('is-voice'); voiceEl.hidden = false; voiceEl.classList.remove('is-out'); vstate('conn', tx('conn')); $('#alc-vtime').textContent = '0:00';
 		var V0 = V;
 		navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
 			if (V !== V0) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -237,8 +236,8 @@
 			var mt = pickMime(); try { V.rec = mt ? new MediaRecorder(stream, { mimeType: mt }) : new MediaRecorder(stream); } catch (e) { V.rec = null; }
 			if (V.rec) { V.mime = V.rec.mimeType || mt || 'audio/webm'; V.rec.ondataavailable = function (e) { if (e.data && e.data.size) V1.chunks.push(e.data); }; V.rec.start(250); }
 			var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-			if (SR) { try { V.sr = new SR(); V.sr.lang = A.lang() === 'ru' ? 'ru-RU' : 'kk-KZ'; V.sr.continuous = true; V.sr.interimResults = true; V.sr.onresult = function (e) { var s = ''; for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; V1.live = s; if (s.trim() && V === V1) vtext(s); }; V.sr.onerror = function () {}; V.sr.start(); } catch (e) { V.sr = null; } }
-			loop(); V.timer = setInterval(tick, 250);
+			if (SR) { try { V.sr = new SR(); V.sr.lang = A.lang() === 'ru' ? 'ru-RU' : 'kk-KZ'; V.sr.continuous = true; V.sr.interimResults = true; V.sr.onresult = function (e) { var s = ''; for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; V1.live = s; }; V.sr.onerror = function () {}; V.sr.start(); } catch (e) { V.sr = null; } }
+			V.t0 = Date.now(); vstate('rec', tx('listen')); loop(); V.timer = setInterval(tick, 250);
 		}).catch(function () { A.toast(tx('no_mic')); endVoice(true); });
 	}
 	function loop() {
@@ -248,7 +247,7 @@
 		V.an.getByteFrequencyData(V.buf);
 		var n = bars.length, step = Math.floor(V.buf.length * .7 / n), sum = 0;
 		for (var i = 0; i < n; i++) { var v = 0; for (var j = 0; j < step; j++) v += V.buf[i * step + j]; v = v / step / 255; sum += v; var mid = 1 - Math.abs(i - n / 2) / (n / 2) * .45; bars[i].style.transform = 'scaleY(' + Math.max(.08, Math.min(1, v * 1.6 * mid)).toFixed(3) + ')'; }
-		var lvl = sum / n; $('.alc-rec', voiceEl).style.setProperty('--lvl', (1 + lvl * .9).toFixed(3));
+		var lvl = sum / n; voiceEl.style.setProperty('--lvl', (1 + lvl * .9).toFixed(3));
 	}
 	function tick() { if (!V) return; var s = Math.floor((Date.now() - V.t0) / 1000); $('#alc-vtime').textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); if (s >= 90) stopVoice(true); }
 	function stopVoice(sendIt) {
@@ -256,15 +255,15 @@
 		var v = V; cancelAnimationFrame(v.raf); clearInterval(v.timer);
 		if (v.sr) { try { v.sr.stop(); } catch (e) {} }
 		if (!sendIt) { try { if (v.rec && v.rec.state !== 'inactive') v.rec.stop(); } catch (e) {} cleanup(v); V = null; endVoice(true); return; }
-		voiceEl.classList.add('is-busy'); vtext(tx('decode') + '…', 'is-busy'); bars.forEach(function (b) { b.style.transform = ''; });
+		vstate('dec', tx('decode')); bars.forEach(function (b) { b.style.transform = ''; });
 		var finish = function () {
 			cleanup(v);
 			var live = (v.live || '').trim(), blob = v.chunks.length ? new Blob(v.chunks, { type: v.mime }) : null;
 			var viaServer = blob && blob.size > 1500 ? transcribe(blob, v.mime) : Promise.reject();
 			viaServer.catch(function () { return live; }).then(function (text) {
 				text = (text || live || '').trim(); V = null;
-				if (!text) { vtext(tx('no_voice'), 'is-hint'); voiceEl.classList.remove('is-busy'); setTimeout(function () { endVoice(true); }, 1400); return; }
-				vtext(text); voiceEl.classList.remove('is-busy');
+				if (!text) { vstate('msg', tx('no_voice')); setTimeout(function () { endVoice(true); }, 1600); return; }
+				vstate('msg', text);
 				setTimeout(function () { endVoice(true); send(text, true); }, 450);
 			});
 		};
@@ -274,22 +273,18 @@
 	function endVoice(showKb) {
 		if (voiceEl.hidden) return;
 		voiceEl.classList.add('is-out');
-		setTimeout(function () { voiceEl.hidden = true; voiceEl.classList.remove('is-out', 'is-busy'); bottom.hidden = false; if (showKb && touch && !box.hidden && input._vf) A.kb().show(input._vf); }, 280);
+		setTimeout(function () { voiceEl.hidden = true; voiceEl.classList.remove('is-out'); bottom.classList.remove('is-voice'); if (showKb && touch && !box.hidden && input._vf) A.kb().show(input._vf); }, 280);
 	}
 	function transcribe(blob, mime) {
 		return new Promise(function (ok, no) {
 			var fr = new FileReader();
-			fr.onload = function () {
-				var data = String(fr.result).split(',')[1] || '', h = { 'Content-Type': 'application/json' }; if (A.account.nonce) h['X-WP-Nonce'] = A.account.nonce;
-				fetch(API + 'ai/transcribe', { method: 'POST', headers: h, credentials: 'include', body: JSON.stringify({ mime: (mime || 'audio/webm').split(';')[0], data: data, lang: A.lang() }) })
-					.then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (j) { ok(j.text || ''); }).catch(no);
-			};
+			fr.onload = function () { A.api('ai/transcribe', { mime: (mime || 'audio/webm').split(';')[0], data: String(fr.result).split(',')[1] || '', lang: A.lang() }).then(function (j) { ok(j.text || ''); }).catch(no); };
 			fr.onerror = no; fr.readAsDataURL(blob);
 		});
 	}
 	voiceEl.addEventListener('click', function (e) {
-		if (e.target.closest('[data-v-stop]')) { if (V) stopVoice(true); return; }
-		if (e.target.closest('[data-v-x]')) { stopVoice(false); return; }
+		if (e.target.closest('[data-v-stop]')) { if (V && voiceEl.getAttribute('data-state') === 'rec') stopVoice(true); return; }
+		if (e.target.closest('[data-v-x]')) { if (V) stopVoice(false); else endVoice(false); return; }
 		if (e.target.closest('[data-v-kbd]')) { var live = V && V.live; stopVoice(false); if (live) A.setField(input, live); }
 	});
 
