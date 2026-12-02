@@ -484,3 +484,37 @@ mark{ background:rgba(250,204,21,.38); color:inherit; border-radius:3px; }
 
 /* ноутбук: содержимое по центру экрана и никогда не заходит под меню слева */
 @media (min-width:1024px){ .al-crumbs,.wrap{ max-width:min(calc(var(--wrap) + var(--gut) * 2),calc(100vw - var(--rail) * 2 - 24px)); } .wrap.wrap--narrow{ max-width:min(calc(760px + var(--gut) * 2),calc(100vw - var(--rail) * 2 - 24px)); } }
+
+/* ===== v3.3: шапка по линии блоков, логотип‑картинка, бургер справа ===== */
+.al-bar__in{ max-width:calc(var(--wrap) + var(--gut) * 2); margin:0 auto; padding:0 calc(var(--gut) - 8px) 0 var(--gut); }
+.al-logo{ display:inline-flex; align-items:center; flex:none; }
+.al-logo__img{ display:block; height:32px; width:auto; }
+.al-logo__img--dark{ display:none; }
+:root[data-theme="dark"] .al-logo__img{ display:none; } :root[data-theme="dark"] .al-logo__img--dark{ display:block; }
+.al-menu__head .al-logo__img{ height:28px; }
+@media (max-width:1023px){
+	.al-bar__in > .al-logo{ position:static; transform:none; }
+	.al-lang--bar,.al-acc{ display:none !important; }
+	.al-bar__menu{ margin-right:-4px; }
+	.al-logo__img{ height:30px; }
+}
+@media (min-width:1024px){
+	.al-bar__in{ padding:0 var(--gut); max-width:min(calc(var(--wrap) + var(--gut) * 2),calc(100vw - var(--rail) * 2 - 24px)); }
+	.al-bar__menu,.al-bar__search{ display:none; }
+}
+/* бургер‑меню открывается справа */
+.al-menu__panel{ left:auto; right:0; animation-name:al-slide-r; }
+.al-menu.is-out .al-menu__panel{ animation-name:al-slideout-r; }
+@keyframes al-slide-r{ from{ transform:translateX(100%); } } @keyframes al-slideout-r{ to{ transform:translateX(100%); } }
+.al-menu__head{ padding:0 8px 0 16px; }
+.al-lang--menu{ display:grid; grid-auto-columns:1fr; margin:4px 0 14px; }
+.al-lang--menu button{ height:34px; font-size:14px; letter-spacing:0; }
+/* кибер на главной — одна строка */
+.promo--row{ flex-wrap:nowrap; padding:14px; }
+.promo--row .al-spark{ width:44px; height:44px; }
+.promo--row .promo__t{ flex:1 1 auto; }
+.promo--row .promo__t b{ font-size:16px; }
+.promo--row .promo__t p{ font-size:13.5px; }
+.promo--row .btn{ flex:none; width:40px; height:40px; padding:0; }
+.promo--row .btn .ali{ width:20px; height:20px; stroke-width:2; }
+@media (max-width:520px){ .promo.promo--row{ flex-direction:row; align-items:center; } }

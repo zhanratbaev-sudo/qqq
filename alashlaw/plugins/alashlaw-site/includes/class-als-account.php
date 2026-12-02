@@ -69,36 +69,50 @@ class ALS_Account {
 		if ( empty( ALS_Data::settings()['registration'] ) || ( class_exists( 'ALS_Egov' ) && ALS_Egov::only() ) ) {
 			return self::err( 'Тіркелу уақытша жабық', 'Регистрация временно закрыта', 403 );
 		}
-		if ( self::throttle( 'reg', 5 ) ) {
+		if ( self::throttle( 'reg', 8 ) ) {
 			return self::err( 'Тым көп әрекет. Кейінірек қайталаңыз', 'Слишком много попыток. Попробуйте позже', 429 );
 		}
+		/* Регистрация без почты: логин и пароль придумывает сам человек; email и телефон — по желанию */
+		$login = trim( (string) $r->get_param( 'login' ) );
 		$email = sanitize_email( (string) $r->get_param( 'email' ) );
+		$phone = class_exists( 'ALS_Auth' ) ? ALS_Auth::norm_phone( $r->get_param( 'phone' ) ) : '';
 		$name  = sanitize_text_field( mb_substr( (string) $r->get_param( 'name' ), 0, 60 ) );
 		$pass  = (string) $r->get_param( 'password' );
-		if ( ! is_email( $email ) ) {
-			return self::err( 'Email дұрыс емес', 'Неверный email' );
+		if ( '' === $login && is_email( $email ) ) {
+			$login = strstr( $email, '@', true );
 		}
-		if ( mb_strlen( $name ) < 2 ) {
-			return self::err( 'Атыңызды жазыңыз', 'Укажите имя' );
+		if ( ! preg_match( '/^[A-Za-z0-9._\-]{3,30}$/', $login ) ) {
+			return self::err( 'Логин: 3–30 латын әрпі, сан, нүкте немесе сызықша', 'Логин: 3–30 латинских букв, цифр, точек или дефисов' );
+		}
+		if ( username_exists( $login ) ) {
+			return self::err( 'Бұл логин бос емес — басқасын таңдаңыз', 'Этот логин занят — выберите другой', 409 );
 		}
 		if ( strlen( $pass ) < 8 ) {
 			return self::err( 'Құпиясөз кемінде 8 таңба', 'Пароль не менее 8 символов' );
 		}
+		if ( '' !== (string) $r->get_param( 'email' ) && ! is_email( $email ) ) {
+			return self::err( 'Email дұрыс емес', 'Неверный email' );
+		}
+		if ( '' !== trim( (string) $r->get_param( 'phone' ) ) && ! $phone ) {
+			return self::err( 'Телефон нөмірі дұрыс емес: +7 7XX XXX XX XX', 'Неверный номер: +7 7XX XXX XX XX' );
+		}
 		if ( ! $r->get_param( 'consent' ) ) {
 			return self::err( 'Дербес деректерді өңдеуге келісім қажет', 'Нужно согласие на обработку персональных данных' );
 		}
-		if ( email_exists( $email ) ) {
+		if ( $email && email_exists( $email ) ) {
 			return self::err( 'Бұл email тіркелген — кіріңіз', 'Этот email уже зарегистрирован — войдите', 409 );
 		}
-		$login = sanitize_user( strstr( $email, '@', true ), true );
-		$login = $login ? $login : 'user';
-		$base  = $login;
-		for ( $i = 2; username_exists( $login ); $i++ ) {
-			$login = $base . $i;
+		if ( ! $email ) {
+			$email = strtolower( $login ) . '-' . wp_generate_password( 6, false ) . '@user.invalid'; // WordPress требует email
 		}
-		$id = wp_insert_user( array( 'user_login' => $login, 'user_email' => $email, 'user_pass' => $pass, 'display_name' => $name, 'first_name' => $name, 'nickname' => $login, 'role' => 'subscriber' ) );
+		$name = $name ? $name : $login;
+		$id   = wp_insert_user( array( 'user_login' => $login, 'user_email' => $email, 'user_pass' => $pass, 'display_name' => $name, 'first_name' => $name, 'nickname' => $login, 'role' => 'subscriber' ) );
 		if ( is_wp_error( $id ) ) {
 			return self::err( 'Тіркелу мүмкін болмады', 'Не удалось зарегистрироваться', 500 );
+		}
+		if ( $phone ) {
+			update_user_meta( $id, 'alash_phone_hash', ALS_Auth::phone_hash( $phone ) );
+			update_user_meta( $id, 'alash_phone_mask', '+7 ••• ••• ' . substr( $phone, -4, 2 ) . ' ' . substr( $phone, -2 ) );
 		}
 		update_user_meta( $id, 'alash_consent', current_time( 'mysql' ) );
 		update_user_meta( $id, 'show_admin_bar_front', 'false' );
@@ -111,9 +125,10 @@ class ALS_Account {
 			return self::err( 'Тым көп әрекет. 10 минуттан кейін қайталаңыз', 'Слишком много попыток. Повторите через 10 минут', 429 );
 		}
 		$email = sanitize_text_field( (string) $r->get_param( 'email' ) );
+		$email = trim( (string) $r->get_param( 'login' ) ) !== '' ? trim( (string) $r->get_param( 'login' ) ) : $email;
 		$user  = is_email( $email ) ? get_user_by( 'email', $email ) : get_user_by( 'login', $email );
 		if ( ! $user || ! wp_check_password( (string) $r->get_param( 'password' ), $user->user_pass, $user->ID ) ) {
-			return self::err( 'Email немесе құпиясөз қате', 'Неверный email или пароль', 401 );
+			return self::err( 'Логин немесе құпиясөз қате', 'Неверный логин или пароль', 401 );
 		}
 		return self::signin( $user->ID );
 	}

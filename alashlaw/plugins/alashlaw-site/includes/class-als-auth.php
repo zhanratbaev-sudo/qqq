@@ -14,10 +14,14 @@ class ALS_Auth {
 	const OPT = 'alashlaw_auth';
 
 	public static function defaults() {
-		return array( 'email' => 1, 'phone' => 0, 'sms_provider' => 'smsc', 'sms_login' => '', 'sms_password' => '', 'sms_key' => '', 'sms_sender' => '', 'google' => 0, 'g_client_id' => '', 'g_client_secret' => '' );
+		return array( 'password' => 1, 'email' => 0, 'phone' => 0, 'sms_provider' => 'smsc', 'sms_login' => '', 'sms_password' => '', 'sms_key' => '', 'sms_sender' => '', 'google' => 0, 'g_client_id' => '', 'g_client_secret' => '' );
 	}
 	public static function get() {
-		return wp_parse_args( (array) get_option( self::OPT, array() ), self::defaults() );
+		$o = (array) get_option( self::OPT, array() );
+		if ( $o && ! isset( $o['password'] ) ) {
+			$o['email'] = 0; // до v3.3 вход по коду из письма был включён по умолчанию, а почта на сайте не настроена
+		}
+		return wp_parse_args( $o, self::defaults() );
 	}
 	public static function phone_ready() {
 		$s = self::get();
@@ -35,6 +39,7 @@ class ALS_Auth {
 			'google' => ! $only && self::google_ready() ? add_query_arg( 'alashlaw_google', 'start', home_url( '/' ) ) : null,
 			'phone'  => ! $only && self::phone_ready(),
 			'email'  => ! $only && ! empty( self::get()['email'] ),
+			'password' => ! $only && ! empty( self::get()['password'] ),
 		);
 	}
 

@@ -29,12 +29,12 @@ if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light
 <div class="al" id="al">
 	<header class="al-bar" id="al-bar">
 		<div class="al-bar__in">
-			<button type="button" class="al-ib al-bar__menu" data-menu aria-label="Menu"><span data-icon="menu"></span></button>
-			<a class="al-logo" href="#/" aria-label="ALASH LAW"><span class="al-logo__mark" id="al-logo-mark"><span data-icon="logo"></span></span><span class="al-word">ALASH<span>LAW</span></span></a>
+			<a class="al-logo" href="#/" aria-label="ALASH LAW"><img class="al-logo__img" src="./assets/img/logo.png" alt="ALASH LAW" width="125" height="32"><img class="al-logo__img al-logo__img--dark" src="./assets/img/logo-dark.png" alt="" width="125" height="32"></a>
 			<div class="al-bar__r">
-				<div class="al-lang" role="group" aria-label="Language"><button type="button" data-setlang="kz">ҚАЗ</button><button type="button" data-setlang="ru">РУС</button><i class="al-lang__thumb"></i></div>
-				<button type="button" class="al-ib al-bar__search" data-search aria-label="Search"><span data-icon="search"></span></button>
+				<div class="al-lang al-lang--bar" role="group" aria-label="Language"><button type="button" data-setlang="kz">ҚАЗ</button><button type="button" data-setlang="ru">РУС</button><i class="al-lang__thumb"></i></div>
 				<a class="al-acc" href="#/kabinet" id="al-acc"><span class="al-acc__ava" id="al-bar-ava" data-icon="user"></span><span class="al-acc__t" id="al-acc-t" data-i="login">Кіру</span></a>
+				<button type="button" class="al-ib al-bar__search" data-search aria-label="Search"><span data-icon="search"></span></button>
+				<button type="button" class="al-ib al-bar__menu" data-menu aria-label="Menu"><span data-icon="menu"></span></button>
 			</div>
 		</div>
 	</header>
@@ -75,7 +75,7 @@ if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light
 	<!-- Бургер‑меню (телефон) -->
 	<div class="al-menu" id="al-menu" hidden>
 		<div class="al-menu__panel" role="dialog" aria-modal="true">
-			<div class="al-menu__head"><a class="al-logo" href="#/"><span class="al-logo__mark"><span data-icon="logo"></span></span><span class="al-word">ALASH<span>LAW</span></span></a><button type="button" class="al-ib" data-menu-x aria-label="×"><span data-icon="close"></span></button></div>
+			<div class="al-menu__head"><a class="al-logo" href="#/" aria-label="ALASH LAW"><img class="al-logo__img" src="./assets/img/logo.png" alt="ALASH LAW" width="125" height="32"><img class="al-logo__img al-logo__img--dark" src="./assets/img/logo-dark.png" alt="" width="125" height="32"></a><button type="button" class="al-ib" data-menu-x aria-label="×"><span data-icon="close"></span></button></div>
 			<div class="al-menu__body" id="al-menu-body"></div>
 		</div>
 	</div>

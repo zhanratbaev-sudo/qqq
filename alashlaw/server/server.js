@@ -31,7 +31,7 @@ function loadEnv(f) { try { fs.readFileSync(f, 'utf8').split(/\r?\n/).forEach((l
 /* Страница сайта с подключённым чатом (как делает WordPress, когда включён плагин ИИ) */
 function sitePage() {
 	return fs.readFileSync(path.join(SITE, 'index.html'), 'utf8')
-		.replace('<!--ALASH:HEAD-->', '<script>window.ALASH_CONFIG={auth:{email:true}};</script>\n<link rel="stylesheet" href="./ai/chat.css">')
+		.replace('<!--ALASH:HEAD-->', '<script>window.ALASH_CONFIG={auth:{password:true}};</script>\n<link rel="stylesheet" href="./ai/chat.css">')
 		.replace('<!--ALASH:FOOT-->', '<script src="./ai/docs.js"></script>\n<script src="./ai/chat.js"></script>');
 }
 
@@ -113,7 +113,7 @@ function hashPw(pw, salt) { salt = salt || crypto.randomBytes(16).toString('hex'
 function checkPw(pw, h) { const [salt, x] = String(h).split(':'); const y = crypto.scryptSync(pw, salt, 32).toString('hex'); return x && crypto.timingSafeEqual(Buffer.from(x, 'hex'), Buffer.from(y, 'hex')); }
 function cookie(req, n) { const m = new RegExp('(?:^|;\\s*)' + n + '=([^;]+)').exec(req.headers.cookie || ''); return m ? m[1] : ''; }
 function me(req) { const email = sessions.get(cookie(req, 'al_sid')); const u = email && users()[email]; return u ? { email, u } : null; }
-const pub = (email, u) => ({ user: { name: u.name, nick: u.nick || '', email, avatar: u.avatar || '', lang: u.lang || '', theme: u.theme || '', since: String(u.created || '').slice(0, 10) }, data: u.data || { saved: [] } });
+const pub = (email, u) => ({ user: { name: u.name, nick: u.nick || '', email: u.email != null ? u.email : email, avatar: u.avatar || '', lang: u.lang || '', theme: u.theme || '', since: String(u.created || '').slice(0, 10) }, data: u.data || { saved: [] } });
 const CODES = new Map();
 function login(res, email) { const sid = crypto.randomBytes(24).toString('hex'); sessions.set(sid, email); res.setHeader('Set-Cookie', `al_sid=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000`); }
 
@@ -170,14 +170,14 @@ async function api(req, res, p) {
 	}
 	if (p === 'account/me') { const m = me(req); return m ? send(res, 200, pub(m.email, m.u)) : send(res, 401, { message: 'not logged in' }); }
 	if (p === 'account/register' && M === 'POST') {
-		const b = await readBody(req), email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 60), pw = String(b.password || '');
-		if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { message: 'Email дұрыс емес / Неверный email' });
-		if (name.length < 2) return send(res, 400, { message: 'Атыңызды жазыңыз / Укажите имя' });
+		const b = await readBody(req), lg = String(b.login || '').trim().toLowerCase(), email = String(b.email || '').trim().toLowerCase(), name = String(b.name || '').trim().slice(0, 60) || lg, pw = String(b.password || '');
+		if (!/^[a-z0-9._-]{3,30}$/.test(lg)) return send(res, 400, { message: 'Логин: 3–30 латын әрпі / Логин: 3–30 латинских букв, цифр' });
 		if (pw.length < 8) return send(res, 400, { message: 'Құпиясөз кемінде 8 таңба / Пароль не менее 8 символов' });
+		if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { message: 'Email дұрыс емес / Неверный email' });
 		if (!b.consent) return send(res, 400, { message: 'Келісім қажет / Нужно согласие' });
-		const u = users(); if (u[email]) return send(res, 409, { message: 'Бұл email тіркелген / Email уже зарегистрирован' });
-		u[email] = { name, nick: email.split('@')[0], pw: hashPw(pw), created: new Date().toISOString(), data: { saved: [] }, chats: [] }; saveUsers(u);
-		login(res, email); return send(res, 200, pub(email, u[email]));
+		const u = users(); if (u[lg]) return send(res, 409, { message: 'Бұл логин бос емес / Этот логин занят' });
+		u[lg] = { name, nick: lg, email, pw: hashPw(pw), created: new Date().toISOString(), data: { saved: [] }, chats: [] }; saveUsers(u);
+		login(res, lg); return send(res, 200, pub(lg, u[lg]));
 	}
 	/* вход по коду из письма: на локальном сервере письмо не отправляется — код печатается в консоли */
 	if (p === 'auth/email/start' && M === 'POST') {
@@ -197,8 +197,8 @@ async function api(req, res, p) {
 		login(res, email); return send(res, 200, pub(email, all[email]));
 	}
 	if (p === 'account/login' && M === 'POST') {
-		const b = await readBody(req), email = String(b.email || '').trim().toLowerCase(), u = users()[email];
-		if (!u || !checkPw(String(b.password || ''), u.pw)) return send(res, 401, { message: 'Email немесе құпиясөз қате / Неверный email или пароль' });
+		const b = await readBody(req), all = users(), key = String(b.login || b.email || '').trim().toLowerCase(), email = all[key] ? key : Object.keys(all).find((k) => all[k].email === key), u = email && all[email];
+		if (!u || !checkPw(String(b.password || ''), u.pw)) return send(res, 401, { message: 'Логин немесе құпиясөз қате / Неверный логин или пароль' });
 		login(res, email); return send(res, 200, pub(email, u));
 	}
 	if (p === 'account/logout' && M === 'POST') { sessions.delete(cookie(req, 'al_sid')); res.setHeader('Set-Cookie', 'al_sid=; Path=/; Max-Age=0'); return send(res, 200, { user: null }); }

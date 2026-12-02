@@ -18,7 +18,7 @@
 	var T = {
 		kz: {
 			tab_laws: 'Заңдар', tab_acc: 'Аккаунт', tab_home: 'Басты', home: 'Басты', laws: 'Заңдар', blog: 'Блог', cyber: 'Цифрлық қауіпсіздік', help: 'Азаматқа көмек', about: 'Жоба туралы', account: 'Аккаунт', settings: 'Баптаулар', menu: 'Мәзір',
-			alash: 'Alash.ai', search: 'Іздеу', news: 'Соңғы жаңалықтар', back: 'Артқа', tag_news: 'Жаңалық', tag_blog: 'Блог', groups: 'Құқық салалары', popular: 'Жиі іздейтіндер', recent: 'Соңғы іздеулер', all_laws: 'Барлық заңдар', egov_btn: 'eGov арқылы кіру', egov_note: 'Кіру eGov арқылы: аты-жөніңіз және ЖСН автоматты түрде алынады.', or_email: 'немесе email арқылы', egov_err: 'eGov арқылы кіру сәтсіз аяқталды. Қайталап көріңіз.',
+			alash: 'Alash.ai', search: 'Іздеу', au_login_ph: 'Логин (латынша)', au_opt: 'Міндетті емес — қалауыңыз бойынша:', or_other: 'немесе', news: 'Соңғы жаңалықтар', back: 'Артқа', tag_news: 'Жаңалық', tag_blog: 'Блог', groups: 'Құқық салалары', popular: 'Жиі іздейтіндер', recent: 'Соңғы іздеулер', all_laws: 'Барлық заңдар', egov_btn: 'eGov арқылы кіру', egov_note: 'Кіру eGov арқылы: аты-жөніңіз және ЖСН автоматты түрде алынады.', or_email: 'немесе email арқылы', egov_err: 'eGov арқылы кіру сәтсіз аяқталды. Қайталап көріңіз.',
 
 			slides: [['@img/slide-astana.svg', 'KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.', 'Қазақстан заңдары — түсінікті тілмен', 'Заңды, бапты және оның қарапайым түсіндірмесін табыңыз.'], ['@img/slide-law.svg', 'Alash.ai', 'Жағдайыңызды жазыңыз — Алаш заңды тауып, түсіндіреді', 'Қай жерде құқығыңыз бар, не істеу керек — бірнеше секундта.'], ['@img/slide-cyber.svg', 'Цифрлық қауіпсіздік', 'Күмәнді SMS пен сілтемені тексеріңіз', 'Алаяқтардан қорғанудың қарапайым ережелері.']],
 			au_t: 'ALASH LAW-ға қош келдіңіз', au_p: 'Тіркеліп, Алашпен шектеусіз сөйлесіңіз, заңдарды сақтаңыз, тарихыңыз барлық құрылғыда сақталады.', au_in: 'Кіру немесе тіркелу', au_egov: 'eGov арқылы', au_google: 'Google арқылы', au_phone: 'Телефон нөмірі арқылы', au_email: 'Email арқылы',
@@ -44,7 +44,7 @@
 			about_body: 'ALASH — Қазақстан азаматтарының құқықтық сауаттылығын арттыруға және цифрлық қауіпсіздігін нығайтуға бағытталған инновациялық жоба. ALASHLAW сайты жасанды интеллект көмекшісі арқылы заңнаманы түсіндіруге, құқықтық ақпарат іздеуге, құжаттарды талдауға және интернеттегі киберқауіптерден қорғану жолдарын ұсынуға мүмкіндік береді.',
 			about_goal: 'Мақсатымыз — заңды білетін және цифрлық ортада қауіпсіз әрекет ететін саналы қоғам қалыптастыру.', about_tech: 'Технологиялар: AI/ML · Web',
 			foot_p: 'Құқықтық ақпараттық платформа. Мемлекеттік орган емес. Ресми мәтін — adilet.zan.kz.',
-			login: 'Кіру', register: 'Тіркелу', name: 'Аты', nick: 'Лақап аты', email: 'Email', password: 'Құпиясөз', pass_hint: 'Кемінде 8 таңба', consent: 'Дербес деректерімді (аты және email) өңдеуге келісемін.',
+			login: 'Кіру', register: 'Тіркелу', name: 'Аты', nick: 'Лақап аты', email: 'Email', password: 'Құпиясөз', pass_hint: 'Кемінде 8 таңба', consent: 'Дербес деректерімді өңдеуге келісемін.',
 			forgot: 'Құпиясөзді ұмыттыңыз ба?', forgot_t: 'Құпиясөзді қалпына келтіру', forgot_p: 'Email-ді жазыңыз — қалпына келтіру сілтемесін жібереміз.', forgot_btn: 'Сілтеме жіберу', forgot_ok: 'Егер бұл email тіркелген болса, хат жіберілді. Поштаңызды тексеріңіз.',
 			acc_lead: 'Сақталған заңдар, Алашпен сұхбаттар және баптаулар — барлық құрылғыда.', profile: 'Профиль', photo: 'Фото', change_photo: 'Фотоны өзгерту', remove_photo: 'Фотоны алып тастау',
 			app: 'Қосымша', language: 'Тіл', theme: 'Тақырып', light: 'Ашық', dark: 'Қараңғы', auto: 'Жүйе', security: 'Қауіпсіздік', change_pw: 'Құпиясөзді өзгерту', cur_pw: 'Қазіргі құпиясөз', new_pw: 'Жаңа құпиясөз',
@@ -55,7 +55,7 @@
 		},
 		ru: {
 			tab_laws: 'Законы', tab_acc: 'Аккаунт', tab_home: 'Главная', home: 'Главная', laws: 'Законы', blog: 'Блог', cyber: 'Цифровая безопасность', help: 'Помощь гражданам', about: 'О проекте', account: 'Аккаунт', settings: 'Настройки', menu: 'Меню',
-			alash: 'Alash.ai', search: 'Поиск', news: 'Последние новости', back: 'Назад', tag_news: 'Новость', tag_blog: 'Блог', groups: 'Отрасли права', popular: 'Часто ищут', recent: 'Недавние запросы', all_laws: 'Все законы', egov_btn: 'Войти через eGov', egov_note: 'Вход через eGov: ФИО и ИИН подтягиваются автоматически.', or_email: 'или через email', egov_err: 'Не удалось войти через eGov. Попробуйте ещё раз.',
+			alash: 'Alash.ai', search: 'Поиск', au_login_ph: 'Логин (латиницей)', au_opt: 'Необязательно — по желанию:', or_other: 'или', news: 'Последние новости', back: 'Назад', tag_news: 'Новость', tag_blog: 'Блог', groups: 'Отрасли права', popular: 'Часто ищут', recent: 'Недавние запросы', all_laws: 'Все законы', egov_btn: 'Войти через eGov', egov_note: 'Вход через eGov: ФИО и ИИН подтягиваются автоматически.', or_email: 'или через email', egov_err: 'Не удалось войти через eGov. Попробуйте ещё раз.',
 
 			slides: [['@img/slide-astana.svg', 'KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.', 'Законы Казахстана — понятным языком', 'Найдите закон, статью и её простое объяснение.'], ['@img/slide-law.svg', 'Alash.ai', 'Опишите ситуацию — Алаш найдёт закон и объяснит', 'В чём вы правы и что делать дальше — за несколько секунд.'], ['@img/slide-cyber.svg', 'Цифровая безопасность', 'Проверьте подозрительное SMS или ссылку', 'Простые правила защиты от мошенников.']],
 			au_t: 'Добро пожаловать в ALASH LAW', au_p: 'Зарегистрируйтесь, чтобы общаться с Алашем без ограничений, сохранять законы и видеть историю на всех устройствах.', au_in: 'Вход или регистрация', au_egov: 'Через eGov', au_google: 'Через Google', au_phone: 'По номеру телефона', au_email: 'По email',
@@ -81,7 +81,7 @@
 			about_body: 'ALASH — инновационный проект, направленный на повышение правовой грамотности граждан Казахстана и укрепление их цифровой безопасности. Сайт ALASHLAW с помощью ИИ‑помощника объясняет законы, помогает искать правовую информацию, анализировать документы и защищаться от киберугроз в интернете.',
 			about_goal: 'Наша цель — сформировать осознанное общество, которое знает закон и безопасно действует в цифровой среде.', about_tech: 'Технологии: AI/ML · Web',
 			foot_p: 'Правовая информационная платформа. Не является государственным органом. Официальный текст — adilet.zan.kz.',
-			login: 'Вход', register: 'Регистрация', name: 'Имя', nick: 'Никнейм', email: 'Email', password: 'Пароль', pass_hint: 'Не менее 8 символов', consent: 'Согласен(на) на обработку персональных данных (имя и email).',
+			login: 'Вход', register: 'Регистрация', name: 'Имя', nick: 'Никнейм', email: 'Email', password: 'Пароль', pass_hint: 'Не менее 8 символов', consent: 'Согласен(на) на обработку персональных данных.',
 			forgot: 'Забыли пароль?', forgot_t: 'Восстановление пароля', forgot_p: 'Укажите email — пришлём ссылку для восстановления.', forgot_btn: 'Отправить ссылку', forgot_ok: 'Если этот email зарегистрирован, письмо отправлено. Проверьте почту.',
 			acc_lead: 'Сохранённые законы, диалоги с Алашем и настройки — на всех устройствах.', profile: 'Профиль', photo: 'Фото', change_photo: 'Сменить фото', remove_photo: 'Удалить фото',
 			app: 'Приложение', language: 'Язык', theme: 'Оформление', light: 'Светлое', dark: 'Тёмное', auto: 'Системное', security: 'Безопасность', change_pw: 'Сменить пароль', cur_pw: 'Текущий пароль', new_pw: 'Новый пароль',
@@ -174,7 +174,7 @@
 	/* ============================================================ страницы */
 	var P = {};
 	function groupTiles() { return '<div class="tiles">' + (DB.groups || []).map(function (g) { var c = DB.laws.filter(function (l) { return l.branches.some(function (b) { return g.branches.indexOf(b) > -1; }); }).length; return '<a class="tile" href="#/zan/g/' + g.id + '"><span class="tile__ic">' + ic(g.icon) + '</span><b>' + esc(L(g)) + '</b><small>' + c + ' ' + esc(t('acts')) + '</small></a>'; }).join('') + '</div>'; }
-	function slidesData() { var u = CFG.ui && CFG.ui.slides && CFG.ui.slides.length ? CFG.ui.slides.map(function (x) { return [x.img || '@img/slide-astana.svg', '', L(x, 'title'), L(x, 'text'), x.href]; }) : t('slides'); return u; }
+	function slidesData() { return CFG.ui && CFG.ui.slides && CFG.ui.slides.length ? CFG.ui.slides.map(function (x) { return [x.img || '@img/slide-astana.svg', x.kicker || '', L(x, 'title'), L(x, 'text'), x.href]; }) : t('slides'); }
 	P.home = function () {
 		var nArts = DB.laws.reduce(function (s, l) { return s + l.articles.length; }, 0);
 		var pop = [['family', '139'], ['labour', '56'], ['criminal', '190'], ['civil-general', '178'], ['labour', '88']].map(function (x) { var l = byId[x[0]], a = l && l.articles.filter(function (y) { return y.n === x[1]; })[0]; return a ? artRow(l, a, '') : ''; }).join('');
@@ -186,7 +186,7 @@
 			(on_('groups') ? '<section class="sec c-laws">' + secHead('scale', t('groups'), '#/zan') + groupTiles() + '</section>' : '') +
 			(on_('news') ? '<section class="sec c-news">' + secHead('news', t('news'), '#/blog') + '<div class="posts posts--4" id="home-news"></div></section>' : '') +
 			(on_('popular') ? '<section class="sec c-laws">' + secHead('bookmark', t('sec_popular')) + '<div class="list">' + pop + '</div></section>' : '') +
-			(on_('cyber') ? '<section class="sec c-cyber">' + secHead('shieldlock', t('sec_cyber'), '#/cyber') + '<div class="promo promo--cyber"><span class="al-spark"><span data-icon="shieldlock"></span></span><div class="promo__t"><b>' + esc(t('cy_check')) + '</b><p>' + esc(t('cy_lead')) + '</p></div><button type="button" class="btn" data-ai="cyber" data-ai-only>' + esc(t('cy_check')) + '</button></div></section>' : '') +
+			(on_('cyber') ? '<section class="sec c-cyber">' + secHead('shieldlock', t('sec_cyber'), '#/cyber') + '<div class="promo promo--cyber promo--row"><span class="al-spark"><span data-icon="shieldlock"></span></span><div class="promo__t"><b>' + esc(t('cy_check')) + '</b><p>' + esc(lang === 'ru' ? 'SMS, ссылка или звонок «из банка» — Alash.ai покажет признаки мошенничества.' : 'SMS, сілтеме не «банктен» қоңырау — Alash.ai алаяқтық белгілерін көрсетеді.') + '</p></div><button type="button" class="btn" data-ai="cyber" data-ai-only>' + ic('chev') + '</button></div></section>' : '') +
 			(on_('help') ? '<section class="sec c-help">' + secHead('help', t('sec_help'), '#/help') + '<div class="list">' + t('help_items').slice(0, 4).map(function (h) { return row(h[3], h[1], h[2], { ic: h[0], ext: /^http/.test(h[3]) }); }).join('') + '</div></section>' : '') +
 			(on_('about') ? '<section class="sec c-about">' + secHead('info', t('sec_about'), '#/about') + '<div class="callout"><p>' + esc(t('about_goal')) + '</p></div></section>' : '') +
 			foot() + '</div>';
@@ -392,7 +392,7 @@
 	};
 	function editPage(key, label, val) { return '<div class="wrap wrap--narrow page c-acc">' + pageHead(label, '#/kabinet') + '<form class="form callout" id="f-edit" style="margin-top:16px" data-key="' + key + '" novalidate><div class="al-field"><span class="al-field__ic">' + ic(key === 'name' ? 'user' : 'pen') + '</span><input name="v" type="text" maxlength="' + (key === 'name' ? 60 : 40) + '" value="' + esc(val || '') + '" placeholder="' + esc(label) + '"></div><p class="err" hidden></p><button class="btn btn--block">' + esc(t('save_btn')) + '</button></form></div>'; }
 	P.kabinet.after = function (p) {
-		segThumb(main, true);
+		segThumb(main, true); bindPw(main);
 		$$('input[type=text],input[type=email],input[type=password]', main).forEach(function (inp) { bindField(inp, { enter: 'OK', onEnter: function () { KB.hide(); } }); });
 		main.onclick = function (e) {
 			var b;
@@ -402,7 +402,7 @@
 			if (e.target.closest('[data-ava-rm]')) { api('account/profile', { removeAvatar: true }).then(function (j) { setUser(j); render(true); }); }
 		};
 		var f = $('#f-acc'), err = function (form, m) { var x = $('.err', form); x.textContent = m; x.hidden = !m; };
-		if (f) f.addEventListener('submit', function (e) { e.preventDefault(); if (KB) KB.hide(); var reg = accTab === 'reg', d = { email: f.email.value.trim(), password: f.password.value }; if (reg) { d.name = f.name.value.trim(); d.consent = f.consent.checked; } err(f, ''); api(reg ? 'account/register' : 'account/login', d).then(function (j) { setUser(j); if (!j.user.theme) api('account/profile', { theme: themePref(), lang: lang }).catch(function () {}); render(true); }).catch(function (x) { err(f, x.status ? x.message : t('err_net')); }); });
+		if (f) f.addEventListener('submit', function (e) { e.preventDefault(); if (KB) KB.hide(); var reg = accTab === 'reg', d = { email: f.email.value.trim(), password: f.password.value }; if (reg) { d.name = f.name.value.trim(); d.consent = f.consent.checked; } err(f, ''); api(reg ? 'account/register' : 'account/login', d).then(function (j) { authTab = 'login'; setUser(j); if (!j.user.theme) api('account/profile', { theme: themePref(), lang: lang }).catch(function () {}); render(true); }).catch(function (x) { err(f, x.status ? x.message : t('err_net')); }); });
 		var ff = $('#f-forgot'); if (ff) ff.addEventListener('submit', function (e) { e.preventDefault(); if (KB) KB.hide(); api('account/forgot', { email: ff.email.value.trim() }).then(function () { var x = $('.err', ff); x.className = 'ok-msg'; x.textContent = t('forgot_ok'); x.hidden = false; }).catch(function (x) { err(ff, x.message); }); });
 		var fe = $('#f-edit'); if (fe) fe.addEventListener('submit', function (e) { e.preventDefault(); if (KB) KB.hide(); var d = {}; d[fe.getAttribute('data-key')] = fe.v.value.trim(); api('account/profile', d).then(function (j) { setUser(j); toast(t('done')); go('#/kabinet'); }).catch(function (x) { err(fe, x.message); }); });
 		var fp = $('#f-pw'); if (fp) fp.addEventListener('submit', function (e) { e.preventDefault(); if (KB) KB.hide(); api('account/password', { current: fp.current.value, new: fp['new'].value }).then(function (j) { setUser(j); toast(t('done')); go('#/kabinet'); }).catch(function (x) { err(fp, x.message); }); });
@@ -417,14 +417,30 @@
 	}
 
 	/* ============================================================ вход и регистрация: eGov · Google · телефон · email (код) */
-	function AU() { return CFG.auth || { egov: CFG.egov && CFG.egov.enabled ? CFG.egov.url : null, email: false, phone: false, google: null }; }
+	function AU() { return CFG.auth || { egov: CFG.egov && CFG.egov.enabled ? CFG.egov.url : null, email: false, phone: false, google: null, password: ACC.on !== false }; }
+	var authTab = 'login';
+	function pwForm() {
+		var reg = authTab === 'reg', fld = function (n, type, icn, ph, ac, extra) { return '<div class="al-field"><span class="al-field__ic">' + ic(icn) + '</span><input name="' + n + '" type="' + type + '" placeholder="' + esc(ph) + '" autocomplete="' + ac + '"' + (extra || '') + '></div>'; };
+		return seg([['login', t('login')], ['reg', t('register')]], authTab, 'data-atab') + '<form class="form" id="au-pw" style="margin-top:12px" novalidate>' +
+			fld('login', 'text', 'user', t('au_login_ph'), 'username', ' maxlength="60" autocapitalize="off"') + fld('password', 'password', 'key', reg ? t('pass_hint') : t('password'), reg ? 'new-password' : 'current-password') +
+			(reg ? '<p class="fine" style="margin:4px 4px 0">' + esc(t('au_opt')) + '</p>' + fld('name', 'text', 'pen', t('au_name'), 'name', ' maxlength="60"') + fld('email', 'email', 'mail', 'Email', 'email') + fld('phone', 'tel', 'mobile', t('au_phone_ph'), 'tel') + '<label class="check"><input type="checkbox" name="consent"><span>' + esc(t('consent')) + '</span></label>' : '') +
+			'<p class="err" hidden></p><button class="btn btn--block">' + esc(reg ? t('register') : t('login')) + '</button></form>';
+	}
+	function bindPw(root) {
+		var f = $('#au-pw', root); if (!f) return;
+		segThumb(root, true);
+		$$('input:not([type=checkbox])', f).forEach(function (inp) { bindField(inp, { enter: 'OK', onEnter: function () { KB.hide(); } }); });
+		f.addEventListener('submit', function (e) { e.preventDefault(); if (KB) KB.hide(); var reg = authTab === 'reg', d = { login: f.login.value.trim(), password: f.password.value }, x = $('.err', f); if (reg) { d.name = f.name.value.trim(); d.email = f.email.value.trim(); d.phone = f.phone.value.trim(); d.consent = f.consent.checked; } x.hidden = true;
+			api(reg ? 'account/register' : 'account/login', d).then(function (j) { authTab = 'login'; setUser(j); if (!j.user.theme) api('account/profile', { theme: themePref(), lang: lang }).catch(function () {}); closeAuth(); toast(t('welcome')); render(true); }).catch(function (er) { x.textContent = er.status ? er.message : t('err_net'); x.hidden = false; }); });
+	}
 	function authButtons() {
 		var m = AU(), h = '';
 		if (m.egov) h += '<a class="abtn abtn--egov" href="' + esc(m.egov) + '">' + ic('egov') + '<span>' + esc(t('au_egov')) + '</span></a>';
 		if (m.google) h += '<a class="abtn abtn--google" href="' + esc(m.google) + '">' + ic('google') + '<span>' + esc(t('au_google')) + '</span></a>';
 		if (m.phone) h += '<button type="button" class="abtn" data-auth-go="phone">' + ic('mobile') + '<span>' + esc(t('au_phone')) + '</span></button>';
 		if (m.email) h += '<button type="button" class="abtn" data-auth-go="email">' + ic('mail') + '<span>' + esc(t('au_email')) + '</span></button>';
-		return h ? '<div class="abtns">' + h + '</div>' : '<p class="fine" style="text-align:center">' + esc(ACC.on === false ? t('acc_off') : t('au_off')) + '</p>';
+		if (ACC.on === false) return '<p class="fine" style="text-align:center">' + esc(t('acc_off')) + '</p>';
+		return (m.password ? pwForm() : '') + (h ? (m.password ? '<p class="or">' + esc(t('or_other')) + '</p>' : '') + '<div class="abtns">' + h + '</div>' : '') || '<p class="fine" style="text-align:center">' + esc(t('au_off')) + '</p>';
 	}
 	var sheet = $('#al-auth'), sheetBody = $('#al-auth-body'), AS = { step: 'main', kind: '', id: '', exists: true };
 	function openAuth(first) {
@@ -438,7 +454,7 @@
 		if (AS.step === 'main') {
 			h = '<div class="auth__head"><span class="al-spark"><span data-icon="sparkle"></span></span><h2>' + esc(AS.first ? t('au_t') : t('au_in')) + '</h2><p>' + esc(t('au_p')) + '</p></div>' +
 				(AS.first ? '<div class="tour">' + t('tour').map(function (x) { return '<div class="feat"><span class="row__ic row__ic--soft">' + ic(x[0]) + '</span><div><b>' + esc(x[1]) + '</b><p>' + esc(x[2]) + '</p></div></div>'; }).join('') + '</div>' : '') +
-				authButtons() + '<p class="auth__note">' + esc(t('au_note')) + '</p><button type="button" class="auth__skip" data-auth-x>' + esc(t('au_skip')) + '</button>';
+				(AS.first ? '<button type="button" class="btn btn--block" data-auth-go="main2">' + esc(t('au_in')) + '</button>' : authButtons()) + '<p class="auth__note">' + esc(t('au_note')) + '</p><button type="button" class="auth__skip" data-auth-x>' + esc(t('au_skip')) + '</button>';
 		} else if (AS.step === 'id') {
 			var ph = AS.kind === 'phone';
 			h = '<div class="phead"><button type="button" class="al-ib" data-auth-go="main">' + ic('back') + '</button><h2 style="font-size:20px;font-weight:750">' + esc(ph ? t('au_phone') : t('au_email')) + '</h2></div>' +
@@ -448,7 +464,7 @@
 				'<form class="form" id="au-c" novalidate><div class="al-field"><span class="al-field__ic">' + ic('key') + '</span><input name="code" data-num inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div>' + (AS.exists ? '' : '<div class="al-field"><span class="al-field__ic">' + ic('user') + '</span><input name="name" type="text" autocomplete="name" maxlength="60" placeholder="' + esc(t('au_name')) + '"></div>') +
 				'<p class="err" hidden></p><button class="btn btn--block">' + esc(t('au_ok')) + '</button><button type="button" class="auth__skip" data-auth-resend>' + esc(t('au_resend')) + '</button></form>';
 		}
-		sheetBody.innerHTML = h; ALI.fill(sheetBody);
+		sheetBody.innerHTML = h; ALI.fill(sheetBody); bindPw(sheetBody);
 		$$('input', sheetBody).forEach(function (inp) { bindField(inp, { enter: 'OK', onEnter: function () { KB.hide(); var fm = inp.closest('form'); if (fm) fm.dispatchEvent(new Event('submit', { cancelable: true })); } }); });
 		var f = $('#au-f', sheetBody), c = $('#au-c', sheetBody), err = function (form, m) { var x = $('.err', form); x.textContent = m; x.hidden = !m; };
 		function sendCode(form) { AS.id = (form ? form.id.value : AS.id).trim(); var body = {}; body[AS.kind] = AS.id; if (form) err(form, ''); return api('auth/' + AS.kind + '/start', body).then(function (j) { AS.exists = AS.kind === 'email' ? !!j.exists : true; AS.step = 'code'; drawAuth(); setTimeout(function () { var ci = $('#au-c [name=code]', sheetBody); if (ci) { if (ci._vf) KB.show(ci._vf); else ci.focus(); } }, 120); }).catch(function (x) { if (form) err(form, x.message || t('err_net')); else toast(x.message || t('err_net')); }); }
@@ -460,8 +476,9 @@
 		}
 	}
 	document.addEventListener('click', function (e) {
+		var at = e.target.closest('[data-atab]'); if (at) { authTab = at.getAttribute('data-atab'); if (!sheet.hidden) drawAuth(); else render(true); return; }
 		var g = e.target.closest('[data-auth-go]');
-		if (g) { var k = g.getAttribute('data-auth-go'); if (k === 'email' || k === 'phone') { if (sheet.hidden) openAuth(); AS.kind = k; AS.id = ''; AS.step = 'id'; } else AS.step = k; drawAuth(); return; }
+		if (g) { var k = g.getAttribute('data-auth-go'); if (k === 'email' || k === 'phone') { if (sheet.hidden) openAuth(); AS.kind = k; AS.id = ''; AS.step = 'id'; } else if (k === 'main2') { AS.first = false; AS.step = 'main'; } else AS.step = k; drawAuth(); return; }
 		if (e.target.closest('[data-auth-x]')) { closeAuth(); return; }
 		if (e.target.closest('[data-auth-open]')) { e.preventDefault(); openAuth(); }
 	});
@@ -474,11 +491,11 @@
 		var ty = [['constitution', 'columns'], ['code', 'book'], ['constitutional_law', 'flag'], ['law', 'doc']].map(function (x) { return row('#/zan/t/' + x[0], t('t_' + x[0]), '', { ic: x[1], soft: true }); }).join('');
 		function tree(id, icn, title, kids, c) { return '<div class="tree" data-tree="' + id + '"><button type="button" class="row has-ic" data-tree-t><span class="row__ic" style="--c:' + c + '">' + ic(icn) + '</span><span class="row__main"><span class="row__t">' + esc(title) + '</span></span><span class="row__chev">' + ic('chev') + '</span></button><div class="tree__kids"><div>' + kids + '</div></div></div>'; }
 		function r2(href, title, icn, c) { return row(href, title, '', { ic: icn }).replace('class="row__ic"', 'class="row__ic" style="--c:' + c + '"'); }
-		return '<div class="list">' + r2('#/', t('home'), 'house', '#8E8E93') + r2('#/zan', t('laws'), 'book', '#1D5BD8') + tree('types', 'doc', t('types'), ty, '#0A84FF') + tree('groups', 'scale', t('groups'), gr, '#0A2A66') + r2('#/blog', t('blog'), 'news', '#E8890C') + r2('#/cyber', t('cyber'), 'shieldlock', '#6E4BD8') + r2('#/help', t('help'), 'help', '#0E9F6E') + r2('#/about', t('about'), 'info', '#0A2A66') + '</div>' +
-			'<div class="list" style="margin-top:20px">' + r2('#/kabinet', ACC.user ? ACC.user.name : t('account'), 'user', '#5856D6') + r2('#/kabinet/settings', t('settings'), 'globe', '#8E8E93') + '</div>';
+		return '<div class="al-lang al-lang--menu" role="group"><button type="button" data-setlang="kz">Қазақша</button><button type="button" data-setlang="ru">Русский</button><i class="al-lang__thumb"></i></div><div class="list">' + r2('#/', t('home'), 'house', '#8E8E93') + r2('#/zan', t('laws'), 'book', '#1D5BD8') + tree('types', 'doc', t('types'), ty, '#0A84FF') + tree('groups', 'scale', t('groups'), gr, '#0A2A66') + r2('#/blog', t('blog'), 'news', '#E8890C') + r2('#/cyber', t('cyber'), 'shieldlock', '#6E4BD8') + r2('#/help', t('help'), 'help', '#0E9F6E') + r2('#/about', t('about'), 'info', '#0A2A66') + '</div>' +
+			'<div class="list" style="margin-top:20px">' + r2('#/kabinet', ACC.user ? ACC.user.name : t('account'), 'user', '#5856D6') + r2('#/kabinet/settings', t('settings'), 'gear', '#8E8E93') + r2('#/kabinet/theme', t('theme'), 'moon', '#5856D6') + '</div>';
 	}
 	var menu = $('#al-menu');
-	function openMenu() { $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); menu.classList.remove('is-out'); menu.hidden = false; document.body.classList.add('al-menu-open'); }
+	function openMenu() { $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); menu.classList.remove('is-out'); menu.hidden = false; document.body.classList.add('al-menu-open'); requestAnimationFrame(langThumb); }
 	function closeMenu() { if (menu.hidden) return; menu.classList.add('is-out'); document.body.classList.remove('al-menu-open'); setTimeout(function () { menu.hidden = true; menu.classList.remove('is-out'); }, 250); }
 	$('[data-menu]').addEventListener('click', openMenu);
 	$('[data-menu-x]').addEventListener('click', closeMenu);
@@ -512,7 +529,7 @@
 	var KB = null;
 	if (window.ALKB && ALKB.touch) KB = ALKB.Keyboard({ order: lang === 'ru' ? ['ru', 'kz', 'en'] : ['kz', 'ru', 'en'], context: function () { return ''; } });
 	function bindField(inp, o) {
-		o = o || {}; var box = inp.closest('.al-field') || inp.parentNode;
+		o = o || {}; if (inp._vf || inp._bound) return inp; inp._bound = true; var box = inp.closest('.al-field') || inp.parentNode;
 		if (KB) { inp._vf = KB.bind(ALKB.VField(inp, o)); box.addEventListener('click', function (e) { if (!e.target.closest('button')) KB.show(inp._vf); }); }
 		else box.addEventListener('click', function (e) { if (!e.target.closest('button,a')) inp.focus(); });
 		return inp;
@@ -568,7 +585,6 @@
 			if (!window.CFG_NO_AI && !CFG.ai) $$('[data-ai-only]', main).forEach(function (x) { x.remove(); });
 		};
 		if (KB) KB.hide();
-		closeMenu();
 		if (document.startViewTransition && !keepScroll && cur.key && !matchMedia('(prefers-reduced-motion: reduce)').matches) { var vt = document.startViewTransition(swap); if (vt && vt.ready) { vt.ready.catch(function () {}); vt.finished.catch(function () {}); } } else swap();
 		cur.key = key + (p[1] || '');
 	}
@@ -583,8 +599,8 @@
 
 	/* ============================================================ прочее */
 	function setLang(l, quiet) { lang = l; ls('al_lang', l); staticI18n(); langThumb(); avatars(); if (!quiet) render(true); fire('lang', l); }
-	function langThumb() { var box = $('.al-lang'); if (!box) return; var on = null; $$('[data-setlang]', box).forEach(function (b) { var x = b.getAttribute('data-setlang') === lang; b.classList.toggle('is-on', x); if (x) on = b; }); var th = $('.al-lang__thumb', box); if (on && th) { th.style.width = on.offsetWidth + 'px'; th.style.transform = 'translateX(' + on.offsetLeft + 'px)'; } }
-	$$('[data-setlang]').forEach(function (b) { b.addEventListener('click', function () { var l = b.getAttribute('data-setlang'); if (l === lang) return; setLang(l); if (ACC.user) api('account/profile', { lang: l }).catch(function () {}); }); });
+	function langThumb() { $$('.al-lang').forEach(function (box) { var on = null; $$('[data-setlang]', box).forEach(function (b) { var x = b.getAttribute('data-setlang') === lang; b.classList.toggle('is-on', x); if (x) on = b; }); var th = $('.al-lang__thumb', box); if (on && th && on.offsetWidth) { th.style.width = on.offsetWidth + 'px'; th.style.transform = 'translateX(' + on.offsetLeft + 'px)'; } }); }
+	document.addEventListener('click', function (e) { var b = e.target.closest('[data-setlang]'); if (!b) return; var l = b.getAttribute('data-setlang'); if (l === lang) return; setLang(l); if (ACC.user) api('account/profile', { lang: l }).catch(function () {}); if (!menu.hidden) { $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); langThumb(); } });
 	var bar = $('#al-bar'), lastY = 0, ticking = false;
 	window.addEventListener('scroll', function () {
 		if (ticking) return; ticking = true;
@@ -605,7 +621,7 @@
 	};
 
 	applyTheme(); staticI18n(); ALI.fill(document); langThumb(); window.addEventListener('resize', langThumb);
-	if (CFG.ui && CFG.ui.logo) $$('.al-logo').forEach(function (a) { a.classList.add('has-img'); var m = $('.al-logo__mark', a); if (m) m.innerHTML = '<img src="' + esc(CFG.ui.logo) + '" alt="">'; });
+	if (CFG.ui && CFG.ui.logo) $$('.al-logo__img').forEach(function (im) { im.src = CFG.ui.logo; });
 	Promise.all([load(CFG.lawsUrl || 'data/laws.json'), load('data/cyber.json').catch(function () { return null; })]).then(function (r) {
 		DB = r[0]; CY = r[1]; DB.laws.forEach(function (l) { byId[l.id] = l; }); DB.branches.forEach(function (b) { brById[b.id] = b; }); (DB.groups || []).forEach(function (g) { grById[g.id] = g; });
 		render(); fire('ready'); showIntro();

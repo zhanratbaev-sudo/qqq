@@ -206,3 +206,9 @@ a.row:hover,button.row:hover{ background:color-mix(in srgb,var(--fill) 45%,trans
 @keyframes an-tilt{ 25%{ transform:rotate(-9deg); } 60%{ transform:rotate(5deg); } } @keyframes an-pop{ 40%{ transform:scale(1.16); } }
 @keyframes an-flip{ 45%{ transform:scaleX(.45); } } @keyframes an-slide{ 40%{ transform:translateX(2px); } }
 @keyframes an-spin{ to{ transform:rotate(90deg); } } @keyframes an-grow{ 40%{ transform:scaleY(1.2); } }
+
+.brand-img{ height:28px; width:auto; }
+.side__brand{ letter-spacing:0; }
+.login__logo{ justify-self:center; height:48px; width:auto; margin-bottom:4px; }
+.login h1{ font-size:15px; letter-spacing:.2em; text-transform:uppercase; }
+.logo-prev{ height:44px; width:auto; max-width:180px; object-fit:contain; flex:none; }

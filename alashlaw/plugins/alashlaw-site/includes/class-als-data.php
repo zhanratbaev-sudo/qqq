@@ -32,12 +32,22 @@ class ALS_Data {
 		foreach ( self::blocks() as $k ) {
 			$out['blocks'][ $k ] = isset( $b[ $k ] ) ? (bool) $b[ $k ] : true;
 		}
-		foreach ( (array) ( isset( $u['slides'] ) ? $u['slides'] : array() ) as $sl ) {
+		$list = isset( $u['slides'] ) && is_array( $u['slides'] ) && $u['slides'] ? $u['slides'] : self::default_slides();
+		foreach ( $list as $sl ) {
 			if ( ! empty( $sl['title_kz'] ) || ! empty( $sl['title_ru'] ) ) {
-				$out['slides'][] = array_map( 'strval', wp_parse_args( $sl, array( 'img' => '', 'title_kz' => '', 'title_ru' => '', 'text_kz' => '', 'text_ru' => '', 'href' => '' ) ) );
+				$out['slides'][] = array_map( 'strval', wp_parse_args( $sl, array( 'img' => '', 'kicker' => '', 'title_kz' => '', 'title_ru' => '', 'text_kz' => '', 'text_ru' => '', 'href' => '' ) ) );
 			}
 		}
 		return $out;
+	}
+
+	/** Стандартные слайды главной — в приложении администратора их можно заменить (картинка и текст). */
+	public static function default_slides() {
+		return array(
+			array( 'img' => '@img/slide-astana.svg', 'kicker' => 'KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.', 'title_kz' => 'Қазақстан заңдары — түсінікті тілмен', 'title_ru' => 'Законы Казахстана — понятным языком', 'text_kz' => 'Заңды, бапты және оның қарапайым түсіндірмесін табыңыз.', 'text_ru' => 'Найдите закон, статью и её простое объяснение.' ),
+			array( 'img' => '@img/slide-law.svg', 'kicker' => 'Alash.ai', 'title_kz' => 'Жағдайыңызды жазыңыз — Алаш заңды тауып, түсіндіреді', 'title_ru' => 'Опишите ситуацию — Алаш найдёт закон и объяснит', 'text_kz' => 'Қай жерде құқығыңыз бар, не істеу керек — бірнеше секундта.', 'text_ru' => 'В чём вы правы и что делать дальше — за несколько секунд.' ),
+			array( 'img' => '@img/slide-cyber.svg', 'kicker' => 'Цифрлық қауіпсіздік · Цифровая безопасность', 'title_kz' => 'Күмәнді SMS пен сілтемені тексеріңіз', 'title_ru' => 'Проверьте подозрительное SMS или ссылку', 'text_kz' => 'Алаяқтардан қорғанудың қарапайым ережелері.', 'text_ru' => 'Простые правила защиты от мошенников.' ),
+		);
 	}
 
 	public static function settings() {
