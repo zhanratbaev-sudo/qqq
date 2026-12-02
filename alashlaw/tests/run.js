@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+/*!
+ * Автотесты ALASHLAW (без зависимостей):  node tests/run.js
+ *  1. база законов: структура, уникальные id, оба языка, ссылки adilet;
+ *  2. поиск (RAG) находит нужные статьи;
+ *  3. сервер: /api/health, статика, офлайн‑ответ без ключа;
+ *  4. PHP: синтаксис всех файлов плагина (если установлен php).
+ */
+'use strict';
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const ROOT = path.resolve(__dirname, '..');
+let fail = 0, ok = 0;
+const t = (name, cond, info) => { if (cond) { ok++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (info ? ' — ' + info : '')); } };
+
+console.log('1. База законов');
+const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/data/laws.json'), 'utf8'));
+const ids = new Set(), br = new Set(db.branches.map((b) => b.id));
+db.laws.forEach((l) => ids.add(l.id));
+t('id законов уникальны', ids.size === db.laws.length);
+t('у каждого закона есть название kz и ru', db.laws.every((l) => l.kz && l.ru));
+t('у каждого закона известные отрасли', db.laws.every((l) => l.branches.length && l.branches.every((b) => br.has(b))), db.laws.filter((l) => !l.branches.every((b) => br.has(b))).map((l) => l.id).join(','));
+t('у каждой статьи номер и оба языка', db.laws.every((l) => l.articles.every((a) => a.n && a.kz && a.ru && a.sum_kz && a.sum_ru)));
+t('коды adilet в правильном формате', db.laws.every((l) => !l.doc || /^[KZPUV](\d{10}|\d{9}_)$/.test(l.doc)), db.laws.filter((l) => l.doc && !/^[KZPUV](\d{10}|\d{9}_)$/.test(l.doc)).map((l) => l.doc).join(','));
+t('покрыты все 15 отраслей из ТЗ', ['constitution', 'civil', 'criminal', 'admin', 'labour', 'family', 'tax', 'land', 'housing', 'consumer', 'education', 'social', 'business', 'data', 'procedure'].every((b) => db.laws.some((l) => l.branches.includes(b))));
+const quiz = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/data/quiz.json'), 'utf8'));
+t('тесты: правильный ответ в пределах вариантов', ['law', 'cyber'].every((k) => quiz[k].every((q) => q.a >= 0 && q.a < q.o_kz.length && q.o_kz.length === q.o_ru.length)));
+
+console.log('2. Поиск (RAG)');
+const { retrieve, server } = require(path.join(ROOT, 'server/server.js'));
+const top = (q, m) => retrieve(q, m || 'law').slice(0, 3).map((h) => h.law.id + ':' + (h.a ? h.a.n : '-'));
+t('«уволили» → Трудовой кодекс', top('меня уволили с работы').some((x) => x.startsWith('labour:')), top('меня уволили с работы'));
+t('«алимент» → КоБС ст.139', top('алимент балаға').includes('family:139'), top('алимент балаға'));
+t('«188-бап ұрлық» → УК ст.188', top('188-бап ұрлық').includes('criminal:188'), top('188-бап ұрлық'));
+t('«мошенничество» → УК ст.190', top('интернет мошенничество').includes('criminal:190'), top('интернет мошенничество'));
+t('кибер‑режим: «персональные данные»', retrieve('утечка персональных данных', 'cyber').some((h) => h.law.id === 'personal-data' || (h.a && h.a.n === '147')));
+
+console.log('3. Сервер');
+(async () => {
+	delete process.env.GEMINI_API_KEY;
+	await new Promise((r) => server.listen(0, r));
+	const base = 'http://127.0.0.1:' + server.address().port;
+	const h = await (await fetch(base + '/api/health')).json();
+	t('/api/health отвечает', h.ok === true && h.laws === db.laws.length);
+	const html = await (await fetch(base + '/')).text();
+	t('index.html отдаётся', /ALASH LAW/.test(html));
+	t('manifest отдаётся', (await fetch(base + '/manifest.webmanifest')).ok);
+	const c = await fetch(base + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'law', lang: 'ru', messages: [{ role: 'user', text: 'test' }] }) });
+	t('/api/chat без ключа → 503 (приложение включает офлайн‑режим)', c.status === 503 || !!process.env.GEMINI_API_KEY);
+	t('выход за пределы папки запрещён', (await fetch(base + '/../server/server.js')).status !== 200);
+	server.close();
+
+	console.log('4. PHP');
+	try {
+		execFileSync('php', ['-v'], { stdio: 'ignore' });
+		const php = [];
+		(function walk(d) { for (const f of fs.readdirSync(d)) { const a = path.join(d, f); if (fs.statSync(a).isDirectory()) walk(a); else if (f.endsWith('.php')) php.push(a); } })(path.join(ROOT, 'wordpress'));
+		for (const f of php) { let good = true; try { execFileSync('php', ['-l', f], { stdio: 'pipe' }); } catch (e) { good = false; } t('php -l ' + path.relative(ROOT, f), good); }
+	} catch (e) { console.log('  (php не установлен — пропущено)'); }
+	console.log(`\n${ok} пройдено, ${fail} ошибок`);
+	process.exit(fail ? 1 : 0);
+})();

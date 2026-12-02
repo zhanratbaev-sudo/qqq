@@ -1,0 +1,26 @@
+# ALASH LAW — автотесты и сборка WordPress‑плагина (zip доступен в Artifacts).
+name: alashlaw-ci
+on:
+  push:
+    paths: ['alashlaw/**', '.github/workflows/alashlaw-ci.yml']
+  pull_request:
+    paths: ['alashlaw/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests (база, поиск, сервер, php -l)
+        run: cd alashlaw && node tests/run.js
+      - name: Build WordPress plugin
+        run: cd alashlaw && node tools/build-plugin.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alashlaw-wordpress-plugin
+          path: alashlaw/dist/alashlaw.zip

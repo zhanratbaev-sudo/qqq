@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="ALASH LAW">
+  <!-- Знак ALASH LAW: буква «А», вершина которой — шаңырақ (венец юрты) с уықтами‑лучами.
+       Шаңырақ — символ единства, дома и преемственности поколений; он же в центре Герба РК. -->
+  <defs>
+    <radialGradient id="alg" cx="50%" cy="36%" r="72%">
+      <stop offset="0" stop-color="#0C3878"/>
+      <stop offset="1" stop-color="#031A42"/>
+    </radialGradient>
+    <clipPath id="alr"><circle cx="100" cy="64" r="13.6"/></clipPath>
+  </defs>
+  <circle cx="100" cy="100" r="99" fill="url(#alg)"/>
+  <circle cx="100" cy="100" r="91.5" fill="none" stroke="#F4F1EA" stroke-width="1.5" opacity=".85"/>
+  <g fill="#F4F1EA">
+    <!-- уықтар -->
+    <path d="M75.0 61.9L56.0 64.0L75.0 66.1z M76.7 54.8L63.9 52.3L75.8 57.7z M81.0 47.6L64.4 38.1L78.5 51.0z M86.5 42.9L77.7 33.3L84.1 44.7z M94.3 39.6L86.4 22.2L90.3 40.9z M101.5 39.0L100.0 26.0L98.5 39.0z M109.7 40.9L113.6 22.2L105.7 39.6z M115.9 44.7L122.3 33.3L113.5 42.9z M121.5 51.0L135.6 38.1L119.0 47.6z M124.2 57.7L136.1 52.3L123.3 54.8z M125.0 66.1L144.0 64.0L125.0 61.9z"/>
+  </g>
+  <g fill="none" stroke="#F4F1EA" stroke-linecap="round">
+    <circle cx="100" cy="64" r="17" stroke-width="5.2"/>
+    <!-- күлдіреуіш: две тройки изогнутых перекладин -->
+    <g clip-path="url(#alr)" stroke-width="2.4">
+      <path d="M94 48q-4.5 16 0 32"/>
+      <path d="M100 48v32"/>
+      <path d="M106 48q4.5 16 0 32"/>
+      <path d="M84 58q16-4.5 32 0"/>
+      <path d="M84 64h32"/>
+      <path d="M84 70q16 4.5 32 0"/>
+    </g>
+  </g>
+  <g fill="#F4F1EA">
+    <!-- «А»: тонкая левая нога, широкая правая, засечки -->
+    <path d="M88.6 79.5 L93.2 82 L64.4 152 H58.8 Z"/>
+    <path d="M110.8 78.6 L146.5 152 H127.4 L103.6 89.8 Z"/>
+    <rect x="47" y="150.4" width="27" height="3.8" rx="1.3"/>
+    <rect x="118" y="150.4" width="36" height="3.8" rx="1.3"/>
+  </g>
+  <!-- перекладина‑дуга: свод юрты -->
+  <path d="M67 130 C 90 116, 119 111, 147 115" fill="none" stroke="#F4F1EA" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="147.6" cy="115" r="2.5" fill="#F4F1EA"/>
+</svg>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="kk" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<title>ALASH LAW — Қазақстан заңдары және AI көмекші</title>
+<meta name="description" content="ALASHLAW: Қазақстан Республикасының заңдарын іздеу, баптарды қарапайым тілмен түсіндіру, ALASH LAW AI және ALASH CYBER AI көмекшілері.">
+<meta name="theme-color" content="#042352">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ALASH LAW">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/img/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="./assets/css/app.css">
+<script>
+/* Тема и язык — до отрисовки, чтобы не было мигания */
+(function(){try{var d=document.documentElement,t=localStorage.getItem('al_theme'),l=localStorage.getItem('al_lang');if(t)d.setAttribute('data-theme',t);if(l)d.setAttribute('lang',l==='ru'?'ru':'kk');}catch(e){}})();
+</script>
+</head>
+<body>
+<div id="al-splash" aria-hidden="true"><div class="al-splash__in"><div class="al-splash__ring"><i></i><img src="./assets/img/mark.svg" alt="" width="64" height="64"></div><div class="al-splash__name">ALASH LAW</div></div></div>
+
+<div class="al-app" id="al-app">
+	<svg class="al-defs" width="0" height="0" aria-hidden="true" focusable="false">
+		<filter id="al-lg" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+			<feImage id="al-lg-map" href="" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>
+			<feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+		</filter>
+	</svg>
+	<div class="al-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+	<header class="al-header" id="al-header">
+		<div class="al-wrap al-header__in">
+			<a class="al-brand" href="#/" aria-label="ALASH LAW">
+				<img src="./assets/img/mark.svg" alt="" width="40" height="40">
+				<span class="al-brand__txt"><b>ALASH</b><small>LAW</small></span>
+			</a>
+			<nav class="al-nav al-glass al-glass--refract" aria-label="Main">
+				<a href="#/" data-nav="laws"><span data-i="nav_laws">Заңдар</span></a>
+				<a href="#/ai" data-nav="ai"><span data-i="nav_ai">AI көмекші</span></a>
+				<i class="al-nav__pill" aria-hidden="true"></i>
+			</nav>
+			<div class="al-header__tools">
+				<div class="al-seg al-glass" role="group" aria-label="Тіл / Язык">
+					<button type="button" data-lang="kz">ҚАЗ</button><button type="button" data-lang="ru">РУС</button>
+				</div>
+				<button type="button" class="al-round al-glass" data-theme-toggle aria-label="Theme"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+			</div>
+		</div>
+	</header>
+
+	<main class="al-main" id="al-main">
+		<!-- ============ 1. ЗАҢДАР / ЗАКОНЫ ============ -->
+		<section class="al-view" id="view-laws" data-view="laws">
+			<div class="al-wrap">
+				<div class="al-hero">
+					<p class="al-eyebrow">KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.</p>
+					<h1 class="al-h1" data-i="hero_title">Заңды табыңыз. Құқығыңызды біліңіз.</h1>
+					<p class="al-lead" data-i="hero_lead">Конституция, кодекстер және заңдар — бап бойынша іздеу, қарапайым тілдегі түсіндірме және ресми дереккөзге сілтеме.</p>
+					<div class="al-search al-glass al-glass--strong al-glass--refract" id="al-search">
+						<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+						<input type="search" id="al-q" autocomplete="off" enterkeyhint="search" data-ph="search_ph" placeholder="Мысалы: алимент, 188-бап, демалыс, алаяқтық">
+						<button type="button" class="al-search__clear" id="al-q-clear" hidden aria-label="Clear">×</button>
+					</div>
+					<div class="al-stats" id="al-stats"></div>
+				</div>
+
+				<div class="al-laws-layout">
+					<aside class="al-side">
+						<h2 class="al-side__t" data-i="branches">Құқық салалары</h2>
+						<div class="al-chips" id="al-branches" role="listbox" aria-label="Branches"></div>
+						<div class="al-news al-glass" id="al-news"></div>
+					</aside>
+					<div class="al-results">
+						<div class="al-types" id="al-types" role="tablist"></div>
+						<div class="al-art-hits" id="al-art-hits"></div>
+						<div class="al-grid" id="al-list"></div>
+						<p class="al-empty" id="al-empty" hidden data-i="empty">Ештеңе табылмады. AI көмекшіден сұрап көріңіз.</p>
+						<p class="al-note" id="al-source-note"></p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Заң парағы (детальный просмотр закона) -->
+		<section class="al-view" id="view-law" data-view="law" hidden>
+			<div class="al-wrap al-wrap--narrow" id="al-law"></div>
+		</section>
+
+		<!-- ============ 2. AI ============ -->
+		<section class="al-view" id="view-ai" data-view="ai" hidden>
+			<div class="al-wrap al-ai-layout">
+				<aside class="al-ai-side">
+					<div class="al-modes" role="tablist" aria-label="AI">
+						<button type="button" class="al-mode al-glass" data-mode="law" role="tab">
+							<span class="al-mode__ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></svg></span>
+							<span class="al-mode__t"><b>ALASH LAW AI</b><small data-i="mode_law_sub">Заң және құқық</small></span>
+						</button>
+						<button type="button" class="al-mode al-glass" data-mode="cyber" role="tab">
+							<span class="al-mode__ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+							<span class="al-mode__t"><b>ALASH CYBER AI</b><small data-i="mode_cyber_sub">Цифрлық қауіпсіздік</small></span>
+						</button>
+					</div>
+					<div class="al-history al-glass">
+						<div class="al-history__h"><b data-i="history">Сұрақтар тарихы</b><button type="button" class="al-link" data-new-chat data-i="new_chat">+ Жаңа</button></div>
+						<ul id="al-history"></ul>
+					</div>
+				</aside>
+
+				<div class="al-chat al-glass al-glass--strong" id="al-chat">
+					<div class="al-chat__head">
+						<span class="al-chat__avatar"><img src="./assets/img/mark.svg" alt="" width="34" height="34"></span>
+						<div class="al-chat__who"><strong id="al-chat-title">ALASH LAW AI</strong><small><span class="al-online" id="al-online"></span><span id="al-chat-sub" data-i="online">онлайн</span></small></div>
+						<button type="button" class="al-round" data-history-toggle aria-label="History"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+						<button type="button" class="al-round" data-new-chat aria-label="New"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+					</div>
+					<div class="al-chat__log" id="al-log" aria-live="polite"></div>
+					<div class="al-chat__chips" id="al-chips"></div>
+					<div class="al-attach" id="al-attach" hidden></div>
+					<form class="al-chat__form" id="al-form" autocomplete="off">
+						<label class="al-chat__clip" aria-label="PDF / DOCX"><input type="file" id="al-file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2L9.8 17a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></label>
+						<textarea id="al-input" rows="1" maxlength="4000" data-ph="chat_ph" placeholder="Жағдайыңызды жазыңыз…"></textarea>
+						<button type="submit" class="al-chat__send" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+					</form>
+					<p class="al-chat__disc" data-i="disc">AI көмекшісі ұсынған ақпарат таныстыру және ақпараттық мақсатта берілген. Ол кәсіби заңгерлік кеңес немесе мемлекеттік органның ресми шешімі болып табылмайды. Нақты құқықтық жағдай бойынша білікті маманға жүгіну ұсынылады.</p>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer class="al-footer">
+		<div class="al-wrap al-footer__in">
+			<span>© ALASHLAW · <a href="https://alashlaw.com" rel="noopener">alashlaw.com</a></span>
+			<span data-i="foot_src">Ресми дереккөздер:</span>
+			<a href="https://adilet.zan.kz/" target="_blank" rel="noopener">adilet.zan.kz</a>
+			<a href="https://egov.kz/" target="_blank" rel="noopener">egov.kz</a>
+			<a href="https://www.gov.kz/" target="_blank" rel="noopener">gov.kz</a>
+			<a href="https://eotinish.kz/" target="_blank" rel="noopener">eotinish.kz</a>
+			<a href="https://cert.gov.kz/" target="_blank" rel="noopener">cert.gov.kz</a>
+		</div>
+	</footer>
+
+	<!-- Нижнее меню (телефон): две главные страницы -->
+	<nav class="al-tabbar al-glass al-glass--strong al-glass--refract" aria-label="Tabs">
+		<a href="#/" data-nav="laws"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6M8 11h6"/></svg><span data-i="nav_laws">Заңдар</span></a>
+		<a href="#/ai" data-nav="ai"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span data-i="nav_ai">AI көмекші</span></a>
+		<i class="al-tabbar__pill" aria-hidden="true"></i>
+	</nav>
+
+	<!-- Подсказка «Добавить на экран Домой» -->
+	<div class="al-install al-glass al-glass--strong" id="al-install" hidden>
+		<img src="./assets/img/mark.svg" alt="" width="42" height="42">
+		<div><b data-i="install_t">ALASH LAW қосымшасы</b><small id="al-install-txt"></small></div>
+		<button type="button" class="al-btn al-btn--brand" id="al-install-btn" hidden data-i="install_btn">Орнату</button>
+		<button type="button" class="al-round" id="al-install-x" aria-label="Close">×</button>
+	</div>
+</div>
+
+<script src="./assets/js/config.js"></script>
+<script src="./assets/js/keyboard.js"></script>
+<script src="./assets/js/glass.js"></script>
+<script src="./assets/js/docs.js"></script>
+<script src="./assets/js/app.js"></script>
+</body>
+</html>
