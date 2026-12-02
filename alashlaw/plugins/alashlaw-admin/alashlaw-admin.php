@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — Админ
  * Plugin URI:        https://alashlaw.com/
  * Description:       Приложение администратора ALASHLAW (PWA, /alash-admin/): обзор и статистика, блог, диалоги ИИ с проверкой «верно/ошибка», база законов (загрузка официальных текстов с adilet, проверка ссылок), новости законодательства, пользователи и роли (Администратор, Модератор, Контент‑менеджер, Аналитик), настройки и тестирование ИИ, журнал действий. Работает вместе с «ALASHLAW — Сайт».
- * Version:           3.0.0
+ * Version:           3.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALAD_VERSION', '3.0.0' );
+define( 'ALAD_VERSION', '3.2.0' );
 define( 'ALAD_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALAD_URL', plugin_dir_url( __FILE__ ) );
 define( 'ALAD_NS', 'alashlaw-admin/v1' );
@@ -41,6 +41,15 @@ add_action( 'plugins_loaded', function () {
 	ALAD_Roles::maybe_upgrade();
 	ALAD_App::init();
 	ALAD_Rest::init();
+	/* Сотрудники (администратор приложения, менеджер) работают только в приложении — консоль WordPress им закрыта. */
+	add_action( 'admin_init', function () {
+		if ( wp_doing_ajax() || current_user_can( 'manage_options' ) || current_user_can( 'edit_posts' ) || ! current_user_can( 'alash_panel' ) ) {
+			return;
+		}
+		wp_safe_redirect( ALAD_App::url() );
+		exit;
+	} );
+	add_filter( 'show_admin_bar', function ( $show ) { return current_user_can( 'alash_panel' ) && ! current_user_can( 'manage_options' ) ? false : $show; } );
 	add_action( 'alashlaw_audit', array( 'ALAD_Roles', 'audit' ), 10, 2 );
 }, 20 );
 

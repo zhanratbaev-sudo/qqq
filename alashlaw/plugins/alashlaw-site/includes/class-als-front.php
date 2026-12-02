@@ -62,7 +62,7 @@ class ALS_Front {
 		$p   = self::path();
 		/* Главная: отдаём сайт сразу, до темы, мобильных/AMP‑плагинов и редиректов (на телефоне открывалась другая страница). */
 		if ( '' === $p && ! empty( ALS_Data::settings()['front'] ) ) {
-			$skip = array_diff( array_keys( $_GET ), array( 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'yclid', 'egov_error', 'amp' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			$skip = array_diff( array_keys( $_GET ), array( 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'yclid', 'egov_error', 'auth_error', 'amp' ) ); // phpcs:ignore WordPress.Security.NonceVerification
 			if ( ! $skip && 'GET' === ( isset( $_SERVER['REQUEST_METHOD'] ) ? $_SERVER['REQUEST_METHOD'] : 'GET' ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 				self::app();
 			}
@@ -134,6 +134,8 @@ class ALS_Front {
 			'ajax'    => admin_url( 'admin-ajax.php' ),
 			'blogUrl' => esc_url_raw( rest_url( ALS_NS . '/blog' ) ),
 			'egov'    => class_exists( 'ALS_Egov' ) ? array( 'enabled' => ALS_Egov::ready(), 'only' => ALS_Egov::only(), 'url' => ALS_Egov::start_url() ) : null,
+			'auth'    => class_exists( 'ALS_Auth' ) ? ALS_Auth::methods() : null,
+			'ui'      => ALS_Data::ui(),
 		);
 		if ( get_option( 'permalink_structure' ) ) {
 			$cfg['swScope'] = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );

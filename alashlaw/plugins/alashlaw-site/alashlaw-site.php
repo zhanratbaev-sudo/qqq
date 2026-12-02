@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — Сайт
  * Plugin URI:        https://alashlaw.com/
  * Description:       Сайт ALASHLAW: главная, законы РК (у каждого закона своя страница, полный текст с adilet), блог, личный кабинет с настройками (профиль, аватар, язык, тема, пароль), своя клавиатура ҚАЗ/РУС/ENG на телефоне, PWA. ИИ‑помощник — отдельный плагин «ALASHLAW — AI», приложение администратора — «ALASHLAW — Админ».
- * Version:           3.1.0
+ * Version:           3.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALS_VERSION', '3.1.0' );
+define( 'ALS_VERSION', '3.2.0' );
 define( 'ALS_FILE', __FILE__ );
 define( 'ALS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALS_URL', plugin_dir_url( __FILE__ ) );
@@ -25,6 +25,7 @@ require_once ALS_DIR . 'includes/class-als-account.php';
 require_once ALS_DIR . 'includes/class-als-rest.php';
 require_once ALS_DIR . 'includes/class-als-blog.php';
 require_once ALS_DIR . 'includes/class-als-egov.php';
+require_once ALS_DIR . 'includes/class-als-auth.php';
 
 register_activation_hook( __FILE__, function () {
 	ALS_Data::install();
@@ -48,6 +49,7 @@ add_action( 'plugins_loaded', function () {
 	ALS_Rest::init();
 	ALS_Blog::init();
 	ALS_Egov::init();
+	ALS_Auth::init();
 	add_action( 'init', array( 'ALS_Blog', 'seed' ), 20 );
 	add_action( 'alashlaw_check_links', array( 'ALS_Data', 'check_links' ) );
 }, 5 );
@@ -77,6 +79,7 @@ add_action( 'admin_menu', function () {
 		}
 		$s  = ALS_Data::settings();
 		$eg = ALS_Egov::get();
+		$au = ALS_Auth::get();
 		?>
 		<div class="wrap"><h1>ALASHLAW — Сайт</h1>
 		<p>Сайт: <a href="<?php echo esc_url( ALS_Front::site_url() ); ?>" target="_blank"><?php echo esc_html( ALS_Front::site_url() ); ?></a><?php if ( class_exists( 'ALAD_App' ) ) : ?> · Приложение администратора: <a href="<?php echo esc_url( home_url( '/alash-admin/' ) ); ?>" target="_blank"><?php echo esc_html( home_url( '/alash-admin/' ) ); ?></a><?php endif; ?></p>
@@ -89,7 +92,7 @@ add_action( 'admin_menu', function () {
 			<h2>Вход через eGov (OpenID Connect)</h2>
 			<p class="description">Адреса и client_id/secret выдаёт оператор eGov по заявке на подключение к eGov IDP. Адрес возврата (redirect URI) для заявки: <code><?php echo esc_html( add_query_arg( 'alashlaw_egov', 'callback', home_url( '/' ) ) ); ?></code><?php $le = get_option( 'alashlaw_egov_last_error' ); if ( $le ) { echo ' · последняя ошибка: <code>' . esc_html( $le ) . '</code>'; } ?></p>
 			<table class="form-table">
-				<tr><th>Включить</th><td><label><input type="checkbox" name="eg_enabled" value="1" <?php checked( $eg['enabled'] ); ?>> Кнопка «Войти через eGov»</label><br><label><input type="checkbox" name="eg_only" value="1" <?php checked( $eg['only'] ); ?>> Только через eGov (регистрация по email отключается; сотрудники входят в /alash-admin/ как прежде)</label></td></tr>
+				<tr><th>Включить</th><td><label><input type="checkbox" name="eg_enabled" value="1" <?php checked( $eg['enabled'] ); ?>> Кнопка «Войти через eGov»</label><br><label><input type="checkbox" name="eg_only" value="1" <?php checked( $eg['only'] ); ?>> Только через eGov (остальные способы входа скрываются; сотрудники входят в /alash-admin/ как прежде)</label></td></tr>
 				<tr><th>Client ID</th><td><input name="eg_client_id" value="<?php echo esc_attr( $eg['client_id'] ); ?>" class="regular-text code"></td></tr>
 				<tr><th>Client secret</th><td><input name="eg_client_secret" type="password" value="" placeholder="<?php echo $eg['client_secret'] ? '•••••• (сохранён)' : ''; ?>" class="regular-text code" autocomplete="off"></td></tr>
 				<tr><th>Authorization URL</th><td><input name="eg_authorize_url" value="<?php echo esc_attr( $eg['authorize_url'] ); ?>" class="large-text code" placeholder="https://…/authorize"></td></tr>

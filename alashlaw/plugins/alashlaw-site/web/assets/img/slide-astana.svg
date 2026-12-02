@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1F4D"/><stop offset=".55" stop-color="#2D5BB8"/><stop offset=".85" stop-color="#F2A65A"/><stop offset="1" stop-color="#F7C77E"/></linearGradient>
+<radialGradient id="sun" cx="1080" cy="640" r="260" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".95"/><stop offset="1" stop-color="#FFE3A3" stop-opacity="0"/></radialGradient>
+<linearGradient id="city" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14244A"/><stop offset="1" stop-color="#0A1430"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE7A6"/><stop offset="1" stop-color="#E9A93C"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1080" cy="640" r="260" fill="url(#sun)"/>
+<g fill="#fff" opacity=".7"><circle cx="210" cy="120" r="1.6"/><circle cx="420" cy="80" r="1.2"/><circle cx="620" cy="160" r="1.4"/><circle cx="1320" cy="110" r="1.6"/><circle cx="1480" cy="200" r="1.1"/><circle cx="980" cy="70" r="1.2"/></g>
+<g fill="url(#city)">
+<path d="M0 760h90v-120h60v-60h50v180h40v-260h70v260h30v-150h80v150h40V520h24l30-60 30 60h24v240h40v-200h90v200h30v-110h60v110z"/>
+<path d="M880 760V500h40v-40h60v40h40v260z"/>
+<path d="M640 760V420c0-50 70-50 70 0v340z"/>
+<path d="M1130 760V560l60-50 60 50v200z"/>
+<path d="M1270 760V470h30v-30h40v30h30v290z"/>
+<path d="M1390 760V600h70v-60h40v60h100v160z"/>
+</g>
+<!-- Бәйтерек -->
+<g transform="translate(1180 0)">
+<path d="M-6 760 L-10 470 L-3 430 L3 430 L10 470 L6 760 Z" fill="#E9EEF8"/>
+<path d="M-3 430 Q-60 410 -70 360 M3 430 Q60 410 70 360 M-2 430 Q-30 380 -42 330 M2 430 Q30 380 42 330 M0 430 L0 315" stroke="#E9EEF8" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="0" cy="355" r="34" fill="url(#gold)"/>
+<circle cx="-10" cy="345" r="9" fill="#fff" opacity=".55"/>
+</g>
+<path d="M0 760h1600v140H0z" fill="#0A1430"/>
+<path d="M0 772c260-18 520-18 800 0s560 18 800 0v128H0z" fill="#0F1D44"/>
+<g stroke="#F7C77E" stroke-opacity=".35" stroke-width="2"><path d="M0 800h1600"/><path d="M0 840h1600" stroke-opacity=".2"/></g>
+</svg>

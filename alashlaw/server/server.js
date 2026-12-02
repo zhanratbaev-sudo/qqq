@@ -31,7 +31,7 @@ function loadEnv(f) { try { fs.readFileSync(f, 'utf8').split(/\r?\n/).forEach((l
 /* Страница сайта с подключённым чатом (как делает WordPress, когда включён плагин ИИ) */
 function sitePage() {
 	return fs.readFileSync(path.join(SITE, 'index.html'), 'utf8')
-		.replace('<!--ALASH:HEAD-->', '<link rel="stylesheet" href="./ai/chat.css">')
+		.replace('<!--ALASH:HEAD-->', '<script>window.ALASH_CONFIG={auth:{email:true}};</script>\n<link rel="stylesheet" href="./ai/chat.css">')
 		.replace('<!--ALASH:FOOT-->', '<script src="./ai/docs.js"></script>\n<script src="./ai/chat.js"></script>');
 }
 
@@ -114,6 +114,7 @@ function checkPw(pw, h) { const [salt, x] = String(h).split(':'); const y = cryp
 function cookie(req, n) { const m = new RegExp('(?:^|;\\s*)' + n + '=([^;]+)').exec(req.headers.cookie || ''); return m ? m[1] : ''; }
 function me(req) { const email = sessions.get(cookie(req, 'al_sid')); const u = email && users()[email]; return u ? { email, u } : null; }
 const pub = (email, u) => ({ user: { name: u.name, nick: u.nick || '', email, avatar: u.avatar || '', lang: u.lang || '', theme: u.theme || '', since: String(u.created || '').slice(0, 10) }, data: u.data || { saved: [] } });
+const CODES = new Map();
 function login(res, email) { const sid = crypto.randomBytes(24).toString('hex'); sessions.set(sid, email); res.setHeader('Set-Cookie', `al_sid=${sid}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000`); }
 
 /* ---------- лимит и журнал ---------- */
@@ -177,6 +178,23 @@ async function api(req, res, p) {
 		const u = users(); if (u[email]) return send(res, 409, { message: 'Бұл email тіркелген / Email уже зарегистрирован' });
 		u[email] = { name, nick: email.split('@')[0], pw: hashPw(pw), created: new Date().toISOString(), data: { saved: [] }, chats: [] }; saveUsers(u);
 		login(res, email); return send(res, 200, pub(email, u[email]));
+	}
+	/* вход по коду из письма: на локальном сервере письмо не отправляется — код печатается в консоли */
+	if (p === 'auth/email/start' && M === 'POST') {
+		const b = await readBody(req), email = String(b.email || '').trim().toLowerCase();
+		if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { message: 'Email дұрыс емес / Неверный email' });
+		const code = String(crypto.randomInt(100000, 1000000)); CODES.set(email, { code, exp: Date.now() + 600000, n: 0 });
+		console.log('[ALASH] код входа для ' + email + ': ' + code);
+		return send(res, 200, { sent: true, exists: !!users()[email] });
+	}
+	if (p === 'auth/email/verify' && M === 'POST') {
+		const b = await readBody(req), email = String(b.email || '').trim().toLowerCase(), c = CODES.get(email);
+		if (!c || c.exp < Date.now() || c.n >= 5) { CODES.delete(email); return send(res, 400, { message: 'Код ескірді / Код устарел' }); }
+		if (String(b.code || '') !== c.code) { c.n++; return send(res, 400, { message: 'Код қате / Неверный код' }); }
+		CODES.delete(email);
+		const all = users();
+		if (!all[email]) { all[email] = { name: String(b.name || '').trim().slice(0, 60) || email.split('@')[0], nick: email.split('@')[0], pw: hashPw(crypto.randomBytes(16).toString('hex')), created: new Date().toISOString(), data: { saved: [] }, chats: [] }; saveUsers(all); }
+		login(res, email); return send(res, 200, pub(email, all[email]));
 	}
 	if (p === 'account/login' && M === 'POST') {
 		const b = await readBody(req), email = String(b.email || '').trim().toLowerCase(), u = users()[email];

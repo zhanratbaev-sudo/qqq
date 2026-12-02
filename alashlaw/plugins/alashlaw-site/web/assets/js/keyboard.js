@@ -159,7 +159,7 @@
 		native.hidden = true; native.tabIndex = -1; native.setAttribute('aria-hidden', 'true');
 		native.setAttribute('readonly', 'readonly'); native.setAttribute('inputmode', 'none');
 		var self = {
-			el: el, native: native, multi: native.tagName === 'TEXTAREA', onEnter: opts.onEnter || null, onMic: opts.onMic || null, kbLang: opts.lang || (/^(email|password|url)$/.test(native.type) ? 'en' : null), mask: native.type === 'password', enter: opts.enter || null,
+			el: el, native: native, multi: native.tagName === 'TEXTAREA', onEnter: opts.onEnter || null, onMic: opts.onMic || null, kbLang: opts.lang || (/^(email|password|url)$/.test(native.type) ? 'en' : null), mask: native.type === 'password', num: native.type === 'tel' || native.hasAttribute('data-num'), enter: opts.enter || null,
 			get value() { return native.value; },
 			set value(v) { native.value = v; render(); native.dispatchEvent(new Event('input', { bubbles: true })); },
 			get placeholder() { return native.getAttribute('placeholder') || ''; },
@@ -335,6 +335,7 @@
 			if (field && field !== f) field.el.classList.remove('is-active');
 			field = f; f.el.classList.add('is-active');
 			if (f.kbLang && ORDER.indexOf(f.kbLang) > -1 && f.kbLang !== lang) { lang = f.kbLang; mode = 'abc'; }
+			if (f.num) mode = 'num'; else if (mode === 'num' && f.kbLang) mode = 'abc';
 			var wasHidden = kb.hidden || !!hT; clearTimeout(hT); hT = 0; kb.hidden = false; draw(); setShift(autoCap(), true);
 			if (wasHidden) { kb.classList.add('is-enter'); void kb.offsetHeight; requestAnimationFrame(function () { kb.classList.remove('is-enter'); }); }
 			setH();

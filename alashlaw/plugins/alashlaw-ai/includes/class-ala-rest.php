@@ -27,6 +27,15 @@ class ALA_Rest {
 			return new WP_Error( 'ala_rate', 'rate limit', array( 'status' => 429 ) );
 		}
 		set_transient( $k, $cnt + 1, 10 * MINUTE_IN_SECONDS );
+		/* Гости: несколько вопросов в день, дальше — предложение войти */
+		if ( ! is_user_logged_in() && (int) $s['guest_daily'] > 0 ) {
+			$gk = 'ala_guest_' . $who . gmdate( 'Ymd' );
+			$gc = (int) get_transient( $gk );
+			if ( $gc >= (int) $s['guest_daily'] ) {
+				return new WP_Error( 'ala_login', 'login required', array( 'status' => 401, 'limit' => (int) $s['guest_daily'] ) );
+			}
+			set_transient( $gk, $gc + 1, DAY_IN_SECONDS );
+		}
 		$dk  = 'ala_day_' . gmdate( 'Ymd' );
 		$day = (int) get_transient( $dk );
 		if ( (int) $s['daily'] > 0 && $day >= (int) $s['daily'] ) {
@@ -44,7 +53,8 @@ class ALA_Rest {
 			'id' => $id, 'ts' => current_time( 'mysql' ), 'mode' => $res['mode'], 'lang' => $res['lang'], 'q' => mb_substr( $res['q'], 0, 2000 ),
 			'reply' => $res['reply'], 'sources' => wp_json_encode( $res['sources'] ), 'model' => $res['model'], 'who' => $who, 'user_id' => get_current_user_id(),
 		) );
-		return array( 'reply' => $res['reply'], 'sources' => $res['sources'], 'id' => $id );
+		$left = is_user_logged_in() || ! (int) $s['guest_daily'] ? -1 : max( 0, (int) $s['guest_daily'] - (int) get_transient( 'ala_guest_' . $who . gmdate( 'Ymd' ) ) );
+		return array( 'reply' => $res['reply'], 'sources' => $res['sources'], 'id' => $id, 'guestLeft' => $left );
 	}
 
 	public static function transcribe( WP_REST_Request $r ) {

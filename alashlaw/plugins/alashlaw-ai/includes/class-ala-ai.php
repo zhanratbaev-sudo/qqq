@@ -35,10 +35,40 @@ class ALA_AI {
 		return str_replace( array( '{{LANG}}', '{{CONTEXT}}' ), array( 'ru' === $lang ? 'русский' : 'қазақ тілі', $ctx ), $p );
 	}
 
-	private static function models() {
+	/** Модели, которые Google сейчас даёт этому ключу (ListModels), кэш 12 ч. */
+	private static function discover( $key ) {
+		$ck = 'alashlaw_models_' . md5( $key );
+		$c  = get_transient( $ck );
+		if ( is_array( $c ) ) {
+			return $c;
+		}
+		$out = array();
+		$r   = wp_remote_get( 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', array( 'timeout' => 15, 'headers' => array( 'x-goog-api-key' => $key ) ) );
+		$j   = is_wp_error( $r ) ? null : json_decode( wp_remote_retrieve_body( $r ), true );
+		foreach ( (array) ( isset( $j['models'] ) ? $j['models'] : array() ) as $m ) {
+			$n = isset( $m['name'] ) ? preg_replace( '#^models/#', '', $m['name'] ) : '';
+			if ( $n && in_array( 'generateContent', (array) ( isset( $m['supportedGenerationMethods'] ) ? $m['supportedGenerationMethods'] : array() ), true ) && preg_match( '/^gemini-.*flash/', $n ) && ! preg_match( '/image|tts|audio|live|embed|exp|robotics|computer/', $n ) ) {
+				$out[] = $n;
+			}
+		}
+		/* сначала стабильные flash-lite, затем flash, превью — в конце; новые версии раньше старых */
+		usort( $out, function ( $a, $b ) {
+			$w = function ( $n ) {
+				return ( false !== strpos( $n, 'preview' ) ? 100 : 0 ) + ( false !== strpos( $n, 'lite' ) ? 0 : 10 ) + ( false !== strpos( $n, 'latest' ) ? 5 : 0 );
+			};
+			$d = $w( $a ) - $w( $b );
+			return $d ? $d : strnatcmp( $b, $a );
+		} );
+		$out = array_slice( $out, 0, 6 );
+		set_transient( $ck, $out, $out ? 12 * HOUR_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+		return $out;
+	}
+
+	private static function models( $key = '' ) {
 		$s = ALA_Settings::get();
 		$m = preg_replace( '/[^a-z0-9.\-_]/i', '', (string) $s['model'] );
-		return array_values( array_unique( array_filter( array( get_option( 'alashlaw_ai_model_ok' ), $m, 'gemini-3.1-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest' ) ) ) );
+		$l = array_merge( array( $m, get_option( 'alashlaw_ai_model_ok' ) ), $key ? self::discover( $key ) : array(), array( 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest' ) );
+		return array_values( array_unique( array_filter( $l ) ) );
 	}
 
 	/**
@@ -96,15 +126,25 @@ class ALA_AI {
 		if ( $n > 1 ) {
 			set_transient( 'alashlaw_ai_rr', $off + 1, DAY_IN_SECONDS );
 		}
+		if ( isset( $body['tools'] ) && get_transient( 'alashlaw_ai_nosearch' ) ) {
+			unset( $body['tools'] ); // поиск Google недоступен на этом тарифе — отвечаем без него
+		}
 		$keys   = array_merge( array_slice( $keys, $off ), array_slice( $keys, 0, $off ) );
-		$budget = 10;
+		$budget = 14;
+		$note   = function ( $k, $m, $t ) use ( &$errs ) {
+			$errs[ $m . '|' . md5( $t ) ] = 'ключ ' . $k . ', ' . $m . ': ' . $t;
+		};
 		foreach ( $keys as $ki => $key ) {
-			foreach ( self::models() as $m ) {
-				if ( get_transient( 'alashlaw_nomodel_' . md5( $m ) ) ) {
+			$queue = self::models( $key );
+			$done  = array();
+			while ( $queue ) {
+				$m = array_shift( $queue );
+				if ( isset( $done[ $m ] ) || get_transient( 'alashlaw_nomodel_' . md5( $m ) ) || get_transient( 'alashlaw_noquota_' . md5( $key . $m ) ) ) {
 					continue;
 				}
-				$b = $body;
-				if ( 0 === strpos( $m, 'gemini-3' ) ) {
+				$done[ $m ] = 1;
+				$b          = $body;
+				if ( preg_match( '/^gemini-(3|4|flash)/', $m ) ) {
 					$b['generationConfig']['thinkingConfig'] = array( 'thinkingLevel' => 'low' );
 				} elseif ( 0 === strpos( $m, 'gemini-2.5-flash' ) ) {
 					$b['generationConfig']['thinkingConfig'] = array( 'thinkingBudget' => 0 );
@@ -119,7 +159,7 @@ class ALA_AI {
 						'body'    => wp_json_encode( $b ),
 					) );
 					if ( is_wp_error( $r ) ) {
-						$errs[] = 'key ' . ( $ki + 1 ) . ': ' . $r->get_error_message();
+						$note( $ki + 1, 'сеть', $r->get_error_message() );
 						continue 3;
 					}
 					$code = (int) wp_remote_retrieve_response_code( $r );
@@ -138,31 +178,38 @@ class ALA_AI {
 							delete_option( 'alashlaw_ai_last_error' );
 							return array( 'text' => $text, 'json' => $json, 'model' => $m );
 						}
-						$errs[] = $m . ': empty (' . ( isset( $json['candidates'][0]['finishReason'] ) ? $json['candidates'][0]['finishReason'] : '?' ) . ')';
+						$note( $ki + 1, $m, 'пустой ответ (' . ( isset( $json['candidates'][0]['finishReason'] ) ? $json['candidates'][0]['finishReason'] : '?' ) . ')' );
 						continue 2;
 					}
-					$msg    = isset( $json['error']['message'] ) ? (string) $json['error']['message'] : '';
-					$errs[] = 'key ' . ( $ki + 1 ) . ', ' . $m . ': HTTP ' . $code . ' ' . mb_substr( $msg, 0, 140 );
+					$msg = isset( $json['error']['message'] ) ? (string) $json['error']['message'] : '';
+					$note( $ki + 1, $m, 'HTTP ' . $code . ' ' . mb_substr( preg_replace( '/\s+/', ' ', $msg ), 0, 160 ) );
 					if ( 400 === $code && false !== stripos( $msg, 'thinking' ) && isset( $b['generationConfig']['thinkingConfig'] ) ) {
 						unset( $b['generationConfig']['thinkingConfig'] );
 						continue;
 					}
-					if ( 400 === $code && isset( $b['tools'] ) && preg_match( '/tool|search|grounding/i', $msg ) ) {
-						unset( $b['tools'] ); // модель без поиска — отвечаем без него
+					if ( in_array( $code, array( 400, 403, 429 ), true ) && isset( $b['tools'] ) && ( 429 === $code || preg_match( '/tool|search|grounding/i', $msg ) ) ) {
+						unset( $b['tools'], $body['tools'] ); // на бесплатном тарифе поиск Google часто без квоты — повторяем без него
+						set_transient( 'alashlaw_ai_nosearch', 1, HOUR_IN_SECONDS );
 						continue;
 					}
+					if ( preg_match( '/use (?:the )?model[:\s]+`?([a-z0-9][a-z0-9.\-]+)/i', $msg, $mm ) ) {
+						array_unshift( $queue, rtrim( strtolower( $mm[1] ), '.' ) ); // Google сам подсказывает модель
+					}
 					if ( 404 === $code || ( 400 === $code && false !== stripos( $msg, 'model' ) ) ) {
-						set_transient( 'alashlaw_nomodel_' . md5( $m ), 1, HOUR_IN_SECONDS );
+						set_transient( 'alashlaw_nomodel_' . md5( $m ), 1, 6 * HOUR_IN_SECONDS );
 						continue 2;
 					}
 					if ( 429 === $code ) {
+						if ( preg_match( '/limit:\s*0\b|PerDay/i', $msg ) ) {
+							set_transient( 'alashlaw_noquota_' . md5( $key . $m ), 1, preg_match( '/limit:\s*0\b/', $msg ) ? DAY_IN_SECONDS : HOUR_IN_SECONDS );
+						}
 						continue 2; // у другой модели свой лимит
 					}
 					continue 3; // 401/403/5xx — следующий ключ
 				}
 			}
 		}
-		update_option( 'alashlaw_ai_last_error', current_time( 'mysql' ) . ' — ' . implode( ' | ', array_slice( $errs, -4 ) ), false );
+		update_option( 'alashlaw_ai_last_error', current_time( 'mysql' ) . ' — ' . implode( ' | ', array_slice( array_values( $errs ), -5 ) ), false );
 		return new WP_Error( 'al_api', 'AI error', array( 'status' => 502 ) );
 	}
 
@@ -178,11 +225,18 @@ class ALA_AI {
 			@set_time_limit( 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 		}
 		$t0 = microtime( true );
+		delete_transient( 'alashlaw_ai_nosearch' );
 		foreach ( $keys as $k ) {
 			delete_option( 'alashlaw_ai_last_error' );
+			delete_transient( 'alashlaw_models_' . md5( $k ) );
 			$r     = self::request( $body, array( $k ) );
 			$out[] = array( 'key' => substr( $k, 0, 4 ) . '…' . substr( $k, -4 ), 'ok' => ! is_wp_error( $r ), 'text' => is_wp_error( $r ) ? (string) get_option( 'alashlaw_ai_last_error', $r->get_error_message() ) : 'Работает · модель ' . $r['model'] . ' · ' . round( microtime( true ) - $t0, 1 ) . ' с' );
 			$t0    = microtime( true );
+		}
+		$av = self::discover( $keys[0] );
+		$out[] = array( 'key' => 'модели', 'ok' => (bool) $av, 'text' => $av ? 'Доступны этому ключу: ' . implode( ', ', $av ) : 'Google не вернул список моделей для ключа — проверьте, что ключ создан в Google AI Studio и Generative Language API включён.' );
+		if ( count( $keys ) > 1 ) {
+			$out[] = array( 'key' => 'важно', 'ok' => true, 'text' => 'Лимиты Google считаются на проект, а не на ключ: несколько ключей из одного проекта делят одну квоту. Чтобы лимит действительно увеличился, создавайте ключи в разных проектах (в AI Studio: Create API key → Create in new project).' );
 		}
 		$host = wp_remote_get( 'https://generativelanguage.googleapis.com/', array( 'timeout' => 10 ) );
 		if ( is_wp_error( $host ) ) {

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A2A66"/><stop offset="1" stop-color="#2F6BE0"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#bg)"/>
+<g transform="translate(250 70)">
+<rect width="300" height="370" rx="22" fill="#fff"/>
+<rect x="30" y="36" width="160" height="16" rx="8" fill="#0A2A66"/><rect x="30" y="66" width="220" height="10" rx="5" fill="#C9D6EE"/><rect x="30" y="86" width="190" height="10" rx="5" fill="#C9D6EE"/>
+<g fill="#2F6BE0"><rect x="40" y="250" width="40" height="80" rx="8"/><rect x="100" y="210" width="40" height="120" rx="8"/><rect x="160" y="170" width="40" height="160" rx="8" fill="#E9A93C"/><rect x="220" y="140" width="40" height="190" rx="8"/></g>
+<text x="30" y="150" font-family="Inter,Arial,sans-serif" font-size="36" font-weight="800" fill="#0A2A66">2027–2029</text>
+</g>
+<g transform="translate(610 360)"><ellipse rx="70" ry="22" fill="#E9A93C"/><rect x="-70" y="-30" width="140" height="30" fill="#E9A93C"/><ellipse cy="-30" rx="70" ry="22" fill="#FFD27A"/><text y="-22" text-anchor="middle" font-family="Arial" font-size="30" font-weight="800" fill="#9A6512">₸</text></g>
+</svg>

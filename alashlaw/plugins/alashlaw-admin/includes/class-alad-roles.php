@@ -11,18 +11,26 @@ defined( 'ABSPATH' ) || exit;
 
 class ALAD_Roles {
 
-	const DBV = '1';
+	const DBV = '2';
 
 	public static function caps() {
 		return array(
-			'alash_admin'     => array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content', 'alash_ai' ),
+			'alash_admin'     => array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content', 'alash_ai', 'alash_users', 'alash_site' ),
+			'alash_manager'   => array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content' ),
 			'alash_moderator' => array( 'alash_panel', 'alash_moderate' ),
 			'alash_content'   => array( 'alash_panel', 'alash_content' ),
 			'alash_analyst'   => array( 'alash_panel', 'alash_stats' ),
 		);
 	}
 	public static function names() {
-		return array( 'administrator' => 'Super Admin', 'alash_admin' => 'Администратор', 'alash_moderator' => 'Модератор', 'alash_content' => 'Контент‑менеджер', 'alash_analyst' => 'Аналитик', 'subscriber' => 'Пользователь' );
+		return array( 'administrator' => 'Владелец', 'alash_admin' => 'Администратор', 'alash_manager' => 'Менеджер', 'alash_moderator' => 'Модератор', 'alash_content' => 'Контент‑менеджер', 'alash_analyst' => 'Аналитик', 'subscriber' => 'Пользователь' );
+	}
+	/** Что может каждая роль — показывается в разделе «Команда». */
+	public static function about() {
+		return array(
+			'alash_admin'   => 'Всё в приложении: сайт, блог, законы, диалоги, ИИ, команда, журнал. Без доступа к консоли WordPress.',
+			'alash_manager' => 'Блог и новости, база законов, диалоги с ИИ (проверка ответов), статистика.',
+		);
 	}
 
 	public static function install() {
@@ -33,7 +41,7 @@ class ALAD_Roles {
 		}
 		$admin = get_role( 'administrator' );
 		if ( $admin ) {
-			foreach ( array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content', 'alash_ai', 'alash_users' ) as $c ) {
+			foreach ( array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content', 'alash_ai', 'alash_users', 'alash_site' ) as $c ) {
 				$admin->add_cap( $c );
 			}
 		}

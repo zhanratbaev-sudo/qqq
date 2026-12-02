@@ -17,7 +17,27 @@ class ALS_Data {
 			'registration' => 1,   // регистрация посетителей (личный кабинет)
 			'cors'         => "https://*.github.io\nhttp://localhost:8080",
 			'news'         => '',  // «изменения в законодательстве»: строка «ГГГГ-ММ-ДД | қазақша | по-русски»
+			'ui'           => array(),
 		);
+	}
+
+	/** Блоки сайта, логотип и слайды главной — меняются в приложении администратора («Сайт»). */
+	public static function blocks() {
+		return array( 'slides', 'groups', 'news', 'popular', 'cyber', 'help', 'about' );
+	}
+	public static function ui() {
+		$u = (array) self::settings()['ui'];
+		$b = isset( $u['blocks'] ) && is_array( $u['blocks'] ) ? $u['blocks'] : array();
+		$out = array( 'blocks' => array(), 'logo' => isset( $u['logo'] ) ? esc_url_raw( $u['logo'] ) : '', 'slides' => array() );
+		foreach ( self::blocks() as $k ) {
+			$out['blocks'][ $k ] = isset( $b[ $k ] ) ? (bool) $b[ $k ] : true;
+		}
+		foreach ( (array) ( isset( $u['slides'] ) ? $u['slides'] : array() ) as $sl ) {
+			if ( ! empty( $sl['title_kz'] ) || ! empty( $sl['title_ru'] ) ) {
+				$out['slides'][] = array_map( 'strval', wp_parse_args( $sl, array( 'img' => '', 'title_kz' => '', 'title_ru' => '', 'text_kz' => '', 'text_ru' => '', 'href' => '' ) ) );
+			}
+		}
+		return $out;
 	}
 
 	public static function settings() {

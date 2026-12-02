@@ -91,7 +91,7 @@
    "id": "procedure",
    "kz": "Сот және атқарушылық іс жүргізу",
    "ru": "Суд и исполнительное производство",
-   "icon": "gavel"
+   "icon": "scale"
   },
   {
    "id": "digital",
@@ -1659,7 +1659,7 @@
    "id": "justice",
    "kz": "Құқық бұзушылық және сот",
    "ru": "Правонарушения и суд",
-   "icon": "gavel",
+   "icon": "scale",
    "branches": [
     "criminal",
     "admin",

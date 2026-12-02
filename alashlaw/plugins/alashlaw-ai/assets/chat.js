@@ -25,7 +25,7 @@
 			disc: 'AI көмекшісі ұсынған ақпарат таныстыру және ақпараттық мақсатта берілген. Ол кәсіби заңгерлік кеңес немесе мемлекеттік органның ресми шешімі болып табылмайды. Нақты құқықтық жағдай бойынша білікті маманға жүгіну ұсынылады.',
 			think: 'Алаш ойланып жатыр', copied: 'Көшірілді', thanks: 'Рахмет!', off_t: 'Қазір AI серверіне қосылу мүмкін емес. ALASHLAW базасынан табылғандар:', off_none: 'Базадан сәйкес бап табылмады. Сұрақты басқаша жазыңыз немесе adilet.zan.kz сайтынан іздеңіз.', off_cyber: 'Қазір AI серверіне қосылу мүмкін емес. Негізгі ұсыныстар:',
 			analyze: 'Осы құжатты талдаңыз: негізгі мазмұны, тәуекелдер, қолданылатын заң нормалары.', err_file: 'Тек PDF, DOCX немесе TXT, 8 МБ-қа дейін.', rate: 'Сұрақтар тым көп. Бірнеше минуттан кейін қайталаңыз.', sync: 'Тарих барлық құрылғыда сақталуы үшін', sync_a: 'аккаунтқа кіріңіз',
-			listen: 'Тыңдап тұрмын…', conn: 'Микрофон қосылуда…', decode: 'Сөзіңізді танып жатырмын…', err_nokey: 'Алаш әлі қосылмаған: әкімші API кілтін қосуы керек. Төменде — ALASHLAW базасынан табылғандар.', err_blocked: 'Сайт серверіне сұрау жетпеді (REST API жабық немесе кэш). Бетті жаңартып көріңіз.', err_ai: 'Алаш қазір жауап бере алмады. Себебі: ', no_mic: 'Микрофонға рұқсат жоқ. Браузер баптауларынан рұқсат беріңіз.', no_voice: 'Дауысты тану мүмкін болмады. Қайталап көріңіз немесе жазыңыз.', kbd: 'Пернетақта', stop: 'Жіберу', cancel: 'Болдырмау'
+			listen: 'Тыңдап тұрмын…', conn: 'Микрофон қосылуда…', decode: 'Сөзіңізді танып жатырмын…', err_nokey: 'Алаш әлі қосылмаған: әкімші API кілтін қосуы керек. Төменде — ALASHLAW базасынан табылғандар.', err_blocked: 'Сайт серверіне сұрау жетпеді (REST API жабық немесе кэш). Бетті жаңартып көріңіз.', err_ai: 'Алаш қазір жауап бере алмады. Себебі: ', need_login: 'Тіркелусіз сұрақтар лимиті бітті. Alash.ai-ды толық пайдалану үшін кіріңіз — eGov, Google, телефон немесе email арқылы.', login: 'Кіру', left: 'Тіркелусіз қалған сұрақтар: ', no_mic: 'Микрофонға рұқсат жоқ. Браузер баптауларынан рұқсат беріңіз.', no_voice: 'Дауысты тану мүмкін болмады. Қайталап көріңіз немесе жазыңыз.', kbd: 'Пернетақта', stop: 'Жіберу', cancel: 'Болдырмау'
 		},
 		ru: {
 			law: 'Право', cyber: 'Кибер', ph: 'Напишите Алашу…', ph_c: 'Вставьте сообщение…', new_chat: 'Новый диалог', today: 'Сегодня', earlier: 'Ранее', empty: 'Диалогов пока нет',
@@ -37,7 +37,7 @@
 			disc: 'Информация AI помощника носит ознакомительный и информационный характер. Она не является профессиональной юридической консультацией или официальным решением государственного органа. По конкретной правовой ситуации рекомендуется обратиться к квалифицированному специалисту.',
 			think: 'Алаш думает', copied: 'Скопировано', thanks: 'Спасибо!', off_t: 'Сейчас нет связи с сервером AI. Найдено в базе ALASHLAW:', off_none: 'В базе не найдено подходящих статей. Переформулируйте вопрос или найдите на adilet.zan.kz.', off_cyber: 'Сейчас нет связи с сервером AI. Основные рекомендации:',
 			analyze: 'Проанализируйте этот документ: суть, риски, применимые нормы закона.', err_file: 'Только PDF, DOCX или TXT до 8 МБ.', rate: 'Слишком много вопросов. Повторите через несколько минут.', sync: 'Чтобы история сохранялась на всех устройствах,', sync_a: 'войдите в аккаунт',
-			listen: 'Слушаю…', conn: 'Подключаю микрофон…', decode: 'Распознаю речь…', err_nokey: 'Алаш ещё не подключён: администратор должен добавить API‑ключ. Ниже — найденное в базе ALASHLAW.', err_blocked: 'Запрос не дошёл до сервера сайта (REST API закрыт или кэш). Обновите страницу.', err_ai: 'Алаш сейчас не смог ответить. Причина: ', no_mic: 'Нет доступа к микрофону. Разрешите его в настройках браузера.', no_voice: 'Не удалось распознать голос. Повторите или напишите.', kbd: 'Клавиатура', stop: 'Отправить', cancel: 'Отмена'
+			listen: 'Слушаю…', conn: 'Подключаю микрофон…', decode: 'Распознаю речь…', err_nokey: 'Алаш ещё не подключён: администратор должен добавить API‑ключ. Ниже — найденное в базе ALASHLAW.', err_blocked: 'Запрос не дошёл до сервера сайта (REST API закрыт или кэш). Обновите страницу.', err_ai: 'Алаш сейчас не смог ответить. Причина: ', need_login: 'Лимит вопросов без регистрации исчерпан. Войдите, чтобы пользоваться Alash.ai полностью — через eGov, Google, телефон или email.', login: 'Войти', left: 'Без регистрации осталось вопросов: ', no_mic: 'Нет доступа к микрофону. Разрешите его в настройках браузера.', no_voice: 'Не удалось распознать голос. Повторите или напишите.', kbd: 'Клавиатура', stop: 'Отправить', cancel: 'Отмена'
 		}
 	};
 	function tx(k) { var l = A.lang(); return TX[l][k] != null ? TX[l][k] : TX.kz[k]; }
@@ -48,13 +48,13 @@
 		x: sv('<path d="M6 6l12 12M18 6 6 18"/>'), copy: sv('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'), spk: sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
 		yes: sv('<path d="M7 10.5v9.5H4v-9.5zM7 10.5 11 3.5a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 6.5A2 2 0 0 1 17.7 21H7"/>'), no: sv('<g transform="rotate(180 12 12)"><path d="M7 10.5v9.5H4v-9.5zM7 10.5 11 3.5a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 6.5A2 2 0 0 1 17.7 21H7"/></g>'),
 		clip: sv('<path d="m20.5 11.5-8.2 8.2a5.3 5.3 0 0 1-7.5-7.5l8.2-8.2a3.5 3.5 0 0 1 5 5l-8.2 8.2a1.8 1.8 0 0 1-2.5-2.5l7.6-7.6"/>'), ext: sv('<path d="M14 4.5h5.5V10M19.5 4.5l-8.5 8.5M17.5 14v5.5h-13v-13H10"/>'), stop: '<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
-		spark: window.ALI ? ALI.svg('ornament') : ''
+		spark: window.ALI ? ALI.svg('sparkle') : '', user: window.ALI ? ALI.svg('user') : ''
 	};
 
 	/* ---------- разметка ---------- */
 	var box = document.createElement('div');
 	box.className = 'alc'; box.id = 'alc'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-	box.innerHTML = '<header class="alc-top"><button type="button" class="alc-ib" data-alc-close aria-label="Back">' + S.back + '</button><div class="alc-mode" id="alc-mode"></div><div class="alc-top__r"><button type="button" class="alc-ib" data-alc-hist aria-label="History">' + S.menu + '</button><button type="button" class="alc-ib" data-alc-new aria-label="New">' + S.edit + '</button></div></header>' +
+	box.innerHTML = '<header class="alc-top"><button type="button" class="alc-ib" data-alc-close aria-label="Back">' + S.back + '</button><div class="alc-mode" id="alc-mode"></div><div class="alc-top__r"><button type="button" class="alc-ib" data-alc-hist aria-label="History">' + S.menu + '</button><button type="button" class="alc-ib" data-alc-new aria-label="New">' + S.edit + '</button><button type="button" class="alc-accb" id="alc-accb" data-alc-acc></button></div></header>' +
 		'<div class="alc-body"><aside class="alc-hist" id="alc-hist"></aside><main class="alc-main"><div class="alc-log" id="alc-log"><div class="alc-col" id="alc-col"></div></div>' +
 		'<div class="alc-bottom" id="alc-bottom"><div class="alc-strip" id="alc-strip"></div><div class="alc-file" id="alc-file" hidden></div>' +
 		'<form class="alc-form" id="alc-form" autocomplete="off"><label class="alc-plus" aria-label="PDF / DOCX"><input type="file" id="alc-fi" accept=".pdf,.docx,.txt" hidden>' + S.clip + '</label>' +
@@ -89,6 +89,7 @@
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) location.hash = lastHash || '#/'; });
 	$('#alc-mode').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (b && b.getAttribute('data-m') !== mode) location.hash = b.getAttribute('data-m') === 'cyber' ? '#/ai/cyber' : '#/ai'; });
 	$('[data-alc-new]', box).addEventListener('click', function () { cur = fresh(mode); render(); });
+	box.addEventListener('click', function (e) { if (!e.target.closest('[data-alc-acc]')) return; if (A.account.user) { location.hash = '#/kabinet'; } else if (A.openAuth) A.openAuth(); });
 	$('[data-alc-hist]', box).addEventListener('click', function (e) { e.stopPropagation(); hist.classList.add('is-sheet'); });
 	box.addEventListener('click', function (e) { if (hist.classList.contains('is-sheet') && !hist.contains(e.target) && !e.target.closest('[data-alc-hist]')) hist.classList.remove('is-sheet'); });
 	A.on('lang', function () { if (!box.hidden) render(); });
@@ -119,12 +120,14 @@
 		var src = (m.sources || []).length ? '<div class="alc-src">' + m.sources.slice(0, 6).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener nofollow">' + S.ext + esc(s.title || s.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>'; }).join('') + '</div>' : '';
 		var tools = '<div class="alc-tools"><button type="button" data-copy="' + i + '" aria-label="Copy">' + S.copy + '</button>' + ('speechSynthesis' in window ? '<button type="button" data-say="' + i + '" aria-label="Speak">' + S.spk + '</button>' : '') +
 			(m.id ? '<button type="button" data-rate="1" data-i="' + i + '" class="' + (m.rating === 1 ? 'is-on' : '') + '" aria-label="+">' + S.yes + '</button><button type="button" data-rate="-1" data-i="' + i + '" class="' + (m.rating === -1 ? 'is-on' : '') + '" aria-label="−">' + S.no + '</button>' : '') + '</div>';
-		return '<div class="alc-a"><span class="alc-a__who"><span class="alc-mini">' + S.spark + '</span>Алаш</span><div class="alc-md">' + md(m.text) + '</div>' + src + tools + '</div>';
+		return '<div class="alc-a"><span class="alc-a__who"><span class="alc-mini">' + S.spark + '</span>Alash.ai</span><div class="alc-md">' + md(m.text) + '</div>' + (m.login && !A.account.user ? '<button type="button" class="alc-login" data-alc-acc>' + S.user + esc(tx('login')) + '</button>' : '') + src + (m.login ? '' : tools) + '</div>';
 	}
+	function accBtn() { var u = A.account.user, b = $('#alc-accb'); if (!b) return; b.innerHTML = u ? (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="">' : '<span>' + esc((u.name || '?').charAt(0).toUpperCase()) + '</span>') : S.user + '<b>' + esc(tx('login')) + '</b>'; b.className = 'alc-accb' + (u ? ' is-in' : ''); b.title = u ? u.name : tx('login'); }
 	function render() {
+		accBtn();
 		$('#alc-mode').innerHTML = '<div class="seg">' + ['law', 'cyber'].map(function (k) { return '<button type="button" data-m="' + k + '" class="' + (k === mode ? 'is-on' : '') + '">' + esc(tx(k)) + '</button>'; }).join('') + '<i class="seg__thumb"></i></div>';
 		thumb();
-		col.innerHTML = cur.messages.length ? cur.messages.map(msg).join('') : '<div class="alc-hello"><span class="al-orn alc-orn-big">' + S.spark + '</span><h2>' + esc(tx('hi')) + (A.account.user ? ', ' + esc(A.account.user.name.split(' ')[0]) : '') + '</h2><p>' + esc(tx(mode === 'cyber' ? 'hello_cyber' : 'hello_law')) + '</p></div>';
+		col.innerHTML = cur.messages.length ? cur.messages.map(msg).join('') : '<div class="alc-hello"><span class="al-spark alc-orn-big">' + S.spark + '</span><h2>' + esc(tx('hi')) + (A.account.user ? ', ' + esc(A.account.user.name.split(' ')[0]) : '') + '</h2><p>' + esc(tx(mode === 'cyber' ? 'hello_cyber' : 'hello_law')) + '</p></div>';
 		if (busy && busy === cur.id) col.insertAdjacentHTML('beforeend', '<div class="alc-a"><span class="alc-a__who"><span class="alc-mini">' + S.spark + '</span>Алаш</span><span class="alc-think">' + esc(tx('think')) + '…</span></div>');
 		$('#alc-strip').innerHTML = cur.messages.length ? '' : tx(mode === 'cyber' ? 's_cyber' : 's_law').map(function (s, i) { return '<button type="button" data-s="' + i + '">' + esc(s) + '</button>'; }).join('');
 		input.setAttribute('placeholder', tx(mode === 'cyber' ? 'ph_c' : 'ph')); if (input._vf) input._vf.render();
@@ -199,8 +202,9 @@
 		var chat = cur; busy = chat.id; touchChat(); render();
 		var body = { mode: chat.mode, lang: A.lang(), session: chat.id, messages: chat.messages.filter(function (m) { return m.text; }).slice(-12).map(function (m) { return { role: m.role === 'user' ? 'user' : 'model', text: m.text }; }) };
 		if (file) body.file = file.kind === 'pdf' ? { name: file.name, mime: file.mime, data: file.data } : { name: file.name, text: file.text };
-		A.api('chat', body).then(function (j) { if (!j.reply) throw new Error('empty'); chat.messages.push({ role: 'ai', text: j.reply, sources: j.sources || [], id: j.id || null }); })
+		A.api('chat', body).then(function (j) { if (!j.reply) throw new Error('empty'); chat.messages.push({ role: 'ai', text: j.reply + (j.guestLeft >= 0 && j.guestLeft <= 2 ? '\n\n_' + tx('left') + j.guestLeft + '_' : ''), sources: j.sources || [], id: j.id || null, login: j.guestLeft === 0 }); })
 			.catch(function (e) {
+				if (e.code === 'ala_login') { chat.messages.push({ role: 'ai', text: tx('need_login'), login: true, err: true }); return; }
 				var why = e.status === 429 ? tx('rate') : e.status === 503 ? tx('err_nokey') : (e.status === 401 || e.status === 403 || e.status === 404) ? tx('err_blocked') + ' (' + (e.code || e.status) + ')' : e.status ? tx('err_ai') + (e.message || e.status) : '';
 				chat.messages.push({ role: 'ai', text: (why ? why + '\n\n' : '') + (e.status === 429 ? '' : offline(text, chat.mode)), sources: [], err: true });
 			})
@@ -308,6 +312,6 @@
 		if (!A.account.user || pulled) return; pulled = true;
 		A.api('ai/history').then(function (j) { (j.chats || []).forEach(function (sc) { var lc = chats.filter(function (c) { return c.id === sc.id; })[0]; if (!lc) chats.push(sc); else if (sc.ts > lc.ts) chats[chats.indexOf(lc)] = sc; }); chats.sort(function (a, b) { return b.ts - a.ts; }); save(); renderHist(); }).catch(function () { pulled = false; });
 	}
-	A.on('account', function () { pulled = false; if (!box.hidden) { pullSync(); renderHist(); } });
+	A.on('account', function () { accBtn(); pulled = false; if (!box.hidden) { pullSync(); renderHist(); } });
 	A.on('ready', function () { if (/^#\/ai/.test(location.hash)) A.rerender(); });
 })();

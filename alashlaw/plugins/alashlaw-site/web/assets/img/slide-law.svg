@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A2A66"/><stop offset="1" stop-color="#1D5BD8"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A6"/><stop offset="1" stop-color="#E9A93C"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<g fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="2"><circle cx="1180" cy="330" r="420"/><circle cx="1180" cy="330" r="300"/><circle cx="1180" cy="330" r="180"/></g>
+<!-- колонны -->
+<g fill="#fff" fill-opacity=".08"><path d="M120 700h560v40H120z"/><path d="M150 660h500v40H150z"/><path d="M180 380h40v280h-40zM300 380h40v280h-40zM420 380h40v280h-40zM540 380h40v280h-40z"/><path d="M140 380h520l-260-130z"/></g>
+<!-- весы -->
+<g transform="translate(1180 150)" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M0 30v420M-90 450h180"/>
+<circle cx="0" cy="20" r="16" fill="url(#g)" stroke="none"/>
+<path d="M-230 110h460"/>
+<path d="M-190 110l-70 150a75 75 0 0 0 140 0zM190 110l-70 150a75 75 0 0 0 140 0z"/>
+</g>
+<!-- книги -->
+<g transform="translate(860 560)">
+<rect x="0" y="0" width="300" height="46" rx="8" fill="#F2F5FB"/><rect x="18" y="-46" width="270" height="46" rx="8" fill="#9DB8F2"/><rect x="-10" y="-92" width="290" height="46" rx="8" fill="#E9A93C"/>
+<path d="M20 23h240M38 -23h220M10 -69h230" stroke="#0A2A66" stroke-opacity=".25" stroke-width="4"/>
+</g>
+</svg>

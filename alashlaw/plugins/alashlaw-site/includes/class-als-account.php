@@ -37,10 +37,11 @@ class ALS_Account {
 		if ( $user && $user->ID ) {
 			$d           = get_user_meta( $user->ID, self::META, true );
 			$out['user'] = array(
-				'id' => $user->ID, 'name' => $user->display_name, 'nick' => (string) get_user_meta( $user->ID, 'nickname', true ), 'email' => $user->user_email,
+				'id' => $user->ID, 'name' => $user->display_name, 'nick' => (string) get_user_meta( $user->ID, 'nickname', true ), 'email' => preg_match( '/\.invalid$/', $user->user_email ) ? '' : $user->user_email,
 				'avatar' => (string) get_user_meta( $user->ID, 'alash_avatar', true ), 'lang' => (string) get_user_meta( $user->ID, 'alash_lang', true ), 'theme' => (string) get_user_meta( $user->ID, 'alash_theme', true ),
 				'since' => substr( $user->user_registered, 0, 10 ), 'staff' => user_can( $user, 'alash_panel' ),
 				'egov' => (bool) get_user_meta( $user->ID, 'alash_egov', true ), 'iin' => (string) get_user_meta( $user->ID, 'alash_iin_mask', true ),
+				'phone' => (string) get_user_meta( $user->ID, 'alash_phone_mask', true ), 'google' => (bool) get_user_meta( $user->ID, 'alash_google_sub', true ),
 			);
 			$out['data'] = wp_parse_args( is_array( $d ) ? $d : array(), $out['data'] );
 		}
@@ -51,7 +52,7 @@ class ALS_Account {
 		return is_user_logged_in() ? self::payload() : new WP_Error( 'als_guest', 'not logged in', array( 'status' => 401 ) );
 	}
 
-	private static function throttle( $key, $max ) {
+	public static function throttle( $key, $max ) {
 		$k = 'als_t_' . md5( $key . '|' . ( isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '' ) );
 		$n = (int) get_transient( $k );
 		if ( $n >= $max ) {
@@ -60,7 +61,7 @@ class ALS_Account {
 		set_transient( $k, $n + 1, 10 * MINUTE_IN_SECONDS );
 		return false;
 	}
-	private static function err( $kz, $ru, $code = 400 ) {
+	public static function err( $kz, $ru, $code = 400 ) {
 		return new WP_Error( 'als_acc', $kz . ' / ' . $ru, array( 'status' => $code ) );
 	}
 
@@ -117,7 +118,7 @@ class ALS_Account {
 		return self::signin( $user->ID );
 	}
 
-	private static function signin( $id ) {
+	public static function signin( $id ) {
 		wp_set_current_user( $id );
 		wp_set_auth_cookie( $id, true, is_ssl() );
 		return self::payload( get_user_by( 'id', $id ) );

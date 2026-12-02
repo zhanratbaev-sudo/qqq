@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — AI
  * Plugin URI:        https://alashlaw.com/
  * Description:       ИИ‑помощник «Алаш»: режимы «Право» (законы РК) и «Кибер» (цифровая безопасность) на Google Gemini: полноэкранный чат с голосовым вводом, сияющая кнопка ИИ в плавающем меню, несколько API‑ключей, RAG по базе законов, источники, анализ PDF/DOCX, история в кабинете, журнал и оценки. Работает вместе с плагином «ALASHLAW — Сайт».
- * Version:           3.1.0
+ * Version:           3.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALA_VERSION', '3.1.0' );
+define( 'ALA_VERSION', '3.2.0' );
 define( 'ALA_FILE', __FILE__ );
 define( 'ALA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALA_URL', plugin_dir_url( __FILE__ ) );
@@ -52,7 +52,9 @@ add_action( 'admin_menu', function () {
 		if ( isset( $_POST['ala_save'] ) && check_admin_referer( 'ala_save' ) ) {
 			$p    = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			$keys = array_filter( array_map( 'sanitize_text_field', array_map( 'trim', (array) ( isset( $p['keys'] ) ? $p['keys'] : array() ) ) ) );
-			ALA_Settings::save( array( 'keys' => implode( "\n", array_unique( $keys ) ), 'model' => sanitize_text_field( $p['model'] ), 'grounding' => empty( $p['grounding'] ) ? 0 : 1 ) );
+			ALA_Settings::save( array( 'keys' => implode( "\n", array_unique( $keys ) ), 'model' => sanitize_text_field( $p['model'] ), 'grounding' => empty( $p['grounding'] ) ? 0 : 1, 'guest_daily' => (int) $p['guest_daily'] ) );
+				foreach ( $keys as $k ) { delete_transient( 'alashlaw_models_' . md5( $k ) ); }
+				delete_transient( 'alashlaw_ai_nosearch' );
 			echo '<div class="notice notice-success"><p>Сохранено</p></div>';
 		}
 		$probe = null;
@@ -74,9 +76,10 @@ add_action( 'admin_menu', function () {
 					<?php endforeach; ?>
 					</div>
 					<p><button type="button" class="button" id="ala-add">+ Добавить ключ</button></p>
-					<p class="description">Ключей можно добавить сколько угодно (Google AI Studio → Get API key). Запросы делятся между ключами по кругу; если ключ упёрся в лимит — берётся следующий. Хранятся только на сервере. Также можно <code>define('ALASHLAW_GEMINI_KEY','…')</code> в wp-config.php.</p>
+					<p class="description">Ключей можно добавить сколько угодно (Google AI Studio → Get API key). Запросы делятся между ключами по кругу; если ключ упёрся в лимит — берётся следующий. <b>Важно:</b> лимиты Google считаются на проект — ключи из одного проекта делят одну квоту, поэтому создавайте ключи в разных проектах. Хранятся только на сервере. Также можно <code>define('ALASHLAW_GEMINI_KEY','…')</code> в wp-config.php.</p>
 				</td></tr>
-				<tr><th>Модель</th><td><input name="model" value="<?php echo esc_attr( $s['model'] ); ?>" class="regular-text code"> <span class="description">последняя рабочая: <code><?php echo esc_html( get_option( 'alashlaw_ai_model_ok', '—' ) ); ?></code></span></td></tr>
+				<tr><th>Модель</th><td><input name="model" value="<?php echo esc_attr( $s['model'] ); ?>" class="regular-text code" placeholder="авто (рекомендуется)"> <span class="description">Оставьте пустым — плагин сам выберет модель, доступную вашему ключу (сейчас для новых ключей это gemini-3.5-flash-lite). Последняя рабочая: <code><?php echo esc_html( get_option( 'alashlaw_ai_model_ok', '—' ) ); ?></code></span></td></tr>
+				<tr><th>Гости</th><td><input name="guest_daily" type="number" min="0" value="<?php echo esc_attr( $s['guest_daily'] ); ?>" class="small-text"> вопросов в день без входа (0 — без ограничения). Дальше Алаш предложит войти.</td></tr>
 				<tr><th>Поиск Google</th><td><label><input type="checkbox" name="grounding" value="1" <?php checked( $s['grounding'] ); ?>> Проверять ответ поиском и показывать источники</label></td></tr>
 			</table>
 			<p><button class="button button-primary" name="ala_save" value="1">Сохранить</button> <button class="button" name="ala_probe" value="1">Проверить ИИ</button></p>

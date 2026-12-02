@@ -7,7 +7,8 @@ defined( 'ABSPATH' ) || exit;
 
 class ALS_Blog {
 
-	const PT = 'alash_post';
+	const PT   = 'alash_post';
+	const SEED = 2;
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
@@ -26,15 +27,26 @@ class ALS_Blog {
 
 	/** Стартовые статьи (web/data/blog.json) — один раз при активации. */
 	public static function seed() {
-		if ( get_option( 'alashlaw_blog_seeded' ) ) {
+		$done = (int) get_option( 'alashlaw_blog_seeded' );
+		if ( $done >= self::SEED ) {
 			return;
 		}
 		self::register();
 		$list = json_decode( (string) file_get_contents( ALS_DIR . 'web/data/blog.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		foreach ( (array) $list as $p ) {
-			self::save( $p );
+			$v = isset( $p['v'] ) ? (int) $p['v'] : 1;
+			/* новые стартовые записи добавляются при обновлении; удалённые администратором — не возвращаются */
+			if ( $v > $done && ! get_posts( array( 'post_type' => self::PT, 'name' => sanitize_title( $p['slug'] ), 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) ) ) {
+				self::save( $p );
+			}
 		}
-		update_option( 'alashlaw_blog_seeded', 1, false );
+		update_option( 'alashlaw_blog_seeded', self::SEED, false );
+	}
+
+	/** Обложка: ссылка или файл плагина «@img/…». */
+	public static function cover( $c ) {
+		$c = (string) $c;
+		return preg_match( '#^@(img/[a-z0-9\-]+\.(svg|png|jpe?g|webp))$#', $c, $m ) ? ALS_URL . 'web/assets/' . $m[1] : $c;
 	}
 
 	public static function save( $p, $id = 0 ) {
@@ -61,7 +73,8 @@ class ALS_Blog {
 			update_post_meta( $id, '_al_' . $k, sanitize_text_field( isset( $p[ $k ] ) ? $p[ $k ] : '' ) );
 		}
 		update_post_meta( $id, '_al_body_ru', sanitize_textarea_field( isset( $p['body_ru'] ) ? $p['body_ru'] : '' ) );
-		update_post_meta( $id, '_al_cover', esc_url_raw( isset( $p['cover'] ) ? $p['cover'] : '' ) );
+		$cv = isset( $p['cover'] ) ? (string) $p['cover'] : '';
+		update_post_meta( $id, '_al_cover', preg_match( '#^@img/[a-z0-9\-]+\.(svg|png|jpe?g|webp)$#', $cv ) ? $cv : esc_url_raw( $cv ) );
 		delete_transient( 'alashlaw_blog' );
 		return $id;
 	}
@@ -70,7 +83,7 @@ class ALS_Blog {
 		$m   = function ( $k ) use ( $post ) { return (string) get_post_meta( $post->ID, '_al_' . $k, true ); };
 		$out = array(
 			'id' => $post->ID, 'slug' => $post->post_name, 'date' => substr( $post->post_date, 0, 10 ), 'status' => $post->post_status, 'tag' => $m( 'tag' ),
-			'title_kz' => $post->post_title, 'title_ru' => $m( 'title_ru' ), 'excerpt_kz' => $m( 'excerpt_kz' ), 'excerpt_ru' => $m( 'excerpt_ru' ), 'cover' => $m( 'cover' ),
+			'title_kz' => $post->post_title, 'title_ru' => $m( 'title_ru' ), 'excerpt_kz' => $m( 'excerpt_kz' ), 'excerpt_ru' => $m( 'excerpt_ru' ), 'cover' => self::cover( $m( 'cover' ) ),
 		);
 		if ( $full ) {
 			$out['body_kz'] = $post->post_content;

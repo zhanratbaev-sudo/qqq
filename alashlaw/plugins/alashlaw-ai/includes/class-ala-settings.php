@@ -7,10 +7,10 @@ defined( 'ABSPATH' ) || exit;
 class ALA_Settings {
 
 	const OPT = 'alashlaw_ai';
-	const DBV = '1';
+	const DBV = '2';
 
 	public static function defaults() {
-		return array( 'keys' => '', 'model' => 'gemini-3.1-flash-lite', 'grounding' => 1, 'per_ip' => 20, 'daily' => 3000, 'keep_days' => 180 );
+		return array( 'keys' => '', 'model' => '', 'grounding' => 1, 'guest_daily' => 5, 'per_ip' => 20, 'daily' => 3000, 'keep_days' => 180 );
 	}
 	public static function get() {
 		return wp_parse_args( (array) get_option( self::OPT, array() ), self::defaults() );
@@ -21,6 +21,7 @@ class ALA_Settings {
 		$s['per_ip']    = max( 1, (int) $s['per_ip'] );
 		$s['daily']     = max( 0, (int) $s['daily'] );
 		$s['keep_days'] = max( 7, (int) $s['keep_days'] );
+		$s['guest_daily'] = max( 0, (int) $s['guest_daily'] );
 		$s['grounding'] = $s['grounding'] ? 1 : 0;
 		update_option( self::OPT, $s, false );
 		delete_option( 'alashlaw_ai_model_ok' );
@@ -58,6 +59,13 @@ class ALA_Settings {
 			KEY ts (ts),
 			KEY mode (mode)
 		) " . $wpdb->get_charset_collate() . ';' );
+		/* v2: устаревшие модели больше не выдаются новым пользователям — включаем автовыбор */
+		$o = (array) get_option( self::OPT, array() );
+		if ( isset( $o['model'] ) && preg_match( '/^gemini-(1|2|3\.0|3\.1)/', $o['model'] ) ) {
+			$o['model'] = '';
+			update_option( self::OPT, $o, false );
+		}
+		delete_option( 'alashlaw_ai_model_ok' );
 		update_option( 'alashlaw_ai_db', self::DBV, false );
 	}
 	public static function maybe_upgrade() {

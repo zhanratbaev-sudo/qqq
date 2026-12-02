@@ -28,8 +28,11 @@ class ALAD_Rest {
 		self::r( '/adilet', 'POST', 'adilet', 'alash_content' );
 		self::r( '/blog', 'GET,POST', 'blog', 'alash_content' );
 		self::r( '/blog/delete', 'POST', 'blog_delete', 'alash_content' );
-		self::r( '/upload', 'POST', 'upload', 'alash_content' );
+		self::r( '/upload', 'POST', 'upload', 'alash_panel' );
 		self::r( '/news', 'GET,POST', 'news', 'alash_content' );
+		self::r( '/site', 'GET,POST', 'site', 'alash_site' );
+		self::r( '/team', 'GET', 'team', 'alash_users' );
+		self::r( '/team/invite', 'POST', 'team_invite', 'alash_users' );
 		self::r( '/users', 'GET', 'users', 'alash_users' );
 		self::r( '/users/role', 'POST', 'user_role', 'alash_users' );
 		self::r( '/ai', 'GET,POST', 'ai', 'alash_ai' );
@@ -53,7 +56,7 @@ class ALAD_Rest {
 		global $wpdb;
 		$u     = wp_get_current_user();
 		$caps  = array();
-		foreach ( array( 'stats', 'moderate', 'content', 'ai', 'users' ) as $c ) {
+		foreach ( array( 'stats', 'moderate', 'content', 'ai', 'users', 'site' ) as $c ) {
 			$caps[ $c ] = current_user_can( 'alash_' . $c );
 		}
 		$cat   = ALS_Data::catalog();
@@ -61,6 +64,9 @@ class ALAD_Rest {
 			'me'    => array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'role' => ALAD_Roles::role_of( $u ), 'roleName' => ALAD_Roles::names()[ ALAD_Roles::role_of( $u ) ] ),
 			'caps'  => $caps,
 			'site'  => ALS_Front::site_url(),
+			'wpAi'  => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php?page=alashlaw-ai' ) : '',
+			'wpSite' => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php?page=alashlaw-site' ) : '',
+			'logo'  => ALS_Data::ui()['logo'],
 			'ai'    => self::ai_on(),
 			'laws'  => array( 'acts' => count( $cat['laws'] ), 'articles' => array_sum( array_map( function ( $l ) { return count( $l['articles'] ); }, $cat['laws'] ) ), 'imported' => (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . ALS_Data::t_art() ) ), // phpcs:ignore WordPress.DB
 			'blog'  => count( ALS_Blog::all( false ) ),
@@ -220,6 +226,9 @@ class ALAD_Rest {
 	}
 	/** Обложка статьи: картинка уже сжата в браузере (до 1600 px). */
 	public static function upload( WP_REST_Request $r ) {
+		if ( ! current_user_can( 'alash_content' ) && ! current_user_can( 'alash_site' ) ) {
+			return new WP_Error( 'alad', 'Нет прав', array( 'status' => 403 ) );
+		}
 		$d = (string) $r->get_param( 'image' );
 		if ( ! preg_match( '#^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$#', $d, $m ) || strlen( $m[2] ) > 4000000 ) {
 			return new WP_Error( 'alad', 'Неверное изображение', array( 'status' => 400 ) );
@@ -254,6 +263,77 @@ class ALAD_Rest {
 		return array( 'items' => $items, 'builtin' => ALS_Data::catalog()['news'] );
 	}
 
+	/* ---------- сайт: блоки, логотип, слайды ---------- */
+	public static function site( WP_REST_Request $r ) {
+		if ( 'POST' === $r->get_method() ) {
+			$in  = (array) $r->get_param( 'ui' );
+			$ui  = array( 'blocks' => array(), 'logo' => isset( $in['logo'] ) ? esc_url_raw( (string) $in['logo'] ) : '', 'slides' => array() );
+			foreach ( ALS_Data::blocks() as $k ) {
+				$ui['blocks'][ $k ] = ! empty( $in['blocks'][ $k ] );
+			}
+			foreach ( array_slice( (array) ( isset( $in['slides'] ) ? $in['slides'] : array() ), 0, 6 ) as $sl ) {
+				$row = array();
+				foreach ( array( 'title_kz', 'title_ru', 'text_kz', 'text_ru' ) as $k ) {
+					$row[ $k ] = sanitize_text_field( isset( $sl[ $k ] ) ? $sl[ $k ] : '' );
+				}
+				$img        = isset( $sl['img'] ) ? (string) $sl['img'] : '';
+				$row['img'] = preg_match( '#^@img/[a-z0-9\-]+\.(svg|png|jpe?g|webp)$#', $img ) ? $img : esc_url_raw( $img );
+				if ( $row['title_kz'] || $row['title_ru'] ) {
+					$ui['slides'][] = $row;
+				}
+			}
+			ALS_Data::save_settings( array( 'ui' => $ui ) );
+			if ( method_exists( 'ALS_Front', 'purge_caches' ) ) {
+				ALS_Front::purge_caches();
+			}
+			self::act( 'site.ui', array( 'blocks' => array_keys( array_filter( $ui['blocks'] ) ), 'slides' => count( $ui['slides'] ) ) );
+		}
+		return array( 'ui' => ALS_Data::ui(), 'base' => ALS_URL . 'web/assets/' );
+	}
+
+	/* ---------- команда ---------- */
+	public static function team() {
+		$rows = array();
+		foreach ( get_users( array( 'role__in' => array( 'administrator', 'alash_admin', 'alash_manager', 'alash_moderator', 'alash_content', 'alash_analyst' ), 'number' => 200 ) ) as $u ) {
+			$role   = ALAD_Roles::role_of( $u );
+			$rows[] = array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'role' => $role, 'roleName' => ALAD_Roles::names()[ $role ], 'me' => $u->ID === get_current_user_id() );
+		}
+		return array( 'rows' => $rows, 'about' => ALAD_Roles::about(), 'canAdmin' => current_user_can( 'manage_options' ) );
+	}
+	public static function team_invite( WP_REST_Request $r ) {
+		$email = sanitize_email( (string) $r->get_param( 'email' ) );
+		$name  = sanitize_text_field( mb_substr( (string) $r->get_param( 'name' ), 0, 60 ) );
+		$role  = sanitize_key( (string) $r->get_param( 'role' ) );
+		if ( ! is_email( $email ) || ! in_array( $role, array( 'alash_admin', 'alash_manager' ), true ) ) {
+			return new WP_Error( 'alad', 'Проверьте email и роль', array( 'status' => 400 ) );
+		}
+		if ( 'alash_admin' === $role && ! current_user_can( 'manage_options' ) ) {
+			return new WP_Error( 'alad', 'Администратора может добавить только владелец сайта', array( 'status' => 403 ) );
+		}
+		$u = get_user_by( 'email', $email );
+		if ( $u ) {
+			if ( in_array( 'administrator', (array) $u->roles, true ) ) {
+				return new WP_Error( 'alad', 'Это владелец сайта', array( 'status' => 400 ) );
+			}
+			$u->set_role( $role );
+			$id = $u->ID;
+		} else {
+			$base  = sanitize_user( strstr( $email, '@', true ), true );
+			$login = $base ? $base : 'staff';
+			$i     = 1;
+			while ( username_exists( $login ) ) {
+				$login = $base . ( ++$i );
+			}
+			$id = wp_insert_user( array( 'user_login' => $login, 'user_email' => $email, 'display_name' => $name ? $name : $login, 'user_pass' => wp_generate_password( 24, true, true ), 'role' => $role ) );
+			if ( is_wp_error( $id ) ) {
+				return $id;
+			}
+			wp_new_user_notification( $id, null, 'user' ); // письмо со ссылкой «задать пароль»
+		}
+		self::act( 'team.invite', array( 'user' => $id, 'role' => $role ) );
+		return self::team();
+	}
+
 	/* ---------- пользователи ---------- */
 	public static function users( WP_REST_Request $r ) {
 		$q    = sanitize_text_field( (string) $r->get_param( 'q' ) );
@@ -262,7 +342,13 @@ class ALAD_Rest {
 		$rows = array();
 		foreach ( $uq->get_results() as $u ) {
 			$role   = ALAD_Roles::role_of( $u );
-			$rows[] = array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'registered' => $u->user_registered, 'role' => $role, 'roleName' => ALAD_Roles::names()[ $role ] );
+			$via = array();
+			foreach ( array( 'alash_egov' => 'eGov', 'alash_google_sub' => 'Google', 'alash_phone_hash' => 'Телефон', 'alash_email_ok' => 'Email' ) as $mk => $lbl ) {
+				if ( get_user_meta( $u->ID, $mk, true ) ) {
+					$via[] = $lbl;
+				}
+			}
+			$rows[] = array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => preg_match( '/\.invalid$/', $u->user_email ) ? '' : $u->user_email, 'registered' => $u->user_registered, 'role' => $role, 'roleName' => ALAD_Roles::names()[ $role ], 'via' => $via );
 		}
 		return array( 'rows' => $rows, 'total' => (int) $uq->get_total(), 'roles' => ALAD_Roles::names() );
 	}
@@ -271,7 +357,7 @@ class ALAD_Rest {
 		$id   = (int) $r->get_param( 'id' );
 		$role = sanitize_key( (string) $r->get_param( 'role' ) );
 		$u    = get_user_by( 'id', $id );
-		if ( ! $u || $id === get_current_user_id() || in_array( 'administrator', (array) $u->roles, true ) || ! in_array( $role, array( 'subscriber', 'alash_admin', 'alash_moderator', 'alash_content', 'alash_analyst' ), true ) ) {
+		if ( ! $u || $id === get_current_user_id() || in_array( 'administrator', (array) $u->roles, true ) || ! in_array( $role, array( 'subscriber', 'alash_admin', 'alash_manager' ), true ) || ( ! current_user_can( 'manage_options' ) && ( 'alash_admin' === $role || in_array( 'alash_admin', (array) $u->roles, true ) ) ) ) {
 			return new WP_Error( 'alad', 'Нельзя изменить эту роль', array( 'status' => 400 ) );
 		}
 		$u->set_role( $role );
@@ -286,28 +372,17 @@ class ALAD_Rest {
 		}
 		if ( 'POST' === $r->get_method() ) {
 			$s   = ALA_Settings::get();
-			$new = array( 'model' => (string) $r->get_param( 'model' ), 'grounding' => (bool) $r->get_param( 'grounding' ), 'per_ip' => (int) $r->get_param( 'per_ip' ), 'daily' => (int) $r->get_param( 'daily' ), 'keep_days' => (int) $r->get_param( 'keep_days' ) );
-			$list = array_values( array_filter( preg_split( '/[\s,]+/', (string) $s['keys'] ) ) );
-			$add  = $r->get_param( 'addKeys' );
-			if ( is_string( $add ) && '' !== trim( $add ) ) {
-				$list = array_merge( $list, array_filter( array_map( 'sanitize_text_field', preg_split( '/[\s,]+/', $add ) ) ) );
-			}
-			if ( null !== $r->get_param( 'removeKey' ) ) {
-				unset( $list[ (int) $r->get_param( 'removeKey' ) ] );
-			}
-			if ( $r->get_param( 'clearKeys' ) ) {
-				$list = array();
-			}
-			$new['keys'] = implode( "\n", array_unique( $list ) );
+			/* API‑ключи меняются только в консоли WordPress (Настройки → ALASHLAW — AI) */
+			$new = array( 'model' => (string) $r->get_param( 'model' ), 'grounding' => (bool) $r->get_param( 'grounding' ), 'per_ip' => (int) $r->get_param( 'per_ip' ), 'daily' => (int) $r->get_param( 'daily' ), 'keep_days' => (int) $r->get_param( 'keep_days' ), 'guest_daily' => (int) $r->get_param( 'guest_daily' ) );
 			ALA_Settings::save( array_merge( $s, $new ) );
-			self::act( 'ai.settings', array( 'model' => $new['model'], 'keys' => count( array_filter( explode( "\n", $new['keys'] ) ) ) ) );
+			self::act( 'ai.settings', array( 'model' => $new['model'] ) );
 		}
 		$s = ALA_Settings::get();
 		return array(
 			'keys'      => array_map( function ( $k ) { return substr( $k, 0, 4 ) . '…' . substr( $k, -4 ); }, array_values( array_filter( preg_split( '/[\s,]+/', (string) ALA_Settings::get()['keys'] ) ) ) ),
 			'constKey'  => defined( 'ALASHLAW_GEMINI_KEY' ),
 			'model'     => $s['model'], 'modelOk' => get_option( 'alashlaw_ai_model_ok', '' ), 'grounding' => (bool) $s['grounding'],
-			'per_ip'    => (int) $s['per_ip'], 'daily' => (int) $s['daily'], 'keep_days' => (int) $s['keep_days'],
+			'per_ip'    => (int) $s['per_ip'], 'daily' => (int) $s['daily'], 'keep_days' => (int) $s['keep_days'], 'guest_daily' => (int) $s['guest_daily'],
 			'lastError' => (string) get_option( 'alashlaw_ai_last_error', '' ),
 			'tests'     => self::tests(),
 		);

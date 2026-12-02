@@ -84,6 +84,7 @@ class ALAD_App {
 		$cfg  = array(
 			'api'     => esc_url_raw( rest_url( ALAD_NS . '/' ) ),
 			'siteApi' => esc_url_raw( rest_url( ALS_NS . '/' ) ),
+			'siteAssets' => ALS_URL . 'web/assets/',
 			'nonce'   => wp_create_nonce( 'wp_rest' ),
 			'site'    => ALS_Front::site_url(),
 			'sw'      => self::url( 'sw.js' ),
@@ -91,7 +92,7 @@ class ALAD_App {
 			'allowed' => current_user_can( 'alash_panel' ),
 			'ajax'    => admin_url( 'admin-ajax.php' ),
 		);
-		$html = str_replace( '<!--ALAD:CONFIG-->', '<script>window.ALAD=' . wp_json_encode( $cfg, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ';</script>', $html );
+		$html = str_replace( '<!--ALAD:CONFIG-->', '<script src="' . esc_url( ALS_URL . 'web/assets/js/icons.js?v=' . ALS_VERSION ) . '"></script><script>window.ALAD=' . wp_json_encode( $cfg, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ';</script>', $html );
 		header( 'Content-Type: text/html; charset=utf-8' );
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput
 		exit;
