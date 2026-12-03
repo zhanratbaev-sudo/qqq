@@ -34,6 +34,26 @@ class ALA_Settings {
 		return array_values( array_unique( array_filter( $k ) ) );
 	}
 
+	/** База знаний ИИ: [{id,title,text,mode:law|cyber|all,on}] — меняется в приложении администратора. */
+	public static function kb() {
+		$k = get_option( 'alashlaw_ai_kb', array() );
+		return is_array( $k ) ? array_values( $k ) : array();
+	}
+	public static function save_kb( $items ) {
+		$out = array();
+		foreach ( array_slice( (array) $items, 0, 300 ) as $it ) {
+			$title = sanitize_text_field( mb_substr( (string) ( isset( $it['title'] ) ? $it['title'] : '' ), 0, 200 ) );
+			$text  = sanitize_textarea_field( mb_substr( (string) ( isset( $it['text'] ) ? $it['text'] : '' ), 0, 8000 ) );
+			if ( '' === trim( $title . $text ) ) {
+				continue;
+			}
+			$mode  = isset( $it['mode'] ) && in_array( $it['mode'], array( 'law', 'cyber', 'all' ), true ) ? $it['mode'] : 'all';
+			$out[] = array( 'id' => ! empty( $it['id'] ) ? sanitize_key( $it['id'] ) : substr( md5( $title . microtime() ), 0, 10 ), 'title' => $title, 'text' => $text, 'mode' => $mode, 'on' => ! empty( $it['on'] ) );
+		}
+		update_option( 'alashlaw_ai_kb', $out, false );
+		return $out;
+	}
+
 	public static function t_log() {
 		global $wpdb;
 		return $wpdb->prefix . 'alash_log';

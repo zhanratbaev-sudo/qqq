@@ -115,12 +115,14 @@
 		});
 		fp(); fl(); return out.join('');
 	}
+	/* без эмодзи и стикеров, без чужих алфавитов — и в старых сообщениях из истории */
+	function clean(t) { return String(t || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/[\u0590-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u4E00-\u9FFF]+/g, ''); }
 	function msg(m, i) {
 		if (m.role === 'user') return '<div class="alc-u">' + (m.file ? '<small>' + S.clip + esc(m.file) + '</small>' : m.voice ? '<small>' + S.mic + '</small>' : '') + esc(m.text) + '</div>';
 		var src = (m.sources || []).length ? '<div class="alc-src">' + m.sources.slice(0, 6).map(function (s) { var own = s.url.indexOf(location.origin + '/') === 0; return '<a href="' + esc(s.url) + '"' + (own ? '' : ' target="_blank" rel="noopener nofollow"') + '>' + S.ext + esc(s.title || s.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>'; }).join('') + '</div>' : '';
 		var tools = '<div class="alc-tools"><button type="button" data-copy="' + i + '" aria-label="Copy">' + S.copy + '</button>' + ('speechSynthesis' in window ? '<button type="button" data-say="' + i + '" aria-label="Speak">' + S.spk + '</button>' : '') +
 			(m.id ? '<button type="button" data-rate="1" data-i="' + i + '" class="' + (m.rating === 1 ? 'is-on' : '') + '" aria-label="+">' + S.yes + '</button><button type="button" data-rate="-1" data-i="' + i + '" class="' + (m.rating === -1 ? 'is-on' : '') + '" aria-label="−">' + S.no + '</button>' : '') + '</div>';
-		return '<div class="alc-a"><span class="alc-a__who"><span class="alc-mini">' + S.spark + '</span>Alash.ai</span><div class="alc-md">' + md(m.text) + '</div>' + (m.login && !A.account.user ? '<button type="button" class="alc-login" data-alc-acc>' + S.user + esc(tx('login')) + '</button>' : '') + src + (m.login ? '' : tools) + '</div>';
+		return '<div class="alc-a"><span class="alc-a__who"><span class="alc-mini">' + S.spark + '</span>Alash.ai</span><div class="alc-md">' + md(clean(m.text)) + '</div>' + (m.login && !A.account.user ? '<button type="button" class="alc-login" data-alc-acc>' + S.user + esc(tx('login')) + '</button>' : '') + src + (m.login ? '' : tools) + '</div>';
 	}
 	function accBtn() { var u = A.account.user, b = $('#alc-accb'); if (!b) return; b.innerHTML = u ? (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="">' : '<span>' + esc((u.name || '?').charAt(0).toUpperCase()) + '</span>') : S.user + '<b>' + esc(tx('login')) + '</b>'; b.className = 'alc-accb' + (u ? ' is-in' : ''); b.title = u ? u.name : tx('login'); }
 	function render() {

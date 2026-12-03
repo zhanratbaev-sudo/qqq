@@ -6,6 +6,7 @@
  */
 (function () {
 	'use strict';
+	var ALASH_DBV = 2;
 	var CFG = window.ALASH_CONFIG || {}, BASE = CFG.base || './', API = CFG.api || 'api/';
 	var $ = function (s, r) { return (r || document).querySelector(s); };
 	var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -103,7 +104,7 @@
 		p = p || themePref();
 		var dark = p === 'dark' || (p === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
 		root.setAttribute('data-theme', dark ? 'dark' : 'light');
-		var m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#05070D' : '#EEF1F6');
+		var m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#000000' : '#F5F6F8');
 	}
 	matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (themePref() === 'auto') applyTheme('auto'); });
 
@@ -689,12 +690,20 @@
 		account: ACC, api: api, toast: toast, icon: ic, md: md, openAuth: function () { openAuth(); }, _pendingAsk: null
 	};
 
-	applyTheme(); staticI18n(); ALI.fill(document); langThumb(); window.addEventListener('resize', langThumb);
+	applyTheme(); staticI18n(); ALI.fill(document); requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('al-ready'); }); }); langThumb(); window.addEventListener('resize', langThumb);
 	if (CFG.ui && CFG.ui.logo) $$('.al-logo__img').forEach(function (im) { im.src = CFG.ui.logo; });
+	/* база законов: сразу показываем сохранённую копию (страница открывается мгновенно), затем тихо обновляем */
+	function useDB(db, cy) { DB = db; CY = cy; byId = {}; brById = {}; grById = {}; DB.laws.forEach(function (l) { byId[l.id] = l; }); DB.branches.forEach(function (b) { brById[b.id] = b; }); (DB.groups || []).forEach(function (g) { grById[g.id] = g; }); }
+	var cached = null; try { cached = JSON.parse(localStorage.getItem('al_db') || 'null'); } catch (e) {}
+	var started = false;
+	function start() { if (started) return; started = true; render(); fire('ready'); showIntro(); }
+	if (cached && cached.v === ALASH_DBV && cached.db && cached.db.laws) { useDB(cached.db, cached.cy); start(); }
 	Promise.all([load(CFG.lawsUrl || 'data/laws.json'), load('data/cyber.json').catch(function () { return null; })]).then(function (r) {
-		DB = r[0]; CY = r[1]; DB.laws.forEach(function (l) { byId[l.id] = l; }); DB.branches.forEach(function (b) { brById[b.id] = b; }); (DB.groups || []).forEach(function (g) { grById[g.id] = g; });
-		render(); fire('ready'); showIntro();
-	}).catch(function () { main.innerHTML = '<p class="empty">Data error</p>'; });
+		var fresh = JSON.stringify(r[0]), changed = !cached || JSON.stringify(cached.db) !== fresh;
+		useDB(r[0], r[1]);
+		try { localStorage.setItem('al_db', JSON.stringify({ v: ALASH_DBV, db: r[0], cy: r[1] })); } catch (e) {}
+		if (!started) start(); else if (changed && !/^#\/ai/.test(location.hash)) render(true);
+	}).catch(function () { if (!started) main.innerHTML = '<p class="empty">Data error</p>'; });
 	avatars();
 	api('account/me').then(function (j) { ACC.on = true; setUser(j); if (/^#\/kabinet|^#\/zan\//.test(location.hash)) render(true); }).catch(function (e) { ACC.on = e.status === 401 || e.status === 403; setUser(null); if (/^#\/kabinet/.test(location.hash)) render(true); });
 })();

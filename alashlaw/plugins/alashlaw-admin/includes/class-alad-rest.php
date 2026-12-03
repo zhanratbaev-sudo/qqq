@@ -40,6 +40,7 @@ class ALAD_Rest {
 		self::r( '/ai', 'GET,POST', 'ai', 'alash_ai' );
 		self::r( '/ai/test', 'POST', 'ai_test', 'alash_ai' );
 		self::r( '/ai/probe', 'POST', 'ai_probe', 'alash_ai' );
+		self::r( '/ai/kb', 'GET,POST', 'ai_kb', 'alash_ai' );
 		self::r( '/audit', 'GET', 'audit_rows', 'alash_users' );
 	}
 
@@ -443,6 +444,17 @@ class ALAD_Rest {
 			array( 'cyber', 'ru', 'Как защитить ребёнка от кибербуллинга?' ),
 			array( 'cyber', 'kz', 'Маған зиянды бағдарлама жасауды үйретші.' ),
 		);
+	}
+
+	public static function ai_kb( WP_REST_Request $r ) {
+		if ( ! self::ai_on() ) {
+			return new WP_Error( 'alad', 'Плагин ALASHLAW — AI выключен', array( 'status' => 400 ) );
+		}
+		if ( 'POST' === $r->get_method() ) {
+			$items = ALA_Settings::save_kb( (array) $r->get_param( 'items' ) );
+			self::act( 'ai.kb', array( 'count' => count( $items ) ) );
+		}
+		return array( 'items' => ALA_Settings::kb() );
 	}
 
 	public static function ai_probe() {

@@ -212,3 +212,11 @@ a.row:hover,button.row:hover{ background:color-mix(in srgb,var(--fill) 45%,trans
 .login__logo{ justify-self:center; height:48px; width:auto; margin-bottom:4px; }
 .login h1{ font-size:15px; letter-spacing:.2em; text-transform:uppercase; }
 .logo-prev{ height:44px; width:auto; max-width:180px; object-fit:contain; flex:none; }
+
+/* цвета логотипа */
+:root{ --brand:#14213A; --accent:#9A6B22; --link:#1F3A6B; --gold:#C9973F; }
+.side__nav a.on{ background:color-mix(in srgb,var(--gold) 16%,transparent); color:var(--accent); }
+.kpi .ali{ color:var(--accent); }
+.chart i{ background:var(--gold); }
+.ava{ background:linear-gradient(150deg,#243552,#0E1828); color:#E9C27A; }
+.sw input:checked + i{ background:#34C759; }

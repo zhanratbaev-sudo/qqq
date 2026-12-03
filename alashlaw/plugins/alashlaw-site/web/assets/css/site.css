@@ -608,3 +608,51 @@ mark{ background:rgba(250,204,21,.38); color:inherit; border-radius:3px; }
 .tour-skip{ height:38px; padding:0 12px; border-radius:999px; font-size:14px; font-weight:600; color:var(--muted); }
 .tour-next{ height:38px; padding:0 18px; border-radius:999px; font-size:14px; font-weight:600; color:#fff; background:var(--brand); }
 :root[data-theme="dark"] .tour-next{ color:#0A0F1C; }
+
+/* ===== v3.6 ===== */
+/* Низ страницы не «пропадает»: на iPhone стекло нижнего меню не перерисовывает область под собой,
+   пока страница двигается (transform). Поэтому страница появляется только прозрачностью, а нижнее меню
+   не анимируется при открытии сайта. */
+.page{ animation:al-in2 .3s ease-out both; }
+@keyframes al-in2{ from{ opacity:0; } }
+::view-transition-new(root){ animation:.28s ease-out both al-in2; }
+.al-main{ min-height:100dvh; }
+html:not(.al-ready) .al-dock,html:not(.al-ready) .al-bar{ transition:none !important; }
+.al-dock{ transform:translateX(-50%) translateZ(0); }
+
+/* боковое меню на телефоне: на весь экран, матовое стекло (Liquid Glass) */
+.al-menu__panel{ width:100%; background:rgba(245,246,248,.72); -webkit-backdrop-filter:saturate(180%) blur(28px); backdrop-filter:saturate(180%) blur(28px); box-shadow:none; }
+:root[data-theme="dark"] .al-menu__panel{ background:rgba(18,18,20,.72); }
+.al-menu__panel .list{ background:rgba(255,255,255,.62); }
+:root[data-theme="dark"] .al-menu__panel .list{ background:rgba(44,44,46,.62); }
+.al-menu__body{ padding-left:16px; padding-right:16px; }
+@media (min-width:640px){ .al-menu__panel{ width:420px; } }
+
+/* цвета логотипа: тёмно‑синий и золото */
+:root{ --brand:#14213A; --accent:#9A6B22; --link:#1F3A6B; --gold:#C9973F; --navy:#14213A; }
+:root[data-theme="dark"]{ --brand:#F2F2F7; --accent:#D9A84E; --link:#9DB6E6; --gold:#D9A84E; --navy:#F2F2F7; }
+.c-laws,.c-blog,.c-news,.c-post,.c-cyber,.c-help,.c-about,.c-acc{ --c:var(--navy); }
+.sec__ic{ background:#14213A; color:#E9C27A; }
+:root[data-theme="dark"] .sec__ic{ background:#2A3A5C; }
+.tile__ic,.row__ic--soft{ color:var(--accent); background:color-mix(in srgb,var(--gold) 14%,transparent); }
+.num,.toc a,.badge{ color:var(--accent); background:color-mix(in srgb,var(--gold) 13%,transparent); }
+.list--sys .row__ic{ color:var(--accent); }
+.al-crumbs a,.sec__more,.link{ color:var(--link); }
+.kicker{ color:var(--accent); }
+.slide__t .kicker{ color:#E9C27A; }
+.dots button.is-on{ background:#E9C27A; }
+.hero2__go{ background:#14213A; }
+.al-dock__it.is-on{ color:var(--accent); }
+.al-dock__ai-t b{ color:var(--accent); }
+.al-rail a.is-on{ color:var(--accent); background:color-mix(in srgb,var(--gold) 16%,transparent); }
+.chip.is-on{ background:#14213A; color:#fff; }
+:root[data-theme="dark"] .chip.is-on{ background:#E9C27A; color:#14213A; }
+.promo{ background:linear-gradient(150deg,#243552,#0E1828); }
+.promo--cyber{ background:linear-gradient(150deg,#2B3B5E,#121C30); }
+.promo .btn{ background:#E9C27A; color:#14213A; }
+.art-page__body .pt b{ color:var(--accent); }
+.tour-dots i.on{ background:var(--gold); }
+.theme.is-on .theme__r{ background:var(--gold); } .theme.is-on .theme__pv{ box-shadow:inset 0 0 0 1px var(--line-2),0 0 0 2.5px var(--gold); }
+.al-field.is-focus,.al-field:focus-within{ box-shadow:inset 0 0 0 1.5px var(--gold); }
+.byline__ava{ color:#E9C27A; }
+mark{ background:rgba(201,151,63,.28); }

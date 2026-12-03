@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 class ALA_AI {
 
+	public static $q = '';
 	const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent';
 
 	public static function prompt( $mode, $lang, $hits ) {
@@ -30,6 +31,32 @@ class ALA_AI {
 				$ctx[] = 'Алгоритм при мошенничестве: ' . implode( ' → ', $cy['algorithm_ru'] );
 				$ctx[] = 'Официальные ресурсы: ' . implode( ', ', wp_list_pluck( $cy['resources'], 'url' ) );
 			}
+		}
+		/* база знаний из админки: подходящие к вопросу записи (до ~6000 знаков) */
+		$kb = array();
+		$ts = class_exists( 'ALS_Data' ) ? ALS_Data::terms( self::$q ) : array();
+		foreach ( ALA_Settings::kb() as $e ) {
+			if ( empty( $e['on'] ) || ( 'all' !== $e['mode'] && $e['mode'] !== $mode ) ) {
+				continue;
+			}
+			$h = mb_strtolower( $e['title'] . ' ' . $e['text'] );
+			$sc = 0;
+			foreach ( $ts as $t ) {
+				$sc += false !== mb_strpos( $h, $t ) ? 1 : 0;
+			}
+			$kb[] = array( $sc, $e );
+		}
+		usort( $kb, function ( $a, $b ) { return $b[0] - $a[0]; } );
+		$kbt = ''; 
+		foreach ( $kb as $x ) {
+			$piece = '- ' . $x[1]['title'] . ': ' . $x[1]['text'] . "\n";
+			if ( mb_strlen( $kbt . $piece ) > 6000 ) {
+				break;
+			}
+			$kbt .= $piece;
+		}
+		if ( '' !== $kbt ) {
+			$p .= "\n\nБАЗА ЗНАНИЙ ALASHLAW (проверенные сведения от администрации сайта; используй их в первую очередь, если они относятся к вопросу):\n" . $kbt;
 		}
 		$ctx = $ctx ? implode( "\n", $ctx ) : '(в базе ALASHLAW нет точных совпадений — опирайся на общие знания законодательства РК и обязательно отсылай к adilet.zan.kz)';
 		$H = array( 'Закон' => 'Заң', 'Статья' => 'Бап', 'Простыми словами' => 'Қарапайым тілмен', 'Ваша ситуация' => 'Сіздің жағдайыңыз', 'Что делать дальше' => 'Келесі қадам', 'Источник' => 'Дереккөз', 'номер не подтверждён' => 'нөмірі расталмаған' );
@@ -88,7 +115,7 @@ class ALA_AI {
 	/** Чистка ответа: без арабской вязи и других чужих алфавитов, без эмодзи. */
 	public static function clean( $t ) {
 		$t = preg_replace( '/[\x{0600}-\x{06FF}\x{0750}-\x{077F}\x{08A0}-\x{08FF}\x{FB50}-\x{FDFF}\x{FE70}-\x{FEFF}\x{0590}-\x{05FF}\x{4E00}-\x{9FFF}\x{0E00}-\x{0E7F}]+/u', '', (string) $t );
-		$t = preg_replace( '/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}]/u', '', $t );
+		$t = preg_replace( '/[\x{1F000}-\x{1FFFF}\x{2600}-\x{27BF}\x{2300}-\x{23FF}\x{2B00}-\x{2BFF}\x{FE00}-\x{FE0F}\x{200D}\x{20E3}]/u', '', $t ); // эмодзи и стикеры
 		return preg_replace( '/[ \t]{2,}/', ' ', $t );
 	}
 
@@ -117,7 +144,8 @@ class ALA_AI {
 			return new WP_Error( 'al_bad', 'Empty question', array( 'status' => 400 ) );
 		}
 		$q    = end( $msgs )['parts'][0]['text'];
-		$lang = self::detect_lang( $q, $lang ); // отвечаем на языке вопроса; если непонятно — на языке страницы
+		$lang = self::detect_lang( $q, $lang );
+		self::$q = $q; // отвечаем на языке вопроса; если непонятно — на языке страницы
 		$file = isset( $req['file'] ) && is_array( $req['file'] ) ? $req['file'] : null;
 		$hits = ALS_Data::retrieve( $q . ' ' . ( $file && ! empty( $file['text'] ) ? mb_substr( (string) $file['text'], 0, 2000 ) : '' ), $mode );
 		$last = count( $msgs ) - 1;
