@@ -329,17 +329,17 @@
 
 	/* ---------- сообщество: модерация ленты ---------- */
 	S.community = function (q) {
-		var f = q.f || 'pending', CA = B.community;
+		var f = q.f || 'all', CA = B.community;
 		var cr = function (p, b) { return req(CA, p, b); };
-		var v = shell('community', 'Сообщество', 'Лента на странице «Блог». Записи публикуются сразу; мат блокируется автоматически. Здесь — жалобы, удаление и блокировка.', '<div class="toolbar" id="cm-seg"></div><div class="group" id="cm"><div class="empty">Загрузка…</div></div><div class="sec"><h2>Настройки</h2><div class="card form" id="cm-set"></div></div>');
+		var v = shell('community', 'Сообщество', 'Лента на странице «Блог». Записи публикуются сразу; мат блокируется автоматически. Здесь — жалобы, удаление и блокировка.', '<div class="toolbar" id="cm-seg"></div><div class="group" id="cm"><div class="empty">Загрузка…</div></div><div class="sec"><h2>Состояние базы</h2><div class="card form" id="cm-db"><div class="empty">Проверка…</div></div></div><div class="sec"><h2>Настройки</h2><div class="card form" id="cm-set"></div></div>');
 		var rows = [];
 		function load() {
 			cr('mod?f=' + f).then(function (j) {
 				rows = j.rows; var c = j.counts;
-				v.querySelector('#cm-seg').innerHTML = seg([['pending', 'На проверке · ' + c.pending], ['reported', 'Жалобы · ' + c.reported], ['hidden', 'Скрытые · ' + c.hidden], ['all', 'Все']], f, 'data-f');
+				v.querySelector('#cm-seg').innerHTML = seg([['all', 'Все записи'], ['reported', 'Жалобы · ' + c.reported], ['hidden', 'Скрытые · ' + c.hidden]].concat(c.pending ? [['pending', 'На проверке · ' + c.pending]] : []), f, 'data-f');
 				v.querySelector('#cm').innerHTML = rows.length ? rows.map(function (r, i) {
 					var a = r.real || r.author;
-					return '<div class="row" style="align-items:flex-start"><span class="ava">' + initials(a.name) + '</span><span class="row__main"><span class="row__t">' + esc(a.name) + (r.author.anon ? ' <span class="badge">анонимно</span>' : '') + (r.banned ? ' <span class="badge bad">заблокирован</span>' : '') + ' <small class="muted">' + esc(date(r.created.replace('T', ' ').slice(0, 16))) + (r.parent ? ' · ответ' : '') + '</small></span><span class="row__s wrap2" style="white-space:pre-wrap;color:var(--ink)">' + esc(r.body) + '</span>' + ((r.images || []).length ? '<span class="btns" style="margin-top:6px">' + r.images.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px"></a>'; }).join('') + '</span>' : '') + (r.reports ? '<span class="row__s wrap2" style="color:var(--warn)">Жалобы (' + r.reports + '): ' + esc((r.reasons || []).join(', ')) + '</span>' : '') +
+					return '<div class="row" style="align-items:flex-start"><span class="ava">' + initials(a.name) + '</span><span class="row__main"><span class="row__t">' + esc(a.name) + (r.author.anon ? ' <span class="badge">анонимно</span>' : '') + (r.banned ? ' <span class="badge bad">заблокирован</span>' : '') + ' <small class="muted">' + esc(date(r.created.replace('T', ' ').slice(0, 16))) + (r.parent ? ' · ответ' : '') + '</small></span><span class="row__s wrap2" style="white-space:pre-wrap;color:var(--ink)">' + esc(r.body) + '</span>' + ((r.images || []).length ? '<span class="btns" style="margin-top:6px">' + r.images.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px"></a>'; }).join('') + '</span>' : '') + ((r.files || []).length ? '<span class="btns" style="margin-top:6px">' + r.files.map(function (f) { return '<a class="btn btn--line btn--sm" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + ic('doc', 14) + esc(f.name || 'файл') + '</a>'; }).join('') + '</span>' : '') + (r.reports ? '<span class="row__s wrap2" style="color:var(--warn)">Жалобы (' + r.reports + '): ' + esc((r.reasons || []).join(', ')) + '</span>' : '') +
 						'<span class="btns" style="margin-top:8px">' + (r.status !== 'publish' || r.reports ? '<button class="btn btn--sm" data-a="approve" data-i="' + i + '">' + ic('check', 14) + 'Опубликовать</button>' : '') + (r.status !== 'hidden' ? '<button class="btn btn--line btn--sm" data-a="hide" data-i="' + i + '">Скрыть</button>' : '') + '<button class="btn btn--danger btn--sm" data-a="delete" data-i="' + i + '">' + ic('trash', 14) + 'Удалить</button><button class="btn btn--line btn--sm" data-a="' + (r.banned ? 'unban' : 'ban') + '" data-i="' + i + '">' + (r.banned ? 'Разблокировать автора' : 'Заблокировать автора') + '</button></span></span><span class="badge ' + (r.status === 'publish' ? 'ok' : r.status === 'pending' ? 'warn' : 'bad') + '">' + ({ publish: 'опубликовано', pending: 'на проверке', hidden: 'скрыто' }[r.status] || r.status) + '</span></div>';
 				}).join('') : '<div class="empty">Пусто</div>';
 			}).catch(function (x) { v.querySelector('#cm').innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
@@ -350,6 +350,15 @@
 			if ((a === 'delete' || a === 'ban') && !confirm(a === 'ban' ? 'Заблокировать автора? Все его записи будут скрыты.' : 'Удалить запись вместе с ответами?')) return;
 			cr('mod/act', { id: r.id, act: a }).then(function () { toast('Готово'); load(); }).catch(function (x) { toast(x.message); });
 		});
+		/* состояние таблицы записей: если что-то сломано — кнопка «Исправить» */
+		function dbs(j) {
+			var el = v.querySelector('#cm-db'), ok = j.table && !(j.missing || []).length;
+			el.innerHTML = '<div class="row"><span class="row__main"><span class="row__t">' + (ok ? 'Таблица записей в порядке' : 'Таблица записей повреждена или не создана') + '</span><span class="row__s">Всего записей: ' + (j.posts || 0) + ' · опубликовано: ' + (j.published || 0) + (j.missing && j.missing.length ? ' · нет столбцов: ' + esc(j.missing.join(', ')) : '') + '</span></span><span class="badge ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'OK' : 'Ошибка') + '</span></div>' +
+				(j.lastError ? '<p class="hint" style="margin:0">Последняя ошибка сохранения: <code>' + esc(j.lastError) + '</code></p>' : '') +
+				'<div class="btns"><button class="btn btn--line btn--sm" id="cm-fix">Проверить и исправить</button></div>';
+			el.querySelector('#cm-fix').addEventListener('click', function () { cr('mod/status', { repair: 1 }).then(function (r) { dbs(r); toast('Готово'); load(); }).catch(function (x) { toast(x.message); }); });
+		}
+		cr('mod/status').then(dbs).catch(function (x) { v.querySelector('#cm-db').innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
 		cr('mod/settings').then(function (s) {
 			var el = v.querySelector('#cm-set');
 			el.innerHTML = '<p class="hint" style="margin:0">Записи публикуются сразу у всех. Мат и оскорбления блокирует фильтр; остальное вы удаляете здесь.</p><label class="field"><span>Скрывать запись после стольких жалоб (0 — не скрывать)</span><input type="number" min="0" id="cm-rep" value="' + s.reports_hide + '"></label><label class="field"><span>Свои запрещённые слова (мат на казахском, русском и английском уже блокируется)</span><textarea id="cm-w" style="min-height:80px">' + esc(s.words) + '</textarea></label><div class="btns" style="margin:0"><button class="btn" id="cm-save">Сохранить</button></div>';

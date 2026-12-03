@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 
 class ALC_DB {
 
-	const DBV = '2';
+	const DBV = '3';
 
 	public static function t( $n ) {
 		global $wpdb;
@@ -28,6 +28,7 @@ class ALC_DB {
 			replies int(11) NOT NULL DEFAULT 0,
 			reports int(11) NOT NULL DEFAULT 0,
 			images text NULL,
+			files text NULL,
 			created datetime NOT NULL,
 			PRIMARY KEY  (id),
 			KEY parent (parent_id, status),
@@ -53,6 +54,40 @@ class ALC_DB {
 		$s['reports_hide'] = 0;
 		update_option( 'alashlaw_community', $s, false );
 		update_option( 'alashlaw_community_db', self::DBV, false );
+	}
+	/** Самопроверка: таблица есть и все колонки на месте; иначе — создать/добавить. @return string[] проблемы */
+	public static function repair() {
+		global $wpdb;
+		$t    = self::t( 'threads' );
+		$have = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) === $t;
+		$out  = array();
+		if ( ! $have ) {
+			$out[] = 'таблица ' . $t . ' отсутствовала — создана';
+		}
+		self::install();
+		$cols = $have || $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) === $t ? $wpdb->get_col( "SHOW COLUMNS FROM $t", 0 ) : array(); // phpcs:ignore WordPress.DB
+		foreach ( array( 'images' => 'text NULL', 'files' => 'text NULL', 'topic' => "varchar(30) NOT NULL DEFAULT ''", 'anon' => 'tinyint(1) NOT NULL DEFAULT 0', 'reports' => 'int(11) NOT NULL DEFAULT 0', 'likes' => 'int(11) NOT NULL DEFAULT 0', 'replies' => 'int(11) NOT NULL DEFAULT 0' ) as $c => $def ) {
+			if ( $cols && ! in_array( $c, $cols, true ) ) {
+				$wpdb->query( "ALTER TABLE $t ADD $c $def" ); // phpcs:ignore WordPress.DB
+				$out[] = 'добавлена колонка ' . $c;
+			}
+		}
+		return $out;
+	}
+	public static function status() {
+		global $wpdb;
+		$t    = self::t( 'threads' );
+		$have = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) === $t;
+		$cols = $have ? $wpdb->get_col( "SHOW COLUMNS FROM $t", 0 ) : array(); // phpcs:ignore WordPress.DB
+		return array(
+			'table'     => $have,
+			'columns'   => $cols,
+			'missing'   => $have ? array_values( array_diff( array( 'id', 'user_id', 'parent_id', 'body', 'status', 'images', 'files', 'topic', 'anon', 'reports', 'created' ), $cols ) ) : array(),
+			'posts'     => $have ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t WHERE parent_id = 0" ) : 0, // phpcs:ignore WordPress.DB
+			'published' => $have ? (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t WHERE parent_id = 0 AND status = 'publish'" ) : 0, // phpcs:ignore WordPress.DB
+			'db'        => self::DBV . ' / ' . get_option( 'alashlaw_community_db' ),
+			'lastError' => (string) get_option( 'alashlaw_community_last_error', '' ),
+		);
 	}
 	public static function maybe_upgrade() {
 		if ( get_option( 'alashlaw_community_db' ) !== self::DBV ) {
