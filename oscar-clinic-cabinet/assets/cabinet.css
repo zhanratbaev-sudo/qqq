@@ -15,16 +15,6 @@
 	--ok-ink:#166534; --bad-ink:#991B1B;
 	color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-	--ink:#F1F5F9; --ink-2:#CBD5E1; --muted:#94A3B8; --bg:#0B0F17; --line:rgba(255,255,255,.09);
-	--gold-d:#D9C389; --gold-ink:#D9C389; --blue:#7AA7F5; --green:#4ADE80; --red:#F87171;
-	--surface:#161C27; --surface-2:rgba(30,38,52,.85); --soft:rgba(255,255,255,.08); --soft-2:rgba(255,255,255,.05);
-	--glass-a:rgba(30,38,52,.72); --glass-b:rgba(22,28,39,.45); --glass-hi:rgba(255,255,255,.14); --glass-rim:rgba(255,255,255,.08);
-	--top-bg:rgba(11,15,23,.72); --scrim:rgba(0,0,0,.55); --tint:rgba(199,175,114,.16);
-	--shadow:0 1px 1px rgba(0,0,0,.3),0 14px 34px -12px rgba(0,0,0,.6);
-	--ok-ink:#86EFAC; --bad-ink:#FCA5A5;
-	color-scheme:dark;
-}}
 :root[data-theme="dark"]{
 	--ink:#F1F5F9; --ink-2:#CBD5E1; --muted:#94A3B8; --bg:#0B0F17; --line:rgba(255,255,255,.09);
 	--gold-d:#D9C389; --gold-ink:#D9C389; --blue:#7AA7F5; --green:#4ADE80; --red:#F87171;
@@ -249,15 +239,6 @@ select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=
 }
 
 /* ---- Тёмная тема: мелкие правки ---- */
-@media (prefers-color-scheme:dark){
-:root:not([data-theme="light"]) body::before{background:radial-gradient(60vmax 60vmax at -10% 30%,rgba(199,175,114,.16),transparent 60%),radial-gradient(50vmax 50vmax at 110% 80%,rgba(80,120,200,.18),transparent 60%)}
-:root:not([data-theme="light"]) .qr{background:#fff}
-:root:not([data-theme="light"]) .ref{background:linear-gradient(135deg,#1E2636,#121826);box-shadow:inset 0 0 0 1px var(--line)}
-:root:not([data-theme="light"]) .tabbar__ai .orb{border-color:var(--bg)}
-:root:not([data-theme="light"]) .btn--ink{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-:root:not([data-theme="light"]) select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
-:root:not([data-theme="light"]) .auth__logo{filter:brightness(0) invert(1) sepia(.2)}
-}
 :root[data-theme="dark"] body::before{background:radial-gradient(60vmax 60vmax at -10% 30%,rgba(199,175,114,.16),transparent 60%),radial-gradient(50vmax 50vmax at 110% 80%,rgba(80,120,200,.18),transparent 60%)}
 :root[data-theme="dark"] .qr{background:#fff}
 :root[data-theme="dark"] .ref{background:linear-gradient(135deg,#1E2636,#121826);box-shadow:inset 0 0 0 1px var(--line)}
@@ -306,3 +287,109 @@ select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=
 .amsler{display:block;width:100%;height:auto}
 .am-q{margin-bottom:14px}
 .am-q>span{display:block;font-weight:600;font-size:15px;margin:0 2px 8px}
+
+/* ==========================================================================
+   Как на сайте OSCAR CLINIC (oscar-clinic/assets/css/site.css): плавающая шапка‑пилюля,
+   прозрачное стекло с бликом по контуру, золотые кнопки, панель‑пилюля, тёмная сфера ИИ.
+   ========================================================================== */
+:root{ --glass-a:rgba(255,255,255,.62); --glass-b:rgba(255,255,255,.28); --r-lg:17px; --r-xl:22px; --head-h:60px }
+html,body{background:var(--bg)}
+body::before{display:none}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;opacity:.5}
+.bg i:nth-child(1){width:60vmax;height:60vmax;left:-20vmax;top:10vh;background:radial-gradient(circle,rgba(199,175,114,.55),transparent 65%)}
+.bg i:nth-child(2){width:50vmax;height:50vmax;right:-18vmax;top:45vh;background:radial-gradient(circle,rgba(125,170,220,.45),transparent 65%)}
+.bg i:nth-child(3){width:55vmax;height:55vmax;left:10vw;top:90vh;background:radial-gradient(circle,rgba(199,175,114,.40),transparent 65%)}
+
+/* Стекло: как .oc-glass на сайте */
+.glass{position:relative;background:linear-gradient(135deg,var(--glass-a),var(--glass-b));
+	box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),inset 0 0 0 .5px rgba(255,255,255,.55),var(--shadow)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
+	background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(255,255,255,.08) 38%,rgba(255,255,255,0) 60%,rgba(255,255,255,.55));
+	-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.lg-on .lg::before{display:block}
+
+/* Шапка: плавающая пилюля с золотым логотипом */
+.top{position:fixed;left:0;right:0;top:max(10px,env(safe-area-inset-top));padding:0 10px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+.top__bar{pointer-events:auto;max-width:720px;margin:0 auto;height:var(--head-h);display:flex;align-items:center;padding:0 8px 0 18px;border-radius:999px;
+	background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.4));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+.top__row{flex:1;min-width:0;gap:10px}
+.top__logo{display:flex;align-items:center;height:100%;flex:none}
+.top__logo img{height:28px;width:auto;max-width:none}
+.top__cab{margin-left:auto;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink-2);background:rgba(15,23,42,.06);white-space:nowrap}
+.top__me{flex:none;display:grid;place-items:center;width:44px;height:44px}
+.top__bar .back{background:color-mix(in srgb,var(--gold) 14%,white);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent);color:var(--gold-ink);margin-left:-10px}
+.top__bar .back::before{display:none}
+.main{padding-top:calc(max(10px,env(safe-area-inset-top)) + var(--head-h) + 18px)}
+@media (max-width:360px){.top__cab{display:none}}
+
+/* Типографика разделов — как .oc-eyebrow / .oc-h2 */
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);margin:6px 2px 6px}
+.hello{font-size:clamp(26px,7vw,34px);line-height:1.1;font-weight:700;letter-spacing:-.03em;margin:0 2px 4px;text-wrap:balance}
+.h2{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.h2 a,.h2 button{font-weight:600}
+
+/* Аватар — как плашка врача без фото на сайте */
+.ava{background:radial-gradient(120% 80% at 50% 0%,#fff,#E9EDF3);color:var(--gold-d);box-shadow:inset 0 0 0 1px rgba(15,23,42,.06),var(--shadow)}
+
+/* Кнопки — как .oc-btn на сайте */
+.btn{letter-spacing:-.01em;transition:transform .35s var(--spring),box-shadow .3s var(--ease),filter .3s}
+.btn:active{transform:scale(.96)}
+.btn--gold,.send,.msg--me,.dot.on,.ob__bar i{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 85%,white),var(--gold) 55%,var(--gold-d));
+	box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.08),0 8px 22px -8px color-mix(in srgb,var(--gold) 80%,transparent);text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.msg--me{box-shadow:none}
+.btn--glass{background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.35));-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+	box-shadow:inset 0 1px 0 #fff,inset 0 0 0 .5px rgba(255,255,255,.6),var(--shadow);color:var(--ink)}
+.btn--ink{background:linear-gradient(180deg,#1f2937,var(--ink));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 28px -10px rgba(15,23,42,.6)}
+
+/* Переключатели и метки — как .oc-seg / .oc-pill */
+.seg{background:rgba(15,23,42,.06);box-shadow:inset 0 1px 2px rgba(15,23,42,.06);gap:2px}
+.seg button{font-size:13px;transition:background-color .3s var(--ease),color .3s,box-shadow .3s}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 1px rgba(15,23,42,.06),0 4px 12px -4px rgba(15,23,42,.2)}
+.pill--gold{background:color-mix(in srgb,var(--gold) 20%,white);color:#7A5F1F}
+.chip:has(input:checked),.chip.on{background:color-mix(in srgb,var(--gold) 20%,white);color:#7A5F1F;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 70%,transparent)}
+.qa i,.empty__ic,.perk i,.ob__ic,.item__date{background:color-mix(in srgb,var(--gold) 16%,white)}
+.todo{border-left:0;box-shadow:inset 3px 0 0 var(--gold),inset 0 1px 0 rgba(255,255,255,.95),var(--shadow)}
+
+/* Нижняя панель — как .oc-tabbar: пилюля, активная вкладка на белой подложке */
+.tabbar{border-radius:999px;height:66px;width:auto;left:10px;right:10px;max-width:520px;margin:0 auto;transform:none;bottom:max(10px,env(safe-area-inset-bottom));
+	background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.42))}
+.tabbar a{border-radius:999px;margin:0 2px;padding:7px 0;transition:color .25s,background-color .3s,transform .35s var(--spring)}
+.tabbar a:active{transform:scale(.9)}
+.tabbar a.on{color:var(--gold-ink);background:rgba(255,255,255,.75);box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.tabbar a.on svg{color:var(--gold-d)}
+.tabbar a.tabbar__ai,.tabbar a.tabbar__ai.on{background:none;box-shadow:none;color:var(--gold-ink);font-weight:700}
+/* Сфера ИИ — как .oc-tabbar__orb: тёмная, с золотым значком */
+.orb{position:relative;overflow:hidden;color:var(--gold);background:linear-gradient(180deg,#1f2937,var(--ink));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 22px -8px rgba(15,23,42,.6)}
+.orb::before{content:"";position:absolute;inset:2px;border-radius:inherit;border:1.5px solid transparent;border-top-color:rgba(255,255,255,.6);border-left-color:rgba(255,255,255,.6);-webkit-mask:linear-gradient(135deg,#000 0%,#000 28%,transparent 46%);mask:linear-gradient(135deg,#000 0%,#000 28%,transparent 46%)}
+.tabbar__ai .orb{width:46px;height:46px;margin-top:-22px;border:0}
+.composer{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 76px)}
+.composer--full{bottom:max(12px,env(safe-area-inset-bottom))}
+.main{padding-bottom:calc(66px + 34px + env(safe-area-inset-bottom))}
+
+/* Нижний лист — как .oc-sheet */
+.sheet__scrim{background:rgba(15,23,42,.32);-webkit-backdrop-filter:blur(6px) saturate(120%);backdrop-filter:blur(6px) saturate(120%)}
+.sheet__panel{border-radius:21px 21px 0 0;background:linear-gradient(170deg,rgba(255,255,255,.94),rgba(250,248,243,.9));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+	box-shadow:inset 0 1px 0 #fff,0 -20px 60px -20px rgba(15,23,42,.35);animation:up .5s var(--ease)}
+@media (min-width:640px){.sheet__panel{border-radius:22px;max-width:680px}}
+.sheet__head h3{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.sheet__grab{background:rgba(15,23,42,.18)}
+.ref{background:linear-gradient(135deg,rgba(15,23,42,.92),rgba(30,41,59,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 20px 50px -20px rgba(0,0,0,.5)}
+.auth__card{border-radius:var(--r-xl)}
+
+/* Тёмная тема (по выбору в профиле) поверх стиля сайта */
+:root[data-theme="dark"] .glass{background:linear-gradient(135deg,rgba(30,38,52,.72),rgba(22,28,39,.5));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.08),var(--shadow)}
+:root[data-theme="dark"] .glass::before{background:linear-gradient(145deg,rgba(255,255,255,.35),rgba(255,255,255,.03) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.15))}
+:root[data-theme="dark"] .top__bar,:root[data-theme="dark"] .tabbar{background:linear-gradient(135deg,rgba(30,38,52,.78),rgba(22,28,39,.6))}
+:root[data-theme="dark"] .top__cab,:root[data-theme="dark"] .seg{background:rgba(255,255,255,.08)}
+:root[data-theme="dark"] .seg button.on,:root[data-theme="dark"] .tabbar a.on{background:rgba(255,255,255,.14);color:var(--ink)}
+:root[data-theme="dark"] .btn--glass{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12);color:var(--ink)}
+:root[data-theme="dark"] .sheet__panel{background:linear-gradient(170deg,rgba(22,28,39,.97),rgba(15,20,30,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+:root[data-theme="dark"] .ava{background:radial-gradient(120% 80% at 50% 0%,#2A3344,#1A2130);color:var(--gold)}
+:root[data-theme="dark"] .top__logo img{filter:brightness(1.1)}
+:root[data-theme="dark"] .bg i{opacity:.22}
+:root[data-theme="dark"] .pill--gold,:root[data-theme="dark"] .chip:has(input:checked){background:rgba(199,175,114,.18);color:var(--gold)}
+:root[data-theme="dark"] .qa i,:root[data-theme="dark"] .empty__ic,:root[data-theme="dark"] .ob__ic,:root[data-theme="dark"] .item__date{background:rgba(199,175,114,.14)}
+.tabbar.glass{position:fixed}
+.tabbar a.on{background:color-mix(in srgb,var(--gold) 16%,white);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent),0 1px 2px rgba(15,23,42,.06)}
+:root[data-theme="dark"] .tabbar a.on{background:rgba(199,175,114,.18);box-shadow:none}

@@ -216,7 +216,7 @@
 
 	function authView(state) {
 		state = state || {};
-		var html = '<div class="auth"><div class="auth__lang">' + langSeg() + '</div><div class="auth__card glass">'
+		var html = '<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div><div class="auth"><div class="auth__lang">' + langSeg() + '</div><div class="auth__card glass">'
 			+ '<img class="auth__logo" src="' + esc(B.logo) + '" alt="OSCAR CLINIC">';
 		if (B.staff) {
 			html += '<h1>' + t('staff') + '</h1><p class="sub">' + esc(B.staff) + '. ' + t('staff_sub') + '</p><a class="btn btn--ink btn--block" href="' + esc(B.logout) + '">' + t('logout') + '</a>';
@@ -327,10 +327,10 @@
 		var tab = function (id, icon, label, badge) { return '<a href="#/' + id + '"' + (r === id ? ' aria-current="page"' : '') + ' class="' + (r === id ? 'on' : '') + '">' + ic(icon, 23) + '<span>' + label + '</span>' + (badge ? '<span class="badge">' + badge + '</span>' : '') + '</a>'; };
 		var top = opt.title
 			? '<div class="top__row"><button class="back glass" data-lg="circle" data-lg-scale="18" data-act="back" aria-label="' + (L === 'kz' ? 'Артқа' : 'Назад') + '">' + ic('back', 22) + '</button><div class="top__t"><b>' + esc(opt.title) + '</b>' + (opt.sub ? '<small>' + esc(opt.sub) + '</small>' : '') + '</div>' + (opt.right || '') + '</div>'
-			: '<div class="top__row"><img class="top__mark" src="' + esc(B.mark) + '" alt=""><div class="top__t"><small>OSCAR CLINIC</small><b>' + t('cab') + '</b></div><a href="#/profile" aria-label="' + t('profile') + '">' + ava(D.patient.name, '', '') + '</a></div>';
-		app.innerHTML = '<header class="top"><div class="wrap">' + top + '</div></header>'
+			: '<div class="top__row"><a class="top__logo" href="' + esc(B.site) + '" aria-label="OSCAR CLINIC"><img src="' + esc(B.logo) + '" alt="OSCAR CLINIC"></a><span class="top__cab">' + t('cab') + '</span><a class="top__me" href="#/profile" aria-label="' + t('profile') + '">' + ava(D.patient.name, '', 'ava--sm') + '</a></div>';
+		app.innerHTML = '<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div><header class="top"><div class="top__bar glass" data-lg="pill" data-lg-edge="16" data-lg-scale="28">' + top + '</div></header>'
 			+ '<main class="main"><div class="wrap view">' + inner + '</div></main>'
-			+ (opt.noTabs ? '' : '<nav class="tabbar glass" data-lg="28" data-lg-edge="20" data-lg-scale="36" aria-label="' + esc(t('cab')) + '">' + tab('home', 'home', t('home')) + tab('visits', 'cal', t('visits'))
+			+ (opt.noTabs ? '' : '<nav class="tabbar glass" data-lg="pill" data-lg-edge="20" data-lg-scale="34" aria-label="' + esc(t('cab')) + '">' + tab('home', 'home', t('home')) + tab('visits', 'cal', t('visits'))
 				+ (D.ai ? '<a href="#/ai" class="tabbar__ai ' + (r === 'ai' ? 'on' : '') + '"><span class="orb">' + orbIc(22) + '</span><span>' + esc(D.ai_name || t('ai')) + '</span></a>' : '')
 				+ tab('card', 'card', t('card')) + tab('chat', 'chat', t('chats'), u) + '</nav>');
 	}
@@ -377,7 +377,7 @@
 
 	function vHome() {
 		var p = D.patient, v = nextVisit(), html = '';
-		html += '<h1 class="hello">' + esc(greet()) + ', ' + esc(first(p.name)) + '!</h1>';
+		html += '<p class="eyebrow">' + t('cab') + '</p><h1 class="hello">' + esc(greet()) + ', ' + esc(first(p.name)) + '!</h1>';
 		html += '<div class="h2" style="margin-top:14px">' + t('next') + '</div>';
 		if (v) { html += visitCard(v); }
 		else {
@@ -769,7 +769,7 @@
 			+ '<label class="chk"><input type="checkbox" name="sms_ok"' + (p.sms_ok ? ' checked' : '') + '><span>' + t('sms_ok') + '</span></label>'
 			+ '<button class="btn btn--gold btn--block">' + t('save') + '</button></form>'
 			+ '<section class="glass card"><div class="row"><div class="row__grow"><b>' + t('lang') + '</b></div><div style="width:150px">' + langSeg() + '</div></div></section>'
-			+ '<section class="glass card"><div class="row"><div class="row__grow"><b>' + t('theme') + '</b></div><div class="seg" style="width:230px">' + ['auto', 'light', 'dark'].map(function (k) { var cur = lsGet('occ_theme') || 'auto'; return '<button data-act="theme" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + t('th_' + k) + '</button>'; }).join('') + '</div></div></section>'
+			+ '<section class="glass card"><div class="row"><div class="row__grow"><b>' + t('theme') + '</b></div><div class="seg" style="width:200px">' + ['light', 'dark'].map(function (k) { var cur = lsGet('occ_theme') === 'dark' ? 'dark' : 'light'; return '<button data-act="theme" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + t('th_' + k) + '</button>'; }).join('') + '</div></div></section>'
 			+ (standalone() ? '' : '<section class="glass card"><div class="row"><div class="row__grow"><b>' + t('install') + '</b><p class="sub small" style="margin-top:4px">' + t('ob_install_sub') + '</p></div><button class="btn btn--glass btn--sm" data-act="install">' + t('install_btn') + '</button></div></section>')
 			+ '<div class="btns" style="margin-top:6px"><a class="btn btn--glass" href="' + esc(B.site) + '">' + t('site') + '</a><button class="btn btn--danger" data-act="logout">' + ic('out', 18) + t('logout') + '</button></div>';
 		shell(html, { title: t('profile') });
@@ -844,7 +844,7 @@
 		else if (act === 'install') { openInstall(); }
 		else if (act === 'installed') { lsSet('occ_installed', '1'); closeSheet(); if (route().name === 'home') vHome(); }
 		else if (act === 'ob-hide') { lsSet('occ_ob_hide', '1'); var ob = a.closest('.ob'); if (ob) ob.remove(); }
-		else if (act === 'theme') { lsSet('occ_theme', a.dataset.v === 'auto' ? null : a.dataset.v); applyTheme(a.dataset.v); $$('[data-act="theme"]').forEach(function (x) { x.classList.toggle('on', x === a); }); }
+		else if (act === 'theme') { lsSet('occ_theme', a.dataset.v === 'dark' ? 'dark' : null); applyTheme(a.dataset.v); $$('[data-act="theme"]').forEach(function (x) { x.classList.toggle('on', x === a); }); }
 		else if (act === 'ob') {
 			var v = a.dataset.v;
 			if (v === 'anketa') { cardTab = 'anketa'; location.hash = '#/card'; }

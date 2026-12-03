@@ -97,8 +97,7 @@ class OCC_Pages {
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="<?php echo esc_url( OCC_URL . 'assets/' . $css ); ?>">
 <?php if ( 'kabinet' === $app ) : ?>
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0F17">
-<script>try{var th=localStorage.getItem('occ_theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
+<script>try{var th=localStorage.getItem('occ_theme');if(th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
 <?php endif; ?>
 </head>
 		<?php
