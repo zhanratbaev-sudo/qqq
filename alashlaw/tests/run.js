@@ -39,6 +39,11 @@ t('знак Alash.ai — графика логотипа; в интерфейс�
 t('у фото есть подписи авторов (лицензии)', /slide__cr/.test(php('alashlaw-site/web/assets/js/site.js')) && /cover-cr/.test(php('alashlaw-site/web/assets/js/site.js')));
 t('обучение ИИ: образцы ответов и «Научить ИИ» в диалогах', /ОБРАЗЦЫ ОТВЕТОВ/.test(php('alashlaw-ai/includes/class-ala-ai.php')) && /S.train/.test(php('alashlaw-admin/app/admin.js')) && /id="teach"/.test(php('alashlaw-admin/app/admin.js')));
 t('переходы без View Transitions (низ страницы не пропадает)', !/startViewTransition\(/.test(php('alashlaw-site/web/assets/js/site.js')));
+t('плагин «Қауым»: лента, лайки, ответы, жалобы, профиль, модерация', /\/feed/.test(php('alashlaw-community/includes/class-alc-rest.php')) && /mod\/act/.test(php('alashlaw-community/includes/class-alc-rest.php')) && /S.community/.test(php('alashlaw-admin/app/admin.js')) && /A.page\('blog'/.test(php('alashlaw-community/assets/community.js')));
+{
+	const r = require('child_process').spawnSync('php', ['-r', 'define("ABSPATH","/");function get_option($a,$b=null){return array();}require "' + path.join(ROOT, 'plugins/alashlaw-community/includes/class-alc-filter.php') + '";$bad=["иди нахуй","ты сука","х.у.й","заебал","сіктір","амыңды","fuck you","blyat","бляяя"];$ok=["Есік ашылмады","Небо","Хулиган","Застрахуй машину","Вебинар","Сукно","Себе","Мандарин","Көтеру","Жұмыстан шығарды","Меня уволили без причины"];$e=0;foreach($bad as $t)if(!ALC_Filter::check($t)){echo "MISS $t\n";$e++;}foreach($ok as $t)if(ALC_Filter::check($t)){echo "FALSE $t\n";$e++;}echo $e;'], { encoding: 'utf8' });
+	t('фильтр мата: ловит казахский, русский, английский и не трогает обычные слова', r.stdout.trim().endsWith('0'), r.stdout.trim());
+}
 t('ключи ИИ меняются только в WordPress', !/addKeys/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && !/addKeys/.test(php('alashlaw-admin/app/admin.js')));
 t('роли: администратор и менеджер приложения', /alash_manager/.test(php('alashlaw-admin/includes/class-alad-roles.php')));
 t('проверка ИИ: кнопка в WordPress и в приложении', /ala_probe/.test(php('alashlaw-ai/alashlaw-ai.php')) && /ai\/probe/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && /ai\/probe/.test(php('alashlaw-admin/app/admin.js')));

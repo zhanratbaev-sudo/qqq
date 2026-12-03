@@ -67,6 +67,7 @@ class ALAD_Rest {
 			'me'    => array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'role' => ALAD_Roles::role_of( $u ), 'roleName' => ALAD_Roles::names()[ ALAD_Roles::role_of( $u ) ] ),
 			'caps'  => $caps,
 			'site'  => ALS_Front::site_url(),
+			'community' => class_exists( 'ALC_Rest' ) ? esc_url_raw( rest_url( ALC_Rest::NS . '/' ) ) : '',
 			'wpAi'  => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php?page=alashlaw-ai' ) : '',
 			'wpSite' => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php?page=alashlaw-site' ) : '',
 			'logo'  => ALS_Data::ui()['logo'],

@@ -38,7 +38,7 @@
 	/* ---------- каркас ---------- */
 	function nav() {
 		var c = B.caps;
-		return [['', 'Обзор', 'house', true], ['blog', 'Блог и новости', 'news', c.content], ['dialogs', 'Диалоги ИИ', 'chat', c.moderate && B.ai], ['laws', 'Законы', 'book', c.content], ['site', 'Сайт', 'globe', c.site], ['team', 'Команда', 'team', c.users], ['users', 'Пользователи', 'user', c.users], ['train', 'Обучение ИИ', 'book', c.ai && B.ai], ['ai', 'ИИ', 'sparkle', c.ai && B.ai], ['audit', 'Журнал', 'list', c.users]].filter(function (x) { return x[3]; });
+		return [['', 'Обзор', 'house', true], ['blog', 'Блог и новости', 'news', c.content], ['dialogs', 'Диалоги ИИ', 'chat', c.moderate && B.ai], ['community', 'Сообщество', 'chat', c.moderate && B.community], ['laws', 'Законы', 'book', c.content], ['site', 'Сайт', 'globe', c.site], ['team', 'Команда', 'team', c.users], ['users', 'Пользователи', 'user', c.users], ['train', 'Обучение ИИ', 'book', c.ai && B.ai], ['ai', 'ИИ', 'sparkle', c.ai && B.ai], ['audit', 'Журнал', 'list', c.users]].filter(function (x) { return x[3]; });
 	}
 	function shell(cur, title, sub, body, act) {
 		var n = nav(), tabs = n.slice(0, 3).concat([['more', 'Ещё', 'menu']]);
@@ -325,6 +325,37 @@
 		app.querySelector('#kb-add').addEventListener('click', function () { collect(); KB.unshift({ id: '', type: tab, title: '', q: '', text: '', mode: 'all', on: true }); draw(); var f = v.querySelector('.kb-it [data-f="' + (tab === 'qa' ? 'q' : 'title') + '"]'); if (f) f.focus(); });
 		v.querySelector('#kb').addEventListener('click', function (e) { var b = e.target.closest('[data-kx]'); if (!b || !confirm('Удалить запись?')) return; collect(); KB.splice(+b.closest('.kb-it').getAttribute('data-k'), 1); draw(); });
 		app.querySelector('#kb-save').addEventListener('click', function () { collect(); api('ai/kb', { items: KB }).then(function (j) { KB = j.items; draw(); toast('Сохранено — Alash.ai уже учитывает это'); }).catch(function (x) { toast(x.message); }); });
+	};
+
+	/* ---------- сообщество: модерация ленты ---------- */
+	S.community = function (q) {
+		var f = q.f || 'pending', CA = B.community;
+		var cr = function (p, b) { return req(CA, p, b); };
+		var v = shell('community', 'Сообщество', 'Лента на странице «Блог». Мат блокируется автоматически; здесь — проверка, жалобы и блокировка.', '<div class="toolbar" id="cm-seg"></div><div class="group" id="cm"><div class="empty">Загрузка…</div></div><div class="sec"><h2>Настройки</h2><div class="card form" id="cm-set"></div></div>');
+		var rows = [];
+		function load() {
+			cr('mod?f=' + f).then(function (j) {
+				rows = j.rows; var c = j.counts;
+				v.querySelector('#cm-seg').innerHTML = seg([['pending', 'На проверке · ' + c.pending], ['reported', 'Жалобы · ' + c.reported], ['hidden', 'Скрытые · ' + c.hidden], ['all', 'Все']], f, 'data-f');
+				v.querySelector('#cm').innerHTML = rows.length ? rows.map(function (r, i) {
+					var a = r.real || r.author;
+					return '<div class="row" style="align-items:flex-start"><span class="ava">' + initials(a.name) + '</span><span class="row__main"><span class="row__t">' + esc(a.name) + (r.author.anon ? ' <span class="badge">анонимно</span>' : '') + (r.banned ? ' <span class="badge bad">заблокирован</span>' : '') + ' <small class="muted">' + esc(date(r.created.replace('T', ' ').slice(0, 16))) + (r.parent ? ' · ответ' : '') + '</small></span><span class="row__s wrap2" style="white-space:pre-wrap;color:var(--ink)">' + esc(r.body) + '</span>' + (r.reports ? '<span class="row__s wrap2" style="color:var(--warn)">Жалобы (' + r.reports + '): ' + esc((r.reasons || []).join(', ')) + '</span>' : '') +
+						'<span class="btns" style="margin-top:8px">' + (r.status !== 'publish' || r.reports ? '<button class="btn btn--sm" data-a="approve" data-i="' + i + '">' + ic('check', 14) + 'Опубликовать</button>' : '') + (r.status !== 'hidden' ? '<button class="btn btn--line btn--sm" data-a="hide" data-i="' + i + '">Скрыть</button>' : '') + '<button class="btn btn--danger btn--sm" data-a="delete" data-i="' + i + '">' + ic('trash', 14) + 'Удалить</button><button class="btn btn--line btn--sm" data-a="' + (r.banned ? 'unban' : 'ban') + '" data-i="' + i + '">' + (r.banned ? 'Разблокировать автора' : 'Заблокировать автора') + '</button></span></span><span class="badge ' + (r.status === 'publish' ? 'ok' : r.status === 'pending' ? 'warn' : 'bad') + '">' + ({ publish: 'опубликовано', pending: 'на проверке', hidden: 'скрыто' }[r.status] || r.status) + '</span></div>';
+				}).join('') : '<div class="empty">Пусто</div>';
+			}).catch(function (x) { v.querySelector('#cm').innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
+		}
+		v.addEventListener('click', function (e) {
+			var s = e.target.closest('[data-f]'); if (s) { location.hash = '#/community?f=' + s.getAttribute('data-f'); return; }
+			var b = e.target.closest('[data-a]'); if (!b) return; var r = rows[+b.getAttribute('data-i')], a = b.getAttribute('data-a');
+			if ((a === 'delete' || a === 'ban') && !confirm(a === 'ban' ? 'Заблокировать автора? Все его записи будут скрыты.' : 'Удалить запись вместе с ответами?')) return;
+			cr('mod/act', { id: r.id, act: a }).then(function () { toast('Готово'); load(); }).catch(function (x) { toast(x.message); });
+		});
+		cr('mod/settings').then(function (s) {
+			var el = v.querySelector('#cm-set');
+			el.innerHTML = '<div class="field field--row"><span>Премодерация: новые записи — только после проверки</span>' + sw('cm-pre', s.premod) + '</div><label class="field"><span>Скрывать запись до проверки после стольких жалоб</span><input type="number" min="1" id="cm-rep" value="' + s.reports_hide + '"></label><label class="field"><span>Свои запрещённые слова (мат на казахском, русском и английском уже блокируется)</span><textarea id="cm-w" style="min-height:80px">' + esc(s.words) + '</textarea></label><div class="btns" style="margin:0"><button class="btn" id="cm-save">Сохранить</button></div>';
+			el.querySelector('#cm-save').addEventListener('click', function () { cr('mod/settings', { premod: el.querySelector('#cm-pre').checked, reports_hide: +el.querySelector('#cm-rep').value, words: el.querySelector('#cm-w').value }).then(function () { toast('Сохранено'); }); });
+		});
+		load();
 	};
 
 	S.audit = function () {

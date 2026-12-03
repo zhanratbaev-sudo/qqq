@@ -598,6 +598,7 @@
 			return ['law', c];
 		}
 		if (p[0] === 'blog') return p[1] ? ['post', [[t('home'), '#/'], [t('blog'), '#/blog'], ['…']]] : ['blog', [[t('home'), '#/'], [t('blog')]]];
+		if (P[p[0]] && P[p[0]].crumbs) return [p[0], P[p[0]].crumbs(p)];
 		if (P[p[0]]) { var c2 = [[t('home'), '#/'], [t(p[0] === 'kabinet' ? 'account' : p[0]), p[1] ? '#/' + p[0] : null]]; if (p[1]) c2.push([{ name: t('name'), nick: t('nick'), password: t('change_pw'), saved: t('saved_laws'), forgot: t('forgot_t'), theme: t('theme'), lang: t('language'), settings: t('settings') }[p[1]] || p[1]]); return [p[0], c2]; }
 		return ['home', [[t('home')]]];
 	}
@@ -618,7 +619,7 @@
 			main.innerHTML = html; ALI.fill(main); if (fn.after) fn.after(p, r.q);
 			setCrumbs(pr[1]);
 			if (!keepScroll) window.scrollTo(0, 0);
-			var navKey = /^(law|branch|types|group)$/.test(key) ? 'zan' : key === 'post' ? 'blog' : key === 'kabinet' && p[1] === 'settings' ? 'settings' : key;
+			var navKey = P[key] && P[key].nav ? P[key].nav : /^(law|branch|types|group)$/.test(key) ? 'zan' : key === 'post' ? 'blog' : key === 'kabinet' && p[1] === 'settings' ? 'settings' : key;
 			$$('[data-tab]', $('#al-dock')).forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('data-tab') === navKey); });
 			$$('[data-nav]', $('#al-rail')).forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('data-nav') === navKey); });
 			$$('[data-tab]', $('#al-dock')).forEach(function (a) { if (key === 'kabinet' && a.getAttribute('data-tab') === 'kabinet') a.classList.add('is-on'); });
@@ -687,7 +688,10 @@
 	window.ALASH = {
 		cfg: CFG, t: t, L: L, esc: esc, lang: function () { return lang; }, on: on, route: function (n, f) { routes[n] = f; }, rerender: function () { render(); },
 		search: search, adilet: function (law) { return '#/zan/' + law.id; }, artLabel: artLabel, db: function () { return DB; }, cyber: function () { return CY; }, kb: function () { return KB; }, bindField: bindField, setField: setField,
-		account: ACC, api: api, toast: toast, icon: ic, md: md, openAuth: function () { openAuth(); }, _pendingAsk: null
+		account: ACC, api: api, toast: toast, icon: ic, md: md, openAuth: function () { openAuth(); }, go: go, fmtDate: fmtDate, foot: foot, seg: seg, segThumb: segThumb, setCrumbs: setCrumbs, posts: loadBlog, postCard: postCard, pageHead: pageHead,
+		/* плагины добавляют свои страницы: ALASH.page('имя', render, after, {crumbs, nav}) */
+		page: function (n, f, after, o) { P[n] = f; if (after) f.after = after; if (o) { f.crumbs = o.crumbs; f.nav = o.nav; } },
+		user: function () { return ACC.user; }, _pendingAsk: null
 	};
 
 	applyTheme(); staticI18n(); ALI.fill(document); requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('al-ready'); }); }); langThumb(); window.addEventListener('resize', langThumb);
@@ -697,12 +701,13 @@
 	var cached = null; try { cached = JSON.parse(localStorage.getItem('al_db') || 'null'); } catch (e) {}
 	var started = false;
 	function start() { if (started) return; started = true; render(); fire('ready'); showIntro(); }
-	if (cached && cached.v === ALASH_DBV && cached.db && cached.db.laws) { useDB(cached.db, cached.cy); start(); }
+	function whenReady(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
+	if (cached && cached.v === ALASH_DBV && cached.db && cached.db.laws) { useDB(cached.db, cached.cy); whenReady(start); }
 	Promise.all([load(CFG.lawsUrl || 'data/laws.json'), load('data/cyber.json').catch(function () { return null; })]).then(function (r) {
 		var fresh = JSON.stringify(r[0]), changed = !cached || JSON.stringify(cached.db) !== fresh;
 		useDB(r[0], r[1]);
 		try { localStorage.setItem('al_db', JSON.stringify({ v: ALASH_DBV, db: r[0], cy: r[1] })); } catch (e) {}
-		if (!started) start(); else if (changed && !/^#\/ai/.test(location.hash)) render(true);
+		if (!started) whenReady(start); else if (changed && !/^#\/ai/.test(location.hash)) render(true);
 	}).catch(function () { if (!started) main.innerHTML = '<p class="empty">Data error</p>'; });
 	avatars();
 	api('account/me').then(function (j) { ACC.on = true; setUser(j); if (/^#\/kabinet|^#\/zan\//.test(location.hash)) render(true); }).catch(function (e) { ACC.on = e.status === 401 || e.status === 403; setUser(null); if (/^#\/kabinet/.test(location.hash)) render(true); });
