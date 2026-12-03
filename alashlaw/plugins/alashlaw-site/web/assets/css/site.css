@@ -752,3 +752,17 @@ mark{ background:rgba(201,151,63,.28); }
 .hero2__res .list{ margin:0; box-shadow:none; background:none; }
 .al-hero-search .al-bar__search{ opacity:0; pointer-events:none; }
 .al-bar__search{ transition:opacity .2s; }
+
+/* ===== v3.9.4 — ноутбук = телефон: одна и та же шапка, одно и то же меню ===== */
+:root{ --rail:0px; }
+.al-rail{ display:none !important; }
+.al-lang--bar,.al-acc{ display:none !important; }
+.al-logo__img{ height:30px; }
+@media (min-width:1024px){
+	:root{ --rail:0px; }
+	.al-bar__in{ padding:0 calc(var(--gut) - 8px) 0 var(--gut); max-width:calc(var(--wrap) + var(--gut) * 2); }
+	.al-bar__menu,.al-bar__search{ display:grid; }
+	.al-bar__menu{ margin-right:-4px; }
+	.al-crumbs,.wrap{ max-width:calc(var(--wrap) + var(--gut) * 2); }
+	.wrap.wrap--narrow{ max-width:calc(760px + var(--gut) * 2); }
+}

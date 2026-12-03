@@ -161,3 +161,8 @@ body.al-kb-open .alc-bottom{ padding-bottom:8px; }
 .alc-mini .ali{ width:20px; height:20px; }
 .al-spark.alc-orn-big{ width:72px; height:72px; }
 .alc-orn-big .ali{ width:56px; height:56px; }
+
+/* ноутбук = телефон: история открывается кнопкой, кнопка входа — иконка */
+@media (min-width:960px){ .alc-top [data-alc-hist]{ display:grid; } .alc-hist:not(.is-sheet){ display:none; } }
+.alc-accb:not(.is-in) b{ display:none; }
+.alc-accb:not(.is-in){ width:36px; padding:0; justify-content:center; }
