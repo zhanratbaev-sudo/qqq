@@ -649,8 +649,8 @@
 		ru: [['search', 'Поиск', 'Ищите закон, статью или любое слово прямо здесь.'], ['zan', 'Законы', 'Конституция, кодексы и законы — полный текст, у каждой статьи своя страница.'], ['ai', 'Alash.ai', 'Опишите ситуацию — Alash.ai скажет, какой закон применим и что делать.'], ['blog', 'Блог', 'Новости и статьи об изменениях в законах.'], ['acc', 'Аккаунт', 'Зарегистрируйтесь: сохраняйте законы, диалоги с Alash.ai — на всех устройствах.'], ['menu', 'Меню и язык', 'Все разделы, переключение қазақша / русский и настройки.']]
 	};
 	function tourTarget(k) {
-		var desk = false;
-		var m = { search: desk ? '#hero-form' : '.al-bar__search', zan: '#al-dock [data-tab="zan"]', ai: '.al-dock__ai', blog: '#al-dock [data-tab="blog"]', acc: desk ? '#al-acc' : '#al-dock [data-tab="kabinet"]', menu: desk ? '.al-lang--bar' : '.al-bar__menu' }[k];
+		var desk = false, heroS = document.documentElement.classList.contains('al-hero-search') || document.body.classList.contains('al-hero-search');
+		var m = { search: heroS && $('#hero-form') ? '#hero-form' : '.al-bar__search', zan: '#al-dock [data-tab="zan"]', ai: '.al-dock__ai', blog: '#al-dock [data-tab="blog"]', acc: desk ? '#al-acc' : '#al-dock [data-tab="kabinet"]', menu: desk ? '.al-lang--bar' : '.al-bar__menu' }[k];
 		var el = m && $(m); return el && el.offsetWidth ? el : null;
 	}
 	function startTour() {
@@ -658,7 +658,8 @@
 		var steps = TOUR[lang].filter(function (x) { return tourTarget(x[0]) && (x[0] !== 'ai' || CFG.ai); }), i = 0;
 		var ov = document.createElement('div'); ov.className = 'tour-ov'; ov.innerHTML = '<div class="tour-hole"></div><div class="tour-tip" role="dialog"></div>'; document.body.appendChild(ov);
 		var hole = $('.tour-hole', ov), tip = $('.tour-tip', ov);
-		function end(reg) { ov.classList.add('is-out'); setTimeout(function () { ov.remove(); }, 260); window.removeEventListener('resize', show); if (reg) openAuth(); }
+		function end(reg) { ov.classList.add('is-out'); setTimeout(function () { ov.remove(); }, 260); window.removeEventListener('resize', show); window.removeEventListener('hashchange', end0); if (reg) openAuth(); }
+		function end0() { end(); }
 		function show() {
 			var st = steps[i], el = tourTarget(st[0]); if (!el) { end(); return; }
 			var r = el.getBoundingClientRect(), pad = 6, last = i === steps.length - 1;
@@ -670,7 +671,7 @@
 			tip.classList.remove('is-in'); void tip.offsetWidth; tip.classList.add('is-in');
 		}
 		ov.addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; var a = b.getAttribute('data-t'); if (a === 'next') { i++; show(); } else end(a === 'reg'); });
-		window.addEventListener('resize', show);
+		window.addEventListener('resize', show); window.addEventListener('hashchange', end0);
 		show();
 	}
 	function showIntro() { if (ls('al_welcome_done') || ACC.on === false) return; setTimeout(function () { if (ls('al_welcome_done') || !/^(#\/?)?$/.test(location.hash) || !sheet.hidden) return; startTour(); }, 1200); }
