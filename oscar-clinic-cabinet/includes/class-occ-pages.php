@@ -96,6 +96,10 @@ class OCC_Pages {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="<?php echo esc_url( OCC_URL . 'assets/' . $css ); ?>">
+<?php if ( 'kabinet' === $app ) : ?>
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0F17">
+<script>try{var th=localStorage.getItem('occ_theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
+<?php endif; ?>
 </head>
 		<?php
 	}
@@ -118,7 +122,7 @@ class OCC_Pages {
 			$lang = $p ? $p['lang'] : ( isset( $_COOKIE['oc_lang'] ) && 'kz' === $_COOKIE['oc_lang'] ? 'kz' : 'ru' ); // phpcs:ignore
 		}
 		$staff = is_user_logged_in() && ! $p;
-		$ver   = self::ver( array( 'cabinet.js', 'cabinet.css' ) );
+		$ver   = self::ver( array( 'cabinet.js', 'cabinet.css', 'liquid-glass.js' ) );
 		$boot  = array(
 			'rest'     => esc_url_raw( rest_url( 'occ/v1/' ) ),
 			'nonce'    => wp_create_nonce( 'wp_rest' ),
@@ -143,6 +147,7 @@ class OCC_Pages {
 <div id="app" class="app"><div class="boot"><img src="<?php echo esc_url( OC_URL . 'assets/img/mark-gold.png' ); ?>" alt="" width="48"></div></div>
 <script>window.OCC=<?php echo wp_json_encode( $boot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
 <script src="<?php echo esc_url( OCC_URL . 'assets/vendor/qrcode.js?v=' . OCC_VERSION ); ?>"></script>
+<script src="<?php echo esc_url( OCC_URL . 'assets/liquid-glass.js?v=' . $ver ); ?>"></script>
 <script src="<?php echo esc_url( OCC_URL . 'assets/cabinet.js?v=' . $ver ); ?>"></script>
 </body></html>
 		<?php
@@ -165,7 +170,7 @@ class OCC_Pages {
 			wp_die( 'Нет доступа. Войдите как врач или сотрудник клиники.', 'Oscar Clinic', array( 'response' => 403 ) );
 		}
 		header( 'Content-Type: text/html; charset=utf-8' );
-		$ver  = self::ver( array( 'doctor.js', 'doctor.css' ) );
+		$ver  = self::ver( array( 'doctor.js', 'doctor.css', 'liquid-glass.js' ) );
 		$boot = array(
 			'rest'   => esc_url_raw( rest_url( 'occ/v1/' ) ),
 			'wp'     => esc_url_raw( rest_url( 'oscar/v1/' ) ),
@@ -181,6 +186,7 @@ class OCC_Pages {
 <body>
 <div id="app" class="app"><div class="boot"><img src="<?php echo esc_url( OC_URL . 'assets/img/mark-gold.png' ); ?>" alt="" width="44"></div></div>
 <script>window.OCD=<?php echo wp_json_encode( $boot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?>;</script>
+<script src="<?php echo esc_url( OCC_URL . 'assets/liquid-glass.js?v=' . $ver ); ?>"></script>
 <script src="<?php echo esc_url( OCC_URL . 'assets/doctor.js?v=' . $ver ); ?>"></script>
 </body></html>
 		<?php
@@ -260,7 +266,7 @@ class OCC_Pages {
 	private static function sw( $app ) {
 		header( 'Content-Type: application/javascript; charset=utf-8' );
 		header( 'Service-Worker-Allowed: ' . wp_parse_url( self::url( $app ), PHP_URL_PATH ) );
-		$files = 'kabinet' === $app ? array( 'cabinet.js', 'cabinet.css' ) : array( 'doctor.js', 'doctor.css' );
+		$files = 'kabinet' === $app ? array( 'cabinet.js', 'cabinet.css', 'liquid-glass.js' ) : array( 'doctor.js', 'doctor.css', 'liquid-glass.js' );
 		$ver   = self::ver( $files );
 		echo "/* Oscar {$app} SW {$ver} */\n";
 		echo 'const C=' . wp_json_encode( 'occ-' . $app . '-' . $ver ) . ',P=' . wp_json_encode( 'occ-' . $app . '-' ) . ";\n";
@@ -288,14 +294,34 @@ JS;
 		$url   = add_query_arg( 'kz' === $lang ? array( 'til' => 'kz' ) : array(), self::url( 'kabinet' ) );
 		$label = 'kz' === $lang ? 'Кабинет' : 'Кабинет';
 		$title = 'kz' === $lang ? 'Жеке кабинет' : 'Личный кабинет';
+		$dot   = '';
+		$p     = OCC_Auth::patient();
+		if ( $p ) {
+			// Пациент уже вошёл: в шапке сайта — его имя, а точка подсказывает о скором приёме или новом ответе врача
+			$label = OCC_Settings::first_name( $p['name'] );
+			$soon  = '';
+			foreach ( OCC_DB::visits( $p['id'] ) as $v ) {
+				if ( $v['upcoming'] && $v['starts'] && strtotime( $v['starts'] ) - current_time( 'timestamp' ) < 3 * DAY_IN_SECONDS ) {
+					$soon = wp_date( 'd.m H:i', strtotime( $v['starts'] ), new DateTimeZone( 'UTC' ) );
+				}
+			}
+			$unread = OCC_DB::unread_for_patient( $p['id'] );
+			if ( $soon || $unread ) {
+				$dot   = '<i class="occ-cab__dot"></i>';
+				$title .= $soon ? ( 'kz' === $lang ? ' · Қабылдау: ' : ' · Приём: ' ) . $soon : '';
+				$title .= $unread ? ( 'kz' === $lang ? ' · Жаңа хабарлама' : ' · Новое сообщение' ) : '';
+			}
+		}
 		$icon  = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
 		?>
 <style>
 #oc-app .occ-cab{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;font-weight:600;font-size:14px;color:var(--oc-ink);background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 .5px rgba(15,23,42,.12);white-space:nowrap}
 #oc-app .occ-cab:hover{background:#fff}
+#oc-app .occ-cab{position:relative}
+#oc-app .occ-cab__dot{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#C7AF72;box-shadow:0 0 0 2px #fff}
 @media (max-width:767px){#oc-app .occ-cab span{display:none}#oc-app .occ-cab{width:36px;padding:0;justify-content:center}}
 </style>
-<template id="occ-cab-tpl"><a class="occ-cab" href="<?php echo esc_url( $url ); ?>" title="<?php echo esc_attr( $title ); ?>" aria-label="<?php echo esc_attr( $title ); ?>"><?php echo $icon; // phpcs:ignore ?><span><?php echo esc_html( $label ); ?></span></a></template>
+<template id="occ-cab-tpl"><a class="occ-cab" href="<?php echo esc_url( $url ); ?>" title="<?php echo esc_attr( $title ); ?>" aria-label="<?php echo esc_attr( $title ); ?>"><?php echo $icon . $dot; // phpcs:ignore ?><span><?php echo esc_html( $label ); ?></span></a></template>
 <script>(function(){var t=document.getElementById('occ-cab-tpl'),h=document.querySelector('#oc-app .oc-header__tools');if(!t||!h)return;var b=h.querySelector('[data-book]')||h.querySelector('.oc-burger');h.insertBefore(t.content.cloneNode(true),b);})();</script>
 		<?php
 	}

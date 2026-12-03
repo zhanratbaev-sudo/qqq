@@ -94,6 +94,22 @@ class OCC_AI {
 				$out[] = '- ' . wp_date( 'd.m.Y', strtotime( $f['created'] ) ) . ': боль ' . ( isset( $d['pain'] ) ? $d['pain'] : '?' ) . '/10, зрение — ' . ( isset( $d['vision'] ) ? $d['vision'] : '?' ) . ( ! empty( $d['comment'] ) ? ', «' . $d['comment'] . '»' : '' );
 			}
 		}
+		$am = array_slice( array_filter( OCC_DB::feedback_of_patient( $p['id'] ), function ( $f ) { return 'amsler' === $f['kind']; } ), 0, 1 );
+		if ( $am ) {
+			$f      = reset( $am );
+			$out[]  = '';
+			$out[]  = '## Самопроверка сеткой Амслера (дома, не диагноз)';
+			$out[]  = '- ' . wp_date( 'd.m.Y', strtotime( $f['created'] ) ) . ': ' . ( $f['alert'] ? 'пациент отметил искажения — врач уведомлён, нужен очный осмотр' : 'искажений не отмечено' );
+		}
+		$log = OCC_DB::drops_log( $p );
+		if ( $log ) {
+			$days  = array_slice( $log, -7, 7, true );
+			$out[] = '';
+			$out[] = '## Дневник капель (отметки пациента за последние дни)';
+			foreach ( $days as $d => $marks ) {
+				$out[] = '- ' . wp_date( 'd.m', strtotime( $d ) ) . ': отмечено закапываний — ' . array_sum( array_map( 'intval', (array) $marks ) );
+			}
+		}
 		return implode( "\n", $out );
 	}
 

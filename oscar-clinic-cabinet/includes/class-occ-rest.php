@@ -34,6 +34,7 @@ class OCC_Rest {
 			array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'send' ), 'permission_callback' => $pat ),
 		) );
 		register_rest_route( self::NS, '/me/feedback', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'feedback' ), 'permission_callback' => $pat ) );
+		register_rest_route( self::NS, '/me/drops', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'drops' ), 'permission_callback' => $pat ) );
 		register_rest_route( self::NS, '/me/ai', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'ai' ), 'permission_callback' => $pat ) );
 	}
 
@@ -174,6 +175,8 @@ class OCC_Rest {
 			'ai'       => OCC_AI::available(),
 			'ai_name'  => OC_Data::t( $site['ai']['name'], $lang ),
 			'amo'      => OCC_Amo::ready(),
+			'drops'    => OCC_DB::drops_log( $p ),
+			'today'    => current_time( 'Y-m-d' ),
 		);
 	}
 
@@ -420,7 +423,7 @@ class OCC_Rest {
 	public static function feedback( WP_REST_Request $r ) {
 		global $wpdb;
 		$p    = OCC_Auth::patient();
-		$kind = 'wellbeing' === $r['kind'] ? 'wellbeing' : 'review';
+		$kind = in_array( $r['kind'], array( 'wellbeing', 'amsler' ), true ) ? $r['kind'] : 'review';
 		$v    = $r['visit'] ? OCC_DB::visit( (int) $r['visit'] ) : null;
 		if ( $v && (int) $v['patient_id'] !== (int) $p['id'] ) {
 			return new WP_Error( 'occ_403', 'Нет доступа', array( 'status' => 403 ) );
@@ -434,7 +437,19 @@ class OCC_Rest {
 		}
 		$alert  = 0;
 		$rating = max( 0, min( 5, (int) $r['rating'] ) );
-		if ( 'wellbeing' === $kind ) {
+		if ( 'amsler' === $kind ) {
+			// Самопроверка сеткой Амслера: по каждому глазу — искривление линий, пропавшие/размытые участки
+			$bad = array();
+			foreach ( array( 'od', 'os' ) as $eye ) {
+				foreach ( array( 'wavy', 'missing' ) as $q ) {
+					$data[ $eye . '_' . $q ] = ! empty( $in[ $eye . '_' . $q ] );
+					if ( $data[ $eye . '_' . $q ] ) {
+						$bad[] = ( 'od' === $eye ? 'OD' : 'OS' ) . ': ' . ( 'wavy' === $q ? 'искривление линий' : 'пятна/пропавшие участки' );
+					}
+				}
+			}
+			$alert = $bad ? 1 : 0;
+		} elseif ( 'wellbeing' === $kind ) {
 			$data['pain']    = max( 0, min( 10, (int) ( isset( $in['pain'] ) ? $in['pain'] : 0 ) ) );
 			$data['vision']  = in_array( isset( $in['vision'] ) ? $in['vision'] : '', array( 'better', 'same', 'worse' ), true ) ? $in['vision'] : 'same';
 			$data['redness'] = ! empty( $in['redness'] );
@@ -449,7 +464,7 @@ class OCC_Rest {
 		}
 		$wpdb->insert( OCC_DB::t( 'feedback' ), array(
 			'patient_id' => $p['id'],
-			'doctor_id'  => $v ? $v['doctor_id'] : sanitize_key( (string) $r['doctor'] ),
+			'doctor_id'  => $v ? $v['doctor_id'] : ( 'amsler' === $kind ? self::last_doctor( $p['id'] ) : sanitize_key( (string) $r['doctor'] ) ),
 			'visit_id'   => $v ? (int) $v['id'] : 0,
 			'kind'       => $kind,
 			'rating'     => $rating,
@@ -458,10 +473,12 @@ class OCC_Rest {
 			'created'    => OCC_DB::now(),
 		) );
 		if ( $alert ) {
-			$doc = $v ? $v['doctor_id'] : '';
-			$txt = 'wellbeing' === $kind
+			$doc = $v ? $v['doctor_id'] : self::last_doctor( $p['id'] );
+			$txt = 'amsler' === $kind
+				? '⚠️ Тест Амслера (самопроверка дома): ' . implode( '; ', $bad ) . ( ! empty( $data['comment'] ) ? '. «' . $data['comment'] . '»' : '' )
+				: ( 'wellbeing' === $kind
 				? '⚠️ Самочувствие после операции: боль ' . $data['pain'] . '/10, зрение ' . ( 'worse' === $data['vision'] ? 'хуже' : $data['vision'] ) . ( $data['flashes'] ? ', вспышки/пелена' : '' ) . ( ! empty( $data['comment'] ) ? '. «' . $data['comment'] . '»' : '' )
-				: '⚠️ Оценка приёма ' . $rating . '/5' . ( ! empty( $data['comment'] ) ? ': «' . $data['comment'] . '»' : '' );
+				: '⚠️ Оценка приёма ' . $rating . '/5' . ( ! empty( $data['comment'] ) ? ': «' . $data['comment'] . '»' : '' ) );
 			OCC_DB::add_message( $p['id'], $doc ? $doc : self::CLINIC, 'p', $txt );
 			if ( OCC_Amo::ready() ) {
 				OCC_Amo::contact_note( $p, $txt );
@@ -503,5 +520,33 @@ class OCC_Rest {
 			return new WP_Error( 'occ_ai', 'kz' === $lang ? 'Қазір жауап бере алмаймын. Тіркеу орнына жазыңыз.' : 'Сейчас не получается ответить. Напишите в регистратуру — вам ответят.', array( 'status' => 502 ) );
 		}
 		return $res;
+	}
+
+	/** Врач последнего визита — ему уходят тревожные результаты самопроверки. */
+	private static function last_doctor( $pid ) {
+		foreach ( OCC_DB::visits( $pid ) as $v ) {
+			if ( $v['doctor_id'] && ! $v['upcoming'] ) {
+				return $v['doctor_id'];
+			}
+		}
+		return '';
+	}
+
+	/* ------------------------------------------------------------------ *
+	 * Дневник капель
+	 * ------------------------------------------------------------------ */
+
+	public static function drops( WP_REST_Request $r ) {
+		$p   = OCC_Auth::patient();
+		$day = (string) $r['day'];
+		$key = (string) $r['key'];
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) || ! preg_match( '/^r\d+-\d{1,2}$/', $key ) ) {
+			return new WP_Error( 'occ_bad', 'Неверные данные', array( 'status' => 400 ) );
+		}
+		$today = current_time( 'Y-m-d' );
+		if ( $day > $today || $day < gmdate( 'Y-m-d', strtotime( $today . ' -2 days' ) ) ) {
+			return new WP_Error( 'occ_bad', 'Можно отметить только последние дни', array( 'status' => 400 ) );
+		}
+		return array( 'drops' => OCC_DB::drops_mark( $p, $day, $key, max( 0, min( 12, (int) $r['n'] ) ) ) );
 	}
 }

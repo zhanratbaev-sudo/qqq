@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OCC_VERSION', '1.0.0' );
+define( 'OCC_VERSION', '1.1.0' );
 define( 'OCC_FILE', __FILE__ );
 define( 'OCC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'OCC_URL', plugin_dir_url( __FILE__ ) );

@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 class OCC_DB {
 
-	const VERSION = 1;
+	const VERSION = 2;
 
 	/** Статусы записи. */
 	const STATUSES = array( 'planned', 'confirmed', 'arrived', 'done', 'canceled', 'noshow' );
@@ -45,6 +45,7 @@ class OCC_DB {
 			referred_by bigint(20) unsigned NOT NULL DEFAULT 0,
 			sms_ok tinyint(1) NOT NULL DEFAULT 1,
 			staff_note text NULL,
+			drops longtext NULL,
 			last_visit date NULL,
 			last_seen datetime NULL,
 			created datetime NOT NULL,
@@ -417,5 +418,35 @@ class OCC_DB {
 	public static function feedback_of_patient( $pid ) {
 		global $wpdb;
 		return array_map( array( __CLASS__, 'feedback_public' ), (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . self::t( 'feedback' ) . ' WHERE patient_id = %d ORDER BY id DESC LIMIT 100', $pid ), ARRAY_A ) ); // phpcs:ignore
+	}
+
+	/* ------------------------------------------------------------------ *
+	 * Дневник капель: { "2026-12-03": { "r5-0": 2 } } — сколько раз закапано за день
+	 * ------------------------------------------------------------------ */
+
+	public static function drops_log( $p ) {
+		$log = isset( $p['drops'] ) && $p['drops'] ? json_decode( $p['drops'], true ) : array();
+		return is_array( $log ) ? $log : array();
+	}
+
+	public static function drops_mark( $p, $day, $key, $n ) {
+		$log = self::drops_log( $p );
+		if ( ! isset( $log[ $day ] ) || ! is_array( $log[ $day ] ) ) {
+			$log[ $day ] = array();
+		}
+		if ( $n > 0 ) {
+			$log[ $day ][ $key ] = $n;
+		} else {
+			unset( $log[ $day ][ $key ] );
+		}
+		$border = gmdate( 'Y-m-d', strtotime( current_time( 'Y-m-d' ) . ' -45 days' ) );
+		foreach ( array_keys( $log ) as $d ) {
+			if ( $d < $border || ! $log[ $d ] ) {
+				unset( $log[ $d ] );
+			}
+		}
+		ksort( $log );
+		self::update_patient( $p['id'], array( 'drops' => wp_json_encode( (object) $log ) ) );
+		return $log;
 	}
 }

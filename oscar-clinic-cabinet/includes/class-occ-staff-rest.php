@@ -264,6 +264,8 @@ class OCC_Staff_Rest {
 			'visits'   => OCC_DB::visits( $pid ),
 			'records'  => OCC_DB::records( $pid ),
 			'feedback' => OCC_DB::feedback_of_patient( $pid ),
+			'drops'    => OCC_DB::drops_log( $p ),
+			'today'    => current_time( 'Y-m-d' ),
 			'threads'  => $threads,
 		);
 	}

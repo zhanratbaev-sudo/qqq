@@ -46,7 +46,19 @@
 			wb_t: 'Самочувствие после операции', wb_pain: 'Боль или дискомфорт', wb_vision: 'Зрение по сравнению со вчера', better: 'Лучше', same: 'Так же', worse: 'Хуже',
 			wb_red: 'Покраснение', wb_tear: 'Слезотечение', wb_flash: 'Вспышки, «мушки», пелена', wb_send: 'Отправить врачу', wb_ok: 'Спасибо! Врач увидит ваши ответы.', wb_alert: 'Пожалуйста, позвоните в клинику сейчас — врачу важно вас осмотреть.',
 			err: 'Ошибка. Проверьте интернет и попробуйте ещё раз.', months: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'], wd: ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'],
-			today: 'Сегодня', tomorrow: 'Завтра', date_soon: 'Дата уточняется', copied: 'Скопировано', clinic_reg: 'Регистратура'
+			today: 'Сегодня', tomorrow: 'Завтра', date_soon: 'Дата уточняется', copied: 'Скопировано', clinic_reg: 'Регистратура',
+			dr_t: 'Капли сегодня', dr_sub: 'Отмечайте каждое закапывание — врач увидит, как идёт лечение', dr_done: 'На сегодня всё закапано', dr_left: 'осталось', dr_streak: 'дн. подряд без пропусков', dr_mark: 'Отметить', dr_undo: 'Отменено',
+			dr_cheer: ['Отлично! Глаза скажут спасибо.', 'Так держать — это половина успеха лечения.', 'Готово! Регулярность важнее всего.', 'Молодец! Врач увидит вашу аккуратность.'],
+			dr_till: 'до',
+			ob_t: 'Подготовьтесь к визиту', ob_of: 'из', ob_anketa: 'Заполните анкету здоровья', ob_anketa_sub: '2 минуты — врач увидит заранее', ob_install: 'Добавьте кабинет на экран телефона', ob_install_sub: 'Открывается в одно касание, как приложение', ob_sms: 'Включите SMS‑напоминания', ob_sms_sub: 'Напомним о приёме накануне',
+			am_t: 'Проверка зрения', am_card: 'Проверьте зрение за 1 минуту', am_card_sub: 'Сетка Амслера — простой домашний тест для сетчатки', am_go: 'Начать',
+			am_intro: ['Наденьте очки для чтения, если носите их.', 'Держите телефон на расстоянии 30–35 см, яркость — максимальная.', 'Закройте ладонью один глаз и смотрите на точку в центре, не отводя взгляд.'],
+			am_eye: { od: 'Закройте левый глаз — проверяем правый', os: 'Закройте правый глаз — проверяем левый' },
+			am_q1: 'Линии выглядят волнистыми или искривлёнными?', am_q2: 'Есть пропавшие, размытые или тёмные участки?', no: 'Нет', next_eye: 'Дальше', am_finish: 'Готово',
+			am_ok: 'Искажений не заметно. Повторяйте тест раз в месяц — так проще заметить изменения вовремя.', am_bad: 'Вы отметили искажения. Мы передали результат врачу — запишитесь на осмотр в ближайшие дни.',
+			am_note: 'Тест не заменяет осмотр врача.', am_hist: 'Самопроверки', am_last: 'Последняя проверка',
+			theme: 'Оформление', th_auto: 'Авто', th_light: 'Светлое', th_dark: 'Тёмное', install_btn: 'Установить',
+			ios_install: 'Нажмите «Поделиться» внизу Safari, затем «На экран „Домой“».', and_install: 'Откройте меню браузера ⋮ и выберите «Установить приложение» или «Добавить на главный экран».', tests: 'Тесты'
 		},
 		kz: {
 			cab: 'Жеке кабинет', login_sub: 'Телефон нөмірімен кіріңіз — құпиясөз керек емес', phone: 'Телефон нөмірі', get_code: 'Код алу',
@@ -83,7 +95,19 @@
 			wb_t: 'Операциядан кейінгі жағдай', wb_pain: 'Ауырсыну немесе жайсыздық', wb_vision: 'Кешемен салыстырғанда көру', better: 'Жақсы', same: 'Бірдей', worse: 'Нашар',
 			wb_red: 'Қызару', wb_tear: 'Жас ағу', wb_flash: 'Жарқыл, «шыбындар», перде', wb_send: 'Дәрігерге жіберу', wb_ok: 'Рахмет! Дәрігер жауаптарыңызды көреді.', wb_alert: 'Қазір клиникаға қоңырау шалыңыз — дәрігерге сізді тексеру маңызды.',
 			err: 'Қате. Интернетті тексеріп, қайталаңыз.', months: ['қаң', 'ақп', 'нау', 'сәу', 'мам', 'мау', 'шіл', 'там', 'қыр', 'қаз', 'қар', 'жел'], wd: ['жс', 'дс', 'сс', 'ср', 'бс', 'жм', 'сб'],
-			today: 'Бүгін', tomorrow: 'Ертең', date_soon: 'Күні нақтыланады', copied: 'Көшірілді', clinic_reg: 'Тіркеу орны'
+			today: 'Бүгін', tomorrow: 'Ертең', date_soon: 'Күні нақтыланады', copied: 'Көшірілді', clinic_reg: 'Тіркеу орны',
+			dr_t: 'Бүгінгі тамшылар', dr_sub: 'Әр тамызуды белгілеңіз — дәрігер емнің барысын көреді', dr_done: 'Бүгінге бәрі тамызылды', dr_left: 'қалды', dr_streak: 'күн қатарынан өткізбей', dr_mark: 'Белгілеу', dr_undo: 'Болдырылмады',
+			dr_cheer: ['Керемет! Көздеріңіз рахмет айтады.', 'Осылай жалғастырыңыз — емнің жартысы осы.', 'Дайын! Ең бастысы — тұрақтылық.', 'Жарайсыз! Дәрігер ұқыптылығыңызды көреді.'],
+			dr_till: 'дейін',
+			ob_t: 'Қабылдауға дайындалыңыз', ob_of: '/', ob_anketa: 'Денсаулық сауалнамасын толтырыңыз', ob_anketa_sub: '2 минут — дәрігер алдын ала көреді', ob_install: 'Кабинетті телефон экранына қосыңыз', ob_install_sub: 'Қолданба сияқты бір басумен ашылады', ob_sms: 'SMS еске салуды қосыңыз', ob_sms_sub: 'Қабылдау алдында еске саламыз',
+			am_t: 'Көруді тексеру', am_card: 'Көруді 1 минутта тексеріңіз', am_card_sub: 'Амслер торы — торқабыққа арналған үй тесті', am_go: 'Бастау',
+			am_intro: ['Оқу көзілдірігін киіңіз (болса).', 'Телефонды 30–35 см қашықтықта ұстаңыз, жарықтық — ең жоғары.', 'Бір көзді алақанмен жауып, ортадағы нүктеге қараңыз.'],
+			am_eye: { od: 'Сол көзді жабыңыз — оң көзді тексереміз', os: 'Оң көзді жабыңыз — сол көзді тексереміз' },
+			am_q1: 'Сызықтар толқынды немесе қисық көріне ме?', am_q2: 'Жоғалған, бұлыңғыр немесе қараңғы жерлер бар ма?', no: 'Жоқ', next_eye: 'Әрі қарай', am_finish: 'Дайын',
+			am_ok: 'Бұрмалану байқалмайды. Тестті айына бір рет қайталаңыз.', am_bad: 'Сіз бұрмалануды белгіледіңіз. Нәтиже дәрігерге жіберілді — жақын күндері тексеруге жазылыңыз.',
+			am_note: 'Тест дәрігер тексеруін алмастырмайды.', am_hist: 'Өзін‑өзі тексеру', am_last: 'Соңғы тексеру',
+			theme: 'Безендіру', th_auto: 'Авто', th_light: 'Ашық', th_dark: 'Қараңғы', install_btn: 'Орнату',
+			ios_install: 'Safari төменгі жағындағы «Бөлісу», содан кейін «Басты экранға» басыңыз.', and_install: 'Браузер мәзірін ⋮ ашып, «Қолданбаны орнату» таңдаңыз.', tests: 'Тесттер'
 		}
 	};
 	function t(k) { return (T[L] && T[L][k] !== undefined) ? T[L][k] : T.ru[k]; }
@@ -106,6 +130,7 @@
 		phone: '<path d="M5 3.5h3.5l1.5 4.5-2.2 1.5a12 12 0 0 0 6.7 6.7l1.5-2.2 4.5 1.5V19a1.5 1.5 0 0 1-1.6 1.5A17 17 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5z"/>',
 		send: '<path d="M5 12h13M13 6l6 6-6 6"/>', plus: '<path d="M12 5v14M5 12h14"/>', star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
 		drop: '<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>', spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+		eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', grid: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
 		share: '<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>', out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/>'
 	};
 	function ic(n, s) { return '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (I[n] || '') + '</svg>'; }
@@ -122,6 +147,20 @@
 		return diff === 0 ? t('today') : diff === 1 ? t('tomorrow') : t('wd')[x.getDay()] + ', ' + dd(s);
 	}
 	function toast(msg) { var el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2600); }
+	function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
+	function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+	function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+	function applyTheme(v) { if (v === 'light' || v === 'dark') document.documentElement.setAttribute('data-theme', v); else document.documentElement.removeAttribute('data-theme'); }
+	var installEvt = null;
+	window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
+	function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+	function installed() { return standalone() || lsGet('occ_installed') === '1'; }
+	window.addEventListener('appinstalled', function () { lsSet('occ_installed', '1'); });
+	function openInstall() {
+		if (installEvt) { installEvt.prompt(); installEvt.userChoice.then(function (c) { if (c.outcome === 'accepted') lsSet('occ_installed', '1'); installEvt = null; if (route().name === 'home') vHome(); }); return; }
+		var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+		sheet(t('install'), '<p style="margin-bottom:16px">' + (ios ? t('ios_install') : t('and_install')) + '</p><button class="btn btn--glass btn--block" data-act="installed">' + ic('check', 18) + t('saved') + '</button>');
+	}
 	function md(text) {
 		var s = esc(text);
 		s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -285,13 +324,13 @@
 	function shell(inner, opt) {
 		opt = opt || {};
 		var r = route().name, u = unread();
-		var tab = function (id, icon, label, badge) { return '<a href="#/' + id + '" class="' + (r === id ? 'on' : '') + '">' + ic(icon, 23) + '<span>' + label + '</span>' + (badge ? '<span class="badge">' + badge + '</span>' : '') + '</a>'; };
+		var tab = function (id, icon, label, badge) { return '<a href="#/' + id + '"' + (r === id ? ' aria-current="page"' : '') + ' class="' + (r === id ? 'on' : '') + '">' + ic(icon, 23) + '<span>' + label + '</span>' + (badge ? '<span class="badge">' + badge + '</span>' : '') + '</a>'; };
 		var top = opt.title
-			? '<div class="top__row"><button class="back" data-act="back" aria-label="←">' + ic('back', 22) + '</button><div class="top__t"><b>' + esc(opt.title) + '</b>' + (opt.sub ? '<small>' + esc(opt.sub) + '</small>' : '') + '</div>' + (opt.right || '') + '</div>'
+			? '<div class="top__row"><button class="back glass" data-lg="circle" data-lg-scale="18" data-act="back" aria-label="' + (L === 'kz' ? 'Артқа' : 'Назад') + '">' + ic('back', 22) + '</button><div class="top__t"><b>' + esc(opt.title) + '</b>' + (opt.sub ? '<small>' + esc(opt.sub) + '</small>' : '') + '</div>' + (opt.right || '') + '</div>'
 			: '<div class="top__row"><img class="top__mark" src="' + esc(B.mark) + '" alt=""><div class="top__t"><small>OSCAR CLINIC</small><b>' + t('cab') + '</b></div><a href="#/profile" aria-label="' + t('profile') + '">' + ava(D.patient.name, '', '') + '</a></div>';
 		app.innerHTML = '<header class="top"><div class="wrap">' + top + '</div></header>'
 			+ '<main class="main"><div class="wrap view">' + inner + '</div></main>'
-			+ (opt.noTabs ? '' : '<nav class="tabbar glass">' + tab('home', 'home', t('home')) + tab('visits', 'cal', t('visits'))
+			+ (opt.noTabs ? '' : '<nav class="tabbar glass" data-lg="28" data-lg-edge="20" data-lg-scale="36" aria-label="' + esc(t('cab')) + '">' + tab('home', 'home', t('home')) + tab('visits', 'cal', t('visits'))
 				+ (D.ai ? '<a href="#/ai" class="tabbar__ai ' + (r === 'ai' ? 'on' : '') + '"><span class="orb">' + orbIc(22) + '</span><span>' + esc(D.ai_name || t('ai')) + '</span></a>' : '')
 				+ tab('card', 'card', t('card')) + tab('chat', 'chat', t('chats'), u) + '</nav>');
 	}
@@ -300,7 +339,7 @@
 		clearInterval(threadT);
 		if (!D) return authView();
 		var r = route();
-		var views = { home: vHome, visits: vVisits, card: vCard, chat: vChat, ai: vAI, profile: vProfile, book: vHomeBook, review: vReview, wellbeing: vWellbeing, qr: vHomeQR };
+		var views = { test: vAmsler, home: vHome, visits: vVisits, card: vCard, chat: vChat, ai: vAI, profile: vProfile, book: vHomeBook, review: vReview, wellbeing: vWellbeing, qr: vHomeQR };
 		(views[r.name] || vHome)(r.arg);
 		window.scrollTo(0, 0);
 	}
@@ -356,18 +395,130 @@
 			+ (D.ai ? '<a class="glass qa" href="#/ai"><i>' + ic('spark', 22) + '</i>' + t('ask_ai') + '</a>' : '<a class="glass qa" href="tel:' + esc((city().phones[0] || '').replace(/[^\d+]/g, '')) + '"><i>' + ic('phone', 22) + '</i>' + t('call') + '</a>')
 			+ '<a class="glass qa" href="#/card"><i>' + ic('card', 22) + '</i>' + t('my_card') + '</a></div>';
 
-		var r = lastDrops(), ctl = nextControl();
-		if (r || ctl) {
+		html += onboarding();
+		var r = lastDrops(), ctl = nextControl(), course = dropCourse();
+		if (course.length) html += dropsToday(course);
+		if ((r && !course.length) || ctl) {
 			html += '<div class="h2">' + t('drops_t') + '<a href="#/card">' + t('card') + ' →</a></div><section class="glass card">';
-			if (r) html += r.data.drops.map(dropRow).join('');
+			if (r && !course.length) html += r.data.drops.map(dropRow).join('');
 			if (ctl) html += '<div class="drop"><span class="drop__n" style="background:rgba(199,175,114,.18);color:var(--gold-d)">' + ic('cal', 18) + '</span><div class="row__grow"><b>' + t('control') + '</b><div class="sub">' + esc(relDay(ctl)) + '</div></div><a class="btn btn--glass btn--sm" href="#/book">' + t('book') + '</a></div>';
 			html += '</section>';
+		}
+		var am = lastAmsler();
+		if (!am || (Date.now() - d(am.created)) > 30 * 864e5) {
+			html += '<a class="glass todo todo--test" href="#/test"><span class="todo__ic">' + ic('grid', 22) + '</span><div class="row__grow"><b>' + t('am_card') + '</b><span class="sub">' + t('am_card_sub') + '</span></div>' + ic('chev', 18) + '</a>';
 		}
 		html += '<div class="h2"></div><section class="ref"><div class="row__grow"><b>' + t('ref_t') + '</b><div class="muted small">' + t('ref_sub') + '</div><code>' + esc(p.ref_code) + '</code></div><button class="btn btn--gold btn--sm" data-act="share">' + ic('share', 16) + t('share') + '</button></section>';
 		shell(html);
 	}
 	function dropRow(x) {
 		return '<div class="drop"><span class="drop__n">' + ic('drop', 18) + '</span><div class="row__grow"><b>' + esc(x.name) + '</b><div class="sub">' + esc((t('drops_eye')[x.eye] || '')) + (x.times ? ' · ' + x.times + ' ' + t('per_day') : '') + (x.days ? ' · ' + x.days + ' ' + t('days') : '') + (x.note ? ' · ' + esc(x.note) : '') + '</div></div></div>';
+	}
+
+	/* ---- Дневник капель: курс из последнего осмотра, отметки по дням ---- */
+	function today() { return D.today || new Date().toISOString().slice(0, 10); }
+	function addDays(day, n) { var x = new Date(day + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
+	function dropCourse() {
+		var r = lastDrops(); if (!r) return [];
+		var start = String(r.created).slice(0, 10), out = [];
+		r.data.drops.forEach(function (x, i) {
+			var days = +x.days || 14, end = addDays(start, days - 1);
+			if (today() >= start && today() <= end) out.push({ key: 'r' + r.id + '-' + i, name: x.name, eye: x.eye, times: Math.max(1, Math.min(12, +x.times || 1)), note: x.note, end: end, start: start });
+		});
+		return out;
+	}
+	function marks(day, key) { var m = (D.drops || {})[day]; return m && m[key] ? +m[key] : 0; }
+	function dayDone(day, course) {
+		return course.every(function (c) { return day < c.start || day > c.end || marks(day, c.key) >= c.times; });
+	}
+	function streak(course) {
+		var n = 0, day = today();
+		if (!dayDone(day, course)) day = addDays(day, -1);
+		while (n < 60 && day >= course.reduce(function (m, c) { return c.start < m ? c.start : m; }, today()) && dayDone(day, course)) { n++; day = addDays(day, -1); }
+		return n;
+	}
+	function dropsToday(course) {
+		var total = 0, done = 0;
+		course.forEach(function (c) { total += c.times; done += Math.min(c.times, marks(today(), c.key)); });
+		var pct = total ? done / total : 0, st = streak(course), R = 22, C = 2 * Math.PI * R;
+		var h = '<div id="drops"><div class="h2">' + t('dr_t') + '<a href="#/card">' + t('card') + ' →</a></div><section class="glass card drops">'
+			+ '<div class="drops__head"><svg class="ring" width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="' + R + '" class="ring__bg"/><circle cx="28" cy="28" r="' + R + '" class="ring__fg" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct)).toFixed(1) + '"/></svg>'
+			+ '<span class="ring__n">' + done + '/' + total + '</span><div class="row__grow"><b>' + (done >= total ? t('dr_done') : (total - done) + ' ' + t('dr_left')) + '</b><div class="sub small">' + (st > 1 ? '<span class="streak">' + st + ' ' + t('dr_streak') + '</span>' : t('dr_sub')) + '</div></div></div>';
+		course.forEach(function (c) {
+			var m = marks(today(), c.key);
+			h += '<div class="drop"><span class="drop__n">' + ic('drop', 18) + '</span><div class="row__grow"><b>' + esc(c.name) + '</b><div class="sub">' + esc(t('drops_eye')[c.eye] || '') + (c.note ? ' · ' + esc(c.note) : '') + ' · ' + t('dr_till') + ' ' + esc(dd(c.end)) + '</div></div>'
+				+ '<div class="dots" role="group" aria-label="' + esc(c.name) + '">';
+			for (var i = 0; i < c.times; i++) h += '<button class="dot' + (i < m ? ' on' : '') + '" data-act="drop" data-key="' + esc(c.key) + '" data-i="' + i + '" aria-pressed="' + (i < m) + '" aria-label="' + t('dr_mark') + ' ' + (i + 1) + '/' + c.times + '">' + ic('check', 14) + '</button>';
+			h += '</div></div>';
+		});
+		return h + '</section></div>';
+	}
+	function markDrop(key, i) {
+		var course = dropCourse(), c = course.filter(function (x) { return x.key === key; })[0]; if (!c) return;
+		var m = marks(today(), key), n = i < m ? i : i + 1; // нажали на закрашенную — снимаем отметку (отмена без диалогов)
+		var wasDone = dayDone(today(), course);
+		D.drops = D.drops || {}; D.drops[today()] = D.drops[today()] || {}; D.drops[today()][key] = n;
+		buzz(n > m ? 10 : 4);
+		var box = $('#drops'); if (box) box.outerHTML = dropsToday(course);
+		if (!wasDone && dayDone(today(), course)) { var ch = t('dr_cheer'); buzz([10, 60, 10]); toast(ch[Math.floor(Math.random() * ch.length)]); }
+		else if (n < m) toast(t('dr_undo'));
+		api('me/drops', { body: { day: today(), key: key, n: n } }).then(function (r) { D.drops = r.drops; }).catch(function (e) { toast(e.message); });
+	}
+
+	/* ---- Онбординг: маленькие шаги, которые делают следующий визит проще ---- */
+	function anketaFilled() { var m = D.medcard || {}; return Object.keys(m).some(function (k) { var v = m[k]; return v && (!Array.isArray(v) || v.length); }); }
+	function onboarding() {
+		var steps = [
+			{ ok: anketaFilled(), t: t('ob_anketa'), s: t('ob_anketa_sub'), href: '#/card', act: 'anketa', ic: 'card' },
+			{ ok: installed(), t: t('ob_install'), s: t('ob_install_sub'), act: 'install', ic: 'plus' },
+			{ ok: !!D.patient.sms_ok, t: t('ob_sms'), s: t('ob_sms_sub'), act: 'sms', ic: 'phone' }
+		];
+		var done = steps.filter(function (x) { return x.ok; }).length;
+		if (done === steps.length || lsGet('occ_ob_hide') === '1') return '';
+		return '<section class="glass card ob"><div class="ob__head"><b>' + t('ob_t') + '</b><span class="sub small">' + done + ' ' + t('ob_of') + ' ' + steps.length + '</span><button class="x" data-act="ob-hide" aria-label="×">' + ic('x', 14) + '</button></div>'
+			+ '<div class="ob__bar"><i style="width:' + Math.round(done / steps.length * 100) + '%"></i></div>'
+			+ steps.map(function (x) { return '<button class="ob__step' + (x.ok ? ' ok' : '') + '" data-act="ob" data-v="' + x.act + '"' + (x.ok ? ' disabled' : '') + '><span class="ob__ic">' + ic(x.ok ? 'check' : x.ic, 18) + '</span><span class="row__grow"><b>' + esc(x.t) + '</b><span class="sub small">' + esc(x.s) + '</span></span>' + (x.ok ? '' : ic('chev', 16)) + '</button>'; }).join('')
+			+ '</section>';
+	}
+
+	/* ---- Сетка Амслера: домашний тест, результат уходит врачу ---- */
+	function lastAmsler() { return (D.feedback || []).filter(function (f) { return f.kind === 'amsler'; })[0] || null; }
+	function amslerGrid() {
+		var g = '<svg class="amsler" viewBox="0 0 200 200" role="img" aria-label="Amsler grid"><rect width="200" height="200" fill="#fff"/>';
+		for (var i = 0; i <= 20; i++) { g += '<path d="M' + (i * 10) + ' 0V200M0 ' + (i * 10) + 'H200" stroke="#111" stroke-width="' + (i % 10 ? .6 : 1.1) + '"/>'; }
+		return g + '<circle cx="100" cy="100" r="3.2" fill="#111"/></svg>';
+	}
+	function vAmsler() {
+		var st = { step: 0, ans: {} };
+		var draw = function () {
+			var v = $('.view'), h = '';
+			if (st.step === 0) {
+				h = '<section class="glass card" style="margin-top:10px"><div class="am-mini">' + amslerGrid() + '</div><ol class="am-steps">' + t('am_intro').map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><p class="sub small" style="margin:10px 0 16px">' + t('am_note') + '</p><button class="btn btn--gold btn--block" data-am="next">' + t('am_go') + '</button></section>';
+			} else if (st.step <= 2) {
+				var eye = st.step === 1 ? 'od' : 'os';
+				h = '<p class="am-eye">' + ic('eye', 18) + ' ' + esc(t('am_eye')[eye]) + '</p><div class="am-wrap">' + amslerGrid() + '</div>'
+					+ ['wavy', 'missing'].map(function (q, qi) {
+						var k = eye + '_' + q, a = st.ans[k];
+						return '<div class="am-q"><span>' + t(qi ? 'am_q2' : 'am_q1') + '</span><div class="seg"><button data-am="ans" data-k="' + k + '" data-v="0" class="' + (a === false ? 'on' : '') + '">' + t('no') + '</button><button data-am="ans" data-k="' + k + '" data-v="1" class="' + (a === true ? 'on' : '') + '">' + t('yes') + '</button></div></div>';
+					}).join('')
+					+ '<button class="btn btn--gold btn--block" data-am="next"' + (st.ans[eye + '_wavy'] === undefined || st.ans[eye + '_missing'] === undefined ? ' disabled' : '') + '>' + (st.step === 1 ? t('next_eye') : t('am_finish')) + '</button>';
+			}
+			v.innerHTML = h;
+		};
+		shell('<div></div>', { title: t('am_t'), noTabs: true });
+		draw();
+		$('.view').addEventListener('click', function (e) {
+			var b = e.target.closest('[data-am]'); if (!b || b.disabled) return;
+			if (b.dataset.am === 'ans') { st.ans[b.dataset.k] = b.dataset.v === '1'; buzz(5); draw(); return; }
+			if (st.step < 2) { st.step++; draw(); window.scrollTo(0, 0); return; }
+			b.disabled = true;
+			api('me/feedback', { body: { kind: 'amsler', data: st.ans } }).then(function (r) {
+				D.feedback = r.feedback;
+				var bad = Object.keys(st.ans).some(function (k) { return st.ans[k]; });
+				$('.view').innerHTML = '<section class="glass card center" style="margin-top:10px">' + (bad ? '<div class="alert">' + t('am_bad') + '</div><a class="btn btn--gold btn--block" href="#/book">' + t('book') + '</a>' : '<div class="empty__ic">' + ic('check', 26) + '</div><div class="ok">' + t('am_ok') + '</div>')
+					+ '<a class="btn btn--glass btn--block" style="margin-top:8px" href="#/home">' + t('home') + '</a></section>';
+			}).catch(function (er) { b.disabled = false; toast(er.message); });
+		});
 	}
 	function vHomeQR() { vHome(); openQR(); }
 	function vHomeBook() { route().name === 'book' && history.replaceState(null, '', '#/visits'); vVisits(); openBook(); }
@@ -473,9 +624,13 @@
 	 * ------------------------------------------------------------------ */
 	var cardTab = 'records';
 	function vCard() {
-		var html = '<div class="seg" style="margin:10px 0 6px"><button data-act="cardtab" data-v="records" class="' + (cardTab === 'records' ? 'on' : '') + '">' + t('records') + '</button><button data-act="cardtab" data-v="anketa" class="' + (cardTab === 'anketa' ? 'on' : '') + '">' + t('anketa') + '</button></div>';
+		var html = '<div class="seg" style="margin:10px 0 6px"><button data-act="cardtab" data-v="records" class="' + (cardTab === 'records' ? 'on' : '') + '">' + (L === 'kz' ? 'Қорытынды' : 'Заключения') + '</button><button data-act="cardtab" data-v="anketa" class="' + (cardTab === 'anketa' ? 'on' : '') + '">' + (L === 'kz' ? 'Сауалнама' : 'Анкета') + '</button><button data-act="cardtab" data-v="tests" class="' + (cardTab === 'tests' ? 'on' : '') + '">' + t('tests') + '</button></div>';
 		if (cardTab === 'records') {
 			html += D.records.length ? D.records.map(recordCard).join('') : '<section class="glass empty" style="margin-top:12px"><div class="empty__ic">' + ic('card', 26) + '</div><p class="sub">' + t('no_records') + '</p></section>';
+		} else if (cardTab === 'tests') {
+			var tests = (D.feedback || []).filter(function (f) { return f.kind === 'amsler'; });
+			html += '<a class="glass todo todo--test" style="margin-top:12px" href="#/test"><span class="todo__ic">' + ic('grid', 22) + '</span><div class="row__grow"><b>' + t('am_t') + '</b><span class="sub">' + t('am_card_sub') + '</span></div>' + ic('chev', 18) + '</a>';
+			if (tests.length) html += '<div class="h2">' + t('am_hist') + '</div><section class="glass list">' + tests.map(function (f) { var x = f.data || {}; return '<div class="item"><span class="row__grow"><span class="item__t" style="display:block">' + esc(dd(f.created)) + ' ' + esc(String(f.created).slice(0, 4)) + '</span><span class="sub">OD: ' + (x.od_wavy || x.od_missing ? '⚠' : '✓') + ' · OS: ' + (x.os_wavy || x.os_missing ? '⚠' : '✓') + '</span></span><span class="pill ' + (f.alert ? 'pill--red' : 'pill--green') + '">' + (f.alert ? (L === 'kz' ? 'Дәрігерге' : 'Передано врачу') : (L === 'kz' ? 'Қалыпты' : 'Без искажений')) + '</span></div>'; }).join('') + '</section>';
 		} else {
 			html += '<p class="sub" style="margin:12px 4px">' + t('anketa_sub') + '</p><form id="f-mc" class="glass card">' + D.schema.map(field).join('') + '<button class="btn btn--gold btn--block">' + t('save') + '</button></form>';
 		}
@@ -533,7 +688,7 @@
 	function vThread(id) {
 		var th = D.threads.filter(function (x) { return x.id === id; })[0] || { id: id, name: id === 'clinic' ? t('clinic_reg') : '' };
 		shell('<div class="chat" id="chat"><div class="boot" style="min-height:30vh"><img src="' + esc(B.mark) + '" width="36" alt=""></div></div>'
-			+ '<form class="composer composer--full" id="f-msg"><div class="wrap"><div class="composer__box glass"><textarea name="body" rows="1" placeholder="' + esc(t('write')) + '"></textarea><button class="send" aria-label="→">' + ic('send', 20) + '</button></div></div></form>',
+			+ '<form class="composer composer--full" id="f-msg"><div class="wrap"><div class="composer__box glass" data-lg="26" data-lg-edge="16" data-lg-scale="26"><textarea name="body" rows="1" placeholder="' + esc(t('write')) + '"></textarea><button class="send" aria-label="→">' + ic('send', 20) + '</button></div></div></form>',
 			{ title: th.name, sub: th.role || '', noTabs: true });
 		var box = $('#chat'), last = 0, f = $('#f-msg');
 		var paint = function (list, replace) {
@@ -566,7 +721,7 @@
 		if (!D.ai) { shell('<section class="glass empty" style="margin-top:20px"><p>' + t('ai_off') + '</p><a class="btn btn--gold" style="margin-top:14px" href="#/chat/clinic">' + t('to_chat') + '</a></section>'); return; }
 		var name = D.ai_name || 'Оскар';
 		shell('<div class="glass ai-head"><span class="orb">' + orbIc(22) + '</span><div><b>' + esc(name) + '</b><div class="sub small">' + t('ai_sub') + '</div></div></div><div class="chat" id="chat"></div>'
-			+ '<form class="composer" id="f-ai"><div class="wrap"><div class="suggest" id="sugg">' + t('ai_q').map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div><div class="composer__box glass"><textarea name="q" rows="1" placeholder="' + esc(t('write')) + '"></textarea><button class="send" aria-label="→">' + ic('send', 20) + '</button></div></div></form>');
+			+ '<form class="composer" id="f-ai"><div class="wrap"><div class="suggest" id="sugg">' + t('ai_q').map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div><div class="composer__box glass" data-lg="26" data-lg-edge="16" data-lg-scale="26"><textarea name="q" rows="1" placeholder="' + esc(t('write')) + '"></textarea><button class="send" aria-label="→">' + ic('send', 20) + '</button></div></div></form>');
 		var box = $('#chat'), f = $('#f-ai');
 		var bubble = function (m) {
 			if (m.role === 'user') return '<div class="msg msg--me">' + esc(m.text) + '</div>';
@@ -614,7 +769,8 @@
 			+ '<label class="chk"><input type="checkbox" name="sms_ok"' + (p.sms_ok ? ' checked' : '') + '><span>' + t('sms_ok') + '</span></label>'
 			+ '<button class="btn btn--gold btn--block">' + t('save') + '</button></form>'
 			+ '<section class="glass card"><div class="row"><div class="row__grow"><b>' + t('lang') + '</b></div><div style="width:150px">' + langSeg() + '</div></div></section>'
-			+ '<section class="glass card"><b>' + t('install') + '</b><p class="sub small" style="margin-top:4px">' + t('install_sub') + '</p></section>'
+			+ '<section class="glass card"><div class="row"><div class="row__grow"><b>' + t('theme') + '</b></div><div class="seg" style="width:230px">' + ['auto', 'light', 'dark'].map(function (k) { var cur = lsGet('occ_theme') || 'auto'; return '<button data-act="theme" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + t('th_' + k) + '</button>'; }).join('') + '</div></div></section>'
+			+ (standalone() ? '' : '<section class="glass card"><div class="row"><div class="row__grow"><b>' + t('install') + '</b><p class="sub small" style="margin-top:4px">' + t('ob_install_sub') + '</p></div><button class="btn btn--glass btn--sm" data-act="install">' + t('install_btn') + '</button></div></section>')
 			+ '<div class="btns" style="margin-top:6px"><a class="btn btn--glass" href="' + esc(B.site) + '">' + t('site') + '</a><button class="btn btn--danger" data-act="logout">' + ic('out', 18) + t('logout') + '</button></div>';
 		shell(html, { title: t('profile') });
 		$('#f-prof').addEventListener('submit', function (e) {
@@ -684,6 +840,17 @@
 		else if (act === 'req') { openReq(a.dataset.id, a.dataset.kind); }
 		else if (act === 'visit') { openVisit(a.dataset.id); }
 		else if (act === 'cardtab') { cardTab = a.dataset.v; vCard(); }
+		else if (act === 'drop') { markDrop(a.dataset.key, +a.dataset.i); }
+		else if (act === 'install') { openInstall(); }
+		else if (act === 'installed') { lsSet('occ_installed', '1'); closeSheet(); if (route().name === 'home') vHome(); }
+		else if (act === 'ob-hide') { lsSet('occ_ob_hide', '1'); var ob = a.closest('.ob'); if (ob) ob.remove(); }
+		else if (act === 'theme') { lsSet('occ_theme', a.dataset.v === 'auto' ? null : a.dataset.v); applyTheme(a.dataset.v); $$('[data-act="theme"]').forEach(function (x) { x.classList.toggle('on', x === a); }); }
+		else if (act === 'ob') {
+			var v = a.dataset.v;
+			if (v === 'anketa') { cardTab = 'anketa'; location.hash = '#/card'; }
+			else if (v === 'install') openInstall();
+			else if (v === 'sms') { a.disabled = true; api('me/profile', { body: { sms_ok: true } }).then(function (r) { D.patient = r.patient; toast(t('saved')); vHome(); }).catch(function (er) { a.disabled = false; toast(er.message); }); }
+		}
 		else if (act === 'logout') { api('auth/logout', { body: {} }).then(function () { try { sessionStorage.removeItem('occ_ai'); } catch (x) {} location.hash = ''; location.reload(); }); }
 		else if (act === 'share') {
 			var url = location.origin + location.pathname + '?ref=' + D.patient.ref_code;

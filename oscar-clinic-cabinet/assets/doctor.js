@@ -59,7 +59,7 @@
 		var r = route().name;
 		var nav = [['day', 'cal', 'День'], ['patients', 'users', 'Пациенты'], ['scan', 'qr', 'Сканер'], ['inbox', 'chat', 'Сообщения', S.unread], ['more', 'more', 'Ещё', S.alerts]];
 		var side = '<aside class="side"><div class="side__brand"><img src="' + esc(B.mark) + '" width="28" alt="">Oscar Clinic</div>' + nav.map(function (n) { return '<a href="#/' + n[0] + '" class="' + (r === n[0] ? 'on' : '') + '">' + ic(n[1], 20) + n[2] + (n[3] ? '<span class="badge">' + n[3] + '</span>' : '') + '</a>'; }).join('') + '</aside>';
-		var tabs = '<nav class="tabs">' + nav.map(function (n) { return n[0] === 'scan' ? '<a href="#/scan" aria-label="Сканер"><span class="scan">' + ic('qr', 24) + '</span></a>' : '<a href="#/' + n[0] + '" class="' + (r === n[0] ? 'on' : '') + '">' + ic(n[1], 23) + '<span>' + n[2] + '</span>' + (n[3] ? '<span class="badge">' + n[3] + '</span>' : '') + '</a>'; }).join('') + '</nav>';
+		var tabs = '<nav class="tabs" data-lg="1" data-lg-edge="14" data-lg-scale="24">' + nav.map(function (n) { return n[0] === 'scan' ? '<a href="#/scan" aria-label="Сканер"><span class="scan">' + ic('qr', 24) + '</span></a>' : '<a href="#/' + n[0] + '" class="' + (r === n[0] ? 'on' : '') + '">' + ic(n[1], 23) + '<span>' + n[2] + '</span>' + (n[3] ? '<span class="badge">' + n[3] + '</span>' : '') + '</a>'; }).join('') + '</nav>';
 		var top = '<header class="top"><div class="top__row">' + (opt.back ? '<button class="ib" data-act="back">' + ic('back', 20) + '</button>' : '') + '<h1>' + esc(title) + (opt.sub ? '<small>' + esc(opt.sub) + '</small>' : '') + '</h1>' + (opt.right || '') + '</div></header>';
 		app.innerHTML = '<div class="layout">' + side + '<div class="main">' + top + '<div class="wrap view">' + inner + '</div></div></div>' + tabs;
 	}
@@ -164,6 +164,9 @@
 		if (mc.pregnancy) alerts.push('Беременность / ГВ');
 		if ((mc.chronic || []).indexOf('diabetes') !== -1) alerts.push('Диабет');
 		if (alerts.length) html += '<div class="banner">⚠️ ' + esc(alerts.join(' · ')) + '</div>';
+		html += adherence();
+		var am = (PC.feedback || []).filter(function (f) { return f.kind === 'amsler'; })[0];
+		if (am) html += '<div class="box pad" style="margin-bottom:12px;display:flex;gap:10px;align-items:center">' + ic('qr', 18) + '<span class="row__g"><b>Тест Амслера дома</b><span class="muted small" style="display:block">' + esc(dd(am.created)) + ' · ' + amslerTxt(am.data || {}) + '</span></span>' + (am.alert ? '<span class="pill pill--red">Искажения</span>' : '<span class="pill pill--green">Норма</span>') + '</div>';
 		html += '<div class="sec">Записи<button data-act="addvisit">+ Запись</button></div>';
 		html += PC.visits.length ? '<div class="box">' + PC.visits.map(function (v) {
 			return '<button class="row" data-act="visit" data-id="' + v.id + '"><span class="row__g"><span class="row__t" style="display:block">' + (v.starts ? esc(dd(v.starts)) + ', ' + hm(v.starts) : 'Без даты (заявка)') + '</span><span class="row__s" style="display:block">' + esc(v.service || '') + (v.doctor_name ? ' · ' + esc(v.doctor_name) : '') + (v.wish ? ' · ' + esc(v.wish) : '') + '</span></span>' + st(v.status) + '</button>';
@@ -178,6 +181,31 @@
 		}).join('') + '</dl>' : '<p class="muted small">Пациент ещё не заполнил анкету' + (p.registered ? '' : ' (у него нет кабинета)') + '.</p>';
 		html += '</div><div class="sec">Заметка для коллег (пациент не видит)</div><div class="box pad"><textarea class="in" id="note" placeholder="Например: боится уколов, приходит с дочерью">' + esc(p.staff_note || '') + '</textarea><button class="btn btn--sm" style="margin-top:8px" data-act="savenote">Сохранить</button></div>';
 		$('#ptab').innerHTML = html;
+	}
+	/* Соблюдение назначений: отметки пациента в дневнике капель за 7 дней */
+	function addD(day, n) { var x = new Date(day + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
+	function adherence() {
+		var r = (PC.records || []).filter(function (x) { return x.visible && x.data && x.data.drops && x.data.drops.length; })[0];
+		if (!r || !PC.patient.registered) return '';
+		var start = String(r.created).slice(0, 10), today = PC.today, log = PC.drops || {}, need = 0, got = 0, cells = '';
+		for (var k = 6; k >= 0; k--) {
+			var day = addD(today, -k), dn = 0, dd2 = 0;
+			r.data.drops.forEach(function (x, i) {
+				var end = addD(start, (+x.days || 14) - 1);
+				if (day < start || day > end) return;
+				var t = Math.max(1, +x.times || 1), m = Math.min(t, +((log[day] || {})['r' + r.id + '-' + i] || 0));
+				dn += t; dd2 += m;
+			});
+			need += dn; got += dd2;
+			cells += '<i title="' + day + ': ' + dd2 + '/' + dn + '" class="adh__d ' + (!dn ? '' : dd2 >= dn ? 'ok' : dd2 ? 'part' : 'miss') + '"></i>';
+		}
+		if (!need) return '';
+		var pct = Math.round(got / need * 100);
+		return '<div class="box pad adh"><div class="row__g"><b>Капли по назначению: ' + pct + '%</b><span class="muted small" style="display:block">Отметки пациента в кабинете за 7 дней (' + got + ' из ' + need + ')</span></div><div class="adh__w">' + cells + '</div></div>';
+	}
+	function amslerTxt(x) {
+		var e = function (k) { return (x[k + '_wavy'] ? 'искривление' : '') + (x[k + '_wavy'] && x[k + '_missing'] ? ', ' : '') + (x[k + '_missing'] ? 'пятна' : '') || 'норма'; };
+		return 'OD: ' + e('od') + ' · OS: ' + e('os');
 	}
 	function recHtml(r) {
 		var x = r.data || {}, h = '<div class="rec"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(dd(r.created)) + ' · ' + esc(r.doctor_name || '') + '</b><span>' + (r.visible ? '' : '<span class="pill">Скрыто от пациента</span> ') + (r.control_date ? '<span class="pill pill--gold">Контроль ' + esc(dd(r.control_date)) + '</span>' : '') + '</span></div>';
@@ -275,6 +303,9 @@
 	}
 	function fbHtml(f, withName) {
 		var x = f.data || {};
+		if (f.kind === 'amsler') {
+			return '<div class="rec"><b>' + (withName ? esc(f.patient_name) + ' · ' : '') + 'Тест Амслера · ' + esc(dd(f.created)) + '</b> ' + (f.alert ? '<span class="pill pill--red">Искажения</span>' : '<span class="pill pill--green">Норма</span>') + '<p>' + amslerTxt(x) + '</p>' + fbActs(f) + '</div>';
+		}
 		if (f.kind === 'wellbeing') {
 			return '<div class="rec"><b>' + (withName ? esc(f.patient_name) + ' · ' : '') + 'Самочувствие · ' + esc(dd(f.created)) + '</b> ' + (f.alert ? '<span class="pill pill--red">Внимание</span>' : '<span class="pill pill--green">Норма</span>')
 				+ '<p>Боль ' + (x.pain || 0) + '/10 · зрение: ' + ({ better: 'лучше', same: 'так же', worse: 'хуже' }[x.vision] || '—') + (x.redness ? ' · покраснение' : '') + (x.tearing ? ' · слезотечение' : '') + (x.flashes ? ' · вспышки/пелена' : '') + '</p>' + (x.comment ? '<p>«' + esc(x.comment) + '»</p>' : '') + fbActs(f) + '</div>';

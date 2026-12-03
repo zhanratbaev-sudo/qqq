@@ -164,3 +164,15 @@ textarea.in{min-height:80px;resize:vertical}
 .sheet__head h3{font-size:18px}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:90;padding:11px 18px;border-radius:999px;background:var(--s3);font-size:14px;font-weight:600;max-width:90vw;text-align:center;animation:rise .3s}
 .stars{color:var(--gold);letter-spacing:1px}
+
+/* Liquid Glass на нижней панели (assets/liquid-glass.js, только Chromium) */
+.lg-on .tabs.lg{background:rgba(18,18,20,.55);-webkit-backdrop-filter:var(--lg-filter) blur(6px) saturate(170%);backdrop-filter:var(--lg-filter) blur(6px) saturate(170%)}
+@media (prefers-reduced-transparency:reduce){.tabs{background:#121214!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* Соблюдение назначений */
+.adh{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.adh__w{display:flex;gap:4px;flex:none}
+.adh__d{width:14px;height:28px;border-radius:4px;background:rgba(255,255,255,.08)}
+.adh__d.ok{background:#22C55E}
+.adh__d.part{background:#EAB308}
+.adh__d.miss{background:#EF4444}
