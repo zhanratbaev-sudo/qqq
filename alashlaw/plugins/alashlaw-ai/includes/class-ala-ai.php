@@ -32,6 +32,9 @@ class ALA_AI {
 			}
 		}
 		$ctx = $ctx ? implode( "\n", $ctx ) : '(в базе ALASHLAW нет точных совпадений — опирайся на общие знания законодательства РК и обязательно отсылай к adilet.zan.kz)';
+		$H = array( 'Закон' => 'Заң', 'Статья' => 'Бап', 'Простыми словами' => 'Қарапайым тілмен', 'Ваша ситуация' => 'Сіздің жағдайыңыз', 'Что делать дальше' => 'Келесі қадам', 'Источник' => 'Дереккөз', 'номер не подтверждён' => 'нөмірі расталмаған' );
+		$p = preg_replace_callback( '/\{\{H:([^}]+)\}\}/u', function ( $m ) use ( $H, $lang ) { return 'ru' === $lang || ! isset( $H[ $m[1] ] ) ? $m[1] : $H[ $m[1] ]; }, $p );
+		$p .= "\n\nОТВЕЧАЙ ТОЛЬКО " . ( 'ru' === $lang ? 'НА РУССКОМ ЯЗЫКЕ.' : 'НА КАЗАХСКОМ ЯЗЫКЕ (қазақ тілінде).' ) . ' Второй язык не добавляй.';
 		return str_replace( array( '{{LANG}}', '{{CONTEXT}}' ), array( 'ru' === $lang ? 'русский' : 'қазақ тілі', $ctx ), $p );
 	}
 
@@ -71,6 +74,24 @@ class ALA_AI {
 		return array_values( array_unique( array_filter( $l ) ) );
 	}
 
+	/** Язык вопроса: казахские буквы → kz; кириллица без них → ru; иначе — язык страницы. */
+	public static function detect_lang( $q, $fallback ) {
+		$q = mb_strtolower( (string) $q );
+		if ( preg_match( '/[әғқңөұүһі]/u', $q ) ) {
+			return 'kz';
+		}
+		if ( preg_match_all( '/[а-яё]/u', $q ) >= 4 ) {
+			return 'ru';
+		}
+		return $fallback;
+	}
+	/** Чистка ответа: без арабской вязи и других чужих алфавитов, без эмодзи. */
+	public static function clean( $t ) {
+		$t = preg_replace( '/[\x{0600}-\x{06FF}\x{0750}-\x{077F}\x{08A0}-\x{08FF}\x{FB50}-\x{FDFF}\x{FE70}-\x{FEFF}\x{0590}-\x{05FF}\x{4E00}-\x{9FFF}\x{0E00}-\x{0E7F}]+/u', '', (string) $t );
+		$t = preg_replace( '/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}]/u', '', $t );
+		return preg_replace( '/[ \t]{2,}/', ' ', $t );
+	}
+
 	/**
 	 * @param array $req {mode, lang, messages:[{role,text}], file?:{name,text}|{name,mime,data}}
 	 * @return array|WP_Error {reply, sources, model, hits}
@@ -96,6 +117,7 @@ class ALA_AI {
 			return new WP_Error( 'al_bad', 'Empty question', array( 'status' => 400 ) );
 		}
 		$q    = end( $msgs )['parts'][0]['text'];
+		$lang = self::detect_lang( $q, $lang ); // отвечаем на языке вопроса; если непонятно — на языке страницы
 		$file = isset( $req['file'] ) && is_array( $req['file'] ) ? $req['file'] : null;
 		$hits = ALS_Data::retrieve( $q . ' ' . ( $file && ! empty( $file['text'] ) ? mb_substr( (string) $file['text'], 0, 2000 ) : '' ), $mode );
 		$last = count( $msgs ) - 1;
@@ -107,7 +129,7 @@ class ALA_AI {
 		$body = array(
 			'systemInstruction' => array( 'parts' => array( array( 'text' => self::prompt( $mode, $lang, $hits ) ) ) ),
 			'contents'          => $msgs,
-			'generationConfig'  => array( 'temperature' => 0.25, 'maxOutputTokens' => 3072 ),
+			'generationConfig'  => array( 'temperature' => 0.2, 'maxOutputTokens' => 3072 ),
 		);
 		if ( ! empty( ALA_Settings::get()['grounding'] ) ) {
 			$body['tools'] = array( array( 'google_search' => new stdClass() ) );
@@ -116,7 +138,7 @@ class ALA_AI {
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
-		return array( 'reply' => trim( $res['text'] ), 'sources' => self::sources( $res['json'], $hits, $lang ), 'model' => $res['model'], 'mode' => $mode, 'lang' => $lang, 'q' => $q );
+		return array( 'reply' => trim( self::clean( $res['text'] ) ), 'sources' => self::sources( $res['json'], $hits, $lang ), 'model' => $res['model'], 'mode' => $mode, 'lang' => $lang, 'q' => $q );
 	}
 
 	public static function request( $body, $keys ) {

@@ -9,6 +9,7 @@ class ALS_Blog {
 
 	const PT   = 'alash_post';
 	const SEED = 2;
+	const AUTHOR = 'Муратбаев Нуржан'; // автор статей и новостей по умолчанию (с согласия владельца)
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
@@ -69,7 +70,7 @@ class ALS_Blog {
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}
-		foreach ( array( 'title_ru', 'excerpt_kz', 'excerpt_ru', 'tag' ) as $k ) {
+		foreach ( array( 'title_ru', 'excerpt_kz', 'excerpt_ru', 'tag', 'author' ) as $k ) {
 			update_post_meta( $id, '_al_' . $k, sanitize_text_field( isset( $p[ $k ] ) ? $p[ $k ] : '' ) );
 		}
 		update_post_meta( $id, '_al_body_ru', sanitize_textarea_field( isset( $p['body_ru'] ) ? $p['body_ru'] : '' ) );
@@ -83,7 +84,7 @@ class ALS_Blog {
 		$m   = function ( $k ) use ( $post ) { return (string) get_post_meta( $post->ID, '_al_' . $k, true ); };
 		$out = array(
 			'id' => $post->ID, 'slug' => $post->post_name, 'date' => substr( $post->post_date, 0, 10 ), 'status' => $post->post_status, 'tag' => $m( 'tag' ),
-			'title_kz' => $post->post_title, 'title_ru' => $m( 'title_ru' ), 'excerpt_kz' => $m( 'excerpt_kz' ), 'excerpt_ru' => $m( 'excerpt_ru' ), 'cover' => self::cover( $m( 'cover' ) ),
+			'title_kz' => $post->post_title, 'title_ru' => $m( 'title_ru' ), 'excerpt_kz' => $m( 'excerpt_kz' ), 'excerpt_ru' => $m( 'excerpt_ru' ), 'cover' => self::cover( $m( 'cover' ) ), 'author' => '' !== $m( 'author' ) ? $m( 'author' ) : self::AUTHOR,
 		);
 		if ( $full ) {
 			$out['body_kz'] = $post->post_content;
