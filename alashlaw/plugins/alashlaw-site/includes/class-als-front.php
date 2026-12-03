@@ -142,6 +142,8 @@ class ALS_Front {
 		}
 		$head = '<script>window.ALASH_CONFIG=' . wp_json_encode( $cfg, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ';</script>' . "\n" . apply_filters( 'alashlaw_head', '' );
 		$html = str_replace( array( '<!--ALASH:HEAD-->', '<!--ALASH:FOOT-->' ), array( $head, apply_filters( 'alashlaw_foot', '' ) ), $html );
+		/* SEO‑плагин меняет заголовок и описание страницы */
+		$html = (string) apply_filters( 'alashlaw_html', $html );
 		header( 'Content-Type: text/html; charset=utf-8' );
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput — собственный шаблон плагина
 		exit;

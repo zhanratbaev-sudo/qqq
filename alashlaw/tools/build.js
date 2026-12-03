@@ -5,6 +5,7 @@
  *   dist/alashlaw-ai.zip     — плагин «ALASHLAW — AI»
  *   dist/alashlaw-admin.zip  — плагин «ALASHLAW — Админ»
  *   dist/alashlaw-community.zip — плагин «ALASHLAW — Қауым» (лента, модерация)
+ *   dist/alashlaw-seo.zip    — плагин «ALASHLAW — SEO» (поисковики, robots.txt, sitemap.xml)
  *   dist/static/             — статическая версия сайта с чатом (GitHub Pages)
  * Без зависимостей: zip пишется вручную (deflate из встроенного zlib).
  */
@@ -31,7 +32,7 @@ function zip(files, out) {
 	console.log(`${path.relative(ROOT, out)} — ${files.length} файлов, ${(buf.length / 1024).toFixed(0)} КБ`);
 }
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
-for (const p of ['alashlaw-site', 'alashlaw-ai', 'alashlaw-admin', 'alashlaw-community']) zip(walk(path.join(ROOT, 'plugins', p), p, []), path.join(OUT, p + '.zip'));
+for (const p of ['alashlaw-site', 'alashlaw-ai', 'alashlaw-admin', 'alashlaw-community', 'alashlaw-seo']) zip(walk(path.join(ROOT, 'plugins', p), p, []), path.join(OUT, p + '.zip'));
 // Статическая версия (GitHub Pages): сайт + чат; ИИ — через API alashlaw.com (см. config.js), без него — офлайн‑ответы
 const ST = path.join(OUT, 'static');
 fs.cpSync(path.join(ROOT, 'plugins/alashlaw-site/web'), ST, { recursive: true });
