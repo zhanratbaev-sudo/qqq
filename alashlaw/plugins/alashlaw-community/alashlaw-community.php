@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — Қауым (лента)
  * Plugin URI:        https://alashlaw.com/
  * Description:       Лента в стиле Threads на странице «Блог»: люди пишут о своих правовых проблемах и решениях в рамках закона, отвечают друг другу, ставят лайки, смотрят профили. Модерация: фильтр мата (қазақша, русский, English), жалобы, премодерация, блокировка. Работает вместе с плагином «ALASHLAW — Сайт»; модерация — в приложении администратора («Сообщество»).
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALC_VERSION', '1.1.0' );
+define( 'ALC_VERSION', '1.2.0' );
 define( 'ALC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALC_URL', plugin_dir_url( __FILE__ ) );
 
@@ -47,7 +47,7 @@ add_action( 'admin_menu', function () {
 	add_options_page( 'ALASHLAW — Қауым', 'ALASHLAW — Қауым', 'manage_options', 'alashlaw-community', function () {
 		if ( isset( $_POST['alc_save'] ) && check_admin_referer( 'alc_save' ) ) {
 			$p = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			update_option( 'alashlaw_community', array( 'premod' => empty( $p['premod'] ) ? 0 : 1, 'words' => sanitize_textarea_field( isset( $p['words'] ) ? $p['words'] : '' ), 'reports_hide' => max( 1, (int) $p['reports_hide'] ), 'on' => 1 ), false );
+			update_option( 'alashlaw_community', array( 'premod' => 0, 'words' => sanitize_textarea_field( isset( $p['words'] ) ? $p['words'] : '' ), 'reports_hide' => max( 0, (int) $p['reports_hide'] ), 'on' => 1 ), false );
 			echo '<div class="notice notice-success"><p>Сохранено</p></div>';
 		}
 		$s = ALC_DB::settings();
@@ -55,8 +55,7 @@ add_action( 'admin_menu', function () {
 		<div class="wrap"><h1>ALASHLAW — Қауым (лента)</h1>
 		<form method="post"><?php wp_nonce_field( 'alc_save' ); ?>
 			<table class="form-table">
-				<tr><th>Премодерация</th><td><label><input type="checkbox" name="premod" value="1" <?php checked( $s['premod'] ); ?>> Новые записи появляются только после проверки модератором</label></td></tr>
-				<tr><th>Жалобы</th><td>Скрывать запись до проверки после <input type="number" name="reports_hide" min="1" value="<?php echo esc_attr( $s['reports_hide'] ); ?>" class="small-text"> жалоб</td></tr>
+				<tr><th>Жалобы</th><td>Скрывать запись до проверки после <input type="number" name="reports_hide" min="0" value="<?php echo esc_attr( $s['reports_hide'] ); ?>" class="small-text"> жалоб (0 — не скрывать, записи всегда публикуются сразу)</td></tr>
 				<tr><th>Свои запрещённые слова</th><td><textarea name="words" rows="4" class="large-text code" placeholder="через пробел или с новой строки"><?php echo esc_textarea( $s['words'] ); ?></textarea><p class="description">Мат на казахском, русском и английском уже блокируется встроенным фильтром. Здесь можно добавить свои слова или корни.</p></td></tr>
 			</table>
 			<p><button class="button button-primary" name="alc_save" value="1">Сохранить</button></p>

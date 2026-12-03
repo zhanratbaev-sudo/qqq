@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — Админ
  * Plugin URI:        https://alashlaw.com/
  * Description:       Приложение администратора ALASHLAW (PWA, /alash-admin/): обзор и статистика, блог, диалоги ИИ с проверкой «верно/ошибка», база законов (загрузка официальных текстов с adilet, проверка ссылок), новости законодательства, пользователи и роли (Администратор, Модератор, Контент‑менеджер, Аналитик), настройки и тестирование ИИ, журнал действий. Работает вместе с «ALASHLAW — Сайт».
- * Version:           3.9.0
+ * Version:           3.9.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALAD_VERSION', '3.9.0' );
+define( 'ALAD_VERSION', '3.9.1' );
 define( 'ALAD_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALAD_URL', plugin_dir_url( __FILE__ ) );
 define( 'ALAD_NS', 'alashlaw-admin/v1' );

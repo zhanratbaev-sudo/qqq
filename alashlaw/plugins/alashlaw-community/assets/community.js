@@ -37,7 +37,8 @@
 	/* ---------- сеть ---------- */
 	function req(path, body, retried) {
 		var h = { 'Content-Type': 'application/json' }; if (A.account.nonce) h['X-WP-Nonce'] = A.account.nonce;
-		return fetch(C.api + path, { method: body ? 'POST' : 'GET', headers: h, credentials: 'include', body: body ? JSON.stringify(body) : undefined })
+		var url = C.api + path + (body ? '' : (path.indexOf('?') > -1 ? '&' : '?') + '_=' + Date.now());
+		return fetch(url, { method: body ? 'POST' : 'GET', headers: h, credentials: 'include', cache: 'no-store', body: body ? JSON.stringify(body) : undefined })
 			.then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
 				if (r.status === 403 && j.code === 'rest_cookie_invalid_nonce' && !retried) return A.api('account/me').then(function (m) { if (m && m.nonce) A.account.nonce = m.nonce; return req(path, body, true); }).catch(function () { return req(path, body, true); });
 				if (!r.ok) { var e = new Error(j.message || r.status); e.status = r.status; throw e; } return j; }); });
@@ -53,6 +54,20 @@
 	}
 	function ava(a, big) { var cls = 'th-ava' + (big ? ' th-ava--big' : '') + (a.anon ? ' th-ava--anon' : ''); var inner = a.avatar ? '<img src="' + esc(a.avatar) + '" alt="">' : (a.anon ? ic('user', big ? 34 : 20) : esc((a.name || '?').charAt(0).toUpperCase())); return a.id ? '<a class="' + cls + '" href="#/u/' + a.id + '">' + inner + '</a>' : '<span class="' + cls + '">' + inner + '</span>'; }
 	function linkify(t) { return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener nofollow ugc">$1</a>').replace(/\n/g, '<br>'); }
+	function pics(l) { l = l || []; if (!l.length) return ''; return '<div class="th__pics th__pics--' + Math.min(l.length, 4) + '">' + l.map(function (u, i) { return '<button type="button" class="th__pic" data-pic="' + i + '"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async"></button>'; }).join('') + '</div>'; }
+	/* просмотр фото на весь экран */
+	function viewer(list, i) {
+		var v = document.createElement('div'); v.className = 'th-view'; var n = i;
+		function draw() { v.innerHTML = '<img src="' + esc(list[n]) + '" alt="">' + (list.length > 1 ? '<span class="th-view__n">' + (n + 1) + ' / ' + list.length + '</span>' : '') + '<button type="button" class="th-view__x" aria-label="×">' + ic('close', 22) + '</button>'; }
+		draw(); document.body.appendChild(v);
+		var x0 = null;
+		v.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+		v.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40 && list.length > 1) { n = (n + (dx < 0 ? 1 : -1) + list.length) % list.length; draw(); } x0 = null; }, { passive: true });
+		v.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG' || e.target.closest('.th-view__x')) { v.classList.add('is-out'); setTimeout(function () { v.remove(); }, 200); } else if (list.length > 1) { n = (n + 1) % list.length; draw(); } });
+	}
+	function shrink(file, max) {
+		return new Promise(function (ok, no) { var img = new Image(), u = URL.createObjectURL(file); img.onload = function () { var k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .85)); }; img.onerror = no; img.src = u; });
+	}
 	function topicName(id) { var g = (A.db().groups || []).filter(function (x) { return x.id === id; })[0]; return g ? A.L(g) : ''; }
 	function item(p, o) {
 		o = o || {}; var a = p.author;
@@ -61,7 +76,7 @@
 			(a.staff ? '<span class="th__badge" title="ALASH LAW">' + ic('check', 12) + '</span>' : '') + (p.topic && topicName(p.topic) ? '<span class="th__topic">' + ic('chev', 12) + esc(topicName(p.topic)) + '</span>' : '') +
 			'<span class="th__time">' + esc(ago(p.created)) + '</span><button type="button" class="th__more" data-more aria-label="…">' + ic('more', 18) + '</button></div>' +
 			(p.status === 'pending' ? '<p class="th__pending">' + esc(tx('pending')) + '</p>' : '') +
-			'<div class="th__body"' + (o.big || o.reply ? '' : ' data-open') + '>' + linkify(p.body) + '</div>' +
+			(p.body ? '<div class="th__body"' + (o.big || o.reply ? '' : ' data-open') + '>' + linkify(p.body) + '</div>' : '') + pics(p.images) +
 			'<div class="th__acts"><button type="button" class="th__act' + (p.liked ? ' is-on' : '') + '" data-like>' + ic(p.liked ? 'heartf' : 'heart', 20) + '<span>' + (p.likes || '') + '</span></button>' +
 			(o.reply ? '' : '<a class="th__act" href="#/t/' + p.id + '">' + ic('chat', 20) + '<span>' + (p.replies || '') + '</span></a>') +
 			'<button type="button" class="th__act" data-share>' + ic('send', 20) + '</button></div></div></article>';
@@ -79,15 +94,20 @@
 			'<div class="thc__scroll"><div class="thc__row"><div class="thc__rail">' + ava({ id: 0, name: u.name, avatar: u.avatar }) + '<i></i></div><div class="thc__main">' +
 				'<div class="thc__who"><b id="thc-name">' + esc(u.name) + '</b>' + (parent ? '' : '<button type="button" class="thc__tp" data-tp-open>' + ic('chev', 14) + '<span id="thc-tp">' + esc(tx('topic_ph')) + '</span></button>') + '</div>' +
 				(parent ? '' : '<div class="thc__topics" id="thc-topics" hidden>' + groups.map(function (g) { return '<button type="button" class="chip" data-tp="' + g.id + '">' + ic(g.icon) + esc(A.L(g)) + '</button>'; }).join('') + '</div>') +
-				'<textarea id="thc-ta" rows="3" maxlength="3000" placeholder="' + esc(parent ? tx('reply_ph') : tx('ph2')) + '"></textarea>' +
+				'<textarea id="thc-ta" rows="3" maxlength="3000" placeholder="' + esc(parent ? tx('reply_ph') : tx('ph2')) + '"></textarea><div class="thc__pics" id="thc-pics"></div>' +
 				'<p class="thc__rules">' + esc(tx('rules')) + '</p><p class="err" hidden></p></div></div></div>' +
-			'<footer class="thc__foot">' + (parent ? '<span></span>' : '<button type="button" class="thc__anon" data-anon>' + ic('user', 18) + '<span>' + esc(tx('anon_short')) + '</span><i class="thc__sw2"></i></button>') + '<button type="button" class="btn thc__send" data-send disabled>' + esc(parent ? tx('reply') : tx('post')) + '</button></footer>' +
+			'<footer class="thc__foot"><div class="thc__tools"><label class="thc__tool" aria-label="Фото">' + ic('img', 22) + '<input type="file" accept="image/*" multiple hidden id="thc-file"></label>' + (parent ? '' : '<button type="button" class="thc__anon" data-anon>' + ic('user', 18) + '<span>' + esc(tx('anon_short')) + '</span><i class="thc__sw2"></i></button>') + '</div>' + '<button type="button" class="btn thc__send" data-send disabled>' + esc(parent ? tx('reply') : tx('post')) + '</button></footer>' +
 			'<div class="thc__confirm" hidden></div>';
 		window.ALI && ALI.fill(box);
 		box.classList.remove('is-out'); box.hidden = false; document.body.classList.add('al-menu-open');
-		var ta = $('#thc-ta', box), send = $('[data-send]', box), cnt = $('.thc__count', box), er = $('.err', box), cf = $('.thc__confirm', box);
+		var ta = $('#thc-ta', box), send = $('[data-send]', box), cnt = $('.thc__count', box), er = $('.err', box), cf = $('.thc__confirm', box), imgs = [], busy = 0;
+		function drawPics() { $('#thc-pics', box).innerHTML = imgs.map(function (u, i) { return '<span class="thc__pic"><img src="' + esc(u) + '" alt=""><button type="button" data-rm="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + (busy ? '<span class="thc__pic thc__pic--wait"><span class="spin"></span></span>' : ''); upd(); }
+		$('#thc-file', box).addEventListener('change', function (e) {
+			var files = Array.prototype.slice.call(e.target.files || []).slice(0, 4 - imgs.length); e.target.value = '';
+			files.forEach(function (f) { busy++; drawPics(); shrink(f, 1600).then(function (d) { return req('upload', { image: d }); }).then(function (j) { imgs.push(j.url); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; drawPics(); }); });
+		});
 		function val() { return ta.value.trim(); }
-		function upd() { cnt.textContent = ta.value.length + '/3000'; send.disabled = val().length < 3; if (!ta._vf) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 420) + 'px'; } }
+		function upd() { cnt.textContent = ta.value.length + '/3000'; send.disabled = (val().length < 3 && !imgs.length) || busy > 0; if (!ta._vf) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 420) + 'px'; } }
 		ta.addEventListener('input', upd);
 		A.bindField(ta, { enter: '↵' });
 		setTimeout(function () { if (ta._vf && A.kb()) A.kb().show(ta._vf); else ta.focus(); }, 180);
@@ -95,6 +115,7 @@
 			if (e.target.closest('[data-tp-open]')) { var tl = $('#thc-topics', box); tl.hidden = !tl.hidden; return; }
 			var tb = e.target.closest('[data-tp]'); if (tb) { var on = !tb.classList.contains('is-on'); $$('#thc-topics .chip', box).forEach(function (x) { x.classList.remove('is-on'); }); if (on) tb.classList.add('is-on'); topic = on ? tb.getAttribute('data-tp') : ''; $('#thc-tp', box).textContent = topic ? A.L(groups.filter(function (g) { return g.id === topic; })[0]) : tx('topic_ph'); $('#thc-topics', box).hidden = true; return; }
 			if (e.target.closest('[data-anon]')) { anon = !anon; e.target.closest('[data-anon]').classList.toggle('is-on', anon); $('#thc-name', box).textContent = anon ? tx('anon_name') : u.name; return; }
+			var rm = e.target.closest('[data-rm]'); if (rm) { imgs.splice(+rm.getAttribute('data-rm'), 1); drawPics(); return; }
 			if (e.target.closest('[data-send]') && !send.disabled) { confirmStep(); return; }
 			if (e.target.closest('[data-cf-back]')) { cf.hidden = true; return; }
 			if (e.target.closest('[data-cf-ok]')) { publish(e.target.closest('[data-cf-ok]')); }
@@ -103,12 +124,12 @@
 		function confirmStep() {
 			if (A.kb()) A.kb().hide();
 			er.hidden = true;
-			cf.innerHTML = '<div class="thc__cf"><b>' + esc(parent ? tx('cf_reply') : tx('cf_post')) + '</b><div class="th thc__pv">' + ava(anon ? { id: 0, anon: true } : { id: 0, name: u.name, avatar: u.avatar }) + '<div class="th__main"><div class="th__head"><span class="th__name">' + esc(anon ? tx('anon_name') : u.name) + '</span>' + (topic ? '<span class="th__topic">' + ic('chev', 12) + esc(topicName(topic)) + '</span>' : '') + '</div><div class="th__body">' + linkify(val()) + '</div></div></div><p class="fine">' + esc(tx('cf_note')) + '</p><div class="thc__cf-btns"><button type="button" class="btn btn--plain" data-cf-back>' + esc(tx('edit')) + '</button><button type="button" class="btn" data-cf-ok>' + esc(parent ? tx('reply') : tx('post')) + '</button></div></div>';
+			cf.innerHTML = '<div class="thc__cf"><b>' + esc(parent ? tx('cf_reply') : tx('cf_post')) + '</b><div class="th thc__pv">' + ava(anon ? { id: 0, anon: true } : { id: 0, name: u.name, avatar: u.avatar }) + '<div class="th__main"><div class="th__head"><span class="th__name">' + esc(anon ? tx('anon_name') : u.name) + '</span>' + (topic ? '<span class="th__topic">' + ic('chev', 12) + esc(topicName(topic)) + '</span>' : '') + '</div><div class="th__body">' + linkify(val()) + '</div>' + pics(imgs) + '</div></div><p class="fine">' + esc(tx('cf_note')) + '</p><div class="thc__cf-btns"><button type="button" class="btn btn--plain" data-cf-back>' + esc(tx('edit')) + '</button><button type="button" class="btn" data-cf-ok>' + esc(parent ? tx('reply') : tx('post')) + '</button></div></div>';
 			window.ALI && ALI.fill(cf); cf.hidden = false;
 		}
 		function publish(btn) {
 			btn.disabled = true;
-			req('post', { body: ta.value, parent: parent || 0, anon: anon, topic: topic }).then(function (j) { close(); A.toast(j.pending ? tx('pending') : tx('posted')); if (onDone) onDone(j.post); })
+			req('post', { body: ta.value, parent: parent || 0, anon: anon, topic: topic, images: imgs }).then(function (j) { close(); A.toast(j.pending ? tx('pending') : tx('posted')); if (onDone) onDone(j.post); })
 				.catch(function (x) { cf.hidden = true; er.textContent = msg(x); er.hidden = false; btn.disabled = false; });
 		}
 	}
@@ -139,6 +160,7 @@
 		root.addEventListener('click', function (e) {
 			var art = e.target.closest('.th'); if (!art) return; var p = list().filter(function (x) { return String(x.id) === art.getAttribute('data-id'); })[0]; if (!p) return;
 			if (e.target.closest('[data-like]')) { if (needLogin()) return; var b = e.target.closest('[data-like]'); b.classList.add('is-pop'); req('like', { id: p.id }).then(function (j) { p.liked = j.liked; p.likes = j.likes; b.classList.toggle('is-on', j.liked); b.innerHTML = ic(j.liked ? 'heartf' : 'heart', 20) + '<span>' + (j.likes || '') + '</span>'; setTimeout(function () { b.classList.remove('is-pop'); }, 400); }); return; }
+			var pc = e.target.closest('[data-pic]'); if (pc) { viewer(p.images, +pc.getAttribute('data-pic')); return; }
 			if (e.target.closest('[data-share]')) { share(p); return; }
 			if (e.target.closest('[data-more]')) { more(p, function () { art.remove(); if (opts && opts.onDel) opts.onDel(p); }); return; }
 			if (e.target.closest('[data-open]') && !e.target.closest('a')) A.go('#/t/' + p.id);

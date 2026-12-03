@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 
 class ALC_DB {
 
-	const DBV = '1';
+	const DBV = '2';
 
 	public static function t( $n ) {
 		global $wpdb;
@@ -27,6 +27,7 @@ class ALC_DB {
 			likes int(11) NOT NULL DEFAULT 0,
 			replies int(11) NOT NULL DEFAULT 0,
 			reports int(11) NOT NULL DEFAULT 0,
+			images text NULL,
 			created datetime NOT NULL,
 			PRIMARY KEY  (id),
 			KEY parent (parent_id, status),
@@ -45,6 +46,12 @@ class ALC_DB {
 			created datetime NOT NULL,
 			PRIMARY KEY  (thread_id, user_id)
 		) $c;" );
+		/* v2: публикация всегда сразу — всё, что ждало проверки, публикуем; премодерация и автоскрытие выключены */
+		$wpdb->query( 'UPDATE ' . self::t( 'threads' ) . " SET status = 'publish' WHERE status = 'pending'" ); // phpcs:ignore WordPress.DB
+		$s = (array) get_option( 'alashlaw_community', array() );
+		$s['premod'] = 0;
+		$s['reports_hide'] = 0;
+		update_option( 'alashlaw_community', $s, false );
 		update_option( 'alashlaw_community_db', self::DBV, false );
 	}
 	public static function maybe_upgrade() {
@@ -53,6 +60,6 @@ class ALC_DB {
 		}
 	}
 	public static function settings() {
-		return wp_parse_args( (array) get_option( 'alashlaw_community', array() ), array( 'premod' => 0, 'words' => '', 'reports_hide' => 3, 'on' => 1 ) );
+		return wp_parse_args( (array) get_option( 'alashlaw_community', array() ), array( 'premod' => 0, 'words' => '', 'reports_hide' => 0, 'on' => 1 ) );
 	}
 }
