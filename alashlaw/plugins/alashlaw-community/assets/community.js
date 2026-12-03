@@ -14,8 +14,8 @@
 		kz: {
 			title: 'Қауым', lead: 'Құқықтық жағдайыңызбен бөлісіңіз, басқалардың тәжірибесін оқыңыз, заң аясында шешім табыңыз.',
 			feed: 'Лента', news: 'Жаңалықтар', articles: 'Мақалалар', top: 'Ұсынылған', fresh: 'Жаңа',
-			ph: 'Жағдайыңызды бөлісіңіз…', post: 'Жариялау', reply: 'Жауап беру', reply_ph: 'Жауап жазыңыз…', replies: 'Жауаптар', no_replies: 'Әзірге жауап жоқ. Бірінші болыңыз.',
-			anon: 'Аноним ретінде жариялау', topic: 'Тақырып (міндетті емес)', rules: 'Мат сөздерге, қорлауға және жеке деректерді (ЖСН, телефон, мекенжай) жариялауға тыйым салынады. Бұл — заң кеңесі емес, тәжірибе алмасу.',
+			ph: 'Жағдайыңызды бөлісіңіз…', ph2: 'Не болды? Жағдайыңызды жазыңыз…', cancel: 'Болдырмау', new_post: 'Жаңа жазба', new_reply: 'Жауап', topic_ph: 'Тақырып', anon_short: 'Аноним', cf_post: 'Жариялау керек пе?', cf_reply: 'Жауапты жіберу керек пе?', cf_note: 'Жазба бірден лентада шығады. Мат пен қорлау сөздер болса — жарияланбайды.', edit: 'Өзгерту', post: 'Жариялау', reply: 'Жауап беру', reply_ph: 'Жауап жазыңыз…', replies: 'Жауаптар', no_replies: 'Әзірге жауап жоқ. Бірінші болыңыз.',
+			anon: 'Аноним ретінде жариялау', topic: 'Тақырып (міндетті емес)', rules: 'Мат, қорлау және жеке деректер (ЖСН, телефон, мекенжай) — тыйым салынады.',
 			empty: 'Әзірге жазба жоқ. Бірінші болып жазыңыз!', more: 'Тағы көрсету', pending: 'Жазба модераторға жіберілді — тексерілгеннен кейін шығады.', posted: 'Жарияланды',
 			del: 'Жою', del_q: 'Жазбаны жою керек пе?', report: 'Шағымдану', reported: 'Шағым жіберілді. Рахмет!', share: 'Сілтемені көшіру', copied: 'Сілтеме көшірілді',
 			profile: 'Профиль', posts: 'Жазбалар', since: 'Тіркелген', ask: 'Alash.ai-дан сұрау', back: 'Лента', write: 'Жазу', login_need: 'Жазу үшін кіріңіз',
@@ -24,8 +24,8 @@
 		ru: {
 			title: 'Сообщество', lead: 'Поделитесь своей правовой ситуацией, читайте опыт других и находите решения в рамках закона.',
 			feed: 'Лента', news: 'Новости', articles: 'Статьи', top: 'Рекомендации', fresh: 'Новое',
-			ph: 'Поделитесь своей ситуацией…', post: 'Опубликовать', reply: 'Ответить', reply_ph: 'Напишите ответ…', replies: 'Ответы', no_replies: 'Пока нет ответов. Будьте первым.',
-			anon: 'Опубликовать анонимно', topic: 'Тема (необязательно)', rules: 'Запрещены мат, оскорбления и публикация личных данных (ИИН, телефон, адрес). Это обмен опытом, а не юридическая консультация.',
+			ph: 'Поделитесь своей ситуацией…', ph2: 'Что случилось? Опишите ситуацию…', cancel: 'Отмена', new_post: 'Новая запись', new_reply: 'Ответ', topic_ph: 'Тема', anon_short: 'Анонимно', cf_post: 'Опубликовать запись?', cf_reply: 'Отправить ответ?', cf_note: 'Запись сразу появится в ленте. Если в ней есть мат или оскорбления — она не будет опубликована.', edit: 'Изменить', post: 'Опубликовать', reply: 'Ответить', reply_ph: 'Напишите ответ…', replies: 'Ответы', no_replies: 'Пока нет ответов. Будьте первым.',
+			anon: 'Опубликовать анонимно', topic: 'Тема (необязательно)', rules: 'Запрещены мат, оскорбления и личные данные (ИИН, телефон, адрес).',
 			empty: 'Пока нет записей. Напишите первым!', more: 'Показать ещё', pending: 'Запись отправлена модератору — появится после проверки.', posted: 'Опубликовано',
 			del: 'Удалить', del_q: 'Удалить запись?', report: 'Пожаловаться', reported: 'Жалоба отправлена. Спасибо!', share: 'Скопировать ссылку', copied: 'Ссылка скопирована',
 			profile: 'Профиль', posts: 'Записи', since: 'С нами с', ask: 'Спросить Alash.ai', back: 'Лента', write: 'Написать', login_need: 'Войдите, чтобы писать',
@@ -69,33 +69,48 @@
 
 	/* ---------- окно «Написать» ---------- */
 	var box = document.createElement('div'); box.className = 'al-sheet thc'; box.hidden = true;
-	box.innerHTML = '<div class="al-sheet__panel" role="dialog" aria-modal="true"><button type="button" class="al-ib al-sheet__x" data-thc-x aria-label="×">' + ic('close') + '</button><div class="thc__body"></div></div>';
+	box.innerHTML = '<div class="al-sheet__panel" role="dialog" aria-modal="true" data-kb-keep></div>';
 	document.getElementById('al').appendChild(box);
 	function compose(parent, onDone) {
 		if (needLogin()) return;
-		var u = A.user(), groups = A.db().groups || [];
-		$('.thc__body', box).innerHTML = '<div class="thc__head">' + ava({ id: 0, name: u.name, avatar: u.avatar }) + '<b>' + esc(u.name) + '</b><button type="button" class="btn btn--sm thc__top" data-thc-send>' + esc(parent ? tx('reply') : tx('post')) + '</button></div>' +
-			'<form id="thc-f" class="form" novalidate><div class="thc__ta"><textarea name="body" rows="5" maxlength="3000" placeholder="' + esc(parent ? tx('reply_ph') : tx('ph')) + '"></textarea></div>' +
-			(parent ? '' : '<p class="sub" style="margin:6px 4px 6px">' + esc(tx('topic')) + '</p><div class="chips" id="thc-topic">' + groups.map(function (g) { return '<button type="button" class="chip" data-tp="' + g.id + '">' + ic(g.icon) + esc(A.L(g)) + '</button>'; }).join('') + '</div>' +
-				'<label class="thc__anon"><span>' + esc(tx('anon')) + '</span><span class="thc__sw"><input type="checkbox" name="anon"><i></i></span></label>') +
-			'<p class="fine">' + esc(tx('rules')) + '</p><p class="err" hidden></p><div class="thc__foot"><span class="thc__count">0 / 3000</span><button class="btn">' + esc(parent ? tx('reply') : tx('post')) + '</button></div></form>';
-		A.icon && window.ALI && ALI.fill(box);
+		var u = A.user(), groups = A.db().groups || [], topic = '', anon = false;
+		$('.al-sheet__panel', box).innerHTML =
+			'<header class="thc__bar"><button type="button" class="thc__cancel" data-thc-x>' + esc(tx('cancel')) + '</button><b>' + esc(parent ? tx('new_reply') : tx('new_post')) + '</b><span class="thc__count">0/3000</span></header>' +
+			'<div class="thc__scroll"><div class="thc__row"><div class="thc__rail">' + ava({ id: 0, name: u.name, avatar: u.avatar }) + '<i></i></div><div class="thc__main">' +
+				'<div class="thc__who"><b id="thc-name">' + esc(u.name) + '</b>' + (parent ? '' : '<button type="button" class="thc__tp" data-tp-open>' + ic('chev', 14) + '<span id="thc-tp">' + esc(tx('topic_ph')) + '</span></button>') + '</div>' +
+				(parent ? '' : '<div class="thc__topics" id="thc-topics" hidden>' + groups.map(function (g) { return '<button type="button" class="chip" data-tp="' + g.id + '">' + ic(g.icon) + esc(A.L(g)) + '</button>'; }).join('') + '</div>') +
+				'<textarea id="thc-ta" rows="3" maxlength="3000" placeholder="' + esc(parent ? tx('reply_ph') : tx('ph2')) + '"></textarea>' +
+				'<p class="thc__rules">' + esc(tx('rules')) + '</p><p class="err" hidden></p></div></div></div>' +
+			'<footer class="thc__foot">' + (parent ? '<span></span>' : '<button type="button" class="thc__anon" data-anon>' + ic('user', 18) + '<span>' + esc(tx('anon_short')) + '</span><i class="thc__sw2"></i></button>') + '<button type="button" class="btn thc__send" data-send disabled>' + esc(parent ? tx('reply') : tx('post')) + '</button></footer>' +
+			'<div class="thc__confirm" hidden></div>';
+		window.ALI && ALI.fill(box);
 		box.classList.remove('is-out'); box.hidden = false; document.body.classList.add('al-menu-open');
-		var f = $('#thc-f', box), ta = f.body, topic = '', cnt = $('.thc__count', box);
-		ta.addEventListener('input', function () { cnt.textContent = ta.value.length + ' / 3000'; });
+		var ta = $('#thc-ta', box), send = $('[data-send]', box), cnt = $('.thc__count', box), er = $('.err', box), cf = $('.thc__confirm', box);
+		function val() { return ta.value.trim(); }
+		function upd() { cnt.textContent = ta.value.length + '/3000'; send.disabled = val().length < 3; if (!ta._vf) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 420) + 'px'; } }
+		ta.addEventListener('input', upd);
 		A.bindField(ta, { enter: '↵' });
-		setTimeout(function () { if (ta._vf && A.kb()) A.kb().show(ta._vf); else ta.focus(); }, 150);
-		/* поле текста всегда видно над клавиатурой */
-		var panel = $('.al-sheet__panel', box), keep = function () { panel.scrollTop = 0; };
-		setTimeout(keep, 200); setTimeout(keep, 500); ta.addEventListener('focus', keep); (ta._vf ? ta.parentNode : ta).addEventListener('click', keep);
-		var tp = $('#thc-topic', box); if (tp) tp.addEventListener('click', function (e) { var b = e.target.closest('[data-tp]'); if (!b) return; var on = !b.classList.contains('is-on'); $$('.chip', tp).forEach(function (x) { x.classList.remove('is-on'); }); if (on) b.classList.add('is-on'); topic = on ? b.getAttribute('data-tp') : ''; });
-		$('[data-thc-send]', box).addEventListener('click', function () { f.dispatchEvent(new Event('submit', { cancelable: true })); });
-		f.addEventListener('submit', function (e) {
-			e.preventDefault(); var er = $('.err', f), btn = $('.btn', f); er.hidden = true; btn.disabled = true;
+		setTimeout(function () { if (ta._vf && A.kb()) A.kb().show(ta._vf); else ta.focus(); }, 180);
+		box.querySelector('.al-sheet__panel').onclick = function (e) {
+			if (e.target.closest('[data-tp-open]')) { var tl = $('#thc-topics', box); tl.hidden = !tl.hidden; return; }
+			var tb = e.target.closest('[data-tp]'); if (tb) { var on = !tb.classList.contains('is-on'); $$('#thc-topics .chip', box).forEach(function (x) { x.classList.remove('is-on'); }); if (on) tb.classList.add('is-on'); topic = on ? tb.getAttribute('data-tp') : ''; $('#thc-tp', box).textContent = topic ? A.L(groups.filter(function (g) { return g.id === topic; })[0]) : tx('topic_ph'); $('#thc-topics', box).hidden = true; return; }
+			if (e.target.closest('[data-anon]')) { anon = !anon; e.target.closest('[data-anon]').classList.toggle('is-on', anon); $('#thc-name', box).textContent = anon ? tx('anon_name') : u.name; return; }
+			if (e.target.closest('[data-send]') && !send.disabled) { confirmStep(); return; }
+			if (e.target.closest('[data-cf-back]')) { cf.hidden = true; return; }
+			if (e.target.closest('[data-cf-ok]')) { publish(e.target.closest('[data-cf-ok]')); }
+		};
+		/* подтверждение перед отправкой */
+		function confirmStep() {
 			if (A.kb()) A.kb().hide();
-			req('post', { body: ta.value, parent: parent || 0, anon: f.anon && f.anon.checked, topic: topic }).then(function (j) { close(); A.toast(j.pending ? tx('pending') : tx('posted')); if (onDone) onDone(j.post); })
-				.catch(function (x) { er.textContent = msg(x); er.hidden = false; }).then(function () { btn.disabled = false; });
-		});
+			er.hidden = true;
+			cf.innerHTML = '<div class="thc__cf"><b>' + esc(parent ? tx('cf_reply') : tx('cf_post')) + '</b><div class="th thc__pv">' + ava(anon ? { id: 0, anon: true } : { id: 0, name: u.name, avatar: u.avatar }) + '<div class="th__main"><div class="th__head"><span class="th__name">' + esc(anon ? tx('anon_name') : u.name) + '</span>' + (topic ? '<span class="th__topic">' + ic('chev', 12) + esc(topicName(topic)) + '</span>' : '') + '</div><div class="th__body">' + linkify(val()) + '</div></div></div><p class="fine">' + esc(tx('cf_note')) + '</p><div class="thc__cf-btns"><button type="button" class="btn btn--plain" data-cf-back>' + esc(tx('edit')) + '</button><button type="button" class="btn" data-cf-ok>' + esc(parent ? tx('reply') : tx('post')) + '</button></div></div>';
+			window.ALI && ALI.fill(cf); cf.hidden = false;
+		}
+		function publish(btn) {
+			btn.disabled = true;
+			req('post', { body: ta.value, parent: parent || 0, anon: anon, topic: topic }).then(function (j) { close(); A.toast(j.pending ? tx('pending') : tx('posted')); if (onDone) onDone(j.post); })
+				.catch(function (x) { cf.hidden = true; er.textContent = msg(x); er.hidden = false; btn.disabled = false; });
+		}
 	}
 	function close() { if (box.hidden) return; if (A.kb()) A.kb().hide(); box.classList.add('is-out'); document.body.classList.remove('al-menu-open'); setTimeout(function () { box.hidden = true; box.classList.remove('is-out'); }, 250); }
 	box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('[data-thc-x]')) close(); });
