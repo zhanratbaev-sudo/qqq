@@ -729,3 +729,14 @@ mark{ background:rgba(201,151,63,.28); }
 .al-burger-open .al-bar{ opacity:0; transition:opacity .2s; }
 
 .promo.promo--row{ align-items:flex-start; } .promo--row .btn{ align-self:center; } .promo--row .promo__ic{ margin-top:2px; }
+
+/* ===== v3.9.2 — единый стиль движения ===== */
+/* Иконки: одна и та же короткая анимация при нажатии, без разных «танцев» при наведении */
+@media (hover:hover){ :is(a,button,label,.tile,.row,.feat):hover :is(.an-lift,.an-bob,.an-tilt,.an-pop,.an-flip,.an-slide,.an-spin,.an-wave,.an-ring,.an-grow){ animation:none; } }
+:is(a,button,.tile,.row):active .an{ animation:an-pop .35s var(--spring); }
+/* Нажатие: все карточки и кнопки сжимаются одинаково */
+.tile:active,.post:active,.abtn:active,.feat:active{ transform:scale(.98); transition-duration:.1s; }
+.btn:active,.chip:active,.al-acc:active{ transform:scale(.97); transition-duration:.1s; }
+/* Панель фильтров не меняет top при скрытии шапки (это вызывало рывки) — сдвигается так же, как шапка */
+.toolbar{ transition:transform .45s var(--ease); }
+.is-bar-hidden .toolbar{ top:calc(var(--bar) + env(safe-area-inset-top)); transform:translateY(calc(var(--bar) * -1)); }

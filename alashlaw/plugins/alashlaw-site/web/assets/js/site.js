@@ -676,9 +676,18 @@
 	window.addEventListener('scroll', function () {
 		if (ticking) return; ticking = true;
 		requestAnimationFrame(function () {
-			var y = window.scrollY, hide = y > 120 && y > lastY + 4 && !document.body.classList.contains('al-kb-open');
-			if (hide !== bar.classList.contains('is-hidden') && (hide || y < lastY - 4 || y < 120)) { bar.classList.toggle('is-hidden', hide); document.body.classList.toggle('is-bar-hidden', hide); }
-			lastY = y; ticking = false;
+			/* шапка прячется при прокрутке вниз и возвращается при заметной прокрутке вверх.
+			   Отскок iPhone у верхнего и нижнего края не считается — иначе шапка дёргается */
+			var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight), y = Math.min(Math.max(window.scrollY, 0), max), d = y - lastY;
+			ticking = false;
+			if (document.body.classList.contains('al-kb-open') || document.body.classList.contains('al-menu-open')) { lastY = y; return; }
+			var hide = null;
+			if (y < 80) hide = false;
+			else if (d > 10) hide = true;
+			else if (d < -40 && y < max - 4) hide = false;
+			else if (Math.abs(d) < 10) return;
+			if (hide !== null && hide !== bar.classList.contains('is-hidden')) { bar.classList.toggle('is-hidden', hide); document.body.classList.toggle('is-bar-hidden', hide); }
+			if (hide !== null || d > 0) lastY = y;
 		});
 	}, { passive: true });
 	var tT = 0;

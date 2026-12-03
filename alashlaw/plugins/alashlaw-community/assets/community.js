@@ -250,9 +250,9 @@
 	}
 	/* «Поделиться»: WhatsApp, Telegram, ссылка, системное меню */
 	function shareSheet(u, text) {
-		var t = [['wa', 'WhatsApp'], ['tg', 'Telegram'], ['link', tx('link')]];
+		var t = [['chat', 'WhatsApp', 'wa'], ['tg', 'Telegram'], ['link', tx('link')]];
 		if (navigator.share) t.push(['share', tx('other')]);
-		sheet('<p class="thm__h">' + esc(tx('share_t')) + '</p><div class="thm__sh">' + t.map(function (x) { return '<button type="button" class="thm__si thm__si--' + x[0] + '" data-s="' + x[0] + '"><span>' + ico(x[0], 26) + '</span><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>', function (e, done) {
+		sheet('<p class="thm__h">' + esc(tx('share_t')) + '</p><div class="thm__sh">' + t.map(function (x) { return '<button type="button" class="thm__si thm__si--' + (x[2] || x[0]) + '" data-s="' + (x[2] || x[0]) + '"><span>' + ico(x[0], 26) + '</span><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>', function (e, done) {
 			var b = e.target.closest('[data-s]'); if (!b) return; var k = b.getAttribute('data-s'), s = (text || '').slice(0, 120);
 			if (k === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent((s ? s + '\n' : '') + u), '_blank', 'noopener');
 			if (k === 'tg') window.open('https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(s), '_blank', 'noopener');
@@ -284,7 +284,7 @@
 			(S.tab === 'feed' ? '<div class="th-compose" data-compose>' + (u ? ava({ id: u.id, name: u.name, avatar: u.avatar }) : '<span class="th-ava">' + ic('user', 20) + '</span>') + '<span class="th-compose__ph">' + esc(tx('ph')) + '</span><span class="btn btn--sm">' + esc(tx('post')) + '</span></div>' +
 				'<div class="th-sort">' + [['top', tx('top')], ['new', tx('fresh')]].map(function (x) { return '<button type="button" class="' + (S.sort === x[0] ? 'is-on' : '') + '" data-sort="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
 				'<div id="th-list" class="th-list"><div class="th-skel"></div><div class="th-skel"></div><div class="th-skel"></div></div><div class="th-more" id="th-more"></div>' : '<div class="posts" id="th-posts" style="margin-top:14px"></div>') +
-			A.foot() + '</div><button type="button" class="th-fab" data-compose aria-label="' + esc(tx('write')) + '">' + ic('plus', 26) + '</button>';
+			'</div>';
 	}
 	function feedAfter() {
 		var main = document.getElementById('al-main'), page = 1, list = [];
@@ -297,7 +297,6 @@
 		};
 		/* после публикации — перечитать ленту с сервера, свежие сверху */
 		function fresh() { S.sort = 'new'; $$('[data-sort]', main).forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-sort') === 'new'); }); page = 1; list = []; load(); }
-		$$('.th-fab').forEach(function (f) { f.onclick = function () { compose(0, fresh); }; });
 		if (S.tab !== 'feed') {
 			A.posts().then(function (b) { var el = $('#th-posts'); if (!el) return; var l = b.filter(function (x) { return S.tab === 'news' ? x.tag === 'news' : x.tag !== 'news'; }); el.innerHTML = l.map(A.postCard).join('') || '<p class="empty">—</p>'; window.ALI && ALI.fill(el); });
 			return;
@@ -320,7 +319,7 @@
 	/* ---------- #/t/<id>: тармақ (пост и ответы) ---------- */
 	var RS = 'top';
 	A.page('t', function () {
-		return '<div class="wrap wrap--narrow page th-page th-page--one">' + topBar(tx('thread'), '', '<button type="button" class="th-bar__b" data-pmore aria-label="…">' + ic('more', 22) + '</button>') + '<div id="th-one"><div class="th-skel"></div><div class="th-skel"></div></div>' + A.foot() + '</div>' +
+		return '<div class="wrap wrap--narrow page th-page th-page--one">' + topBar(tx('thread'), '') + '<div id="th-one"><div class="th-skel"></div><div class="th-skel"></div></div></div>' +
 			'<div class="th-rbar" id="th-rbar" data-kb-keep><div class="th-rbar__q" hidden><span id="rb-to"></span><p id="rb-qt"></p></div><div class="th-rbar__att" id="rb-att"></div>' +
 			'<div class="th-rbar__box">' + (A.user() ? ava({ id: 0, name: A.user().name, avatar: A.user().avatar }) : '<span class="th-ava">' + ic('user', 18) + '</span>') +
 			'<div class="th-rbar__in"><textarea id="rb-ta" rows="1" maxlength="3000" placeholder="' + esc(tx('add_reply')) + '"></textarea></div>' +
@@ -337,7 +336,7 @@
 			var l = sorted();
 			root.innerHTML = item(post, { big: true }) +
 				'<div class="th-rhead"><button type="button" class="th-rhead__s" data-rsort>' + esc(RS === 'new' ? tx('new_r') : tx('top_r')) + ico('down', 18) + '</button><button type="button" class="th-rhead__ai" data-ask-ai data-ai-only>' + ic('sparkle', 16) + esc(tx('ask')) + ic('chev', 14) + '</button></div>' +
-				'<div class="th-list th-list--r">' + (l.length ? l.map(function (r) { return item(r, { reply: true, op: post.author.id }); }).join('') : '<p class="empty th-noreply">' + esc(tx('no_replies')) + '</p>') + '</div>';
+				'<div class="th-list th-list--r">' + (l.length ? l.map(function (r) { return item(r, { reply: true, op: post.author.id }); }).join('') : '<div class="th-noreply">' + ic('chat', 28) + '<p>' + esc(tx('no_replies')) + '</p></div>') + '</div>';
 			window.ALI && ALI.fill(root);
 			var s = $('#th-bar-s'); if (s) s.textContent = post.replies ? post.replies + ' ' + tx('replies_n') : '';
 			$('#rb-to').textContent = tx('your_reply') + ' ' + (post.author.id ? post.author.name : tx('anon_name'));
@@ -346,7 +345,6 @@
 		bind(root, function () { return [post].concat(replies); }, { onDel: function (x) { if (x === post) A.go('#/blog'); else { replies = replies.filter(function (r) { return r !== x; }); post.replies = Math.max(0, post.replies - 1); draw(); } }, onHide: function (x) { if (x === post) A.go('#/blog'); else draw(); } });
 		main.addEventListener('click', function (e) {
 			if (e.target.closest('[data-back]')) { goBack(); return; }
-			if (e.target.closest('[data-pmore]') && post) { more(post, { onDel: function () { A.go('#/blog'); }, onHide: function () { A.go('#/blog'); } }); return; }
 			if (e.target.closest('[data-focus-reply]')) { openBar(); return; }
 			if (e.target.closest('[data-rsort]')) {
 				sheet('<p class="thm__h">' + esc(tx('replies')) + '</p>' + group([['top', tx('top_r'), RS === 'top' ? 'check' : ''], ['new', tx('new_r'), RS === 'new' ? 'check' : '']]), function (ev, done) { var b = ev.target.closest('[data-m]'); if (!b) return; RS = b.getAttribute('data-m'); done(); draw(); });
@@ -358,7 +356,7 @@
 		/* строка ответа снизу, как в Threads */
 		A.bindField(ta, { enter: '↵' });
 		function val() { return (ta.value || '').trim(); }
-		function upd() { $('[data-rb-send]', bar).disabled = (val().length < 2 && !imgs.length) || busy > 0; }
+		function upd() { var has = val().length > 0 || imgs.length > 0; bar.classList.toggle('has-text', has); $('[data-rb-send]', bar).disabled = (val().length < 2 && !imgs.length) || busy > 0; }
 		function openBar() {
 			if (needLogin()) return;
 			bar.classList.add('is-open'); $('.th-rbar__q', bar).hidden = false;
@@ -378,7 +376,7 @@
 			var fl = Array.prototype.slice.call(e.target.files || []).slice(0, 4 - imgs.length); e.target.value = ''; if (fl.length) openBar();
 			fl.forEach(function (f) { busy++; drawAtt(); toBlob(f, 1600).then(function (b) { return upload(b, 'photo.jpg'); }).then(function (j) { imgs.push(j.url); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; drawAtt(); }); });
 		});
-		document.addEventListener('pointerdown', function od(e) { if (!document.body.contains(bar)) { document.removeEventListener('pointerdown', od); return; } if (!bar.contains(e.target) && !e.target.closest('.al-kb')) closeBar(); });
+		document.addEventListener('pointerdown', function od(e) { if (!document.body.contains(bar)) { document.removeEventListener('pointerdown', od); return; } if (!bar.contains(e.target) && !e.target.closest('[class*="al-kb"],#al-kb')) closeBar(); });
 		function added(np) { replies.push(np); post.replies++; RS = 'new'; draw(); }
 		function send(btn) {
 			btn.disabled = true;
@@ -392,7 +390,7 @@
 
 	/* ---------- #/u/<id>: профиль ---------- */
 	var UT = 'posts';
-	A.page('u', function () { return '<div class="wrap wrap--narrow page th-page th-page--prof">' + topBar('', '', '<button type="button" class="th-bar__b" data-pshare aria-label="' + esc(tx('share_t')) + '">' + ico('share', 21) + '</button>') + '<div id="th-user"><div class="th-skel"></div></div>' + A.foot() + '</div>'; }, function (p) {
+	A.page('u', function () { return '<div class="wrap wrap--narrow page th-page th-page--prof">' + topBar('', '') + '<div id="th-user"><div class="th-skel"></div></div></div>'; }, function (p) {
 		var root = $('#th-user'), data = null, main = $('.th-page--prof');
 		function list() {
 			if (UT === 'saved') return ls('alc_saved', []);

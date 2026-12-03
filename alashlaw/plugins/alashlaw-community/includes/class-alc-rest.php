@@ -148,13 +148,14 @@ class ALC_Rest {
 		if ( preg_match_all( '#https?://#i', $body ) > 2 ) {
 			return self::err( 'Сілтемелер тым көп', 'Слишком много ссылок' );
 		}
-		/* не чаще раза в 20 секунд и не больше 30 записей в сутки */
-		$k = 'alc_rl_' . $me;
+		/* записи — не чаще раза в 20 секунд, ответы — раз в 5 секунд; всего не больше 30 в сутки (ответы — 100) */
+		$is_reply = (int) $r->get_param( 'parent' ) > 0;
+		$k        = 'alc_rl_' . ( $is_reply ? 'r' : '' ) . $me;
 		if ( get_transient( $k ) ) {
 			return self::err( 'Сәл күтіңіз', 'Подождите немного', 429 );
 		}
 		$day = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . ALC_DB::t( 'threads' ) . ' WHERE user_id = %d AND created >= %s', $me, gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
-		if ( $day >= 30 ) {
+		if ( $day >= ( $is_reply ? 100 : 30 ) ) {
 			return self::err( 'Бүгінге лимит бітті', 'Лимит записей на сегодня исчерпан', 429 );
 		}
 		/* фото: только загруженные через /upload на этот сайт, до 4 */
@@ -194,7 +195,7 @@ class ALC_Rest {
 		if ( $parent && 'publish' === $status ) {
 			$wpdb->query( $wpdb->prepare( 'UPDATE ' . ALC_DB::t( 'threads' ) . ' SET replies = replies + 1 WHERE id = %d', $parent ) ); // phpcs:ignore WordPress.DB
 		}
-		set_transient( $k, 1, 20 );
+		set_transient( $k, 1, $is_reply ? 5 : 20 );
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . ALC_DB::t( 'threads' ) . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
 		if ( ! $row ) {
 			return self::err( 'Жазба сақталмады', 'Запись не сохранилась', 500 );

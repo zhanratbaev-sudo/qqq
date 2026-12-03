@@ -297,3 +297,16 @@
 .th-rbar{ background:color-mix(in srgb,var(--card) 94%,transparent); }
 .th-prof__acts .btn--line{ color:var(--ink); background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
 .th-prof__acts .btn--line:active{ background:var(--fill); }
+
+/* v1.4.1 — плавная прокрутка: без «липких» панелей внутри страницы (их двигала шапка сайта) */
+.th-top,.th-bar{ position:relative; top:auto !important; margin-top:0; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; transition:none; }
+.th-top{ padding-top:6px; }
+.th-bar{ height:50px; }
+/* «отправить» — как только есть текст или фото */
+.th-rbar.has-text .th-rbar__send{ display:grid; }
+.th-rbar.has-text [data-rb-full]{ display:none; }
+/* нет ответов */
+.th-noreply{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:40px 16px 20px; text-align:center; color:var(--muted); }
+.th-noreply p{ font-size:15px; }
+.th-noreply .ali{ width:28px; height:28px; }
+.th-page--one,.th-page--prof,.th-page{ min-height:calc(100dvh - var(--bar) - 40px); }
