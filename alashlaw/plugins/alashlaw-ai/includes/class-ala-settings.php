@@ -48,7 +48,9 @@ class ALA_Settings {
 				continue;
 			}
 			$mode  = isset( $it['mode'] ) && in_array( $it['mode'], array( 'law', 'cyber', 'all' ), true ) ? $it['mode'] : 'all';
-			$out[] = array( 'id' => ! empty( $it['id'] ) ? sanitize_key( $it['id'] ) : substr( md5( $title . microtime() ), 0, 10 ), 'title' => $title, 'text' => $text, 'mode' => $mode, 'on' => ! empty( $it['on'] ) );
+			$type  = isset( $it['type'] ) && 'qa' === $it['type'] ? 'qa' : 'fact';
+			$q     = sanitize_textarea_field( mb_substr( (string) ( isset( $it['q'] ) ? $it['q'] : '' ), 0, 2000 ) );
+			$out[] = array( 'id' => ! empty( $it['id'] ) ? sanitize_key( $it['id'] ) : substr( md5( $title . $q . microtime() ), 0, 10 ), 'type' => $type, 'title' => $title, 'q' => $q, 'text' => $text, 'mode' => $mode, 'on' => ! empty( $it['on'] ) );
 		}
 		update_option( 'alashlaw_ai_kb', $out, false );
 		return $out;

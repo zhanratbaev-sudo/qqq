@@ -698,3 +698,34 @@ mark{ background:rgba(201,151,63,.28); }
 .hero2 .slide__cr,.slide__cr{ top:14px; bottom:auto; left:16px; right:auto; max-width:60%; text-align:left; font-size:10px; color:rgba(255,255,255,.75); }
 @media (min-width:768px){ .hero2 .slide__cr{ top:18px; bottom:auto; left:24px; right:auto; } }
 .slide__t h2,.slide__t p{ text-shadow:0 1px 12px rgba(0,0,0,.35); }
+
+/* ===== v3.8 ===== */
+/* страницы меняются мгновенно, без затухания (на iPhone затухание под стеклянным меню давало «пустой» низ) */
+.page{ animation:none !important; }
+::view-transition-old(root),::view-transition-new(root){ animation:none !important; }
+.al-main{ background:var(--bg); }
+/* плавность: мягкая кривая вместо «85% сразу, потом медленно» */
+:root{ --ease:cubic-bezier(.33,.0,.15,1); }
+/* иконка в блоке «Цифровая безопасность» — без белого круга */
+.promo__ic{ display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:12px; color:#E9C27A; background:rgba(233,194,122,.14); }
+.promo__ic .ali{ width:24px; height:24px; }
+/* иконки в строках: по верхнему краю текста — первая строка текста на уровне середины иконки */
+.row,.row:not(:has(.row__s)){ align-items:flex-start; }
+.row__ic,.row:not(:has(.row__s)) .row__ic{ margin-top:0; }
+.row > .num{ margin-top:0; }
+.row:has(> .row__ic) > .row__main{ padding-top:4px; }
+.row:has(> .num) > .row__main{ padding-top:4px; }
+.row__ic--big + .row__main{ padding-top:11px !important; }
+/* боковое меню: закрывает шапку (логотип не дублируется), открывается мягко */
+.al-menu{ z-index:120; }
+.al-menu__panel{ background:rgba(245,246,248,.9); animation:al-menu-in2 .5s cubic-bezier(.32,.72,0,1) both; }
+:root[data-theme="dark"] .al-menu__panel{ background:rgba(14,14,16,.9); }
+.al-menu.is-out .al-menu__panel{ animation:al-menu-out2 .3s cubic-bezier(.4,0,1,1) forwards; }
+@keyframes al-menu-in2{ from{ opacity:0; transform:translateX(36px); } to{ opacity:1; transform:none; } }
+@keyframes al-menu-out2{ to{ opacity:0; transform:translateX(36px); } }
+.al-menu__body > *{ animation:al-menu-item .55s cubic-bezier(.32,.72,0,1) both; }
+.al-menu__body > :nth-child(2){ animation-delay:.04s; } .al-menu__body > :nth-child(3){ animation-delay:.08s; }
+@keyframes al-menu-item{ from{ opacity:0; transform:translateY(8px); } }
+.al-burger-open .al-bar{ opacity:0; transition:opacity .2s; }
+
+.promo.promo--row{ align-items:flex-start; } .promo--row .btn{ align-self:center; } .promo--row .promo__ic{ margin-top:2px; }

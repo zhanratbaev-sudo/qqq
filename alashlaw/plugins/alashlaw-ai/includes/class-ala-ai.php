@@ -39,7 +39,7 @@ class ALA_AI {
 			if ( empty( $e['on'] ) || ( 'all' !== $e['mode'] && $e['mode'] !== $mode ) ) {
 				continue;
 			}
-			$h = mb_strtolower( $e['title'] . ' ' . $e['text'] );
+			$h = mb_strtolower( $e['title'] . ' ' . ( isset( $e['q'] ) ? $e['q'] : '' ) . ' ' . $e['text'] );
 			$sc = 0;
 			foreach ( $ts as $t ) {
 				$sc += false !== mb_strpos( $h, $t ) ? 1 : 0;
@@ -47,13 +47,26 @@ class ALA_AI {
 			$kb[] = array( $sc, $e );
 		}
 		usort( $kb, function ( $a, $b ) { return $b[0] - $a[0]; } );
-		$kbt = ''; 
+		$kbt = '';
+		$qa  = '';
+		$nqa = 0;
 		foreach ( $kb as $x ) {
+			if ( isset( $x[1]['type'] ) && 'qa' === $x[1]['type'] ) {
+				/* образцы ответов: до 3 самых похожих на вопрос */
+				if ( $x[0] > 0 && $nqa < 3 && mb_strlen( $qa ) < 6000 ) {
+					$qa .= "\nВопрос: " . ( $x[1]['q'] ? $x[1]['q'] : $x[1]['title'] ) . "\nПравильный ответ: " . $x[1]['text'] . "\n";
+					$nqa++;
+				}
+				continue;
+			}
 			$piece = '- ' . $x[1]['title'] . ': ' . $x[1]['text'] . "\n";
 			if ( mb_strlen( $kbt . $piece ) > 6000 ) {
 				break;
 			}
 			$kbt .= $piece;
+		}
+		if ( '' !== $qa ) {
+			$p .= "\n\nОБРАЗЦЫ ОТВЕТОВ ОТ АДМИНИСТРАЦИИ (на похожие вопросы отвечай так же по сути и по фактам, но своими словами и на языке пользователя):" . $qa;
 		}
 		if ( '' !== $kbt ) {
 			$p .= "\n\nБАЗА ЗНАНИЙ ALASHLAW (проверенные сведения от администрации сайта; используй их в первую очередь, если они относятся к вопросу):\n" . $kbt;

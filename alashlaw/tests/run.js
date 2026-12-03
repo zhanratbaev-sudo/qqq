@@ -37,6 +37,8 @@ t('база знаний ИИ: добавить / убрать в приложе
 t('ИИ без эмодзи и чужих алфавитов', /function clean/.test(php('alashlaw-ai/includes/class-ala-ai.php')) && /function clean/.test(php('alashlaw-ai/assets/chat.js')));
 t('знак Alash.ai — графика логотипа; в интерфейсе «Alash.ai»', /img: 'img\/logo-mark\.png'/.test(icons) && !/Алашпен сұхбаттар|Диалоги с Алашем/.test(php('alashlaw-site/web/assets/js/site.js')));
 t('у фото есть подписи авторов (лицензии)', /slide__cr/.test(php('alashlaw-site/web/assets/js/site.js')) && /cover-cr/.test(php('alashlaw-site/web/assets/js/site.js')));
+t('обучение ИИ: образцы ответов и «Научить ИИ» в диалогах', /ОБРАЗЦЫ ОТВЕТОВ/.test(php('alashlaw-ai/includes/class-ala-ai.php')) && /S.train/.test(php('alashlaw-admin/app/admin.js')) && /id="teach"/.test(php('alashlaw-admin/app/admin.js')));
+t('переходы без View Transitions (низ страницы не пропадает)', !/startViewTransition\(/.test(php('alashlaw-site/web/assets/js/site.js')));
 t('ключи ИИ меняются только в WordPress', !/addKeys/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && !/addKeys/.test(php('alashlaw-admin/app/admin.js')));
 t('роли: администратор и менеджер приложения', /alash_manager/.test(php('alashlaw-admin/includes/class-alad-roles.php')));
 t('проверка ИИ: кнопка в WordPress и в приложении', /ala_probe/.test(php('alashlaw-ai/alashlaw-ai.php')) && /ai\/probe/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && /ai\/probe/.test(php('alashlaw-admin/app/admin.js')));

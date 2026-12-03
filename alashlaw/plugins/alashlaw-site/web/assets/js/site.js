@@ -166,7 +166,7 @@
 	}
 	var TAG = { news: 'news', project: 'info', cyber: 'shieldlock', labour: 'briefcase', tax: 'wallet', family: 'people' };
 	function postTag(p) { return ['c-post', TAG[p.tag] || 'news']; }
-	function postCard(p) { var tg = postTag(p); return '<a class="post ' + tg[0] + '" href="#/blog/' + esc(p.slug) + '"><span class="post__cover">' + (p.cover ? '<img src="' + esc(asset(p.cover)) + '" alt="" loading="lazy">' : ic(tg[1])) + '</span><span class="post__body"><span class="post__meta">' + esc(t(p.tag === 'news' ? 'tag_news' : 'tag_blog')) + ' · ' + esc(fmtDate(p.date)) + '</span><span class="post__t">' + esc(L(p, 'title')) + '</span><span class="post__x">' + esc(L(p, 'excerpt')) + '</span></span></a>'; }
+	function postCard(p) { var tg = postTag(p); return '<a class="post ' + tg[0] + '" href="#/blog/' + esc(p.slug) + '"><span class="post__cover">' + (p.cover ? '<img src="' + esc(asset(p.cover)) + '" alt="" decoding="async">' : ic(tg[1])) + '</span><span class="post__body"><span class="post__meta">' + esc(t(p.tag === 'news' ? 'tag_news' : 'tag_blog')) + ' · ' + esc(fmtDate(p.date)) + '</span><span class="post__t">' + esc(L(p, 'title')) + '</span><span class="post__x">' + esc(L(p, 'excerpt')) + '</span></span></a>'; }
 	function fmtDate(d) { if (!d) return ''; var p = d.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
 	function seg(items, cur, attr) { return '<div class="seg" role="tablist">' + items.map(function (x) { return '<button type="button" ' + attr + '="' + x[0] + '" class="' + (x[0] === cur ? 'is-on' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '<i class="seg__thumb"></i></div>'; }
 	function segThumb(box, instant) { $$('.seg', box).forEach(function (s) { var on = $('.is-on', s), th = $('.seg__thumb', s); if (!on || !th) return; if (instant) th.style.transition = 'none'; th.style.width = on.offsetWidth + 'px'; th.style.transform = 'translateX(' + (on.offsetLeft - 2) + 'px)'; if (instant) { void th.offsetWidth; th.style.transition = ''; } }); }
@@ -187,7 +187,7 @@
 			(on_('groups') ? '<section class="sec c-laws">' + secHead('scale', t('groups'), '#/zan') + groupTiles() + '</section>' : '') +
 			(on_('news') ? '<section class="sec c-post">' + secHead('news', t('news'), '#/blog') + '<div class="posts posts--4" id="home-news"></div></section>' : '') +
 			(on_('popular') ? '<section class="sec c-laws">' + secHead('bookmark', t('sec_popular')) + '<div class="list">' + pop + '</div></section>' : '') +
-			(on_('cyber') ? '<section class="sec c-cyber">' + secHead('shieldlock', t('sec_cyber'), '#/cyber') + '<div class="promo promo--cyber promo--row"><span class="al-spark"><span data-icon="shieldlock"></span></span><div class="promo__t"><b>' + esc(t('cy_check')) + '</b><p>' + esc(lang === 'ru' ? 'SMS, ссылка или звонок «из банка» — Alash.ai покажет признаки мошенничества.' : 'SMS, сілтеме не «банктен» қоңырау — Alash.ai алаяқтық белгілерін көрсетеді.') + '</p></div><button type="button" class="btn" data-ai="cyber" data-ai-only>' + ic('chev') + '</button></div></section>' : '') +
+			(on_('cyber') ? '<section class="sec c-cyber">' + secHead('shieldlock', t('sec_cyber'), '#/cyber') + '<div class="promo promo--cyber promo--row"><span class="promo__ic"><span data-icon="shieldlock"></span></span><div class="promo__t"><b>' + esc(t('cy_check')) + '</b><p>' + esc(lang === 'ru' ? 'SMS, ссылка или звонок «из банка» — Alash.ai покажет признаки мошенничества.' : 'SMS, сілтеме не «банктен» қоңырау — Alash.ai алаяқтық белгілерін көрсетеді.') + '</p></div><button type="button" class="btn" data-ai="cyber" data-ai-only>' + ic('chev') + '</button></div></section>' : '') +
 			(on_('help') ? '<section class="sec c-help">' + secHead('help', t('sec_help'), '#/help') + '<div class="list">' + t('help_items').slice(0, 4).map(function (h) { return row(h[3], h[1], h[2], { ic: h[0], ext: /^http/.test(h[3]) }); }).join('') + '</div></section>' : '') +
 			(on_('about') ? '<section class="sec c-about">' + secHead('info', t('sec_about'), '#/about') + '<div class="callout"><p>' + esc(t('about_goal')) + '</p></div></section>' : '') +
 			foot() + '</div>';
@@ -536,8 +536,8 @@
 			'<div class="list list--sys" style="margin-top:20px">' + r2('#/kabinet', ACC.user ? ACC.user.name : t('account'), 'user', '#5856D6') + r2('#/kabinet/settings', t('settings'), 'gear', '#8E8E93') + '</div>';
 	}
 	var menu = $('#al-menu');
-	function openMenu() { $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); menu.classList.remove('is-out'); menu.hidden = false; document.body.classList.add('al-menu-open'); requestAnimationFrame(langThumb); }
-	function closeMenu() { if (menu.hidden) return; menu.classList.add('is-out'); document.body.classList.remove('al-menu-open'); setTimeout(function () { menu.hidden = true; menu.classList.remove('is-out'); }, 250); }
+	function openMenu() { $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); menu.classList.remove('is-out'); menu.hidden = false; document.body.classList.add('al-menu-open', 'al-burger-open'); requestAnimationFrame(langThumb); }
+	function closeMenu() { if (menu.hidden) return; menu.classList.add('is-out'); document.body.classList.remove('al-menu-open', 'al-burger-open'); setTimeout(function () { menu.hidden = true; menu.classList.remove('is-out'); }, 250); }
 	$('[data-menu]').addEventListener('click', openMenu);
 	$('[data-menu-x]').addEventListener('click', closeMenu);
 	menu.addEventListener('click', function (e) {
@@ -626,7 +626,7 @@
 			if (!window.CFG_NO_AI && !CFG.ai) $$('[data-ai-only]', main).forEach(function (x) { x.remove(); });
 		};
 		if (KB) KB.hide();
-		if (document.startViewTransition && !keepScroll && cur.key && !matchMedia('(prefers-reduced-motion: reduce)').matches) { var vt = document.startViewTransition(swap); if (vt && vt.ready) { vt.ready.catch(function () {}); vt.finished.catch(function () {}); } } else swap();
+		swap(); /* без View Transitions: снимок страницы на iPhone «съедал» низ под стеклянным меню */
 		cur.key = key + (p[1] || '');
 	}
 	window.addEventListener('hashchange', function () { if (!sov.hidden) closeSearch(); closeMenu(); closeAuth(); render(); });
