@@ -32,6 +32,7 @@ t('знак Alash.ai — две звезды (плоский), логотип �
 const php = (f) => fs.readFileSync(path.join(ROOT, 'plugins', f), 'utf8');
 t('вход через eGov подключён (OIDC, ИИН хранится хэшем)', /ALS_Egov::init\(\)/.test(php('alashlaw-site/alashlaw-site.php')) && /hash_hmac/.test(php('alashlaw-site/includes/class-als-egov.php')) && !/update_user_meta\([^;]*'alash_iin'\s*,/.test(php('alashlaw-site/includes/class-als-egov.php')));
 t('вход: email‑код, телефон, Google, eGov', /email_start/.test(php('alashlaw-site/includes/class-als-auth.php')) && /phone_hash/.test(php('alashlaw-site/includes/class-als-auth.php')) && /alashlaw_google/.test(php('alashlaw-site/includes/class-als-auth.php')));
+t('документы открываются у нас: полный текст закона хранится на сайте', /full_text/.test(php('alashlaw-site/includes/class-als-data.php')) && /laws\/\(\?P<id>/.test(php('alashlaw-site/includes/class-als-rest.php')) && /articles\/save/.test(php('alashlaw-admin/app/admin.js')));
 t('ключи ИИ меняются только в WordPress', !/addKeys/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && !/addKeys/.test(php('alashlaw-admin/app/admin.js')));
 t('роли: администратор и менеджер приложения', /alash_manager/.test(php('alashlaw-admin/includes/class-alad-roles.php')));
 t('проверка ИИ: кнопка в WordPress и в приложении', /ala_probe/.test(php('alashlaw-ai/alashlaw-ai.php')) && /ai\/probe/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && /ai\/probe/.test(php('alashlaw-admin/app/admin.js')));

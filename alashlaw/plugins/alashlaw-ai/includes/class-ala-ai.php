@@ -279,7 +279,7 @@ class ALA_AI {
 		}
 		foreach ( array_slice( $hits, 0, 3 ) as $h ) {
 			if ( ! empty( $h['law']['doc'] ) || ! empty( $h['url'] ) ) {
-				$add( mb_substr( 'ru' === $lang ? $h['law']['ru'] : $h['law']['kz'], 0, 60 ), ! empty( $h['url'] ) ? $h['url'] : ALS_Data::adilet( $h['law'], $lang ) );
+				$add( mb_substr( 'ru' === $lang ? $h['law']['ru'] : $h['law']['kz'], 0, 60 ), method_exists( 'ALS_Data', 'page_url' ) ? ALS_Data::page_url( $h['law'] ) . ( $h['a'] ? '/' . rawurlencode( $h['a']['n'] ) : '' ) : ALS_Data::adilet( $h['law'], $lang ) );
 			}
 		}
 		return array_slice( $out, 0, 6 );

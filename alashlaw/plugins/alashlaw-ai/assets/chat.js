@@ -48,7 +48,7 @@
 		x: sv('<path d="M6 6l12 12M18 6 6 18"/>'), copy: sv('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'), spk: sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
 		yes: sv('<path d="M7 10.5v9.5H4v-9.5zM7 10.5 11 3.5a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 6.5A2 2 0 0 1 17.7 21H7"/>'), no: sv('<g transform="rotate(180 12 12)"><path d="M7 10.5v9.5H4v-9.5zM7 10.5 11 3.5a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 6.5A2 2 0 0 1 17.7 21H7"/></g>'),
 		clip: sv('<path d="m20.5 11.5-8.2 8.2a5.3 5.3 0 0 1-7.5-7.5l8.2-8.2a3.5 3.5 0 0 1 5 5l-8.2 8.2a1.8 1.8 0 0 1-2.5-2.5l7.6-7.6"/>'), ext: sv('<path d="M14 4.5h5.5V10M19.5 4.5l-8.5 8.5M17.5 14v5.5h-13v-13H10"/>'), stop: '<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
-		spark: window.ALI ? ALI.svg('sparkle') : '', user: window.ALI ? ALI.svg('user') : ''
+		spark: window.ALI ? ALI.svg('alash') : '', user: window.ALI ? ALI.svg('user') : ''
 	};
 
 	/* ---------- разметка ---------- */
@@ -98,7 +98,7 @@
 	function md(src) {
 		var lines = esc(src).split(/\r?\n/), out = [], list = null, para = [];
 		function inl(s) {
-			return s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow">$1</a>')
+			return s.replace(/\[([^\]]+)\]\((#\/[^\s)]+)\)/g, '<a href="$2">$1</a>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (m0, t1, u) { return u.indexOf(location.origin + '/') === 0 ? '<a href="' + u + '">' + t1 + '</a>' : '<a href="' + u + '" target="_blank" rel="noopener nofollow">' + t1 + '</a>'; })
 				.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener nofollow">$2</a>')
 				.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>').replace(/(^|\s)_([^_\n]+)_(?=\s|$|[.,])/g, '$1<em>$2</em>').replace(/`([^`]+)`/g, '<code>$1</code>');
 		}
@@ -117,7 +117,7 @@
 	}
 	function msg(m, i) {
 		if (m.role === 'user') return '<div class="alc-u">' + (m.file ? '<small>' + S.clip + esc(m.file) + '</small>' : m.voice ? '<small>' + S.mic + '</small>' : '') + esc(m.text) + '</div>';
-		var src = (m.sources || []).length ? '<div class="alc-src">' + m.sources.slice(0, 6).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener nofollow">' + S.ext + esc(s.title || s.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>'; }).join('') + '</div>' : '';
+		var src = (m.sources || []).length ? '<div class="alc-src">' + m.sources.slice(0, 6).map(function (s) { var own = s.url.indexOf(location.origin + '/') === 0; return '<a href="' + esc(s.url) + '"' + (own ? '' : ' target="_blank" rel="noopener nofollow"') + '>' + S.ext + esc(s.title || s.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>'; }).join('') + '</div>' : '';
 		var tools = '<div class="alc-tools"><button type="button" data-copy="' + i + '" aria-label="Copy">' + S.copy + '</button>' + ('speechSynthesis' in window ? '<button type="button" data-say="' + i + '" aria-label="Speak">' + S.spk + '</button>' : '') +
 			(m.id ? '<button type="button" data-rate="1" data-i="' + i + '" class="' + (m.rating === 1 ? 'is-on' : '') + '" aria-label="+">' + S.yes + '</button><button type="button" data-rate="-1" data-i="' + i + '" class="' + (m.rating === -1 ? 'is-on' : '') + '" aria-label="−">' + S.no + '</button>' : '') + '</div>';
 		return '<div class="alc-a"><span class="alc-a__who"><span class="alc-mini">' + S.spark + '</span>Alash.ai</span><div class="alc-md">' + md(m.text) + '</div>' + (m.login && !A.account.user ? '<button type="button" class="alc-login" data-alc-acc>' + S.user + esc(tx('login')) + '</button>' : '') + src + (m.login ? '' : tools) + '</div>';
@@ -215,7 +215,7 @@
 		if (m === 'cyber' && CY) return tx('off_cyber') + '\n\n' + (L(CY, 'algorithm') || []).map(function (s, i) { return (i + 1) + '. ' + s; }).join('\n') + '\n\n' + CY.resources.map(function (r) { return '- [' + r.title + '](' + r.url + ')'; }).join('\n');
 		var r = A.search(q, {}), arts = r.arts.slice(0, 5);
 		if (!arts.length) return tx('off_none');
-		return tx('off_t') + '\n\n' + arts.map(function (x) { return '### ' + L(x.law) + ', ' + A.artLabel(x.a.n) + ' — ' + L(x.a) + '\n' + L(x.a, 'sum') + '\n[adilet.zan.kz](' + A.adilet(x.law) + ')'; }).join('\n\n');
+		return tx('off_t') + '\n\n' + arts.map(function (x) { return '### ' + L(x.law) + ', ' + A.artLabel(x.a.n) + ' — ' + L(x.a) + '\n' + L(x.a, 'sum') + '\n[' + (A.lang() === 'ru' ? 'Открыть закон' : 'Заңды ашу') + '](' + A.adilet(x.law) + '/' + x.a.n + ')'; }).join('\n\n');
 	}
 
 	/* ============================================================ голосовой режим */

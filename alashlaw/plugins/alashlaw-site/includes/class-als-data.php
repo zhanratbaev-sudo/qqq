@@ -114,6 +114,49 @@ class ALS_Data {
 		}
 		return null;
 	}
+	/** Страница закона на нашем сайте (документы открываются у нас, а не на внешних сайтах). */
+	public static function page_url( $law ) {
+		return ALS_Front::site_url() . '#/zan/' . rawurlencode( $law['id'] );
+	}
+
+	/**
+	 * Полный текст закона из нашей базы. Если текста ещё нет — сервер сайта один раз сам загружает
+	 * официальный текст (adilet.zan.kz) и сохраняет его у нас; дальше всё открывается с нашего сайта.
+	 */
+	public static function full_text( $law_id, $lang ) {
+		global $wpdb;
+		$law = self::law( $law_id );
+		if ( ! $law ) {
+			return null;
+		}
+		$get = function ( $lg ) use ( $wpdb, $law_id ) {
+			return $wpdb->get_results( $wpdb->prepare( 'SELECT id, num, title, body, updated FROM ' . self::t_art() . ' WHERE law_id = %s AND lang = %s ORDER BY id', $law_id, $lg ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		};
+		$rows = $get( $lang );
+		if ( ! $rows && ! empty( $law['doc'] ) && ! get_transient( 'als_fetch_' . md5( $law_id . $lang ) ) ) {
+			set_transient( 'als_fetch_' . md5( $law_id . $lang ), 1, 6 * HOUR_IN_SECONDS ); // не чаще раза в 6 часов, если не вышло
+			if ( function_exists( 'set_time_limit' ) ) {
+				@set_time_limit( 90 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			}
+			$n = self::fetch_adilet( $law_id, $lang );
+			if ( ! is_wp_error( $n ) && $n ) {
+				$rows = $get( $lang );
+			}
+		}
+		$used = $lang;
+		if ( ! $rows ) {
+			$other = 'ru' === $lang ? 'kz' : 'ru';
+			$rows  = $get( $other );
+			$used  = $rows ? $other : $lang;
+		}
+		return array(
+			'law'      => $law_id,
+			'lang'     => $used,
+			'official' => (bool) $rows,
+			'updated'  => $rows ? substr( max( wp_list_pluck( $rows, 'updated' ) ), 0, 10 ) : '',
+			'articles' => array_map( function ( $r ) { return array( 'id' => (int) $r['id'], 'n' => $r['num'], 'title' => $r['title'], 'body' => $r['body'] ); }, $rows ),
+		);
+	}
 	public static function adilet( $law, $lang ) {
 		if ( ! empty( $law['doc'] ) ) {
 			return 'https://adilet.zan.kz/' . ( 'ru' === $lang ? 'rus' : 'kaz' ) . '/docs/' . $law['doc'];

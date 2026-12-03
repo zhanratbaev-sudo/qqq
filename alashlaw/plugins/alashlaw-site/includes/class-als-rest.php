@@ -11,6 +11,10 @@ class ALS_Rest {
 			register_rest_route( ALS_NS, '/health', array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function () {
 				return array( 'ok' => true, 'ai' => (bool) apply_filters( 'alashlaw_ai_ready', false ), 'version' => ALS_VERSION );
 			} ) );
+			register_rest_route( ALS_NS, '/laws/(?P<id>[a-z0-9\-_]+)/text', array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function ( $r ) {
+				$t = ALS_Data::full_text( (string) $r['id'], 'ru' === $r->get_param( 'lang' ) ? 'ru' : 'kz' );
+				return $t ? $t : new WP_Error( 'als_404', 'not found', array( 'status' => 404 ) );
+			} ) );
 			register_rest_route( ALS_NS, '/laws', array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function () {
 				return ALS_Data::merged();
 			} ) );

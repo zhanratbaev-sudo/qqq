@@ -116,7 +116,7 @@
 			api('laws').then(function (j) {
 				laws = j.laws;
 				document.getElementById('lw').innerHTML = laws.map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.ru.slice(0, 90)) + '</option>'; }).join('');
-				document.getElementById('ll').innerHTML = laws.map(function (l) { var im = l.imported || {}, tags = Object.keys(im).map(function (k) { return '<span class="badge ok">' + k + ' ' + im[k].n + '</span>'; }).join(' ') + (l.doc ? ' <button class="btn btn--line btn--sm" data-ad="' + esc(l.id) + '" data-lg="kz">adilet қаз</button><button class="btn btn--line btn--sm" data-ad="' + esc(l.id) + '" data-lg="ru">adilet рус</button>' : ''); return '<div class="row"><span class="row__main"><span class="row__t">' + esc(l.ru) + '</span><span class="row__s">' + esc(l.kz) + '</span></span><span class="row__v">' + l.articles + ' ст. ' + tags + ' ' + (Object.keys(im).length ? '<button class="btn btn--danger btn--sm" data-del="' + esc(l.id) + '" data-lg="' + Object.keys(im)[0] + '">Удалить ' + Object.keys(im)[0] + '</button>' : '') + ' <a class="lnk" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + ic('ext', 16) + '</a></span></div>'; }).join('');
+				document.getElementById('ll').innerHTML = laws.map(function (l) { var im = l.imported || {}, tags = Object.keys(im).map(function (k) { return '<span class="badge ok">' + k + ' ' + im[k].n + '</span>'; }).join(' ') + (l.doc ? ' <button class="btn btn--line btn--sm" data-ad="' + esc(l.id) + '" data-lg="kz">adilet қаз</button><button class="btn btn--line btn--sm" data-ad="' + esc(l.id) + '" data-lg="ru">adilet рус</button>' : ''); return '<div class="row"><span class="row__main"><span class="row__t">' + esc(l.ru) + '</span><span class="row__s">' + esc(l.kz) + '</span></span><span class="row__v">' + l.articles + ' ст. ' + tags + ' <button class="btn btn--sm" data-ed="' + esc(l.id) + '">' + ic('pen', 14) + 'Тексты</button> ' + (Object.keys(im).length ? '<button class="btn btn--danger btn--sm" data-del="' + esc(l.id) + '" data-lg="' + Object.keys(im)[0] + '">Удалить ' + Object.keys(im)[0] + '</button>' : '') + ' <a class="lnk" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + ic('ext', 16) + '</a></span></div>'; }).join('');
 			});
 			api('links').then(function (j) { document.getElementById('lk').innerHTML = j.rows && j.rows.length ? '<div class="row"><span class="row__main"><span class="row__t">Последняя проверка</span><span class="row__s">' + esc(date(j.ts)) + '</span></span></div>' + j.rows.map(function (r) { return '<a class="row" href="' + esc(r.url) + '" target="_blank" rel="noopener"><span class="row__main"><span class="row__t">' + esc(r.id) + '</span><span class="row__s">' + esc(r.url) + '</span></span><span class="badge ' + (r.status === 'ok' ? 'ok' : 'warn') + '">' + esc(r.status) + ' ' + (r.code || '') + '</span></a>'; }).join('') : '<div class="empty">Ещё не проверялись</div>'; });
 		}
@@ -131,9 +131,32 @@
 				(function next() { if (i >= jobs.length) { txt.textContent = 'Готово: ' + ok + ' загружено, ' + fail + ' с ошибкой'; tg.disabled = false; draw(); return; } var jb = jobs[i++]; txt.textContent = i + ' / ' + jobs.length + ' · ' + jb[0] + ' · ' + jb[1]; bar.firstChild.style.width = Math.round(i / jobs.length * 100) + '%'; api('adilet', { law: jb[0], lang: jb[1] }).then(function (j) { if (j.ok) ok++; else fail++; }).catch(function () { fail++; }).then(next); })();
 				return;
 			}
+			if (tg.hasAttribute('data-ed')) { editTexts(laws.filter(function (l) { return l.id === tg.getAttribute('data-ed'); })[0]); return; }
 			if (tg.hasAttribute('data-del') && confirm('Удалить импортированный текст?')) api('articles/delete', { law: tg.getAttribute('data-del'), lang: tg.getAttribute('data-lg') }).then(function () { toast('Удалено'); draw(); });
 		});
 		draw();
+		/* полный текст закона хранится у нас: здесь его можно поправить, добавить или удалить статью */
+		function editTexts(l) {
+			var lg = 'kz';
+			sheet(l.ru, '<p class="hint">Эти тексты показываются на странице закона на сайте и используются ИИ. Правки сохраняются только у нас.</p><div class="toolbar">' + seg([['kz', 'Қазақша'], ['ru', 'Русский']], lg, 'data-lg2') + '</div><div id="arts-ed"><div class="empty">Загрузка…</div></div><div class="btns"><button class="btn btn--line" id="art-add">' + ic('plus', 16) + 'Добавить статью</button>' + (l.doc ? '<button class="btn btn--line" id="art-adilet">Загрузить заново с adilet</button>' : '') + '</div>', function (box) {
+				function load() {
+					var el = box.querySelector('#arts-ed'); el.innerHTML = '<div class="empty">Загрузка…</div>';
+					api('articles?law=' + encodeURIComponent(l.id) + '&lang=' + lg).then(function (j) { el.innerHTML = j.rows.length ? j.rows.map(form).join('') : '<div class="empty">Текста на этом языке ещё нет. Нажмите «Загрузить заново с adilet» или добавьте статью вручную.</div>'; });
+				}
+				function form(a) { a = a || { id: 0, num: '', title: '', body: '' }; return '<div class="card form art-ed" data-aid="' + a.id + '" style="margin-bottom:10px"><div class="grid2"><label class="field"><span>Номер статьи</span><input data-f="num" value="' + esc(a.num) + '"></label><label class="field"><span>Заголовок</span><input data-f="title" value="' + esc(a.title) + '"></label></div><label class="field"><span>Текст</span><textarea data-f="body" style="min-height:140px">' + esc(a.body) + '</textarea></label><div class="btns" style="margin:0"><button class="btn btn--sm" data-as>Сохранить</button>' + (a.id ? '<button class="btn btn--danger btn--sm" data-ad2>' + ic('trash', 14) + 'Удалить</button>' : '') + '</div></div>'; }
+				function val(c, f) { return c.querySelector('[data-f="' + f + '"]').value; }
+				box.addEventListener('click', function (e) {
+					var b = e.target.closest('button'); if (!b) return;
+					if (b.hasAttribute('data-lg2')) { lg = b.getAttribute('data-lg2'); box.querySelectorAll('[data-lg2]').forEach(function (x) { x.classList.toggle('on', x === b); }); load(); }
+					if (b.id === 'art-add') { var el = box.querySelector('#arts-ed'); if (el.querySelector('.empty')) el.innerHTML = ''; el.insertAdjacentHTML('afterbegin', form()); }
+					if (b.id === 'art-adilet') { b.disabled = true; b.textContent = 'Загружаю…'; api('adilet', { law: l.id, lang: lg }).then(function (j) { toast(j.ok ? 'Загружено статей: ' + j.n : j.error); load(); }).catch(function (x) { toast(x.message); }).then(function () { b.disabled = false; b.textContent = 'Загрузить заново с adilet'; }); }
+					var c = b.closest('.art-ed'); if (!c) return;
+					if (b.hasAttribute('data-as')) api('articles/save', { id: +c.getAttribute('data-aid'), law: l.id, lang: lg, num: val(c, 'num'), title: val(c, 'title'), body: val(c, 'body') }).then(function (j) { c.setAttribute('data-aid', j.id); toast('Сохранено'); }).catch(function (x) { toast(x.message); });
+					if (b.hasAttribute('data-ad2') && confirm('Удалить статью?')) api('articles/save', { id: +c.getAttribute('data-aid'), law: l.id, lang: lg, num: val(c, 'num') || '-', title: '', body: val(c, 'body') || '-', delete: true }).then(function () { c.remove(); toast('Удалено'); });
+				});
+				load();
+			});
+		}
 	};
 
 	/* ---------- блог и новости ---------- */

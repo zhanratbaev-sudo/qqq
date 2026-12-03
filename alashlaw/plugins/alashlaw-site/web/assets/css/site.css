@@ -314,19 +314,19 @@ mark{ background:rgba(250,204,21,.38); color:inherit; border-radius:3px; }
 .al-dock__ava{ width:24px; height:24px; border-radius:50%; overflow:hidden; }
 .al-dock__ava img{ width:100%; height:100%; object-fit:cover; }
 .al-dock__ai{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; height:100%; padding-bottom:4px; transition:transform .35s var(--spring); }
-.al-dock__ai .al-spark{ position:absolute; left:50%; top:-24px; transform:translateX(-50%); width:54px; height:54px; box-shadow:0 0 0 4px var(--bg),0 8px 20px -8px rgba(10,42,102,.6); }
+.al-dock__ai .al-spark{ position:absolute; left:50%; top:-24px; transform:translateX(-50%); width:56px; height:56px; box-shadow:0 0 0 4px var(--bg); }
 .al-dock__ai-t{ font-size:10.5px; font-weight:700; color:var(--ink); letter-spacing:.01em; }
 .al-dock__ai-t b{ font-weight:700; color:var(--accent); }
 .al-no-ai .al-dock{ grid-template-columns:repeat(4,1fr); } .al-no-ai [data-ai-only]{ display:none !important; }
 .al-kb-open .al-dock,.alc-open .al-dock,.al-menu-open .al-dock{ transform:translate(-50%,150%); opacity:0; pointer-events:none; }
 
 /* знак Alash.ai — две звезды, плоский, тихо мерцает */
-.al-spark{ position:relative; display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:#fff; background:linear-gradient(145deg,#1D5BD8,#0A2A66); }
+.al-spark{ position:relative; display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:#fff; background:linear-gradient(150deg,#243552,#0E1828); }
 .al-spark > [data-icon]{ width:58%; height:58%; } .al-spark > [data-icon] > .ali,.al-spark > .ali{ width:100%; height:100%; } .al-spark > .ali{ width:58%; height:58%; }
 .al-spark .s1,.al-spark .s2{ transform-box:fill-box; transform-origin:center; animation:sp-tw 3.2s ease-in-out infinite; }
 .al-spark .s2{ animation-delay:1.1s; }
 @keyframes sp-tw{ 0%,100%{ transform:scale(1); opacity:1; } 45%{ transform:scale(.72); opacity:.55; } }
-.al-spark::after{ content:""; position:absolute; inset:-2px; border-radius:50%; box-shadow:0 0 0 1.5px #1D5BD8; opacity:0; animation:sp-ping 3.2s ease-out infinite; }
+.al-spark::after{ content:""; position:absolute; inset:-2px; border-radius:50%; box-shadow:0 0 0 1.5px #E9B44C; opacity:0; animation:sp-ping 3.2s ease-out infinite; }
 @keyframes sp-ping{ 0%{ opacity:.55; transform:scale(.92); } 70%,100%{ opacity:0; transform:scale(1.3); } }
 
 /* ---------- окно: вход/регистрация и знакомство (телефон — снизу, ноутбук — по центру) ---------- */
@@ -518,3 +518,39 @@ mark{ background:rgba(250,204,21,.38); color:inherit; border-radius:3px; }
 .promo--row .btn{ flex:none; width:40px; height:40px; padding:0; }
 .promo--row .btn .ali{ width:20px; height:20px; stroke-width:2; }
 @media (max-width:520px){ .promo.promo--row{ flex-direction:row; align-items:center; } }
+
+/* ===== v3.4 ===== */
+/* знак Alash.ai: золотая волна «прорисовывается», звезда мерцает */
+.ali .aw{ stroke-dasharray:26; stroke-dashoffset:0; animation:al-aw 4.8s var(--ease) infinite; }
+.ali .as{ transform-box:fill-box; transform-origin:center; animation:al-as 2.4s ease-in-out infinite; }
+@keyframes al-aw{ 0%{ stroke-dashoffset:26; } 35%,80%{ stroke-dashoffset:0; } 100%{ stroke-dashoffset:-26; } }
+@keyframes al-as{ 0%,100%{ transform:scale(1) rotate(0); opacity:1; } 50%{ transform:scale(.62) rotate(45deg); opacity:.75; } }
+/* нижнее меню — без тени, только тонкая линия */
+.al-dock{ box-shadow:inset 0 .5px 0 var(--rim),inset 0 0 0 .5px var(--line-2); }
+.al-dock__ai .al-spark::after{ display:none; }
+/* боковое меню на телефоне: без серого затемнения — нижнее меню уходит вниз, панель выезжает */
+.al-menu{ background:transparent; }
+.al-menu__panel{ box-shadow:-.5px 0 0 var(--line-2),-12px 0 40px -24px rgba(15,23,42,.35); }
+.al-kb-open .al-dock,.alc-open .al-dock,.al-menu-open .al-dock{ transform:translate(-50%,calc(100% + 40px)); opacity:0; transition:transform .45s var(--ease),opacity .3s; }
+/* меню и настройки: системные иконки iOS — без цветных квадратов */
+.list--sys .row__ic{ width:28px; height:28px; color:var(--accent); background:none; }
+.list--sys .row__ic .ali{ width:23px; height:23px; stroke-width:1.7; }
+.list--sys .row.has-ic + .row.has-ic::before{ left:56px; }
+/* настройки: язык и оформление как в iPhone */
+.set-sec{ margin-top:22px; }
+.set-sec > .sub{ margin-top:0; }
+.seg--big{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; padding:3px; }
+.seg--big button{ height:40px; font-size:15px; }
+.themes{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:18px 14px 14px; }
+.theme{ display:flex; flex-direction:column; align-items:center; gap:8px; font-size:14px; font-weight:500; color:var(--ink); }
+.theme__pv{ position:relative; width:100%; max-width:92px; aspect-ratio:9/16; border-radius:14px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--line-2); transition:box-shadow .2s,transform .35s var(--spring); }
+.theme:active .theme__pv{ transform:scale(.96); }
+.theme__pv i{ position:absolute; left:10%; right:10%; height:7%; border-radius:4px; }
+.theme__pv i:nth-child(1){ top:10%; right:45%; } .theme__pv i:nth-child(2){ top:24%; height:20%; border-radius:6px; } .theme__pv i:nth-child(3){ top:50%; } .theme__pv i:nth-child(4){ top:61%; right:30%; }
+.theme--light .theme__pv{ background:#F5F6F8; } .theme--light .theme__pv i{ background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.05); }
+.theme--dark .theme__pv{ background:#0B0B0D; } .theme--dark .theme__pv i{ background:#232326; }
+.theme--auto .theme__pv{ background:linear-gradient(90deg,#F5F6F8 50%,#0B0B0D 50%); } .theme--auto .theme__pv i{ background:linear-gradient(90deg,#fff 50%,#232326 50%); }
+.theme__r{ display:grid; place-items:center; width:22px; height:22px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--line-2); color:#fff; }
+.theme__r .ali{ width:14px; height:14px; stroke-width:2.6; opacity:0; }
+.theme.is-on .theme__r{ background:var(--accent); box-shadow:none; } .theme.is-on .theme__r .ali{ opacity:1; }
+.theme.is-on .theme__pv{ box-shadow:inset 0 0 0 1px var(--line-2),0 0 0 2.5px var(--accent); }

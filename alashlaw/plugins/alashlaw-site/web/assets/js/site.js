@@ -18,7 +18,7 @@
 	var T = {
 		kz: {
 			tab_laws: 'Заңдар', tab_acc: 'Аккаунт', tab_home: 'Басты', home: 'Басты', laws: 'Заңдар', blog: 'Блог', cyber: 'Цифрлық қауіпсіздік', help: 'Азаматқа көмек', about: 'Жоба туралы', account: 'Аккаунт', settings: 'Баптаулар', menu: 'Мәзір',
-			alash: 'Alash.ai', search: 'Іздеу', au_login_ph: 'Логин (латынша)', au_opt: 'Міндетті емес — қалауыңыз бойынша:', or_other: 'немесе', news: 'Соңғы жаңалықтар', back: 'Артқа', tag_news: 'Жаңалық', tag_blog: 'Блог', groups: 'Құқық салалары', popular: 'Жиі іздейтіндер', recent: 'Соңғы іздеулер', all_laws: 'Барлық заңдар', egov_btn: 'eGov арқылы кіру', egov_note: 'Кіру eGov арқылы: аты-жөніңіз және ЖСН автоматты түрде алынады.', or_email: 'немесе email арқылы', egov_err: 'eGov арқылы кіру сәтсіз аяқталды. Қайталап көріңіз.',
+			alash: 'Alash.ai', search: 'Іздеу', loading_text: 'Толық мәтін жүктелуде…', au_login_ph: 'Логин (латынша)', au_opt: 'Міндетті емес — қалауыңыз бойынша:', or_other: 'немесе', news: 'Соңғы жаңалықтар', back: 'Артқа', tag_news: 'Жаңалық', tag_blog: 'Блог', groups: 'Құқық салалары', popular: 'Жиі іздейтіндер', recent: 'Соңғы іздеулер', all_laws: 'Барлық заңдар', egov_btn: 'eGov арқылы кіру', egov_note: 'Кіру eGov арқылы: аты-жөніңіз және ЖСН автоматты түрде алынады.', or_email: 'немесе email арқылы', egov_err: 'eGov арқылы кіру сәтсіз аяқталды. Қайталап көріңіз.',
 
 			slides: [['@img/slide-astana.svg', 'KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.', 'Қазақстан заңдары — түсінікті тілмен', 'Заңды, бапты және оның қарапайым түсіндірмесін табыңыз.'], ['@img/slide-law.svg', 'Alash.ai', 'Жағдайыңызды жазыңыз — Алаш заңды тауып, түсіндіреді', 'Қай жерде құқығыңыз бар, не істеу керек — бірнеше секундта.'], ['@img/slide-cyber.svg', 'Цифрлық қауіпсіздік', 'Күмәнді SMS пен сілтемені тексеріңіз', 'Алаяқтардан қорғанудың қарапайым ережелері.']],
 			au_t: 'ALASH LAW-ға қош келдіңіз', au_p: 'Тіркеліп, Алашпен шектеусіз сөйлесіңіз, заңдарды сақтаңыз, тарихыңыз барлық құрылғыда сақталады.', au_in: 'Кіру немесе тіркелу', au_egov: 'eGov арқылы', au_google: 'Google арқылы', au_phone: 'Телефон нөмірі арқылы', au_email: 'Email арқылы',
@@ -38,24 +38,24 @@
 			art: 'бап', n_arts: 'бап', arts_found: 'Баптар', acts_found: 'Нормативтік актілер', empty: 'Ештеңе табылмады. Сұрағыңызды Алашқа жазып көріңіз.',
 			laws_p: 'Конституция, кодекстер және заңдар. Атауы, сөз немесе бап нөмірі бойынша іздеңіз.',
 			official_kz: 'Ресми мәтін · қаз', official_ru: 'Ресми мәтін · орыс', find_adilet: 'adilet.zan.kz-тен іздеу', ask: 'Алаштан сұрау', save: 'Сақтау', saved: 'Сақталды',
-			key_arts: 'Негізгі баптар', full_text: 'Толық мәтін', in_law_ph: 'Осы заңнан іздеу…', no_arts: 'Бұл акттің баптары әлі жүктелмеген. Ресми мәтін — adilet.zan.kz сайтында.', link_search: 'Құжат коды тексерілмеген — сілтеме adilet.zan.kz бойынша іздеуді ашады.', official_src: 'Ресми мәтін · adilet.zan.kz', summary_src: 'Қысқаша мазмұны — ақпараттық түсіндірме',
+			key_arts: 'Негізгі баптар', full_text: 'Толық мәтін', in_law_ph: 'Осы заңнан іздеу…', no_arts: 'Бұл акттің баптары әлі жүктелмеген. Ресми мәтін — adilet.zan.kz сайтында.', link_search: 'Құжат коды тексерілмеген — сілтеме adilet.zan.kz бойынша іздеуді ашады.', official_src: 'Ресми мәтін', summary_src: 'Қысқаша мазмұны — ақпараттық түсіндірме',
 			cy_lead: 'Күмәнді SMS, сілтеме немесе «банктен» қоңырау? Хабарламаны Алашқа жіберіңіз — фишинг белгілерін тауып, не істеу керегін айтады.', cy_check: 'Хабарламаны тексеру', cy_signs: 'Алаяқтық белгілері', cy_alg: 'Алданып қалсаңыз', resources: 'Ресми ресурстар',
 			help_lead: 'Мемлекеттік қызметтер, өтініштер және тегін заң көмегі — бір жерде.', about_lead: 'ALASH — құқықтық сауаттылық пен цифрлық қауіпсіздікке арналған жоба.',
 			about_body: 'ALASH — Қазақстан азаматтарының құқықтық сауаттылығын арттыруға және цифрлық қауіпсіздігін нығайтуға бағытталған инновациялық жоба. ALASHLAW сайты жасанды интеллект көмекшісі арқылы заңнаманы түсіндіруге, құқықтық ақпарат іздеуге, құжаттарды талдауға және интернеттегі киберқауіптерден қорғану жолдарын ұсынуға мүмкіндік береді.',
 			about_goal: 'Мақсатымыз — заңды білетін және цифрлық ортада қауіпсіз әрекет ететін саналы қоғам қалыптастыру.', about_tech: 'Технологиялар: AI/ML · Web',
-			foot_p: 'Құқықтық ақпараттық платформа. Мемлекеттік орган емес. Ресми мәтін — adilet.zan.kz.',
+			foot_p: 'Құқықтық ақпараттық платформа. Мемлекеттік орган емес.',
 			login: 'Кіру', register: 'Тіркелу', name: 'Аты', nick: 'Лақап аты', email: 'Email', password: 'Құпиясөз', pass_hint: 'Кемінде 8 таңба', consent: 'Дербес деректерімді өңдеуге келісемін.',
 			forgot: 'Құпиясөзді ұмыттыңыз ба?', forgot_t: 'Құпиясөзді қалпына келтіру', forgot_p: 'Email-ді жазыңыз — қалпына келтіру сілтемесін жібереміз.', forgot_btn: 'Сілтеме жіберу', forgot_ok: 'Егер бұл email тіркелген болса, хат жіберілді. Поштаңызды тексеріңіз.',
 			acc_lead: 'Сақталған заңдар, Алашпен сұхбаттар және баптаулар — барлық құрылғыда.', profile: 'Профиль', photo: 'Фото', change_photo: 'Фотоны өзгерту', remove_photo: 'Фотоны алып тастау',
 			app: 'Қосымша', language: 'Тіл', theme: 'Тақырып', light: 'Ашық', dark: 'Қараңғы', auto: 'Жүйе', security: 'Қауіпсіздік', change_pw: 'Құпиясөзді өзгерту', cur_pw: 'Қазіргі құпиясөз', new_pw: 'Жаңа құпиясөз',
 			mine: 'Менің', saved_laws: 'Сақталған заңдар', chats: 'Алашпен сұхбаттар', logout: 'Шығу', save_btn: 'Сақтау', done: 'Сақталды', none: 'Әзірге бос.', since: 'Тіркелген',
 			acc_off: 'Аккаунт alashlaw.com сайтында қолжетімді.', err_net: 'Байланыс қатесі. Қайталап көріңіз.', login_need: 'Сақтау үшін аккаунтқа кіріңіз',
-			help_items: [['egov', 'eGov', 'Мемлекеттік қызметтер: анықтамалар, тіркеу, жәрдемақы', 'https://egov.kz/'], ['doc', 'e-Otinish', 'Мемлекеттік органдарға ресми өтініш және шағым', 'https://eotinish.kz/'], ['phone', '102 · 112', 'Полиция · Төтенше жағдай — тегін', 'tel:102'], ['book', 'Әділет', 'Заңдардың ресми мәтіндері', 'https://adilet.zan.kz/'], ['scale', 'Тегін заң көмегі', 'Мемлекет кепілдік беретін заң көмегі', 'https://www.gov.kz/'], ['shield', 'KZ-CERT', 'Фишинг сайттар мен киберинциденттер туралы хабарлау', 'https://cert.gov.kz/']],
+			help_items: [['egov', 'eGov', 'Мемлекеттік қызметтер: анықтамалар, тіркеу, жәрдемақы', 'https://egov.kz/'], ['doc', 'e-Otinish', 'Мемлекеттік органдарға ресми өтініш және шағым', 'https://eotinish.kz/'], ['phone', '102 · 112', 'Полиция · Төтенше жағдай — тегін', 'tel:102'], ['book', 'Заңдар', 'Заңдардың толық мәтіндері — ALASH LAW-да', '#/zan'], ['scale', 'Тегін заң көмегі', 'Мемлекет кепілдік беретін заң көмегі', 'https://www.gov.kz/'], ['shield', 'KZ-CERT', 'Фишинг сайттар мен киберинциденттер туралы хабарлау', 'https://cert.gov.kz/']],
 			help_how: 'Мемлекеттік органға қалай жүгінуге болады', help_steps: ['Мәселені нақты сипаттаңыз: не болды, қашан, кім.', 'Қай орган жауапты екенін анықтаңыз (әкімдік, полиция, инспекция, сот).', 'eotinish.kz арқылы немесе ХҚКО-да өтініш беріңіз — жауап берудің заңды мерзімі бар.', 'Жауап қанағаттандырмаса — жоғары тұрған органға немесе сотқа шағымданыңыз.', 'Жағдайыңызды Алашқа жазыңыз — ол өтініш жобасын дайындап береді.']
 		},
 		ru: {
 			tab_laws: 'Законы', tab_acc: 'Аккаунт', tab_home: 'Главная', home: 'Главная', laws: 'Законы', blog: 'Блог', cyber: 'Цифровая безопасность', help: 'Помощь гражданам', about: 'О проекте', account: 'Аккаунт', settings: 'Настройки', menu: 'Меню',
-			alash: 'Alash.ai', search: 'Поиск', au_login_ph: 'Логин (латиницей)', au_opt: 'Необязательно — по желанию:', or_other: 'или', news: 'Последние новости', back: 'Назад', tag_news: 'Новость', tag_blog: 'Блог', groups: 'Отрасли права', popular: 'Часто ищут', recent: 'Недавние запросы', all_laws: 'Все законы', egov_btn: 'Войти через eGov', egov_note: 'Вход через eGov: ФИО и ИИН подтягиваются автоматически.', or_email: 'или через email', egov_err: 'Не удалось войти через eGov. Попробуйте ещё раз.',
+			alash: 'Alash.ai', search: 'Поиск', loading_text: 'Загружаем полный текст…', au_login_ph: 'Логин (латиницей)', au_opt: 'Необязательно — по желанию:', or_other: 'или', news: 'Последние новости', back: 'Назад', tag_news: 'Новость', tag_blog: 'Блог', groups: 'Отрасли права', popular: 'Часто ищут', recent: 'Недавние запросы', all_laws: 'Все законы', egov_btn: 'Войти через eGov', egov_note: 'Вход через eGov: ФИО и ИИН подтягиваются автоматически.', or_email: 'или через email', egov_err: 'Не удалось войти через eGov. Попробуйте ещё раз.',
 
 			slides: [['@img/slide-astana.svg', 'KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.', 'Законы Казахстана — понятным языком', 'Найдите закон, статью и её простое объяснение.'], ['@img/slide-law.svg', 'Alash.ai', 'Опишите ситуацию — Алаш найдёт закон и объяснит', 'В чём вы правы и что делать дальше — за несколько секунд.'], ['@img/slide-cyber.svg', 'Цифровая безопасность', 'Проверьте подозрительное SMS или ссылку', 'Простые правила защиты от мошенников.']],
 			au_t: 'Добро пожаловать в ALASH LAW', au_p: 'Зарегистрируйтесь, чтобы общаться с Алашем без ограничений, сохранять законы и видеть историю на всех устройствах.', au_in: 'Вход или регистрация', au_egov: 'Через eGov', au_google: 'Через Google', au_phone: 'По номеру телефона', au_email: 'По email',
@@ -75,19 +75,19 @@
 			art: 'ст.', n_arts: 'ст.', arts_found: 'Статьи', acts_found: 'Нормативные акты', empty: 'Ничего не найдено. Попробуйте спросить Алаша.',
 			laws_p: 'Конституция, кодексы и законы. Ищите по названию, словам или номеру статьи.',
 			official_kz: 'Официальный текст · каз', official_ru: 'Официальный текст · рус', find_adilet: 'Найти на adilet.zan.kz', ask: 'Спросить Алаша', save: 'Сохранить', saved: 'Сохранено',
-			key_arts: 'Ключевые статьи', full_text: 'Полный текст', in_law_ph: 'Поиск в этом законе…', no_arts: 'Статьи этого акта ещё не загружены. Официальный текст — на adilet.zan.kz.', link_search: 'Код документа не проверен — ссылка откроет поиск на adilet.zan.kz.', official_src: 'Официальный текст · adilet.zan.kz', summary_src: 'Краткое изложение — информационное пояснение',
+			key_arts: 'Ключевые статьи', full_text: 'Полный текст', in_law_ph: 'Поиск в этом законе…', no_arts: 'Статьи этого акта ещё не загружены. Официальный текст — на adilet.zan.kz.', link_search: 'Код документа не проверен — ссылка откроет поиск на adilet.zan.kz.', official_src: 'Официальный текст', summary_src: 'Краткое изложение — информационное пояснение',
 			cy_lead: 'Подозрительное SMS, ссылка или звонок «из банка»? Отправьте сообщение Алашу — он найдёт признаки фишинга и подскажет, что делать.', cy_check: 'Проверить сообщение', cy_signs: 'Признаки мошенничества', cy_alg: 'Если вас обманули', resources: 'Официальные ресурсы',
 			help_lead: 'Госуслуги, обращения и бесплатная юридическая помощь — в одном месте.', about_lead: 'ALASH — проект о правовой грамотности и цифровой безопасности.',
 			about_body: 'ALASH — инновационный проект, направленный на повышение правовой грамотности граждан Казахстана и укрепление их цифровой безопасности. Сайт ALASHLAW с помощью ИИ‑помощника объясняет законы, помогает искать правовую информацию, анализировать документы и защищаться от киберугроз в интернете.',
 			about_goal: 'Наша цель — сформировать осознанное общество, которое знает закон и безопасно действует в цифровой среде.', about_tech: 'Технологии: AI/ML · Web',
-			foot_p: 'Правовая информационная платформа. Не является государственным органом. Официальный текст — adilet.zan.kz.',
+			foot_p: 'Правовая информационная платформа. Не является государственным органом.',
 			login: 'Вход', register: 'Регистрация', name: 'Имя', nick: 'Никнейм', email: 'Email', password: 'Пароль', pass_hint: 'Не менее 8 символов', consent: 'Согласен(на) на обработку персональных данных.',
 			forgot: 'Забыли пароль?', forgot_t: 'Восстановление пароля', forgot_p: 'Укажите email — пришлём ссылку для восстановления.', forgot_btn: 'Отправить ссылку', forgot_ok: 'Если этот email зарегистрирован, письмо отправлено. Проверьте почту.',
 			acc_lead: 'Сохранённые законы, диалоги с Алашем и настройки — на всех устройствах.', profile: 'Профиль', photo: 'Фото', change_photo: 'Сменить фото', remove_photo: 'Удалить фото',
 			app: 'Приложение', language: 'Язык', theme: 'Оформление', light: 'Светлое', dark: 'Тёмное', auto: 'Системное', security: 'Безопасность', change_pw: 'Сменить пароль', cur_pw: 'Текущий пароль', new_pw: 'Новый пароль',
 			mine: 'Моё', saved_laws: 'Сохранённые законы', chats: 'Диалоги с Алашем', logout: 'Выйти', save_btn: 'Сохранить', done: 'Сохранено', none: 'Пока пусто.', since: 'С нами с',
 			acc_off: 'Аккаунт доступен на сайте alashlaw.com.', err_net: 'Ошибка связи. Попробуйте ещё раз.', login_need: 'Войдите, чтобы сохранять',
-			help_items: [['egov', 'eGov', 'Госуслуги: справки, регистрация, пособия', 'https://egov.kz/'], ['doc', 'e-Otinish', 'Официальные обращения и жалобы в госорганы', 'https://eotinish.kz/'], ['phone', '102 · 112', 'Полиция · Экстренные службы — бесплатно', 'tel:102'], ['book', 'Әділет', 'Официальные тексты законов', 'https://adilet.zan.kz/'], ['scale', 'Бесплатная юрпомощь', 'Гарантированная государством юридическая помощь', 'https://www.gov.kz/'], ['shield', 'KZ-CERT', 'Сообщить о фишинговом сайте или киберинциденте', 'https://cert.gov.kz/']],
+			help_items: [['egov', 'eGov', 'Госуслуги: справки, регистрация, пособия', 'https://egov.kz/'], ['doc', 'e-Otinish', 'Официальные обращения и жалобы в госорганы', 'https://eotinish.kz/'], ['phone', '102 · 112', 'Полиция · Экстренные службы — бесплатно', 'tel:102'], ['book', 'Законы', 'Полные тексты законов — на ALASH LAW', '#/zan'], ['scale', 'Бесплатная юрпомощь', 'Гарантированная государством юридическая помощь', 'https://www.gov.kz/'], ['shield', 'KZ-CERT', 'Сообщить о фишинговом сайте или киберинциденте', 'https://cert.gov.kz/']],
 			help_how: 'Как обратиться в госорган', help_steps: ['Опишите проблему конкретно: что случилось, когда, кто.', 'Определите ответственный орган (акимат, полиция, инспекция, суд).', 'Подайте обращение через eotinish.kz или в ЦОН — у ответа есть законный срок.', 'Не устраивает ответ — обжалуйте в вышестоящий орган или в суд.', 'Опишите ситуацию Алашу — он подготовит проект обращения.']
 		}
 	};
@@ -169,7 +169,7 @@
 	function fmtDate(d) { if (!d) return ''; var p = d.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
 	function seg(items, cur, attr) { return '<div class="seg" role="tablist">' + items.map(function (x) { return '<button type="button" ' + attr + '="' + x[0] + '" class="' + (x[0] === cur ? 'is-on' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '<i class="seg__thumb"></i></div>'; }
 	function segThumb(box, instant) { $$('.seg', box).forEach(function (s) { var on = $('.is-on', s), th = $('.seg__thumb', s); if (!on || !th) return; if (instant) th.style.transition = 'none'; th.style.width = on.offsetWidth + 'px'; th.style.transform = 'translateX(' + (on.offsetLeft - 2) + 'px)'; if (instant) { void th.offsetWidth; th.style.transition = ''; } }); }
-	function foot() { return '<footer class="foot"><span class="al-word" style="font-size:15px">ALASH<span>LAW</span></span><p class="fine" style="margin-top:8px">' + esc(t('foot_p')) + '</p><div class="foot__links"><a href="https://adilet.zan.kz/" target="_blank" rel="noopener">adilet.zan.kz</a><a href="https://egov.kz/" target="_blank" rel="noopener">egov.kz</a><a href="https://eotinish.kz/" target="_blank" rel="noopener">eotinish.kz</a><a href="https://cert.gov.kz/" target="_blank" rel="noopener">cert.gov.kz</a><a href="#/about">' + esc(t('about')) + '</a></div><p class="fine" style="margin-top:12px">© ALASHLAW · alashlaw.com</p></footer>'; }
+	function foot() { return '<footer class="foot"><span class="al-word" style="font-size:15px">ALASH<span>LAW</span></span><p class="fine" style="margin-top:8px">' + esc(t('foot_p')) + '</p><div class="foot__links"><a href="#/zan">' + esc(t('laws')) + '</a><a href="#/blog">' + esc(t('blog')) + '</a><a href="#/cyber">' + esc(t('cyber')) + '</a><a href="#/help">' + esc(t('help')) + '</a><a href="#/about">' + esc(t('about')) + '</a></div><p class="fine" style="margin-top:12px">© ALASHLAW · alashlaw.com</p></footer>'; }
 
 	/* ============================================================ страницы */
 	var P = {};
@@ -267,33 +267,47 @@
 	/* --- закон --- */
 	P.law = function (p) {
 		var law = byId[p[1]]; if (!law) return P.zan(p, {});
-		var off = law.articles.some(function (a) { return a.official; }), saved = ACC.user && (ACC.data.saved || []).indexOf(law.id) > -1;
+		var saved = ACC.user && (ACC.data.saved || []).indexOf(law.id) > -1;
 		return '<div class="wrap wrap--narrow page c-laws"><section class="law-head"><span class="badge">' + ic(lawIcon(law)) + esc(t('t_' + law.type)) + ' · ' + law.year + '</span><h1 class="lt">' + esc(L(law)) + '</h1><p class="lead">' + esc(L(law, 'sum')) + '</p>' +
 			(L(law, 'note') ? '<p class="note">' + ic('alert') + '<span>' + esc(L(law, 'note')) + '</span></p>' : '') +
-			'<div class="actions"><button type="button" class="btn btn--sm" data-ask data-ai-only>' + ic('chat') + esc(t('ask')) + '</button><a class="btn btn--sm btn--plain" href="' + esc(adilet(law, lang)) + '" target="_blank" rel="noopener">' + ic('ext') + esc(law.doc ? t('official_' + lang) : t('find_adilet')) + '</a><button type="button" class="btn btn--sm btn--plain" data-save>' + ic(saved ? 'bookmarkf' : 'bookmark') + esc(saved ? t('saved') : t('save')) + '</button></div>' +
-			(law.doc ? '' : '<p class="fine" style="margin-top:10px">' + esc(t('link_search')) + '</p>') + '</section>' +
-			(law.articles.length ? '<p class="sub">' + esc(off ? t('full_text') : t('key_arts')) + ' · ' + law.articles.length + '</p>' +
-				(law.articles.length > 6 ? '<form class="al-field" id="in-law" style="margin-bottom:10px"><span class="al-field__ic">' + ic('search') + '</span><input type="search" id="in-law-q" autocomplete="off" placeholder="' + esc(t('in_law_ph')) + '"></form><nav class="toc">' + law.articles.slice(0, 80).map(function (a) { return '<a href="#/zan/' + law.id + '/' + esc(a.n) + '">' + esc(a.n) + '</a>'; }).join('') + '</nav>' : '') +
-				'<div class="list" id="arts">' + arts(law, p[2]) + '</div><p class="fine" style="margin:10px 16px">' + esc(off ? t('official_src') : t('summary_src')) + '</p>'
-				: '<p class="note" style="background:var(--card)">' + ic('info') + '<span>' + esc(t('no_arts')) + '</span></p>') + foot() + '</div>';
+			'<div class="actions"><button type="button" class="btn btn--sm" data-ask data-ai-only>' + ic('sparkle') + esc(t('ask')) + '</button><button type="button" class="btn btn--sm btn--plain" data-save>' + ic(saved ? 'bookmarkf' : 'bookmark') + esc(saved ? t('saved') : t('save')) + '</button></div></section>' +
+			'<div id="law-text"><p class="sub">' + esc(t('full_text')) + '</p><div class="list"><div class="row"><span class="spin"></span><span class="row__main"><span class="row__t">' + esc(t('loading_text')) + '</span></span></div></div></div>' + foot() + '</div>';
 	};
-	function arts(law, open, q) {
-		var list = law.articles.filter(function (a) { if (!q) return true; var n = artNum(q) || (/^\d+$/.test(q.trim()) ? q.trim() : null); return n ? a.n === n || a.n.indexOf(n) === 0 : hay(a).indexOf(norm(q)) > -1; });
-		return list.map(function (a) { var o = open === a.n; return '<div class="art' + (o ? ' is-open is-hl' : '') + '" id="art-' + esc(a.n) + '"><button type="button" class="art__h" data-art="' + esc(a.n) + '"><span class="num">' + esc(a.n) + '<small>' + esc(t('art')) + '</small></span><b>' + hl(L(a), q) + '</b><span class="art__chev">' + ic('chev') + '</span></button><div class="art__body"><div><p class="art__text">' + hl(L(a, 'sum'), q) + '</p><div class="actions art__act"><button type="button" class="btn btn--sm btn--plain" data-ask-art="' + esc(a.n) + '" data-ai-only>' + ic('chat') + esc(t('ask')) + '</button></div></div></div></div>'; }).join('') || '<p class="empty">' + esc(t('empty')) + '</p>';
+	var FT = {};
+	function lawText(law) {
+		var k = law.id + '|' + lang;
+		if (FT[k]) return Promise.resolve(FT[k]);
+		var fallback = function () { return { official: false, articles: law.articles.map(function (a) { return { n: a.n, title: L(a), body: L(a, 'sum') }; }) }; };
+		if (ACC.on === false || !CFG.api || /\.github\.io$/.test(location.hostname)) return Promise.resolve(FT[k] = fallback());
+		return api('laws/' + encodeURIComponent(law.id) + '/text?lang=' + lang).then(function (j) { return (FT[k] = j.articles && j.articles.length ? j : fallback()); }).catch(function () { return fallback(); });
+	}
+	function arts(list, open, q) {
+		var n0 = q ? (artNum(q) || (/^\d+$/.test(q.trim()) ? q.trim() : null)) : null;
+		var f = list.filter(function (a) { if (!q) return true; return n0 ? a.n === n0 || a.n.indexOf(n0) === 0 : norm(a.title + ' ' + a.body).indexOf(norm(q)) > -1; });
+		return f.map(function (a) { var o = open === a.n; return '<div class="art' + (o ? ' is-open is-hl' : '') + '" id="art-' + esc(a.n) + '"><button type="button" class="art__h" data-art="' + esc(a.n) + '"><span class="num">' + esc(a.n) + '<small>' + esc(t('art')) + '</small></span><b>' + hl(a.title, q) + '</b><span class="art__chev">' + ic('chev') + '</span></button><div class="art__body"><div><p class="art__text">' + hl(a.body, q) + '</p><div class="actions art__act"><button type="button" class="btn btn--sm btn--plain" data-ask-art="' + esc(a.n) + '" data-ai-only>' + ic('sparkle') + esc(t('ask')) + '</button></div></div></div></div>'; }).join('') || '<p class="empty">' + esc(t('empty')) + '</p>';
 	}
 	P.law.after = function (p) {
 		var law = byId[p[1]]; if (!law) return;
+		var list = [];
 		main.onclick = function (e) {
 			var h = e.target.closest('[data-art]'); if (h) { h.parentNode.classList.toggle('is-open'); return; }
 			if (e.target.closest('[data-save]')) { toggleSave(law.id); return; }
 			var b = e.target.closest('[data-ask],[data-ask-art]'); if (!b) return;
-			var art = b.hasAttribute('data-ask-art') ? law.articles.filter(function (x) { return x.n === b.getAttribute('data-ask-art'); })[0] : null;
-			openAI('law', art ? (lang === 'ru' ? 'Объясните простым языком ' + artLabel(art.n) + ' «' + L(art) + '» (' + L(law) + '): когда применяется и что делать гражданину?' : L(law) + ', ' + artLabel(art.n) + ' «' + L(art) + '» — қарапайым тілмен түсіндіріңіз: қашан қолданылады және азаматқа не істеу керек?')
+			var art = b.hasAttribute('data-ask-art') ? list.filter(function (x) { return x.n === b.getAttribute('data-ask-art'); })[0] : null;
+			openAI('law', art ? (lang === 'ru' ? 'Объясните простым языком ' + artLabel(art.n) + ' «' + art.title + '» (' + L(law) + '): когда применяется и что делать гражданину?' : L(law) + ', ' + artLabel(art.n) + ' «' + art.title + '» — қарапайым тілмен түсіндіріңіз: қашан қолданылады және азаматқа не істеу керек?')
 				: (lang === 'ru' ? 'Кратко: что регулирует «' + L(law) + '» и какие главные права и обязанности граждан там закреплены?' : 'Қысқаша: «' + L(law) + '» нені реттейді және азаматтардың негізгі құқықтары мен міндеттері қандай?'));
 		};
-		var iq = $('#in-law-q');
-		if (iq) { bindField(iq, { onEnter: function () { KB.hide(); } }); var tt = 0; iq.addEventListener('input', function () { clearTimeout(tt); tt = setTimeout(function () { var box = $('#arts'); box.style.minHeight = box.offsetHeight + 'px'; box.innerHTML = arts(law, null, iq.value.trim()); ALI.fill(box); setTimeout(function () { box.style.minHeight = ''; }, 200); }, 160); }); $('#in-law').addEventListener('submit', function (e) { e.preventDefault(); }); }
-		if (p[2]) setTimeout(function () { var el = document.getElementById('art-' + p[2]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
+		lawText(law).then(function (tx) {
+			var box = $('#law-text'); if (!box || !document.body.contains(box)) return;
+			list = tx.articles;
+			box.innerHTML = '<p class="sub">' + esc(tx.official ? t('full_text') : t('key_arts')) + ' · ' + list.length + '</p>' +
+				(list.length > 6 ? '<form class="al-field" id="in-law" style="margin-bottom:10px"><span class="al-field__ic">' + ic('search') + '</span><input type="search" id="in-law-q" autocomplete="off" placeholder="' + esc(t('in_law_ph')) + '"></form><nav class="toc">' + list.slice(0, 120).map(function (a) { return '<a href="#/zan/' + law.id + '/' + esc(a.n) + '">' + esc(a.n) + '</a>'; }).join('') + '</nav>' : '') +
+				'<div class="list" id="arts">' + arts(list, p[2]) + '</div><p class="fine" style="margin:10px 16px">' + esc(tx.official ? t('official_src') + (tx.updated ? ' · ' + fmtDate(tx.updated) : '') + (tx.lang !== lang ? ' · ' + (tx.lang === 'ru' ? 'орыс тілінде' : 'на казахском') : '') : t('summary_src')) + '</p>';
+			ALI.fill(box);
+			var iq = $('#in-law-q');
+			if (iq) { bindField(iq, { onEnter: function () { KB.hide(); } }); var tt = 0; iq.addEventListener('input', function () { clearTimeout(tt); tt = setTimeout(function () { var a2 = $('#arts'); a2.style.minHeight = a2.offsetHeight + 'px'; a2.innerHTML = arts(list, null, iq.value.trim()); ALI.fill(a2); setTimeout(function () { a2.style.minHeight = ''; }, 200); }, 160); }); $('#in-law').addEventListener('submit', function (e) { e.preventDefault(); }); }
+			if (p[2]) setTimeout(function () { var el = document.getElementById('art-' + p[2]); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
+		});
 	};
 
 	/* --- блог --- */
@@ -313,7 +327,7 @@
 	P.cyber = function () {
 		var c = CY || { topics: [], resources: [] };
 		return '<div class="wrap wrap--narrow page c-cyber"><h1 class="lt">' + esc(t('cyber')) + '</h1><p class="lead">' + esc(t('cy_lead')) + '</p>' +
-			'<div class="promo promo--cyber" style="margin-top:18px" data-ai-only><span class="al-spark"><span data-icon="sparkle"></span></span><div class="promo__t"><b>' + esc(t('cy_check')) + '</b><p>' + esc(lang === 'ru' ? 'Вставьте текст SMS, письма или ссылку — Alash.ai покажет признаки мошенничества.' : 'SMS, хат мәтінін не сілтемені қойыңыз — Alash.ai алаяқтық белгілерін көрсетеді.') + '</p></div><button type="button" class="btn" data-ai="cyber">' + esc(t('cy_check')) + '</button></div>' +
+			'<div class="promo promo--cyber" style="margin-top:18px" data-ai-only><span class="al-spark"><span data-icon="alash"></span></span><div class="promo__t"><b>' + esc(t('cy_check')) + '</b><p>' + esc(lang === 'ru' ? 'Вставьте текст SMS, письма или ссылку — Alash.ai покажет признаки мошенничества.' : 'SMS, хат мәтінін не сілтемені қойыңыз — Alash.ai алаяқтық белгілерін көрсетеді.') + '</p></div><button type="button" class="btn" data-ai="cyber">' + esc(t('cy_check')) + '</button></div>' +
 			'<p class="sub">' + esc(t('cy_quick')) + '</p><div class="list">' + t('cy_quick_items').map(function (h) { return h[3] ? row(h[3], h[1], h[2], { ic: h[0], ext: /^http/.test(h[3]) }) : '<div class="row has-ic"><span class="row__ic">' + ic(h[0]) + '</span><span class="row__main"><span class="row__t">' + esc(h[1]) + '</span><span class="row__s">' + esc(h[2]) + '</span></span></div>'; }).join('') + '</div>' +
 			'<p class="sub">' + esc(t('cy_rules_t')) + '</p><ol class="list steps">' + t('cy_rules').map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
 			'<p class="sub">' + esc(t('cy_signs')) + '</p>' + c.topics.map(function (tp, i) { return '<div class="list art' + (i ? '' : ' is-open') + '" style="margin-bottom:10px"><button type="button" class="art__h" data-art="' + i + '"><span class="row__ic row__ic--soft">' + ic('alert') + '</span><b>' + esc(L(tp)) + '</b><span class="art__chev">' + ic('chev') + '</span></button><div class="art__body"><div><ul class="signs">' + (L(tp, 'signs') || []).map(function (x) { return '<li>' + ic('alert') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul></div></div></div>'; }).join('') +
@@ -323,7 +337,7 @@
 	P.cyber.after = function () { main.onclick = function (e) { var h = e.target.closest('[data-art]'); if (h) h.parentNode.classList.toggle('is-open'); }; };
 	P.help = function () {
 		return '<div class="wrap wrap--narrow page c-help"><h1 class="lt">' + esc(t('help')) + '</h1><p class="lead">' + esc(t('help_lead')) + '</p>' +
-			'<div class="promo" style="margin-top:18px" data-ai-only><span class="al-spark"><span data-icon="sparkle"></span></span><div class="promo__t"><b>' + esc(t('help_alash_t')) + '</b><p>' + esc(t('help_alash_p')) + '</p></div><button type="button" class="btn" data-ai="law">' + esc(t('help_alash_b')) + '</button></div>' +
+			'<div class="promo" style="margin-top:18px" data-ai-only><span class="al-spark"><span data-icon="alash"></span></span><div class="promo__t"><b>' + esc(t('help_alash_t')) + '</b><p>' + esc(t('help_alash_p')) + '</p></div><button type="button" class="btn" data-ai="law">' + esc(t('help_alash_b')) + '</button></div>' +
 			'<p class="sub">' + esc(t('help_more')) + '</p><div class="list">' + t('help_items').map(function (h) { return row(h[3], h[1], h[2], { ic: h[0], ext: /^http/.test(h[3]) }); }).join('') + '</div>' +
 			'<p class="sub">' + esc(t('help_how')) + '</p><ol class="list steps">' + t('help_steps').map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' + foot() + '</div>';
 	};
@@ -362,13 +376,20 @@
 	}
 	var THEMES = function () { return [['light', t('light')], ['dark', t('dark')], ['auto', t('auto')]]; }, LANGS = [['kz', 'Қазақша'], ['ru', 'Русский']];
 	function labelOf(list, v) { var x = list.filter(function (y) { return y[0] === v; })[0]; return x ? x[1] : ''; }
-	function settingsRows() { return '<div class="list">' + row('#/kabinet/lang', t('language'), '', { ic: 'globe', v: labelOf(LANGS, lang) }).replace('class="row__ic"', 'class="row__ic" style="--c:#007AFF"') + row('#/kabinet/theme', t('theme'), '', { ic: 'moon', v: labelOf(THEMES(), themePref()) }).replace('class="row__ic"', 'class="row__ic" style="--c:#5856D6"') + '</div>'; }
+	function settingsRows() { return '<div class="list list--sys">' + row('#/kabinet/settings', t('language'), '', { ic: 'globe', v: labelOf(LANGS, lang) }) + row('#/kabinet/settings', t('theme'), '', { ic: 'moon', v: labelOf(THEMES(), themePref()) }) + '</div>'; }
+	function settingsPage() {
+		var th = themePref();
+		return '<div class="wrap wrap--narrow page c-acc">' + pageHead(t('settings'), '#/kabinet') +
+			'<div class="set-sec"><p class="sub">' + esc(t('language')) + '</p>' + seg(LANGS, lang, 'data-lang').replace('class="seg"', 'class="seg seg--big"') + '</div>' +
+			'<div class="set-sec"><p class="sub">' + esc(t('theme')) + '</p><div class="list themes">' + THEMES().map(function (x) { return '<button type="button" class="theme theme--' + x[0] + (x[0] === th ? ' is-on' : '') + '" data-theme-set="' + x[0] + '"><span class="theme__pv"><i></i><i></i><i></i><i></i></span><span>' + esc(x[1]) + '</span><span class="theme__r">' + ic('check') + '</span></button>'; }).join('') + '</div></div>' +
+			'<div class="set-sec"><div class="list list--sys">' + row('#/kabinet', ACC.user ? ACC.user.name : t('account'), '', { ic: 'user' }) + row('#/about', t('about'), '', { ic: 'info' }) + '</div></div></div>';
+	}
 	function choicePage(title, list, cur, attr) { return '<div class="wrap wrap--narrow page c-acc">' + pageHead(title, '#/kabinet/settings') + '<div class="list" style="margin-top:16px">' + list.map(function (x) { return '<button type="button" class="row" ' + attr + '="' + x[0] + '"><span class="row__main"><span class="row__t">' + esc(x[1]) + '</span></span>' + (x[0] === cur ? '<span class="row__check">' + ic('check') + '</span>' : '') + '</button>'; }).join('') + '</div></div>'; }
 	P.kabinet = function (p) {
 		var sub = p[1], E = CFG.egov || {};
 		if (sub === 'theme') return choicePage(t('theme'), THEMES(), themePref(), 'data-theme-set');
 		if (sub === 'lang') return choicePage(t('language'), LANGS, lang, 'data-lang');
-		if (sub === 'settings') return '<div class="wrap wrap--narrow page c-acc">' + pageHead(t('settings'), '#/kabinet') + '<p class="sub">' + esc(t('app')) + '</p>' + settingsRows() + '</div>';
+		if (sub === 'settings') return settingsPage();
 		if (ACC.on === false) return '<div class="wrap wrap--narrow page c-acc"><h1 class="lt">' + esc(t('account')) + '</h1><p class="lead">' + esc(t('acc_off')) + '</p><p class="sub">' + esc(t('app')) + '</p>' + settingsRows() + foot() + '</div>';
 		if (sub === 'forgot') return '<div class="wrap wrap--narrow page c-acc">' + pageHead(t('forgot_t'), '#/kabinet') + '<p class="lead">' + esc(t('forgot_p')) + '</p><form class="form callout" id="f-forgot" style="margin-top:16px" novalidate><div class="al-field"><span class="al-field__ic">' + ic('mail') + '</span><input name="email" type="email" placeholder="name@mail.kz" autocomplete="email"></div><p class="err" hidden></p><button class="btn btn--block">' + esc(t('forgot_btn')) + '</button></form></div>';
 		var u = ACC.user;
@@ -382,10 +403,10 @@
 		if (sub === 'saved') { var sv = (ACC.data.saved || []).map(function (id) { return byId[id]; }).filter(Boolean); return '<div class="wrap wrap--narrow page c-laws">' + pageHead(t('saved_laws'), '#/kabinet') + '<div class="list" style="margin-top:16px">' + (sv.length ? sv.map(function (l) { return lawRow(l, ''); }).join('') : '<p class="empty">' + esc(t('none')) + '</p>') + '</div></div>'; }
 		var nChats = 0; try { nChats = (JSON.parse(localStorage.getItem('al_chats3') || '[]') || []).length; } catch (e) {}
 		return '<div class="wrap wrap--narrow page c-acc"><div class="prof"><label style="cursor:pointer">' + avaHTML(u, true) + '<input type="file" accept="image/*" id="ava-file" hidden></label><b>' + esc(u.name) + '</b><span>' + (u.nick ? '@' + esc(u.nick) + ' · ' : '') + esc(u.iin ? (lang === 'ru' ? 'ИИН ' : 'ЖСН ') + u.iin : (u.email || u.phone || '')) + '</span></div>' +
-			'<p class="sub">' + esc(t('profile')) + '</p><div class="list">' + row('#/kabinet/name', t('name'), '', { ic: 'user', v: u.name }) + row('#/kabinet/nick', t('nick'), '', { ic: 'pen', v: u.nick ? '@' + u.nick : '' }) +
+			'<p class="sub">' + esc(t('profile')) + '</p><div class="list list--sys">' + row('#/kabinet/name', t('name'), '', { ic: 'user', v: u.name }) + row('#/kabinet/nick', t('nick'), '', { ic: 'pen', v: u.nick ? '@' + u.nick : '' }) +
 			(u.avatar ? '<button type="button" class="row has-ic" data-ava-rm><span class="row__ic" style="--c:#8E8E93">' + ic('trash') + '</span><span class="row__main"><span class="row__t">' + esc(t('remove_photo')) + '</span></span></button>' : '') + '</div>' +
 			'<p class="sub">' + esc(t('app')) + '</p>' + settingsRows() +
-			'<p class="sub">' + esc(t('mine')) + '</p><div class="list">' + row('#/kabinet/saved', t('saved_laws'), '', { ic: 'bookmark', v: String((ACC.data.saved || []).length) }) + (CFG.ai ? '<button type="button" class="row has-ic" data-ai="law"><span class="row__ic">' + ic('chat') + '</span><span class="row__main"><span class="row__t">' + esc(t('chats')) + '</span></span><span class="row__v">' + nChats + '</span><span class="row__chev">' + ic('chev') + '</span></button>' : '') + '</div>' +
+			'<p class="sub">' + esc(t('mine')) + '</p><div class="list list--sys">' + row('#/kabinet/saved', t('saved_laws'), '', { ic: 'bookmark', v: String((ACC.data.saved || []).length) }) + (CFG.ai ? '<button type="button" class="row has-ic" data-ai="law"><span class="row__ic">' + ic('chat') + '</span><span class="row__main"><span class="row__t">' + esc(t('chats')) + '</span></span><span class="row__v">' + nChats + '</span><span class="row__chev">' + ic('chev') + '</span></button>' : '') + '</div>' +
 	
 			'<div class="list" style="margin-top:24px"><button type="button" class="row" data-logout><span class="row__main"><span class="row__t" style="color:var(--bad);text-align:center">' + esc(t('logout')) + '</span></span></button></div>' +
 			'<p class="fine" style="text-align:center;margin-top:12px">' + esc(t('since')) + ' ' + esc(fmtDate(u.since)) + '</p>' + foot() + '</div>';
@@ -452,7 +473,7 @@
 	function drawAuth() {
 		var h;
 		if (AS.step === 'main') {
-			h = '<div class="auth__head"><span class="al-spark"><span data-icon="sparkle"></span></span><h2>' + esc(AS.first ? t('au_t') : t('au_in')) + '</h2><p>' + esc(t('au_p')) + '</p></div>' +
+			h = '<div class="auth__head"><span class="al-spark"><span data-icon="alash"></span></span><h2>' + esc(AS.first ? t('au_t') : t('au_in')) + '</h2><p>' + esc(t('au_p')) + '</p></div>' +
 				(AS.first ? '<div class="tour">' + t('tour').map(function (x) { return '<div class="feat"><span class="row__ic row__ic--soft">' + ic(x[0]) + '</span><div><b>' + esc(x[1]) + '</b><p>' + esc(x[2]) + '</p></div></div>'; }).join('') + '</div>' : '') +
 				(AS.first ? '<button type="button" class="btn btn--block" data-auth-go="main2">' + esc(t('au_in')) + '</button>' : authButtons()) + '<p class="auth__note">' + esc(t('au_note')) + '</p><button type="button" class="auth__skip" data-auth-x>' + esc(t('au_skip')) + '</button>';
 		} else if (AS.step === 'id') {
@@ -491,8 +512,8 @@
 		var ty = [['constitution', 'columns'], ['code', 'book'], ['constitutional_law', 'flag'], ['law', 'doc']].map(function (x) { return row('#/zan/t/' + x[0], t('t_' + x[0]), '', { ic: x[1], soft: true }); }).join('');
 		function tree(id, icn, title, kids, c) { return '<div class="tree" data-tree="' + id + '"><button type="button" class="row has-ic" data-tree-t><span class="row__ic" style="--c:' + c + '">' + ic(icn) + '</span><span class="row__main"><span class="row__t">' + esc(title) + '</span></span><span class="row__chev">' + ic('chev') + '</span></button><div class="tree__kids"><div>' + kids + '</div></div></div>'; }
 		function r2(href, title, icn, c) { return row(href, title, '', { ic: icn }).replace('class="row__ic"', 'class="row__ic" style="--c:' + c + '"'); }
-		return '<div class="al-lang al-lang--menu" role="group"><button type="button" data-setlang="kz">Қазақша</button><button type="button" data-setlang="ru">Русский</button><i class="al-lang__thumb"></i></div><div class="list">' + r2('#/', t('home'), 'house', '#8E8E93') + r2('#/zan', t('laws'), 'book', '#1D5BD8') + tree('types', 'doc', t('types'), ty, '#0A84FF') + tree('groups', 'scale', t('groups'), gr, '#0A2A66') + r2('#/blog', t('blog'), 'news', '#E8890C') + r2('#/cyber', t('cyber'), 'shieldlock', '#6E4BD8') + r2('#/help', t('help'), 'help', '#0E9F6E') + r2('#/about', t('about'), 'info', '#0A2A66') + '</div>' +
-			'<div class="list" style="margin-top:20px">' + r2('#/kabinet', ACC.user ? ACC.user.name : t('account'), 'user', '#5856D6') + r2('#/kabinet/settings', t('settings'), 'gear', '#8E8E93') + r2('#/kabinet/theme', t('theme'), 'moon', '#5856D6') + '</div>';
+		return '<div class="al-lang al-lang--menu" role="group"><button type="button" data-setlang="kz">Қазақша</button><button type="button" data-setlang="ru">Русский</button><i class="al-lang__thumb"></i></div><div class="list list--sys">' + r2('#/', t('home'), 'house', '#8E8E93') + r2('#/zan', t('laws'), 'book', '#1D5BD8') + tree('types', 'doc', t('types'), ty, '#0A84FF') + tree('groups', 'scale', t('groups'), gr, '#0A2A66') + r2('#/blog', t('blog'), 'news', '#E8890C') + r2('#/cyber', t('cyber'), 'shieldlock', '#6E4BD8') + r2('#/help', t('help'), 'help', '#0E9F6E') + r2('#/about', t('about'), 'info', '#0A2A66') + '</div>' +
+			'<div class="list list--sys" style="margin-top:20px">' + r2('#/kabinet', ACC.user ? ACC.user.name : t('account'), 'user', '#5856D6') + r2('#/kabinet/settings', t('settings'), 'gear', '#8E8E93') + '</div>';
 	}
 	var menu = $('#al-menu');
 	function openMenu() { $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); menu.classList.remove('is-out'); menu.hidden = false; document.body.classList.add('al-menu-open'); requestAnimationFrame(langThumb); }
@@ -616,7 +637,7 @@
 
 	window.ALASH = {
 		cfg: CFG, t: t, L: L, esc: esc, lang: function () { return lang; }, on: on, route: function (n, f) { routes[n] = f; }, rerender: function () { render(); },
-		search: search, adilet: adilet, artLabel: artLabel, db: function () { return DB; }, cyber: function () { return CY; }, kb: function () { return KB; }, bindField: bindField, setField: setField,
+		search: search, adilet: function (law) { return '#/zan/' + law.id; }, artLabel: artLabel, db: function () { return DB; }, cyber: function () { return CY; }, kb: function () { return KB; }, bindField: bindField, setField: setField,
 		account: ACC, api: api, toast: toast, icon: ic, md: md, openAuth: function () { openAuth(); }, _pendingAsk: null
 	};
 

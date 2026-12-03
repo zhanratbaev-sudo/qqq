@@ -24,6 +24,8 @@ class ALAD_Rest {
 		self::r( '/laws', 'GET', 'laws', 'alash_content' );
 		self::r( '/import', 'POST', 'import', 'alash_content' );
 		self::r( '/articles/delete', 'POST', 'articles_delete', 'alash_content' );
+		self::r( '/articles', 'GET', 'articles_list', 'alash_content' );
+		self::r( '/articles/save', 'POST', 'articles_save', 'alash_content' );
 		self::r( '/links', 'GET,POST', 'links', 'alash_content' );
 		self::r( '/adilet', 'POST', 'adilet', 'alash_content' );
 		self::r( '/blog', 'GET,POST', 'blog', 'alash_content' );
@@ -171,6 +173,35 @@ class ALAD_Rest {
 		$n    = ALS_Data::import( $law, $lang, wp_strip_all_tags( (string) $r->get_param( 'text' ) ), esc_url_raw( (string) $r->get_param( 'url' ) ) );
 		self::act( 'laws.import', array( 'law' => $law, 'lang' => $lang, 'articles' => $n ) );
 		return array( 'ok' => $n > 0, 'n' => $n );
+	}
+
+	public static function articles_list( WP_REST_Request $r ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, num, title, body FROM ' . ALS_Data::t_art() . ' WHERE law_id = %s AND lang = %s ORDER BY id', (string) $r->get_param( 'law' ), 'kz' === $r->get_param( 'lang' ) ? 'kz' : 'ru' ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		return array( 'rows' => $rows );
+	}
+	/** Правка статьи (номер, заголовок, текст) или добавление новой (id = 0). */
+	public static function articles_save( WP_REST_Request $r ) {
+		global $wpdb;
+		$id   = (int) $r->get_param( 'id' );
+		$law  = ALS_Data::law( (string) $r->get_param( 'law' ) );
+		$lang = 'kz' === $r->get_param( 'lang' ) ? 'kz' : 'ru';
+		$data = array( 'num' => sanitize_text_field( mb_substr( (string) $r->get_param( 'num' ), 0, 20 ) ), 'title' => sanitize_text_field( mb_substr( (string) $r->get_param( 'title' ), 0, 500 ) ), 'body' => sanitize_textarea_field( (string) $r->get_param( 'body' ) ), 'updated' => current_time( 'mysql' ) );
+		if ( '' === $data['num'] || '' === trim( $data['body'] ) ) {
+			return new WP_Error( 'alad', 'Нужны номер статьи и текст', array( 'status' => 400 ) );
+		}
+		if ( $id ) {
+			$wpdb->update( ALS_Data::t_art(), $data, array( 'id' => $id ) ); // phpcs:ignore WordPress.DB
+		} elseif ( $law ) {
+			$wpdb->insert( ALS_Data::t_art(), array_merge( $data, array( 'law_id' => $law['id'], 'law_title' => 'ru' === $lang ? $law['ru'] : $law['kz'], 'lang' => $lang, 'url' => ALS_Data::adilet( $law, $lang ) ) ) ); // phpcs:ignore WordPress.DB
+			$id = (int) $wpdb->insert_id;
+		}
+		if ( $r->get_param( 'delete' ) && $id ) {
+			$wpdb->delete( ALS_Data::t_art(), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB
+		}
+		ALS_Data::bust();
+		self::act( 'laws.edit', array( 'id' => $id, 'num' => $data['num'] ) );
+		return array( 'ok' => true, 'id' => $id );
 	}
 
 	public static function articles_delete( WP_REST_Request $r ) {
