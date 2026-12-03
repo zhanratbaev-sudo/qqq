@@ -35,6 +35,8 @@ t('вход: email‑код, телефон, Google, eGov', /email_start/.test(p
 t('документы открываются у нас: полный текст закона хранится на сайте', /full_text/.test(php('alashlaw-site/includes/class-als-data.php')) && /laws\/\(\?P<id>/.test(php('alashlaw-site/includes/class-als-rest.php')) && /articles\/save/.test(php('alashlaw-admin/app/admin.js')));
 t('база знаний ИИ: добавить / убрать в приложении', /save_kb/.test(php('alashlaw-ai/includes/class-ala-settings.php')) && /ai\/kb/.test(php('alashlaw-admin/app/admin.js')) && /БАЗА ЗНАНИЙ/.test(php('alashlaw-ai/includes/class-ala-ai.php')));
 t('ИИ без эмодзи и чужих алфавитов', /function clean/.test(php('alashlaw-ai/includes/class-ala-ai.php')) && /function clean/.test(php('alashlaw-ai/assets/chat.js')));
+t('знак Alash.ai — графика логотипа; в интерфейсе «Alash.ai»', /img: 'img\/logo-mark\.png'/.test(icons) && !/Алашпен сұхбаттар|Диалоги с Алашем/.test(php('alashlaw-site/web/assets/js/site.js')));
+t('у фото есть подписи авторов (лицензии)', /slide__cr/.test(php('alashlaw-site/web/assets/js/site.js')) && /cover-cr/.test(php('alashlaw-site/web/assets/js/site.js')));
 t('ключи ИИ меняются только в WordPress', !/addKeys/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && !/addKeys/.test(php('alashlaw-admin/app/admin.js')));
 t('роли: администратор и менеджер приложения', /alash_manager/.test(php('alashlaw-admin/includes/class-alad-roles.php')));
 t('проверка ИИ: кнопка в WordPress и в приложении', /ala_probe/.test(php('alashlaw-ai/alashlaw-ai.php')) && /ai\/probe/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && /ai\/probe/.test(php('alashlaw-admin/app/admin.js')));

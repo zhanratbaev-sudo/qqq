@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 class ALS_Blog {
 
 	const PT   = 'alash_post';
-	const SEED = 2;
+	const SEED = 3;
 	const AUTHOR = 'Муратбаев Нуржан'; // автор статей и новостей по умолчанию (с согласия владельца)
 
 	public static function init() {
@@ -41,6 +41,18 @@ class ALS_Blog {
 				self::save( $p );
 			}
 		}
+		/* v3: у стартовых новостей рисунки заменены фотографиями (если администратор не поменял обложку сам) */
+		foreach ( (array) $list as $p ) {
+			if ( empty( $p['cover'] ) || ! preg_match( '#\.jpg$#', $p['cover'] ) ) {
+				continue;
+			}
+			$ids = get_posts( array( 'post_type' => self::PT, 'name' => sanitize_title( $p['slug'] ), 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids' ) );
+			if ( $ids && preg_match( '#^@img/news-.*\.svg$#', (string) get_post_meta( $ids[0], '_al_cover', true ) ) ) {
+				update_post_meta( $ids[0], '_al_cover', $p['cover'] );
+				update_post_meta( $ids[0], '_al_credit', isset( $p['credit'] ) ? sanitize_text_field( $p['credit'] ) : '' );
+				delete_transient( 'alashlaw_blog' );
+			}
+		}
 		update_option( 'alashlaw_blog_seeded', self::SEED, false );
 	}
 
@@ -70,7 +82,7 @@ class ALS_Blog {
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}
-		foreach ( array( 'title_ru', 'excerpt_kz', 'excerpt_ru', 'tag', 'author' ) as $k ) {
+		foreach ( array( 'title_ru', 'excerpt_kz', 'excerpt_ru', 'tag', 'author', 'credit' ) as $k ) {
 			update_post_meta( $id, '_al_' . $k, sanitize_text_field( isset( $p[ $k ] ) ? $p[ $k ] : '' ) );
 		}
 		update_post_meta( $id, '_al_body_ru', sanitize_textarea_field( isset( $p['body_ru'] ) ? $p['body_ru'] : '' ) );
@@ -84,7 +96,7 @@ class ALS_Blog {
 		$m   = function ( $k ) use ( $post ) { return (string) get_post_meta( $post->ID, '_al_' . $k, true ); };
 		$out = array(
 			'id' => $post->ID, 'slug' => $post->post_name, 'date' => substr( $post->post_date, 0, 10 ), 'status' => $post->post_status, 'tag' => $m( 'tag' ),
-			'title_kz' => $post->post_title, 'title_ru' => $m( 'title_ru' ), 'excerpt_kz' => $m( 'excerpt_kz' ), 'excerpt_ru' => $m( 'excerpt_ru' ), 'cover' => self::cover( $m( 'cover' ) ), 'author' => '' !== $m( 'author' ) ? $m( 'author' ) : self::AUTHOR,
+			'title_kz' => $post->post_title, 'title_ru' => $m( 'title_ru' ), 'excerpt_kz' => $m( 'excerpt_kz' ), 'excerpt_ru' => $m( 'excerpt_ru' ), 'cover' => self::cover( $m( 'cover' ) ), 'author' => '' !== $m( 'author' ) ? $m( 'author' ) : self::AUTHOR, 'credit' => $m( 'credit' ),
 		);
 		if ( $full ) {
 			$out['body_kz'] = $post->post_content;

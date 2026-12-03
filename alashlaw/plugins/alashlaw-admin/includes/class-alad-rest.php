@@ -305,7 +305,7 @@ class ALAD_Rest {
 			}
 			foreach ( array_slice( (array) ( isset( $in['slides'] ) ? $in['slides'] : array() ), 0, 6 ) as $sl ) {
 				$row = array();
-				foreach ( array( 'kicker', 'title_kz', 'title_ru', 'text_kz', 'text_ru' ) as $k ) {
+				foreach ( array( 'kicker', 'credit', 'title_kz', 'title_ru', 'text_kz', 'text_ru' ) as $k ) {
 					$row[ $k ] = sanitize_text_field( isset( $sl[ $k ] ) ? $sl[ $k ] : '' );
 				}
 				$img        = isset( $sl['img'] ) ? (string) $sl['img'] : '';

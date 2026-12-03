@@ -8,7 +8,7 @@
 	var I = {
 		logo: { p: '<circle cx="12" cy="12" r="7.6"/><path d="M12 1.6v2.2M12 20.2v2.2M1.6 12h2.2M20.2 12h2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>', a: '<path d="M10.1 4.6Q9.2 12 10.1 19.4M13.9 4.6Q14.8 12 13.9 19.4M4.6 10.1Q12 9.2 19.4 10.1M4.6 13.9Q12 14.8 19.4 13.9"/>', k: 'spin' },
 		/* знак Alash.ai — как логотип ALASH LAW: буква «А», золотая волна и большая звезда (анимируются) */
-		alash: { p: '<path class="aa" d="M5.6 19.6 11.2 5.4h1.6l5.6 14.2" stroke="#fff" stroke-width="2.3"/><path class="aw" d="M2.8 16.2C7 12.6 12.6 10.9 21.2 10.3" stroke="#E9B44C" stroke-width="2.1"/><path class="as" d="M18.3.4c.6 3 1.8 4.2 4.8 4.8-3 .6-4.2 1.8-4.8 4.8-.6-3-1.8-4.2-4.8-4.8 3-.6 4.2-1.8 4.8-4.8z" fill="#FFD27A" stroke="none"/>', a: '', k: '' },
+		alash: { p: '', a: '', k: '', img: 'img/logo-mark.png' },
 		sparkle: { p: '', a: '<path class="s1" d="M9.5 1.8c.8 4.8 3 7 7.8 7.8-4.8.8-7 3-7.8 7.8-.8-4.8-3-7-7.8-7.8 4.8-.8 7-3 7.8-7.8z" fill="currentColor" stroke="none"/><path class="s2" d="M18 13.2c.4 2.6 1.4 3.6 4 4-2.6.4-3.6 1.4-4 4-.4-2.6-1.4-3.6-4-4 2.6-.4 3.6-1.4 4-4z" fill="currentColor" stroke="none"/>', k: 'twinkle' },
 		columns: { p: '<path d="M3.5 20.5h17M5 17.5h14M6.5 17.5v-6.5M10 17.5v-6.5M14 17.5v-6.5M17.5 17.5v-6.5"/>', a: '<path d="M12 3.5 4 8.5v2.5h16V8.5z"/>', k: 'lift' },
 		people: { p: '<path d="M2.8 19.5c.4-3 2.9-5 6.2-5s5.8 2 6.2 5M15.5 14.8c2.6.2 4.6 1.9 5 4.7"/>', a: '<circle cx="9" cy="8.5" r="3.2"/><path d="M15.2 5.6a3 3 0 1 1 0 5.8"/>', k: 'bob' },
@@ -68,6 +68,11 @@
 	function svg(name, o) {
 		o = o || {};
 		var d = I[A[name] || name] || I.doc, s = o.size || 24;
+		if (d.img) {
+			/* знак Alash.ai — графика логотипа ALASH LAW (без текста) */
+			var base = (window.ALASH_CONFIG && window.ALASH_CONFIG.base) || (window.ALAD && window.ALAD.siteAssets ? window.ALAD.siteAssets.replace(/assets\/$/, '') : './');
+			return '<svg class="ali ali--img' + (o.cls ? ' ' + o.cls : '') + '" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true"><image href="' + base + 'assets/' + d.img + '" x="1" y="2.2" width="22" height="19.3" preserveAspectRatio="xMidYMid meet"/></svg>';
+		}
 		return '<svg class="ali' + (o.cls ? ' ' + o.cls : '') + '" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-hidden="true">' + d.p + (d.a ? '<g class="an' + (d.k ? ' an-' + d.k : '') + '">' + d.a + '</g>' : '') + '</svg>';
 	}
 	function fill(root) { Array.prototype.forEach.call((root || document).querySelectorAll('[data-icon]'), function (el) { if (!el.firstChild) el.innerHTML = svg(el.getAttribute('data-icon')); }); }
