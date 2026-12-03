@@ -693,3 +693,8 @@ mark{ background:rgba(201,151,63,.28); }
 .hero2 .slide__cr{ top:auto; bottom:76px; }
 @media (min-width:768px){ .hero2 .slide__cr{ bottom:16px; right:20px; } }
 .cover-cr{ margin:6px 4px 0; font-size:12px; }
+/* фото на слайдах: текст всегда читается, подпись к фото — в углу сверху */
+.hero2 .slide::after{ background:linear-gradient(180deg,rgba(8,14,30,.35) 0%,rgba(8,14,30,.15) 30%,rgba(8,14,30,.72) 62%,rgba(8,14,30,.9) 100%); }
+.hero2 .slide__cr,.slide__cr{ top:14px; bottom:auto; left:16px; right:auto; max-width:60%; text-align:left; font-size:10px; color:rgba(255,255,255,.75); }
+@media (min-width:768px){ .hero2 .slide__cr{ top:18px; bottom:auto; left:24px; right:auto; } }
+.slide__t h2,.slide__t p{ text-shadow:0 1px 12px rgba(0,0,0,.35); }
