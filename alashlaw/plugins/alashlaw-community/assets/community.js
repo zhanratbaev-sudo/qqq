@@ -35,9 +35,15 @@
 	function tx(k) { var l = A.lang(); return TX[l] && TX[l][k] != null ? TX[l][k] : TX.kz[k]; }
 
 	/* ---------- сеть ---------- */
+	/* адрес API: работает и с ЧПУ (/wp-json/…/), и без них (index.php?rest_route=…/) — второй «?» ломал ленту */
+	function api(path) {
+		var base = C.api, q = '', i = path.indexOf('?');
+		if (i > -1) { q = path.slice(i + 1); path = path.slice(0, i); }
+		return base + path + (base.indexOf('?') > -1 ? '&' : '?') + q;
+	}
 	function req(path, body, retried) {
 		var h = { 'Content-Type': 'application/json' }; if (A.account.nonce) h['X-WP-Nonce'] = A.account.nonce;
-		var url = C.api + path + (body ? '' : (path.indexOf('?') > -1 ? '&' : '?') + '_=' + Date.now());
+		var url = api(path) + (body ? '' : '&_=' + Date.now());
 		return fetch(url, { method: body ? 'POST' : 'GET', headers: h, credentials: 'include', cache: 'no-store', body: body ? JSON.stringify(body) : undefined })
 			.then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
 				if (r.status === 403 && j.code === 'rest_cookie_invalid_nonce' && !retried) return A.api('account/me').then(function (m) { if (m && m.nonce) A.account.nonce = m.nonce; return req(path, body, true); }).catch(function () { return req(path, body, true); });
@@ -162,7 +168,7 @@
 	function upload(blob, name, retried) {
 		var fd = new FormData(); fd.append('file', blob, name);
 		var h = {}; if (A.account.nonce) h['X-WP-Nonce'] = A.account.nonce;
-		return fetch(C.api + 'upload', { method: 'POST', headers: h, credentials: 'include', body: fd }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+		return fetch(api('upload'), { method: 'POST', headers: h, credentials: 'include', body: fd }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
 			if (r.status === 403 && j.code === 'rest_cookie_invalid_nonce' && !retried) return A.api('account/me').then(function (m) { if (m && m.nonce) A.account.nonce = m.nonce; return upload(blob, name, true); });
 			if (r.status === 413) throw new Error(tx('too_big'));
 			if (!r.ok) { var e = new Error(j.message || r.status); e.status = r.status; throw e; } return j; }); });

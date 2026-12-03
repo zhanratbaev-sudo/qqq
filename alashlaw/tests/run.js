@@ -45,6 +45,7 @@ t('плагин «Қауым»: лента, лайки, ответы, жалоб
 	t('фильтр мата и оскорблений (каз., рус., англ., узб., кырг., укр., тур.) не трогает обычные слова', r.stdout.trim().endsWith('0'), r.stdout.trim());
 }
 t('лента: публикация сразу (без премодерации), без кэша, фото к записям', /\$status = 'publish'/.test(php('alashlaw-community/includes/class-alc-rest.php')) && /X-LiteSpeed-Cache-Control/.test(php('alashlaw-community/includes/class-alc-rest.php')) && /'\/upload'/.test(php('alashlaw-community/includes/class-alc-rest.php')) && /capture="environment"/.test(php('alashlaw-community/assets/community.js')) && /new FormData/.test(php('alashlaw-community/assets/community.js')) && /ALC_DB::repair/.test(php('alashlaw-community/includes/class-alc-rest.php')));
+t('лента: адрес API работает без ЧПУ (index.php?rest_route=…)', /function api\(path\)/.test(php('alashlaw-community/assets/community.js')) && !/C\.api \+ path/.test(php('alashlaw-community/assets/community.js')));
 t('ключи ИИ меняются только в WordPress', !/addKeys/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && !/addKeys/.test(php('alashlaw-admin/app/admin.js')));
 t('роли: администратор и менеджер приложения', /alash_manager/.test(php('alashlaw-admin/includes/class-alad-roles.php')));
 t('проверка ИИ: кнопка в WordPress и в приложении', /ala_probe/.test(php('alashlaw-ai/alashlaw-ai.php')) && /ai\/probe/.test(php('alashlaw-admin/includes/class-alad-rest.php')) && /ai\/probe/.test(php('alashlaw-admin/app/admin.js')));
