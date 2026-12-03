@@ -183,7 +183,7 @@
 		return '<div class="wrap page">' +
 			'<section class="hero2">' + (on_('slides') ? '<div class="slides" id="slides">' + sl.map(function (x, i) { return '<div class="slide' + (i ? '' : ' is-on') + '"><img src="' + esc(asset(x[0])) + '" alt="" ' + (i ? 'loading="lazy"' : 'fetchpriority="high"') + '><div class="slide__t">' + (x[1] ? '<p class="kicker">' + esc(x[1]) + '</p>' : '') + '<h2>' + esc(x[2]) + '</h2>' + (x[3] ? '<p>' + esc(x[3]) + '</p>' : '') + '</div>' + (x[5] ? '<small class="slide__cr">' + esc(x[5]) + '</small>' : '') + '</div>'; }).join('') + (sl.length > 1 ? '<div class="dots">' + sl.map(function (x, i) { return '<button type="button" data-dot="' + i + '" class="' + (i ? '' : 'is-on') + '" aria-label="' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') : '<div class="slides slides--plain"><div class="slide is-on"><div class="slide__t"><h2>' + esc(t('hero_t')) + '</h2></div></div>') +
 			'<form class="hero2__search" id="hero-form" role="search"><span class="al-field__ic">' + ic('search') + '</span><input type="search" id="hero-q" autocomplete="off" placeholder="' + esc(t('search_ph')) + '" enterkeyhint="search"><button class="hero2__go" aria-label="Search">' + ic('chev') + '</button></form></div>' +
-			'<p class="hero__stats"><span><b>' + DB.laws.length + '</b> ' + esc(t('acts')) + '</span><span><b>' + nArts + '</b> ' + esc(t('arts')) + '</span></p></section>' +
+			'<p class="hero__stats"><span><b>' + DB.laws.length + '</b> ' + esc(t('acts')) + '</span><span><b>' + nArts + '</b> ' + esc(t('arts')) + '</span></p></section><div class="hero2__res" id="hero-res" hidden></div>' +
 			(on_('groups') ? '<section class="sec c-laws">' + secHead('scale', t('groups'), '#/zan') + groupTiles() + '</section>' : '') +
 			(on_('news') ? '<section class="sec c-post">' + secHead('news', t('news'), '#/blog') + '<div class="posts posts--4" id="home-news"></div></section>' : '') +
 			(on_('popular') ? '<section class="sec c-laws">' + secHead('bookmark', t('sec_popular')) + '<div class="list">' + pop + '</div></section>' : '') +
@@ -208,6 +208,14 @@
 		bindField(q, { onEnter: goSearch, enter: lang === 'ru' ? 'Найти' : 'Іздеу' });
 		$('#hero-form').addEventListener('submit', function (e) { e.preventDefault(); goSearch(); });
 		function goSearch() { var v = q.value.trim(); if (KB) KB.hide(); remember(v); go('#/zan' + (v ? '?q=' + encodeURIComponent(v) : '')); }
+		var res = $('#hero-res'), form = $('#hero-form'), hT = 0;
+		function heroRes() { var v = q.value.trim(); if (!v) { res.hidden = true; res.innerHTML = ''; return; } res.innerHTML = resHTML(v); res.hidden = false; ALI.fill(res); }
+		q.addEventListener('input', function () { clearTimeout(hT); hT = setTimeout(heroRes, 120); });
+		/* при нажатии поле поднимается к верху экрана, чтобы клавиатура его не закрывала */
+		form.addEventListener('click', function () { setTimeout(function () { var y = form.getBoundingClientRect().top + window.scrollY - $('#al-bar').offsetHeight - 12; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }, 60); });
+		res.addEventListener('click', function (e) { if (e.target.closest('a')) { remember(q.value.trim()); if (KB) KB.hide(); } });
+		/* на главной, пока поле поиска на слайде видно, кнопка поиска в шапке не нужна */
+		if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (en) { document.body.classList.toggle('al-hero-search', en[0].isIntersecting); }, { rootMargin: '-60px 0px 0px 0px' }); io.observe(form); window.addEventListener('hashchange', function f() { io.disconnect(); document.body.classList.remove('al-hero-search'); window.removeEventListener('hashchange', f); }); }
 		slider();
 		loadBlog().then(function (b) { var h = $('#home-news'); if (h) { var n = b.filter(function (p) { return p.tag === 'news'; }); h.innerHTML = (n.length ? n : b).slice(0, 4).map(postCard).join(''); ALI.fill(h); } });
 	};
@@ -552,11 +560,11 @@
 	function closeSearch() { sov.hidden = true; if (KB) KB.hide(); }
 	function remember(v) { if (!v) return; var r = (ls('al_recent') || []).filter(function (x) { return x !== v; }); r.unshift(v); ls('al_recent', r.slice(0, 6)); }
 	function chipsHTML(list) { return '<div class="chips" style="flex-wrap:wrap;margin:0;padding:0 4px">' + list.map(function (x) { return '<button type="button" class="chip" data-sq="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>'; }
+	function resHTML(q) { var r = search(q, {}); return (r.arts.length ? '<p class="sub">' + esc(t('arts_found')) + '</p><div class="list">' + r.arts.slice(0, 6).map(function (x) { return artRow(x.law, x.a, q); }).join('') + '</div>' : '') + (r.laws.length ? '<p class="sub">' + esc(t('acts_found')) + '</p><div class="list">' + r.laws.slice(0, 8).map(function (l) { return lawRow(l, q); }).join('') + '</div>' : '') || '<p class="empty">' + esc(t('empty')) + '</p>'; }
 	function runSearch() {
 		var q = sq.value.trim(), box = $('#al-sres');
 		if (!q) { var rec = ls('al_recent') || []; box.innerHTML = (rec.length ? '<p class="sub">' + esc(t('recent')) + '</p>' + chipsHTML(rec) : '') + '<p class="sub">' + esc(t('popular')) + '</p>' + chipsHTML(POP[lang]); return; }
-		var r = search(q, {});
-		box.innerHTML = (r.arts.length ? '<p class="sub">' + esc(t('arts_found')) + '</p><div class="list">' + r.arts.slice(0, 6).map(function (x) { return artRow(x.law, x.a, q); }).join('') + '</div>' : '') + (r.laws.length ? '<p class="sub">' + esc(t('acts_found')) + '</p><div class="list">' + r.laws.slice(0, 8).map(function (l) { return lawRow(l, q); }).join('') + '</div>' : '') || '<p class="empty">' + esc(t('empty')) + '</p>';
+		box.innerHTML = resHTML(q);
 		ALI.fill(box);
 	}
 	$('#al-sres').addEventListener('click', function (e) { var c = e.target.closest('[data-sq]'); if (c) { setField(sq, c.getAttribute('data-sq')); runSearch(); } if (e.target.closest('a')) remember(sq.value.trim()); });

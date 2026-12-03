@@ -281,10 +281,10 @@
 		if (q && q.tab) S.tab = q.tab;
 		var u = A.user();
 		return '<div class="wrap wrap--narrow page c-post th-page"><div class="th-top">' + A.seg([['feed', tx('feed')], ['news', tx('news')], ['articles', tx('articles')]], S.tab, 'data-tab2').replace('class="seg"', 'class="seg seg--big"') + '</div>' +
-			(S.tab === 'feed' ? '<div class="th-compose" data-compose>' + (u ? ava({ id: u.id, name: u.name, avatar: u.avatar }) : '<span class="th-ava">' + ic('user', 20) + '</span>') + '<span class="th-compose__ph">' + esc(tx('ph')) + '</span><span class="btn btn--sm">' + esc(tx('post')) + '</span></div>' +
+			(S.tab === 'feed' ? 
 				'<div class="th-sort">' + [['top', tx('top')], ['new', tx('fresh')]].map(function (x) { return '<button type="button" class="' + (S.sort === x[0] ? 'is-on' : '') + '" data-sort="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
 				'<div id="th-list" class="th-list"><div class="th-skel"></div><div class="th-skel"></div><div class="th-skel"></div></div><div class="th-more" id="th-more"></div>' : '<div class="posts" id="th-posts" style="margin-top:14px"></div>') +
-			'</div>';
+			'</div>' + (S.tab === 'feed' ? '<button type="button" class="th-fab" data-compose aria-label="' + esc(tx('write')) + '">' + ic('plus', 26) + '</button>' : '');
 	}
 	function feedAfter() {
 		var main = document.getElementById('al-main'), page = 1, list = [];

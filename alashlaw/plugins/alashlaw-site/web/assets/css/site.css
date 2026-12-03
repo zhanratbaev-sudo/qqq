@@ -740,3 +740,15 @@ mark{ background:rgba(201,151,63,.28); }
 /* Панель фильтров не меняет top при скрытии шапки (это вызывало рывки) — сдвигается так же, как шапка */
 .toolbar{ transition:transform .45s var(--ease); }
 .is-bar-hidden .toolbar{ top:calc(var(--bar) + env(safe-area-inset-top)); transform:translateY(calc(var(--bar) * -1)); }
+
+/* ===== v3.9.3 ===== */
+/* меню: линии между всеми пунктами, включая раскрывающиеся (Акт түрлері, Құқық салалары) */
+.list > .tree{ position:relative; }
+.list > * + .tree::before,.list > .tree + .row::before{ content:""; position:absolute; z-index:1; top:0; left:56px; right:0; height:.5px; background:var(--line-2); }
+.tree__kids .row::before{ left:56px; }
+/* поиск на слайде: результаты под полем */
+.hero2__res{ margin-top:10px; padding:4px 0 2px; border-radius:var(--r); background:var(--card); box-shadow:inset 0 0 0 .5px var(--line-2), var(--shadow); }
+.hero2__res .sub{ margin:12px 16px 6px; }
+.hero2__res .list{ margin:0; box-shadow:none; background:none; }
+.al-hero-search .al-bar__search{ opacity:0; pointer-events:none; }
+.al-bar__search{ transition:opacity .2s; }

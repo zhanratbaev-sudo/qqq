@@ -310,3 +310,11 @@
 .th-noreply p{ font-size:15px; }
 .th-noreply .ali{ width:28px; height:28px; }
 .th-page--one,.th-page--prof,.th-page{ min-height:calc(100dvh - var(--bar) - 40px); }
+
+/* v1.4.2 — лента без рывков: фото занимают место заранее, пост не пересчитывает соседей */
+.th{ contain:layout paint; }
+.th__pics--1 .th__pic{ aspect-ratio:4/5; max-height:none; }
+.th__pics--1 .th__pic img{ height:100%; max-height:none; }
+.th--big .th__pics--1 .th__pic{ aspect-ratio:auto; }
+.th--big .th__pics--1 .th__pic img{ height:auto; }
+.th-sort{ margin-top:10px; }
