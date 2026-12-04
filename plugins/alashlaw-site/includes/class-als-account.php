@@ -110,6 +110,7 @@ class ALS_Account {
 				'since' => substr( $user->user_registered, 0, 10 ), 'staff' => user_can( $user, 'alash_panel' ),
 				'egov' => (bool) get_user_meta( $user->ID, 'alash_egov', true ), // ИИН наружу не отдаётся вообще
 				'phone' => (string) get_user_meta( $user->ID, 'alash_phone_mask', true ), 'google' => (bool) get_user_meta( $user->ID, 'alash_google_sub', true ),
+				'news' => 'off' !== get_user_meta( $user->ID, 'alash_news', true ),
 			);
 			$out['data'] = wp_parse_args( is_array( $d ) ? $d : array(), $out['data'] );
 		}
@@ -181,22 +182,48 @@ class ALS_Account {
 		if ( $email && email_exists( $email ) ) {
 			return self::err( 'Бұл email тіркелген — кіріңіз', 'Этот email уже зарегистрирован — войдите', 409 );
 		}
-		if ( ! $email ) {
-			$email = strtolower( $login ) . '-' . wp_generate_password( 6, false ) . '@user.invalid'; // WordPress требует email
+		$data = array( 'login' => $login, 'email' => $email, 'pass' => wp_hash_password( $pass ), 'name' => $name ? $name : $login, 'phone' => $phone, 'lang' => self::lang( $r ) );
+		/* как на всех платформах: аккаунт появляется только после кода из письма */
+		if ( class_exists( 'ALS_Verify' ) && ALS_Verify::on( 'register' ) ) {
+			$v = ALS_Verify::start( array( 'purpose' => 'register', 'email' => $email, 'data' => $data, 'lang' => $data['lang'], 'name' => $data['name'] ) );
+			if ( $v ) {
+				return $v;
+			}
+			// письмо не ушло (почта сайта не настроена) — регистрируем без кода, чтобы человек не остался за дверью
 		}
-		$name = $name ? $name : $login;
-		$id   = wp_insert_user( array( 'user_login' => $login, 'user_email' => $email, 'user_pass' => $pass, 'display_name' => $name, 'first_name' => $name, 'nickname' => $login, 'role' => 'subscriber' ) );
+		$id = self::create( $data );
+		return is_wp_error( $id ) ? $id : self::signin( $id );
+	}
+
+	/** Язык письма: из запроса сайта */
+	public static function lang( WP_REST_Request $r ) {
+		return 'ru' === (string) $r->get_param( 'lang' ) ? 'ru' : 'kz';
+	}
+
+	/** Создать аккаунт из проверенных данных регистрации (пароль уже в виде хэша) */
+	public static function create( $d ) {
+		if ( username_exists( $d['login'] ) ) {
+			return self::err( 'Бұл логин бос емес — басқасын таңдаңыз', 'Этот логин занят — выберите другой', 409 );
+		}
+		if ( email_exists( $d['email'] ) ) {
+			return self::err( 'Бұл email тіркелген — кіріңіз', 'Этот email уже зарегистрирован — войдите', 409 );
+		}
+		$id = wp_insert_user( array( 'user_login' => $d['login'], 'user_email' => $d['email'], 'user_pass' => wp_generate_password( 32 ), 'display_name' => $d['name'], 'first_name' => $d['name'], 'nickname' => $d['login'], 'role' => 'subscriber' ) );
 		if ( is_wp_error( $id ) ) {
 			return self::err( 'Тіркелу мүмкін болмады', 'Не удалось зарегистрироваться', 500 );
 		}
-		if ( $phone ) {
-			update_user_meta( $id, 'alash_phone_hash', ALS_Auth::phone_hash( $phone ) );
-			update_user_meta( $id, 'alash_phone_mask', '+7 ••• ••• ' . substr( $phone, -4, 2 ) . ' ' . substr( $phone, -2 ) );
+		global $wpdb;
+		$wpdb->update( $wpdb->users, array( 'user_pass' => $d['pass'] ), array( 'ID' => $id ) ); // пароль человека (хэш), без повторного хэширования
+		clean_user_cache( $id );
+		if ( ! empty( $d['phone'] ) ) {
+			update_user_meta( $id, 'alash_phone_hash', ALS_Auth::phone_hash( $d['phone'] ) );
+			update_user_meta( $id, 'alash_phone_mask', '+7 ••• ••• ' . substr( $d['phone'], -4, 2 ) . ' ' . substr( $d['phone'], -2 ) );
 		}
+		update_user_meta( $id, 'alash_lang', ! empty( $d['lang'] ) ? $d['lang'] : 'kz' );
 		update_user_meta( $id, 'alash_consent', current_time( 'mysql' ) );
 		update_user_meta( $id, 'show_admin_bar_front', 'false' );
 		do_action( 'alashlaw_audit', 'user.register', array( 'user' => $id ) );
-		return self::signin( $id );
+		return $id;
 	}
 
 	public static function login( WP_REST_Request $r ) {
@@ -209,6 +236,14 @@ class ALS_Account {
 		$pw   = (string) $r->get_param( 'password' );
 		if ( ! $user || ( ! wp_check_password( $pw, $user->user_pass, $user->ID ) && ! ALS_Reset::try_pending( $user, $pw ) ) ) {
 			return self::err( 'Логин немесе құпиясөз қате', 'Неверный логин или пароль', 401 );
+		}
+		/* код на почту аккаунта при входе по паролю */
+		$mail = ALS_Reset::real_email( $user );
+		if ( $mail && class_exists( 'ALS_Verify' ) && ALS_Verify::on( 'login' ) ) {
+			$v = ALS_Verify::start( array( 'purpose' => 'login', 'uid' => $user->ID, 'email' => $mail, 'lang' => self::ulang( $user, $r ), 'name' => $user->display_name ) );
+			if ( $v ) {
+				return $v;
+			}
 		}
 		return self::signin( $user->ID );
 	}
@@ -234,7 +269,42 @@ class ALS_Account {
 	/** «Забыли пароль»: письмо со ссылкой (стандартный механизм WordPress). Ответ всегда одинаковый — не раскрываем, есть ли email. */
 	/** «Забыли пароль?» — запрос команде сайта (см. ALS_Reset) */
 	public static function forgot( WP_REST_Request $r ) {
-		return ALS_Reset::request( $r );
+		if ( self::throttle( 'forgot', 8 ) ) {
+			return self::err( 'Тым көп әрекет. Кейінірек қайталаңыз', 'Слишком много попыток. Попробуйте позже', 429 );
+		}
+		$who   = trim( (string) $r->get_param( 'who' ) );
+		$who   = '' === $who ? trim( (string) $r->get_param( 'email' ) ) : $who;
+		$user  = null;
+		$phone = '';
+		if ( is_email( $who ) ) {
+			$user = get_user_by( 'email', sanitize_email( $who ) );
+		} elseif ( class_exists( 'ALS_Auth' ) && ALS_Auth::norm_phone( $who ) ) {
+			$phone = ALS_Auth::norm_phone( $who );
+			$ids   = get_users( array( 'meta_key' => 'alash_phone_hash', 'meta_value' => ALS_Auth::phone_hash( $phone ), 'fields' => 'ID', 'number' => 1 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+			$user  = $ids ? get_user_by( 'id', (int) $ids[0] ) : null;
+		} elseif ( mb_strlen( $who ) >= 3 ) {
+			$user = get_user_by( 'login', sanitize_user( $who, true ) );
+		}
+		if ( ! $user ) {
+			return self::err( 'Мұндай аккаунт табылмады — поштаны тексеріңіз немесе жаңадан тіркеліңіз', 'Аккаунт не найден — проверьте почту или зарегистрируйтесь заново', 404 );
+		}
+		$mail = ALS_Reset::real_email( $user );
+		$v    = false;
+		if ( $mail && ! $phone ) {
+			$v = ALS_Verify::start( array( 'purpose' => 'reset', 'uid' => $user->ID, 'email' => $mail, 'lang' => self::ulang( $user, $r ), 'name' => $user->display_name ) );
+		} elseif ( $phone && ALS_Auth::phone_ready() ) {
+			$v = ALS_Verify::start( array( 'purpose' => 'reset', 'uid' => $user->ID, 'phone' => $phone, 'lang' => self::ulang( $user, $r ) ) );
+		}
+		if ( $v ) {
+			return $v;
+		}
+		/* нет почты и SMS — запрос уходит команде Alash Team (WhatsApp или звонок) */
+		ALS_Reset::request( $r );
+		return array( 'queued' => true );
+	}
+	private static function ulang( $user, $r ) {
+		$l = (string) get_user_meta( $user->ID, 'alash_lang', true );
+		return $l ? ( 0 === strpos( $l, 'ru' ) ? 'ru' : 'kz' ) : self::lang( $r );
 	}
 
 	/**
@@ -284,6 +354,9 @@ class ALS_Account {
 		}
 		if ( in_array( $r->get_param( 'theme' ), array( 'light', 'dark', 'auto' ), true ) ) {
 			update_user_meta( $id, 'alash_theme', $r->get_param( 'theme' ) );
+		}
+		if ( null !== $r->get_param( 'news' ) ) {
+			update_user_meta( $id, 'alash_news', $r->get_param( 'news' ) ? 'on' : 'off' );
 		}
 		if ( $r->get_param( 'removeAvatar' ) ) {
 			delete_user_meta( $id, 'alash_avatar' );

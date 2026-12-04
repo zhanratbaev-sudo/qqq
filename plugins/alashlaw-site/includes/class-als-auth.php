@@ -14,7 +14,7 @@ class ALS_Auth {
 	const OPT = 'alashlaw_auth';
 
 	public static function defaults() {
-		return array( 'password' => 1, 'email' => 0, 'phone' => 0, 'sms_provider' => 'smsc', 'sms_login' => '', 'sms_password' => '', 'sms_key' => '', 'sms_sender' => '', 'google' => 0, 'g_client_id' => '', 'g_client_secret' => '' );
+		return array( 'password' => 1, 'email' => 0, 'phone' => 0, 'sms_provider' => 'smsc', 'sms_login' => '', 'sms_password' => '', 'sms_key' => '', 'sms_sender' => '', 'google' => 0, 'g_client_id' => '', 'g_client_secret' => '', 'verify_register' => 1, 'verify_login' => 1, 'news_mail' => 1 );
 	}
 	public static function get() {
 		$o = (array) get_option( self::OPT, array() );

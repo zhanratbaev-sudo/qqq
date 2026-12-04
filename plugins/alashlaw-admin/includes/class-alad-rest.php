@@ -319,6 +319,7 @@ class ALAD_Rest {
 			'googleKeys' => $a['g_client_id'] && $a['g_client_secret'],
 			'egov' => class_exists( 'ALS_Egov' ) && ALS_Egov::ready(),
 			'smsError' => (string) get_option( 'alashlaw_sms_last_error', '' ),
+			'verify_register' => ! empty( $a['verify_register'] ), 'verify_login' => ! empty( $a['verify_login'] ), 'news_mail' => ! empty( $a['news_mail'] ),
 			'mail' => class_exists( 'ALS_Mail' ) ? array( 'from' => ALS_Mail::from(), 'smtp' => ALS_Mail::smtp(), 'error' => (string) get_option( 'alashlaw_mail_last_error', '' ) ) : null,
 		);
 	}
@@ -328,6 +329,11 @@ class ALAD_Rest {
 			$a = ALS_Auth::get();
 			foreach ( array( 'password', 'email', 'phone', 'google' ) as $k ) {
 				$a[ $k ] = empty( $au[ $k ] ) ? 0 : 1;
+			}
+			foreach ( array( 'verify_register', 'verify_login', 'news_mail' ) as $k ) {
+				if ( isset( $au[ $k ] ) ) {
+					$a[ $k ] = empty( $au[ $k ] ) ? 0 : 1;
+				}
 			}
 			if ( ! $a['password'] && ! $a['email'] && ! $a['phone'] && ! $a['google'] && ! ( class_exists( 'ALS_Egov' ) && ALS_Egov::ready() ) ) {
 				return new WP_Error( 'alad', 'Оставьте хотя бы один способ входа', array( 'status' => 400 ) );
