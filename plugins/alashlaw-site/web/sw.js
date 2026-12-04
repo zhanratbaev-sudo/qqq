@@ -2,7 +2,7 @@
  * ALASH LAW — service worker: страницы — сначала сеть, без сети из кэша; файлы — из кэша с фоновым обновлением.
  * API (wp-json, /api/) и чужие сайты не кэшируются (кроме шрифтов Google).
  */
-var CACHE = 'alashlaw-v24', CFG = 'alash-cfg';
+var CACHE = 'alashlaw-v25', CFG = 'alash-cfg';
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.add(self.registration.scope).catch(function () {}); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE && k !== CFG; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
@@ -27,7 +27,7 @@ self.addEventListener('push', function (e) {
 		if (!c.api || !sub) return generic();
 		return fetch(apiUrl(c.api, 'push/pull'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }), cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
 			var l = (j && j.items) || []; if (!l.length) return generic();
-			return Promise.all(l.slice(0, 3).reverse().map(function (x) { return self.registration.showNotification(x.title, { body: x.body, icon: x.avatar || c.icon, badge: c.badge, tag: 'alc-' + x.post, renotify: true, data: { url: self.registration.scope + '#/t/' + x.post } }); }));
+			return Promise.all(l.slice(0, 3).reverse().map(function (x) { return self.registration.showNotification(x.title, { body: x.body, icon: x.avatar || c.icon, badge: c.badge, tag: x.dm ? 'alc-dm-' + x.dm : 'alc-' + x.post, renotify: true, data: { url: self.registration.scope + (x.go || '#/t/' + x.post) } }); }));
 		}).catch(generic);
 	}));
 });

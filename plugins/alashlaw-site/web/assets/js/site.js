@@ -191,8 +191,8 @@
 	function aiBanner() {
 		var ru = lang === 'ru';
 		return '<section class="aib" data-ai-only><div class="aib__l"><span class="al-spark aib__logo"><span data-icon="alash"></span></span><div><p class="aib__k">Alash.ai</p><h2>' + esc(ru ? 'Опишите ситуацию — Alash.ai подскажет закон и следующий шаг' : 'Жағдайыңызды жазыңыз — Alash.ai заңды және келесі қадамды айтады') + '</h2><p class="aib__p">' + esc(ru ? 'Бесплатно, на казахском и русском. Можно приложить фото или документ.' : 'Тегін, қазақ және орыс тілдерінде. Сурет не құжат тіркеуге болады.') + '</p></div></div>' +
-			'<button type="button" class="aib__in" data-ai="law"><span>' + esc(ru ? 'Задайте вопрос Alash.ai…' : 'Alash.ai-ға сұрақ қойыңыз…') + '</span><b>' + ic('chev') + '</b></button>' +
-			'<div class="aib__qs">' + aiQs().map(function (q, i) { return '<button type="button" data-ai-q="' + (i === 2 ? 'cyber' : 'law') + '" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div></section>';
+			'<div class="aib__r"><button type="button" class="aib__in" data-ai="law"><span>' + esc(ru ? 'Задайте вопрос Alash.ai…' : 'Alash.ai-ға сұрақ қойыңыз…') + '</span><b>' + ic('chev') + '</b></button>' +
+			'<div class="aib__qs">' + aiQs().map(function (q, i) { return '<button type="button" data-ai-q="' + (i === 2 ? 'cyber' : 'law') + '" data-q="' + esc(q) + '">' + ic(i === 2 ? 'shieldlock' : 'sparkle') + '<span>' + esc(q) + '</span></button>'; }).join('') + '</div></div></section>';
 	}
 	function aiCta(title, text, mode, q) {
 		return '<div class="aicta" data-ai-only><span class="al-spark"><span data-icon="alash"></span></span><div class="aicta__t"><b>' + esc(title) + '</b><p>' + esc(text) + '</p></div><button type="button" class="btn aicta__b" ' + (q ? 'data-ai-q="' + (mode || 'law') + '" data-q="' + esc(q) + '"' : 'data-ai="' + (mode || 'law') + '"') + '>' + esc(lang === 'ru' ? 'Спросить Alash.ai' : 'Alash.ai-дан сұрау') + ic('chev') + '</button></div>';
@@ -408,7 +408,20 @@
 	/* ============================================================ аккаунт и настройки (как в iPhone) */
 	var ACC = { on: null, user: null, nonce: CFG.nonce || '', data: { saved: [] } }, accTab = 'login';
 	function refreshNonce() { if (!CFG.ajax) return Promise.reject(); return fetch(CFG.ajax + '?action=alashlaw_nonce', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { ACC.nonce = j.nonce; return j; }); }
-	function api(path, body, method, retried) {
+	/* Экран загрузки: если страница после перехода грузится дольше 0,45 с — белый экран с кружком по центру.
+	   Считаются только запросы, начатые сразу после перехода (живые обновления ленты его не вызывают). */
+	var LD = document.getElementById('al-load'), ldN = 0, ldT = 0, ldMax = 0, navAt = Date.now();
+	function ldOff() { if (!LD || LD.classList.contains('is-off')) return; LD.classList.add('is-off'); setTimeout(function () { if (LD.classList.contains('is-off')) LD.hidden = true; }, 300); }
+	function ldOn() { if (!LD) return; LD.hidden = false; void LD.offsetWidth; LD.classList.remove('is-off'); clearTimeout(ldMax); ldMax = setTimeout(function () { ldN = 0; ldOff(); }, 15000); }
+	function track(pr) {
+		if (Date.now() - navAt > 700 || !pr || !pr.then) return pr;
+		ldN++; if (!ldT) ldT = setTimeout(function () { ldT = 0; if (ldN > 0) ldOn(); }, 450);
+		var done = function () { if (--ldN <= 0) { ldN = 0; clearTimeout(ldT); ldT = 0; ldOff(); } };
+		pr.then(done, done); return pr;
+	}
+	window.addEventListener('hashchange', function () { navAt = Date.now(); });
+	function api(path, body, method, retried) { return retried ? api0(path, body, method, retried) : track(api0(path, body, method)); }
+	function api0(path, body, method, retried) {
 		var h = { 'Content-Type': 'application/json' }; if (ACC.nonce) h['X-WP-Nonce'] = ACC.nonce;
 		return fetch(API + (API.indexOf('?') > -1 ? path.replace('?', '&') : path), { method: method || (body ? 'POST' : 'GET'), headers: h, credentials: 'include', body: body ? JSON.stringify(body) : undefined })
 			.then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
@@ -463,7 +476,7 @@
 			'<p class="sub">' + esc(t('profile')) + '</p><div class="list list--sys">' + row('#/kabinet/name', t('name'), '', { ic: 'user', v: u.name }) + row('#/kabinet/nick', t('nick'), '', { ic: 'pen', v: u.nick ? '@' + u.nick : '' }) +
 			(u.avatar ? '<button type="button" class="row has-ic" data-ava-rm><span class="row__ic" style="--c:#8E8E93">' + ic('trash') + '</span><span class="row__main"><span class="row__t">' + esc(t('remove_photo')) + '</span></span></button>' : '') + '</div>' +
 			'<p class="sub">' + esc(t('app')) + '</p>' + settingsRows() +
-			'<p class="sub">' + esc(t('mine')) + '</p><div class="list list--sys">' + row('#/kabinet/saved', t('saved_laws'), '', { ic: 'bookmark', v: String((ACC.data.saved || []).length) }) + (CFG.ai ? '<button type="button" class="row has-ic" data-ai="law"><span class="row__ic">' + ic('chat') + '</span><span class="row__main"><span class="row__t">' + esc(t('chats')) + '</span></span><span class="row__v">' + nChats + '</span><span class="row__chev">' + ic('chev') + '</span></button>' : '') + '</div>' +
+			'<p class="sub">' + esc(t('mine')) + '</p><div class="list list--sys">' + (window.ALASH_COMMUNITY ? row('#/dm', lang === 'ru' ? 'Друзья и сообщения' : 'Достар мен хабарламалар', '', { ic: 'team', v: SOC.unread ? String(SOC.unread) : String(SOC.fr || '') }) : '') + row('#/kabinet/saved', t('saved_laws'), '', { ic: 'bookmark', v: String((ACC.data.saved || []).length) }) + (CFG.ai ? '<button type="button" class="row has-ic" data-ai="law"><span class="row__ic">' + ic('chat') + '</span><span class="row__main"><span class="row__t">' + esc(t('chats')) + '</span></span><span class="row__v">' + nChats + '</span><span class="row__chev">' + ic('chev') + '</span></button>' : '') + '</div>' +
 	
 			'<div class="list" style="margin-top:24px"><button type="button" class="row" data-logout><span class="row__main"><span class="row__t" style="color:var(--bad);text-align:center">' + esc(t('logout')) + '</span></span></button></div>' +
 			'<p class="fine" style="text-align:center;margin-top:12px">' + esc(t('since')) + ' ' + esc(fmtDate(u.since)) + '</p>' + foot() + '</div>';
@@ -582,7 +595,7 @@
 		function tree(id, icn, title, kids, c) { return '<div class="tree" data-tree="' + id + '"><button type="button" class="row has-ic" data-tree-t><span class="row__ic" style="--c:' + c + '">' + ic(icn) + '</span><span class="row__main"><span class="row__t">' + esc(title) + '</span></span><span class="row__chev">' + ic('chev') + '</span></button><div class="tree__kids"><div>' + kids + '</div></div></div>'; }
 		function r2(href, title, icn, c) { return row(href, title, '', { ic: icn }).replace('class="row__ic"', 'class="row__ic" style="--c:' + c + '"'); }
 		return '<div class="al-lang al-lang--menu" role="group"><button type="button" data-setlang="kz">Қазақша</button><button type="button" data-setlang="ru">Русский</button><i class="al-lang__thumb"></i></div><div class="list list--sys">' + r2('#/', t('home'), 'house', '#8E8E93') + r2('#/zan', t('laws'), 'book', '#1D5BD8') + tree('types', 'doc', t('types'), ty, '#0A84FF') + tree('groups', 'scale', t('groups'), gr, '#0A2A66') + r2('#/blog', t('blog'), 'news', '#E8890C') + r2('#/cyber', t('cyber'), 'shieldlock', '#6E4BD8') + r2('#/help', t('help'), 'help', '#0E9F6E') + r2('#/about', t('about'), 'info', '#0A2A66') + '</div>' +
-			'<div class="list list--sys" style="margin-top:20px">' + r2('#/kabinet', ACC.user ? ACC.user.name : t('account'), 'user', '#5856D6') + r2('#/kabinet/settings', t('settings'), 'gear', '#8E8E93') + '</div>';
+			'<div class="list list--sys" style="margin-top:20px">' + r2('#/kabinet', ACC.user ? ACC.user.name : t('account'), 'user', '#5856D6') + (ACC.user && SOC.fr ? r2('#/dm', lang === 'ru' ? 'Друзья' : 'Достар', 'team', '#0E9F6E').replace('<span class="row__chev">', socBadge() + '<span class="row__chev">') : '') + r2('#/kabinet/settings', t('settings'), 'gear', '#8E8E93') + '</div>';
 	}
 	var menu = $('#al-menu');
 	function openMenu() { $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); menu.classList.remove('is-out'); menu.hidden = false; document.body.classList.add('al-menu-open', 'al-burger-open'); requestAnimationFrame(langThumb); }
@@ -641,6 +654,14 @@
 
 	/* ============================================================ ПК: боковое меню — все страницы и подстраницы */
 	var sideOpen = ls('al_side_open') || { zan: true };
+	/* «Достар / Друзья»: появляется в меню, когда есть хотя бы один друг (взаимная подписка). Данные даёт плагин ленты */
+	var SOC = (function () { try { return JSON.parse(localStorage.getItem('al_soc') || 'null') || { fr: 0, unread: 0 }; } catch (e) { return { fr: 0, unread: 0 }; } })();
+	function socBadge() { return SOC.unread ? '<em class="sd-badge">' + (SOC.unread > 99 ? '99+' : SOC.unread) + '</em>' : ''; }
+	function setSocial(o) {
+		var n = { fr: +o.fr || 0, unread: +o.unread || 0 }; if (n.fr === SOC.fr && n.unread === SOC.unread) return; SOC = n;
+		try { localStorage.setItem('al_soc', JSON.stringify(SOC)); } catch (e) {}
+		drawSide(); if (!menu.hidden) { $('#al-menu-body').innerHTML = menuHTML(); ALI.fill(menu); langThumb(); }
+	}
 	function sideHTML(navKey) {
 		var ru = lang === 'ru', p = parse().path, hash = location.hash || '#/';
 		var a = function (href, icn, title, key, extra) { var on = key ? key === navKey : hash === href; return '<a href="' + href + '" class="sd' + (on ? ' is-on' : '') + '"' + (extra || '') + '>' + ic(icn) + '<span>' + esc(title) + '</span></a>'; };
@@ -653,7 +674,7 @@
 			tree('zan', '#/zan', 'book', t('laws'), 'zan', '<p class="sd-cap">' + esc(t('types')) + '</p>' + types + '<p class="sd-cap">' + esc(t('groups')) + '</p>' + groups) +
 			a('#/blog', 'news', ru ? 'Блог и новости' : 'Блог және жаңалықтар', 'blog') + a('#/cyber', 'shieldlock', t('cyber'), 'cyber') + a('#/help', 'help', t('help'), 'help') + a('#/about', 'info', t('about'), 'about') + '</div>' +
 			(CFG.ai ? '<div class="sd-sec"><p class="sd-h">Alash.ai</p><a href="#/ai" class="sd" data-ai="law"><span class="sd-ai al-spark"><span data-icon="alash"></span></span><span>' + esc(ru ? 'Юридический помощник' : 'Заң көмекшісі') + '</span></a><a href="#/ai/cyber" class="sd" data-ai="cyber">' + ic('shieldlock') + '<span>' + esc(ru ? 'Кибер‑помощник' : 'Кибер көмекші') + '</span></a></div>' : '') +
-			'<div class="sd-sec"><p class="sd-h">' + esc(ru ? 'Личное' : 'Жеке') + '</p>' + a('#/kabinet', 'user', u ? (u.name || t('account')) : t('login'), 'kabinet') + a('#/kabinet/settings', 'gear', t('settings'), 'settings') + '</div>' +
+			'<div class="sd-sec"><p class="sd-h">' + esc(ru ? 'Личное' : 'Жеке') + '</p>' + a('#/kabinet', 'user', u ? (u.name || t('account')) : t('login'), 'kabinet') + (u && SOC.fr ? a('#/dm', 'team', ru ? 'Друзья' : 'Достар', 'dm').replace('</span></a>', '</span>' + socBadge() + '</a>') : '') + a('#/kabinet/settings', 'gear', t('settings'), 'settings') + '</div>' +
 			'<div class="sd-foot">' + (CFG.ai ? '<button type="button" class="sd-cta" data-ai="law">' + ic('sparkle') + esc(ru ? 'Спросить Alash.ai' : 'Alash.ai-дан сұрау') + '</button>' : '') + '<p>© 2024–' + new Date().getFullYear() + ' ALASHLAW</p></div>';
 	}
 	var side = $('#al-rail'), sideKey = 'home'; window.ALASH_SIDE = 1;
@@ -780,7 +801,7 @@
 			ticking = false;
 			if (document.body.classList.contains('al-kb-open') || document.body.classList.contains('al-menu-open')) { lastY = y; return; }
 			var hide = null;
-			if (y < 80) hide = false;
+			if (y < 80 || max < 240) hide = false; // короткая страница — шапку не прячем
 			else if (d > 10) hide = true;
 			else if (d < -40 && y < max - 4) hide = false;
 			else if (Math.abs(d) < 10) return;
@@ -795,13 +816,13 @@
 	window.ALASH = {
 		cfg: CFG, t: t, L: L, esc: esc, lang: function () { return lang; }, on: on, route: function (n, f) { routes[n] = f; }, rerender: function () { render(); },
 		search: search, adilet: function (law) { return '#/zan/' + law.id; }, artLabel: artLabel, db: function () { return DB; }, cyber: function () { return CY; }, kb: function () { return KB; }, bindField: bindField, setField: setField,
-		account: ACC, api: api, toast: toast, icon: ic, md: md, openAuth: function () { openAuth(); }, go: go, fmtDate: fmtDate, foot: foot, seg: seg, segThumb: segThumb, setCrumbs: setCrumbs, posts: loadBlog, postCard: postCard, pageHead: pageHead,
+		account: ACC, api: api, track: track, social: setSocial, toast: toast, icon: ic, md: md, openAuth: function () { openAuth(); }, go: go, fmtDate: fmtDate, foot: foot, seg: seg, segThumb: segThumb, setCrumbs: setCrumbs, posts: loadBlog, postCard: postCard, pageHead: pageHead,
 		/* плагины добавляют свои страницы: ALASH.page('имя', render, after, {crumbs, nav}) */
 		page: function (n, f, after, o) { P[n] = f; if (after) f.after = after; if (o) { f.crumbs = o.crumbs; f.nav = o.nav; } },
 		user: function () { return ACC.user; }, _pendingAsk: null
 	};
 
-	applyTheme(); staticI18n(); ALI.fill(document); requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('al-ready'); }); }); langThumb(); window.addEventListener('resize', langThumb);
+	applyTheme(); staticI18n(); ALI.fill(document); requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('al-ready'); if (!ldN) ldOff(); }); }); langThumb(); window.addEventListener('resize', langThumb);
 	if (CFG.ui && CFG.ui.logo) $$('.al-logo__img').forEach(function (im) { im.src = CFG.ui.logo; });
 	/* база законов: сразу показываем сохранённую копию (страница открывается мгновенно), затем тихо обновляем */
 	function useDB(db, cy) { DB = db; CY = cy; byId = {}; brById = {}; grById = {}; DB.laws.forEach(function (l) { byId[l.id] = l; }); DB.branches.forEach(function (b) { brById[b.id] = b; }); (DB.groups || []).forEach(function (g) { grById[g.id] = g; }); }

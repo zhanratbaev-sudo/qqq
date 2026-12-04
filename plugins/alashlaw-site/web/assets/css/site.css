@@ -914,3 +914,35 @@ html.al-lang-sw .al-rail{ transform:none; }
 	html .alc-open .al-rail{ visibility:hidden; }
 }
 @media (min-width:1440px){ :root{ --side:296px; } }
+
+/* ===== 4.3 ===== */
+/* Рывки на коротких страницах (Жаңалықтар, тармақ, профиль): min-height в dvh менялся вместе с адресной строкой
+   телефона → высота страницы «дышала» при прокрутке. lvh не меняется. */
+body{ min-height:100vh; min-height:100lvh; }
+.al-main{ min-height:100vh; min-height:100lvh; }
+
+/* Блок Alash.ai на главной: на телефоне убран (есть кнопка Alash.ai в нижнем меню), на ПК — новый вид:
+   слева заголовок, справа поле как в чате и готовые вопросы списком */
+@media (max-width:1023px){ .aib{ display:none !important; } }
+@media (min-width:1024px){
+	html .aib{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:36px; align-items:center; margin-top:24px; padding:34px 36px; border-radius:24px; color:#fff;
+		background:radial-gradient(70% 120% at 0% 0%,rgba(233,194,122,.16),transparent 60%),radial-gradient(60% 90% at 100% 100%,rgba(90,120,190,.22),transparent 60%),linear-gradient(135deg,#182640,#0F1A2D); box-shadow:0 18px 40px -24px rgba(15,23,42,.55); }
+	html .aib__l{ flex-direction:column; gap:16px; }
+	html .aib__logo.al-spark{ width:56px; height:56px; }
+	html .aib__k{ margin:0 0 6px; }
+	html .aib h2{ font-size:27px; line-height:1.2; max-width:26ch; }
+	html .aib__p{ margin-top:10px; font-size:15px; max-width:44ch; }
+	html .aib__r{ display:flex; flex-direction:column; gap:12px; min-width:0; }
+	html .aib__in{ height:60px; margin:0; padding:0 8px 0 22px; border-radius:30px; font-size:16px; color:#6B7280; background:#fff; box-shadow:0 10px 30px -12px rgba(0,0,0,.55); }
+	html .aib__in b{ width:44px; height:44px; border-radius:50%; }
+	html .aib__in:hover{ transform:translateY(-1px); box-shadow:0 14px 34px -12px rgba(0,0,0,.6); }
+	html .aib__qs{ display:grid; gap:8px; margin:0; grid-column:auto; }
+	html .aib__qs button{ display:flex; align-items:center; gap:12px; width:100%; padding:12px 16px; border-radius:16px; font:500 14.5px/1.35 var(--font); background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); transition:background-color .2s,transform .25s var(--ease); }
+	html .aib__qs button .ali{ flex:none; width:18px; height:18px; color:#E9C27A; }
+	html .aib__qs button:hover{ background:rgba(255,255,255,.13); transform:translateX(3px); }
+}
+/* боковое меню ПК: постоянная линия справа (раньше «линией» была только полоса прокрутки при раскрытых вкладках) */
+@media (min-width:1024px){
+	html .al-rail{ box-shadow:inset -1px 0 0 var(--line-2); scrollbar-width:none; }
+	html .al-rail::-webkit-scrollbar{ display:none; }
+}

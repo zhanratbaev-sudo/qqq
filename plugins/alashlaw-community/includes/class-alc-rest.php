@@ -7,6 +7,7 @@
  *   POST like {id} · POST report {id, reason} · POST delete {id}
  *   GET  user/<id>                        — профиль и посты пользователя (подписчики, подписки, «друзья»)
  *   POST follow {id}                      — подписаться / отписаться
+ *   dm · dm/<id> — личные сообщения друзьям (см. ALC_DM)
  *   push/key · push/sub · push/unsub · push/pull · notif — уведомления «вам ответили» (см. ALC_Push)
  *   Модерация (право alash_moderate): GET mod?f=pending|reported|hidden|all · POST mod/act {id, act} · GET/POST mod/settings
  */
@@ -49,6 +50,7 @@ class ALC_Rest {
 		self::r( '/mod/settings', 'GET,POST', 'mod_settings', $mod );
 		self::r( '/mod/status', 'GET,POST', 'mod_status', $mod );
 		ALC_Push::routes( $all, $user );
+		ALC_DM::routes( $user );
 	}
 	private static function err( $kz, $ru, $code = 400 ) {
 		return new WP_Error( 'alc', $kz . ' / ' . $ru, array( 'status' => $code ) );

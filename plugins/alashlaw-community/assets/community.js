@@ -43,7 +43,9 @@
 		if (i > -1) { q = path.slice(i + 1); path = path.slice(0, i); }
 		return base + path + (base.indexOf('?') > -1 ? '&' : '?') + q;
 	}
-	function req(path, body, retried) {
+	/* чтение страницы сразу после перехода — с экраном загрузки сайта, если долго */
+	function req(path, body, retried) { var pr = req0(path, body, retried); return !body && !retried && A.track ? A.track(pr) : pr; }
+	function req0(path, body, retried) {
 		var h = { 'Content-Type': 'application/json' }; if (A.account.nonce) h['X-WP-Nonce'] = A.account.nonce;
 		var url = api(path) + (body ? '' : '&_=' + Date.now());
 		return fetch(url, { method: body ? 'POST' : 'GET', headers: h, credentials: 'include', cache: 'no-store', body: body ? JSON.stringify(body) : undefined })
@@ -190,7 +192,8 @@
 		function confirmStep() {
 			if (A.kb()) A.kb().hide();
 			er.hidden = true;
-			cf.innerHTML = '<div class="thc__cf"><b>' + esc(parent ? tx('cf_reply') : tx('cf_post')) + '</b><div class="th thc__pv">' + ava(anon ? { id: 0, anon: true } : { id: 0, name: u.name, avatar: u.avatar }) + '<div class="th__main"><div class="th__head"><span class="th__name">' + esc(anon ? tx('anon_name') : u.name) + '</span>' + (topic ? '<span class="th__topic">' + ic('chev', 12) + esc(topicName(topic)) + '</span>' : '') + '</div>' + (val() ? '<div class="th__body">' + linkify(val()) + '</div>' : '') + pics(imgs) + docs(files) + '</div></div><p class="fine">' + esc(tx('cf_note')) + '</p><div class="thc__cf-btns"><button type="button" class="btn btn--plain" data-cf-back>' + esc(tx('edit')) + '</button><button type="button" class="btn" data-cf-ok>' + esc(parent ? tx('reply') : tx('post')) + '</button></div></div>';
+			/* только подтверждение — без повторного показа текста */
+			cf.innerHTML = '<div class="thc__cf thc__cf--min"><b>' + esc(parent ? tx('cf_reply') : tx('cf_post')) + '</b><div class="thc__cf-btns"><button type="button" class="btn btn--plain" data-cf-back>' + esc(tx('edit')) + '</button><button type="button" class="btn" data-cf-ok>' + esc(parent ? tx('reply') : tx('post')) + '</button></div></div>';
 			window.ALI && ALI.fill(cf); cf.hidden = false;
 		}
 		function publish(btn) {
@@ -200,6 +203,8 @@
 				.catch(function (x) { cf.hidden = true; er.textContent = msg(x); er.hidden = false; btn.disabled = false; btn.classList.remove('is-busy'); box.classList.remove('is-sending'); });
 		}
 	}
+	/* поле растёт по строкам до 4-х, дальше текст прокручивается внутри */
+	function grow(t) { if (!t || (t._vf && !t._vf.hybrid)) return; t.style.height = 'auto'; var cs = getComputedStyle(t), lh = parseFloat(cs.lineHeight) || 22, pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), mx = Math.round(lh * 4 + pad); t.style.height = Math.min(t.scrollHeight, mx) + 'px'; t.style.overflowY = t.scrollHeight > mx ? 'auto' : 'hidden'; }
 	function toBlob(file, max) {
 		return new Promise(function (ok, no) { var img = new Image(), u = URL.createObjectURL(file); img.onload = function () { var k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (b) { b ? ok(b) : no(new Error('image')); }, 'image/jpeg', .86); }; img.onerror = function () { URL.revokeObjectURL(u); no(new Error(tx('bad_img'))); }; img.src = u; });
 	}
@@ -328,7 +333,8 @@
 		function draw() { var e2 = $('#th-list'); if (!e2) return; var vl = list.filter(visible); e2.innerHTML = vl.length ? vl.map(function (x) { return item(x); }).join('') : '<p class="empty">' + esc(tx('empty')) + '</p>'; window.ALI && ALI.fill(e2); }
 		/* живая лента: каждые 30 секунд новые записи появляются сверху, счётчики лайков и ответов обновляются */
 		function liveTick() {
-			var e2 = $('#th-list'); if (!e2) { clearInterval(liveT); document.removeEventListener('visibilitychange', onVis); return; }
+			/* только своя лента: после перерисовки страницы старый таймер не должен добавлять записи в новую (иначе дубль) */
+			var e2 = el; if (!document.body.contains(e2) || $('#th-list') !== e2) { clearInterval(liveT); document.removeEventListener('visibilitychange', onVis); return; }
 			if (document.hidden || !list.length && page > 1) return;
 			req('feed?sort=new&page=1').then(function (j) {
 				if (!document.body.contains(e2)) return;
@@ -338,7 +344,9 @@
 					old.likes = np.likes; old.replies = np.replies; var a = $('.th[data-id="' + np.id + '"] .th__acts', e2);
 					if (a) { a.outerHTML = acts(old, {}); var a2 = $('.th[data-id="' + np.id + '"] .th__acts', e2); if (a2 && window.ALI) ALI.fill(a2); }
 				});
-				var fresh = (j.posts || []).filter(function (x) { return x.id > max && !have[x.id] && visible(x); });
+				if (!document.body.contains(e2)) return;
+				have = {}; list.forEach(function (x) { have[x.id] = x; });
+				var fresh = (j.posts || []).filter(function (x) { return x.id > max && !have[x.id] && !$('.th[data-id="' + x.id + '"]', e2) && visible(x); });
 				if (!fresh.length) return;
 				list = fresh.concat(list);
 				var emp = $('.empty', e2); if (emp) emp.remove();
@@ -425,7 +433,7 @@
 		/* строка ответа снизу, как в Threads */
 		A.bindField(ta, { enter: '↵' });
 		function val() { return (ta.value || '').trim(); }
-		function upd() { var has = val().length > 0 || imgs.length > 0 || docsL.length > 0; bar.classList.toggle('has-text', has); $('[data-rb-send]', bar).disabled = (val().length < 2 && !imgs.length && !docsL.length) || busy > 0 || sending; var st = $('.th-rbar__st', bar); st.hidden = !(sending || busy); st.innerHTML = sending || busy ? '<span class="spin"></span>' + esc(tx(sending ? 'sending' : 'uploading')) : ''; }
+		function upd() { grow(ta); var has = val().length > 0 || imgs.length > 0 || docsL.length > 0; bar.classList.toggle('has-text', has); $('[data-rb-send]', bar).disabled = (val().length < 2 && !imgs.length && !docsL.length) || busy > 0 || sending; var st = $('.th-rbar__st', bar); st.hidden = !(sending || busy); st.innerHTML = sending || busy ? '<span class="spin"></span>' + esc(tx(sending ? 'sending' : 'uploading')) : ''; }
 		function openBar() {
 			if (needLogin()) return;
 			bar.classList.add('is-open'); $('.th-rbar__q', bar).hidden = false;
@@ -510,7 +518,7 @@
 			root.innerHTML = '<section class="th-prof"><div class="th-prof__t"><h1>' + esc(u.name) + '</h1>' + (u.nick ? '<p class="th-prof__nick">' + esc(u.nick) + '</p>' : '') + '</div>' + ava(u, true) + '</section>' +
 				'<p class="th-prof__meta"><b>' + (u.followers || 0) + '</b> ' + esc(tx('followers')) + ' · <b>' + (u.following || 0) + '</b> ' + esc(tx('following_n')) + (u.friends ? ' · <b>' + u.friends + '</b> ' + esc(tx('friends_n')) : '') + '</p>' +
 				'<p class="th-prof__meta">' + u.count + ' ' + esc(tx('count')) + ' · ' + esc(tx('since')) + ' ' + esc(A.fmtDate(u.since)) + '</p>' +
-				'<div class="th-prof__acts">' + (data.self ? '<a class="btn btn--line" href="#/kabinet">' + esc(tx('edit_prof')) + '</a><button type="button" class="btn btn--line" data-pshare>' + esc(tx('share_prof')) + '</button>' : (A.user() ? folBtn(u).replace('class="th__fol', 'class="btn th__fol th__fol--big') : '') + '<button type="button" class="btn btn--line" data-pshare>' + esc(tx('share_prof')) + '</button>') + '</div>' +
+				'<div class="th-prof__acts">' + (data.self ? '<a class="btn btn--line" href="#/kabinet">' + esc(tx('edit_prof')) + '</a><a class="btn btn--line" href="#/dm">' + esc(DT('friends')) + '</a>' : (A.user() ? folBtn(u).replace('class="th__fol', 'class="btn th__fol th__fol--big') : '') + (u.friend ? '<a class="btn btn--line" href="#/dm/' + u.id + '">' + esc(DT('write')) + '</a>' : '') + '<button type="button" class="btn btn--line" data-pshare>' + esc(tx('share_prof')) + '</button>') + '</div>' +
 				'<div class="th-tabs">' + tabs.map(function (x) { return '<button type="button" class="' + (UT === x[0] ? 'is-on' : '') + '" data-ut="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
 				(data.self && UT === 'posts' ? '<div class="th-compose th-compose--flat" data-compose>' + ava({ id: 0, name: u.name, avatar: u.avatar }) + '<span class="th-compose__ph">' + esc(tx('ph')) + '</span><span class="btn btn--sm">' + esc(tx('post')) + '</span></div>' : '') +
 				'<div class="th-list">' + (l.length ? l.map(function (x) { return item(x, { reply: UT === 'replies' }); }).join('') : '<p class="empty">' + esc(UT === 'saved' ? tx('no_saved') : tx('empty')) + '</p>') + '</div>';
@@ -530,6 +538,126 @@
 
 	/* ---------- Уведомления «вам ответили» ----------
 	   Пока сайт открыт — опрос каждые 30 секунд; когда закрыт — web push (service worker забирает текст сам). */
+	/* ---------- #/dm и #/dm/<id>: друзья и личные сообщения ---------- */
+	var DMT = {
+		kz: { friends: 'Достар', write: 'Хабарлама', chats: 'Хабарламалар', all_friends: 'Барлық достар', none: 'Әзірге достарыңыз жоқ', none_p: 'Бір-біріңізге жазылсаңыз — дос боласыз және бір-біріңізге хабарлама жаза аласыз. Адамдарды блогтан табыңыз.', to_blog: 'Блогқа өту', ph: 'Хабарлама…', start: 'Сәлем жазыңыз — хабарлама тек сізге және досыңызға көрінеді', not_friend: 'Хабарлама тек достарға жазылады. Бір-біріңізге жазылыңыз.', read: 'Оқылды', you: 'Сіз: ', photo: 'Сурет', today: 'Бүгін', yday: 'Кеше', online_hint: 'Дос' },
+		ru: { friends: 'Друзья', write: 'Написать', chats: 'Сообщения', all_friends: 'Все друзья', none: 'Пока нет друзей', none_p: 'Подпишитесь друг на друга — станете друзьями и сможете писать друг другу. Людей можно найти в блоге.', to_blog: 'Перейти в блог', ph: 'Сообщение…', start: 'Напишите привет — сообщения видите только вы и ваш друг', not_friend: 'Писать можно только друзьям. Подпишитесь друг на друга.', read: 'Прочитано', you: 'Вы: ', photo: 'Фото', today: 'Сегодня', yday: 'Вчера', online_hint: 'Друг' }
+	};
+	function DT(k) { return (DMT[A.lang() === 'ru' ? 'ru' : 'kz'])[k]; }
+	function hm(iso) { var d = new Date(iso); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+	function dayLabel(iso) { var d = new Date(iso), n = new Date(), y = new Date(Date.now() - 864e5); if (d.toDateString() === n.toDateString()) return DT('today'); if (d.toDateString() === y.toDateString()) return DT('yday'); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
+	function shortTime(iso) { var d = new Date(iso); return d.toDateString() === new Date().toDateString() ? hm(iso) : dayLabel(iso); }
+
+	A.page('dm', function (p) {
+		if (p[1]) return '<div class="wrap wrap--narrow page th-page dm-page dm-page--one">' + topBar('', '') + '<div class="dm-msgs" id="dm-msgs"><div class="dm-wait"><span class="spin"></span></div></div></div>' +
+			'<div class="th-rbar dm-bar" id="dm-bar" data-kb-keep><div class="th-rbar__st" role="status" hidden></div><div class="th-rbar__att" id="dm-att"></div><div class="th-rbar__box">' +
+			'<button type="button" class="th-rbar__i th-rbar__plus" data-dm-plus aria-label="+">' + ico('plus', 22) + '</button><input type="file" id="dm-file" accept="image/*" multiple hidden>' +
+			'<div class="th-rbar__in"><textarea id="dm-ta" rows="1" maxlength="2000" placeholder="' + esc(DT('ph')) + '"></textarea></div>' +
+			'<button type="button" class="th-rbar__send" data-dm-send aria-label="↑" disabled>' + ico('up', 20) + '</button></div></div>';
+		return '<div class="wrap wrap--narrow page th-page dm-page">' + topBar(DT('friends'), '') + '<div id="dm-list"><div class="th-skel"></div><div class="th-skel"></div></div></div>';
+	}, function (p) {
+		var main = $('.dm-page');
+		main.addEventListener('click', function (e) { if (e.target.closest('[data-back]')) goBack(); });
+		if (!A.user()) { var r0 = $('#dm-list') || $('#dm-msgs'); r0.innerHTML = '<div class="dm-empty"><p>' + esc(tx('login_need')) + '</p></div>'; var b0 = $('#dm-bar'); if (b0) b0.hidden = true; A.openAuth(); return; }
+		if (p[1]) return chat(+p[1]);
+		/* список: переписки сверху, ниже все друзья */
+		var root = $('#dm-list');
+		function draw(j) {
+			var chats = j.chats || [], fr = j.friends || [];
+			if (A.social) A.social({ fr: fr.length, unread: j.unread || 0 });
+			if (!chats.length && !fr.length) { root.innerHTML = '<div class="dm-empty"><span class="dm-empty__ic">' + ic('team', 34) + '</span><b>' + esc(DT('none')) + '</b><p>' + esc(DT('none_p')) + '</p><a class="btn" href="#/blog">' + esc(DT('to_blog')) + '</a></div>'; window.ALI && ALI.fill(root); return; }
+			root.innerHTML = (fr.length ? '<div class="dm-fr">' + fr.map(function (u) { return '<a class="dm-fr__i" href="#/dm/' + u.id + '">' + ava({ id: 0, name: u.name, avatar: u.avatar }, true) + '<span>' + esc(u.name.split(' ')[0]) + '</span></a>'; }).join('') + '</div>' : '') +
+				(chats.length ? '<p class="dm-h">' + esc(DT('chats')) + '</p><div class="dm-chats">' + chats.map(function (c) {
+					var l = c.last, txt = (l.mine ? DT('you') : '') + (l.body || DT('photo'));
+					return '<a class="dm-c' + (c.unread ? ' is-new' : '') + '" href="#/dm/' + c.user.id + '">' + ava({ id: 0, name: c.user.name, avatar: c.user.avatar }) + '<span class="dm-c__m"><b>' + esc(c.user.name) + '</b><small>' + esc(txt) + '</small></span><span class="dm-c__r"><time>' + esc(shortTime(l.created)) + '</time>' + (c.unread ? '<em>' + c.unread + '</em>' : '') + '</span></a>';
+				}).join('') + '</div>' : '') +
+				(fr.length ? '<p class="dm-h">' + esc(DT('all_friends')) + '</p><div class="dm-chats">' + fr.map(function (u) { return '<div class="dm-c">' + ava(u) + '<span class="dm-c__m"><b>' + esc(u.name) + '</b>' + (u.nick ? '<small>@' + esc(u.nick) + '</small>' : '') + '</span><a class="btn btn--sm" href="#/dm/' + u.id + '">' + esc(DT('write')) + '</a></div>'; }).join('') + '</div>' : '');
+			window.ALI && ALI.fill(root);
+		}
+		function load() { req('dm').then(function (j) { if (document.body.contains(root)) draw(j); }).catch(function (x) { root.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; }); }
+		load();
+		var lt = setInterval(function () { if (!document.body.contains(root)) { clearInterval(lt); document.removeEventListener('alc:dm', onDm); return; } if (!document.hidden) load(); }, 15000);
+		function onDm() { if (document.body.contains(root)) load(); }
+		document.addEventListener('alc:dm', onDm);
+	}, { nav: 'dm', crumbs: function () { return [[A.t('home'), '#/'], [DT('friends')]]; } });
+
+	function chat(uid) {
+		var box = $('#dm-msgs'), bar = $('#dm-bar'), ta = $('#dm-ta'), items = [], last = 0, read = 0, user = null, imgs = [], pend = [], busy = 0, sending = false, alive = true;
+		document.body.classList.add('dm-open');
+		A.bindField(ta, { enter: '↵' });
+		function val() { return (ta.value || '').trim(); }
+		function upd() {
+			grow(ta);
+			$('[data-dm-send]', bar).disabled = (!val() && !imgs.length) || busy > 0 || sending;
+			bar.classList.toggle('has-text', !!val() || imgs.length > 0);
+			var st = $('.th-rbar__st', bar); st.hidden = !(sending || busy); st.innerHTML = sending || busy ? '<span class="spin"></span>' + esc(tx(sending ? 'sending' : 'uploading')) : '';
+		}
+		function drawAtt() { $('#dm-att', bar).innerHTML = imgs.map(function (u, i) { return '<span class="thc__pic"><img src="' + esc(u) + '" alt=""><button type="button" data-dm-rm="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + pend.map(function (u) { return '<span class="thc__pic thc__pic--wait">' + (u ? '<img src="' + esc(u) + '" alt="">' : '') + '<span class="spin"></span></span>'; }).join(''); window.ALI && ALI.fill(bar); upd(); }
+		function bubble(m, prev) {
+			var day = !prev || dayLabel(prev.created) !== dayLabel(m.created), tight = prev && !day && prev.mine === m.mine && (new Date(m.created) - new Date(prev.created)) < 120000;
+			return (day ? '<p class="dm-day"><span>' + esc(dayLabel(m.created)) + '</span></p>' : '') +
+				'<div class="dm-m' + (m.mine ? ' dm-m--me' : '') + (tight ? ' is-tight' : '') + '" data-mid="' + m.id + '"><div class="dm-m__b">' + ((m.images || []).length ? '<div class="dm-m__pics">' + m.images.map(function (u, i) { return '<button type="button" data-dpic="' + i + '"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async"></button>'; }).join('') + '</div>' : '') + (m.body ? '<span class="dm-m__t">' + linkify(m.body) + '</span>' : '') + '<time>' + esc(hm(m.created)) + '</time></div></div>';
+		}
+		function draw(stick) {
+			var near = stick || (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140);
+			if (!items.length) { box.innerHTML = '<div class="dm-start">' + (user ? ava(user, true) + '<b>' + esc(user.name) + '</b>' : '') + '<p>' + esc(user && !user.friend ? DT('not_friend') : DT('start')) + '</p></div>'; window.ALI && ALI.fill(box); return; }
+			box.innerHTML = items.map(function (m, i) { return bubble(m, items[i - 1]); }).join('') + (function () { var lm = null; for (var i = items.length - 1; i >= 0; i--) { if (items[i].mine) { lm = items[i]; break; } } return lm && read >= lm.id && items[items.length - 1] === lm ? '<p class="dm-read">' + esc(DT('read')) + '</p>' : ''; })();
+			window.ALI && ALI.fill(box);
+			if (near) requestAnimationFrame(function () { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: stick === 'jump' ? 'auto' : 'smooth' }); });
+		}
+		function head() {
+			var t = $('.th-bar__t', $('.dm-page'));
+			if (t && user) t.innerHTML = '<a class="dm-who" href="#/u/' + user.id + '">' + ava({ id: 0, name: user.name, avatar: user.avatar }) + '<span><b>' + esc(user.name) + '</b><small>' + esc(user.friend ? DT('online_hint') : '') + '</small></span></a>';
+			window.ALI && ALI.fill(t);
+			bar.hidden = !(user && user.friend);
+		}
+		function load(first) {
+			return req('dm/' + uid + (last ? '?after=' + last : '')).then(function (j) {
+				if (!alive) return;
+				user = j.user; user.friend = j.friend; var rd = (j.read || 0) !== read; read = j.read || read;
+				var have = {}; items.forEach(function (m) { have[m.id] = 1; });
+				var add = (j.items || []).filter(function (m) { return !have[m.id]; });
+				if (add.length) { items = items.concat(add); last = items[items.length - 1].id; }
+				if (first) head();
+				if (first || add.length || rd) draw(first ? 'jump' : false);
+				if (add.length && !first) NP.poll();
+			});
+		}
+		load(true).catch(function (x) { box.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; bar.hidden = true; });
+		var lt = setInterval(function () { if (!document.body.contains(box)) { stop(); return; } if (!document.hidden && !sending) load(false).catch(function () {}); }, 4000);
+		function onDm(e) { if (String(e.detail) === String(uid)) load(false).catch(function () {}); }
+		document.addEventListener('alc:dm', onDm);
+		function stop() { alive = false; clearInterval(lt); document.removeEventListener('alc:dm', onDm); document.body.classList.remove('dm-open'); window.removeEventListener('hashchange', onHash); }
+		function onHash() { if (location.hash !== '#/dm/' + uid) stop(); }
+		window.addEventListener('hashchange', onHash);
+
+		function send() {
+			if (sending || busy || (!val() && !imgs.length)) return;
+			sending = true; bar.classList.add('is-sending'); upd();
+			req('dm/' + uid, { body: ta.value, images: imgs }).then(function (j) {
+				sending = false; bar.classList.remove('is-sending');
+				A.setField(ta, ''); imgs = []; drawAtt();
+				if (j.item && !items.some(function (m) { return m.id === j.item.id; })) { items.push(j.item); last = Math.max(last, j.item.id); }
+				draw(true);
+			}).catch(function (x) { sending = false; bar.classList.remove('is-sending'); A.toast(msg(x)); upd(); });
+		}
+		ta.addEventListener('input', upd);
+		/* компьютер: Enter — отправить, Shift+Enter — новая строка */
+		ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } });
+		bar.addEventListener('click', function (e) {
+			if (e.target.closest('[data-dm-send]')) { send(); return; }
+			if (e.target.closest('[data-dm-plus]')) { $('#dm-file', bar).click(); return; }
+			var rm = e.target.closest('[data-dm-rm]'); if (rm) { imgs.splice(+rm.getAttribute('data-dm-rm'), 1); drawAtt(); }
+		});
+		function takeImgs(list) {
+			list.slice(0, 4 - imgs.length).forEach(function (f) { var pv = ''; try { pv = URL.createObjectURL(f); } catch (er) {} busy++; pend.push(pv); drawAtt(); toBlob(f, 1600).then(function (b) { return upload(b, 'photo.jpg'); }).then(function (j) { imgs.push(j.url); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; pend.splice(pend.indexOf(pv), 1); drawAtt(); }); });
+		}
+		$('#dm-file', bar).addEventListener('change', function (e) { var fl = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; takeImgs(fl.filter(function (f) { return /^image\//.test(f.type); })); });
+		ta.addEventListener('paste', function (e) { var it = e.clipboardData && e.clipboardData.files; if (it && it.length) { e.preventDefault(); takeImgs(Array.prototype.slice.call(it).filter(function (f) { return /^image\//.test(f.type); })); } });
+		box.addEventListener('click', function (e) { var b = e.target.closest('[data-dpic]'); if (!b) return; var m = items.filter(function (x) { return String(x.id) === b.closest('[data-mid]').getAttribute('data-mid'); })[0]; if (m) viewer(m.images, +b.getAttribute('data-dpic')); });
+		upd();
+	}
+
 	var NP = (function () {
 		var hasN = 'Notification' in window, hasP = hasN && 'serviceWorker' in navigator && 'PushManager' in window;
 		var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -578,7 +706,7 @@
 		}
 		/* уведомление внутри сайта (вкладка открыта) */
 		function inPage(x) {
-			var t = document.createElement('a'); t.className = 'th-nt'; t.href = '#/t/' + x.post;
+			var t = document.createElement('a'); t.className = 'th-nt'; t.href = x.go || '#/t/' + x.post;
 			t.innerHTML = ava({ id: 0, name: x.name, avatar: x.avatar }) + '<span><b>' + esc(x.title) + '</b><small>' + esc(x.body) + '</small></span>';
 			document.getElementById('al').appendChild(t); window.ALI && ALI.fill(t);
 			t.addEventListener('click', function () { t.remove(); });
@@ -586,19 +714,26 @@
 		}
 		function system(x) {
 			if (!hasN || Notification.permission !== 'granted') return false;
-			var o = { body: x.body, icon: x.avatar || icon(), tag: 'alc-' + x.post, data: { url: location.href.split('#')[0] + '#/t/' + x.post } };
+			var go = x.go || '#/t/' + x.post, o = { body: x.body, icon: x.avatar || icon(), tag: x.dm ? 'alc-dm-' + x.dm : 'alc-' + x.post, data: { url: location.href.split('#')[0] + go } };
 			if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(function (r) { r.showNotification(x.title, o); }).catch(function () {});
-			else { var n = new Notification(x.title, o); n.onclick = function () { window.focus(); A.go('#/t/' + x.post); n.close(); }; }
+			else { var n = new Notification(x.title, o); n.onclick = function () { window.focus(); A.go(go); n.close(); }; }
 			return true;
 		}
 		function poll() {
 			var u = A.user(), id = u ? u.id || u.nick || 1 : 0;
-			if (id !== who) { if (who && !id) unsubscribe(); who = id; subbed = false; lsSet('alc_nlast', 0); }
+			if (id !== who) { if (who && !id) unsubscribe(); who = id; subbed = false; lsSet('alc_nlast', 0); lsSet('alc_dmlast', 0); }
 			if (!u) return;
 			if (!subbed && hasP && Notification.permission === 'granted') { subbed = true; subscribe(); }
 			if (document.hidden && subbed) return; // вкладка скрыта, а push включён — сообщит service worker
-			req('notif?since=' + (+ls('alc_nlast', 0) || 0)).then(function (j) {
-				lsSet('alc_nlast', j.last || 0);
+			req('notif?since=' + (+ls('alc_nlast', 0) || 0) + '&dm=' + (+ls('alc_dmlast', 0) || 0)).then(function (j) {
+				lsSet('alc_nlast', j.last || 0); lsSet('alc_dmlast', j.dmlast || 0);
+				if (A.social && j.fr != null) A.social({ fr: j.fr, unread: j.unread });
+				/* личные сообщения */
+				(j.dm || []).slice(0, 3).reverse().forEach(function (x) {
+					document.dispatchEvent(new CustomEvent('alc:dm', { detail: x.dm }));
+					if (location.hash === '#/dm/' + x.dm && !document.hidden) return; // переписка открыта — сообщение уже видно
+					if (document.hidden) system(x); else inPage(x);
+				});
 				(j.items || []).slice(0, 3).reverse().forEach(function (x) {
 					document.dispatchEvent(new CustomEvent('alc:reply', { detail: x.post }));
 					var here = location.hash === '#/t/' + x.post;
@@ -615,6 +750,6 @@
 			if (/^#\/(blog|t\/)/.test(location.hash)) setTimeout(function () { ask(false); }, 4000);
 		}
 		start();
-		return { ask: ask, subscribe: subscribe };
+		return { ask: ask, subscribe: subscribe, poll: poll };
 	})();
 })();

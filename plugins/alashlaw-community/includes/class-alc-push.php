@@ -162,13 +162,20 @@ class ALC_Push {
 		$since = (int) $r->get_param( 'since' );
 		$last  = self::last_id();
 		if ( $since <= 0 ) {
-			return array( 'last' => $last, 'items' => array() ); // первый запрос — только запомнить, с какого места
+			return array( 'last' => $last, 'items' => array(), 'dmlast' => ALC_DM::last_id(), 'dm' => array(), 'unread' => ALC_DM::unread( $me ), 'fr' => count( ALC_DM::friends( $me ) ) ); // первый запрос — только запомнить, с какого места
 		}
 		$items = self::items( $me, $since );
 		if ( $items ) {
 			update_user_meta( $me, self::SEEN, max( (int) get_user_meta( $me, self::SEEN, true ), $items[0]['id'] ) ); // уже показали на сайте — push не повторит
 		}
-		return array( 'last' => max( $last, $since ), 'items' => $items );
+		/* личные сообщения: свой счётчик dm */
+		$dms   = (int) $r->get_param( 'dm' );
+		$dlast = ALC_DM::last_id();
+		$dm    = $dms > 0 ? ALC_DM::items( $me, $dms ) : array();
+		if ( $dm ) {
+			update_user_meta( $me, ALC_DM::SEEN, max( (int) get_user_meta( $me, ALC_DM::SEEN, true ), $dm[0]['id'] ) );
+		}
+		return array( 'last' => max( $last, $since ), 'items' => $items, 'dmlast' => max( $dlast, $dms ), 'dm' => $dm, 'unread' => ALC_DM::unread( $me ), 'fr' => count( ALC_DM::friends( $me ) ) );
 	}
 	public static function pull( WP_REST_Request $r ) {
 		$ep = esc_url_raw( (string) $r->get_param( 'endpoint' ) );
@@ -185,11 +192,23 @@ class ALC_Push {
 		if ( $items ) {
 			update_user_meta( $uid, self::SEEN, $items[0]['id'] );
 		}
-		return array( 'items' => $items );
+		$ds = (int) get_user_meta( $uid, ALC_DM::SEEN, true );
+		$dm = ALC_DM::items( $uid, $ds, 5 );
+		if ( $dm ) {
+			update_user_meta( $uid, ALC_DM::SEEN, $dm[0]['id'] );
+		}
+		return array( 'items' => array_merge( $dm, $items ) );
 	}
 
 	/* ---------- отправка: после ответа «будим» автора записи и участников ветки ---------- */
 	private static $queue = array();
+	/** поставить человека в очередь push (личное сообщение) */
+	public static function queue( $uid ) {
+		self::$queue[ (int) $uid ] = 1;
+		if ( ! has_action( 'shutdown', array( __CLASS__, 'flush' ) ) ) {
+			add_action( 'shutdown', array( __CLASS__, 'flush' ) );
+		}
+	}
 	public static function on_reply( $reply_id, $parent, $author ) {
 		global $wpdb;
 		$t   = ALC_DB::t( 'threads' );

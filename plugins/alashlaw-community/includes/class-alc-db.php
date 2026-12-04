@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 
 class ALC_DB {
 
-	const DBV = '4';
+	const DBV = '5';
 
 	public static function t( $n ) {
 		global $wpdb;
@@ -48,6 +48,19 @@ class ALC_DB {
 			created datetime NOT NULL,
 			PRIMARY KEY  (follower_id, user_id),
 			KEY user (user_id)
+		) $c;" );
+		/* v5: личные сообщения между друзьями */
+		dbDelta( 'CREATE TABLE ' . self::t( 'dm' ) . " (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			from_id bigint(20) unsigned NOT NULL,
+			to_id bigint(20) unsigned NOT NULL,
+			body text NOT NULL,
+			images text NULL,
+			seen tinyint(1) NOT NULL DEFAULT 0,
+			created datetime NOT NULL,
+			PRIMARY KEY  (id),
+			KEY pair (from_id, to_id),
+			KEY inbox (to_id, seen)
 		) $c;" );
 		dbDelta( 'CREATE TABLE ' . self::t( 'thread_reports' ) . " (
 			thread_id bigint(20) unsigned NOT NULL,
