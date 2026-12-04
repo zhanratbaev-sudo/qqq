@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — Сайт
  * Plugin URI:        https://alashlaw.com/
  * Description:       Сайт ALASHLAW: главная, законы РК (у каждого закона своя страница, полный текст с adilet), блог, личный кабинет с настройками (профиль, аватар, язык, тема, пароль), своя клавиатура ҚАЗ/РУС/ENG на телефоне, PWA. ИИ‑помощник — отдельный плагин «ALASHLAW — AI», приложение администратора — «ALASHLAW — Админ».
- * Version:           4.6.0
+ * Version:           4.6.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALS_VERSION', '4.6.0' );
+define( 'ALS_VERSION', '4.6.1' );
 define( 'ALS_FILE', __FILE__ );
 define( 'ALS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALS_URL', plugin_dir_url( __FILE__ ) );
@@ -29,6 +29,7 @@ require_once ALS_DIR . 'includes/class-als-auth.php';
 require_once ALS_DIR . 'includes/class-als-reset.php';
 require_once ALS_DIR . 'includes/class-als-mail.php';
 require_once ALS_DIR . 'includes/class-als-verify.php';
+require_once ALS_DIR . 'includes/class-als-tg.php';
 require_once ALS_DIR . 'includes/class-als-news.php';
 
 register_activation_hook( __FILE__, function () {
@@ -56,6 +57,7 @@ add_action( 'plugins_loaded', function () {
 	ALS_Auth::init();
 	ALS_Mail::init();
 	ALS_Verify::init();
+	ALS_Tg::init();
 	ALS_News::init();
 	add_action( 'init', array( 'ALS_Blog', 'seed' ), 20 );
 	add_action( 'alashlaw_check_links', array( 'ALS_Data', 'check_links' ) );
@@ -107,6 +109,14 @@ add_action( 'admin_menu', function () {
 				}
 			}
 			update_option( ALS_Auth::OPT, $au, false );
+			// Telegram бот: новый токен → проверка, имя бота, webhook
+			if ( ! empty( $e['tg_clear'] ) ) {
+				ALS_Tg::disconnect();
+				echo '<div class="notice notice-info"><p>Telegram бот отключён</p></div>';
+			} elseif ( ! empty( $e['tg_token'] ) || ( ALS_Tg::token() && ! ALS_Tg::bot() ) ) {
+				$tr = ALS_Tg::connect( ! empty( $e['tg_token'] ) ? trim( sanitize_text_field( $e['tg_token'] ) ) : ALS_Tg::token() );
+				echo '<div class="notice ' . ( $tr[0] ? 'notice-success' : 'notice-error' ) . '"><p>' . esc_html( $tr[1] ) . '</p></div>';
+			}
 			ALS_Front::purge_caches();
 			echo '<div class="notice notice-success"><p>Сохранено</p></div>';
 		}
@@ -155,6 +165,12 @@ add_action( 'admin_menu', function () {
 				<tr><th>Логин (SMSC)</th><td><input name="sms_login" value="<?php echo esc_attr( $au['sms_login'] ); ?>" class="regular-text code"> Пароль: <input name="sms_password" type="password" value="" placeholder="<?php echo esc_attr( $sv( $au['sms_password'] ) ); ?>" class="regular-text code" autocomplete="new-password"></td></tr>
 				<tr><th>API ключ (Mobizon)</th><td><input name="sms_key" type="password" value="" placeholder="<?php echo esc_attr( $sv( $au['sms_key'] ) ); ?>" class="regular-text code" autocomplete="new-password"></td></tr>
 				<tr><th>Имя отправителя</th><td><input name="sms_sender" value="<?php echo esc_attr( $au['sms_sender'] ); ?>" class="regular-text code"></td></tr>
+			</table>
+			<h2>Telegram бот (коды входа — бесплатно)</h2>
+			<p class="description">Создайте бота в Telegram у @BotFather (команда /newbot) и вставьте сюда токен, который он выдал (вида <code>123456789:AA…</code>). Человек вводит номер на сайте → открывает бота → нажимает «Нөмірді жіберу» → код приходит в Telegram. Дальше коды приходят сразу. Работает вместо SMS или вместе с ним.</p>
+			<table class="form-table">
+				<tr><th>Токен бота</th><td><input name="tg_token" type="password" value="" placeholder="<?php echo esc_attr( $sv( ALS_Tg::token() ) ); ?>" class="regular-text code" autocomplete="new-password"><?php if ( ALS_Tg::token() ) : ?> <label><input type="checkbox" name="tg_clear" value="1"> отключить</label><?php endif; ?>
+				<p class="description"><?php if ( ALS_Tg::ready() ) { echo 'Подключён: <a href="https://t.me/' . esc_attr( ALS_Tg::bot() ) . '" target="_blank">@' . esc_html( ALS_Tg::bot() ) . '</a> · ' . esc_html( ALS_Tg::status() ); } else { echo 'Не подключён'; $te = get_option( 'alashlaw_tg_last_error' ); if ( $te ) { echo ' · последняя ошибка: <code>' . esc_html( $te ) . '</code>'; } } ?></p></td></tr>
 			</table>
 			<h2>Вход через Google</h2>
 			<table class="form-table">

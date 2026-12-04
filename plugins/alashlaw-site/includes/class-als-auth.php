@@ -14,7 +14,7 @@ class ALS_Auth {
 	const OPT = 'alashlaw_auth';
 
 	public static function defaults() {
-		return array( 'password' => 1, 'email' => 0, 'phone' => 0, 'sms_provider' => 'smsc', 'sms_login' => '', 'sms_password' => '', 'sms_key' => '', 'sms_sender' => '', 'google' => 0, 'g_client_id' => '', 'g_client_secret' => '', 'verify_register' => 1, 'verify_login' => 1, 'news_mail' => 1 );
+		return array( 'password' => 1, 'email' => 0, 'phone' => 0, 'sms_provider' => 'smsc', 'sms_login' => '', 'sms_password' => '', 'sms_key' => '', 'sms_sender' => '', 'google' => 0, 'g_client_id' => '', 'g_client_secret' => '', 'verify_register' => 1, 'verify_login' => 1, 'news_mail' => 1, 'tg_token' => '', 'tg_bot' => '' );
 	}
 	public static function get() {
 		$o = (array) get_option( self::OPT, array() );
@@ -23,7 +23,11 @@ class ALS_Auth {
 		}
 		return wp_parse_args( $o, self::defaults() );
 	}
+	/** Вход по телефону доступен: SMS‑сервис или Telegram‑бот (бесплатно) */
 	public static function phone_ready() {
+		return self::sms_ready() || ( class_exists( 'ALS_Tg' ) && ALS_Tg::ready() );
+	}
+	public static function sms_ready() {
 		$s = self::get();
 		return ! empty( $s['phone'] ) && ( 'mobizon' === $s['sms_provider'] ? (bool) $s['sms_key'] : ( $s['sms_login'] && $s['sms_password'] ) );
 	}
@@ -63,6 +67,12 @@ class ALS_Auth {
 		$code = (string) wp_rand( 100000, 999999 );
 		set_transient( self::code_key( $kind, $id ), array( 'h' => wp_hash_password( $code ), 'n' => 0 ), 10 * MINUTE_IN_SECONDS );
 		set_transient( self::code_key( $kind, $id ) . '_t', 1, MINUTE_IN_SECONDS );
+		return $code;
+	}
+	/** Новый код для номера без паузы «повторно через 60 с» (его запросил сам человек в Telegram‑боте) */
+	public static function phone_code( $phone ) {
+		$code = (string) wp_rand( 100000, 999999 );
+		set_transient( self::code_key( 'phone', $phone ), array( 'h' => wp_hash_password( $code ), 'n' => 0 ), 10 * MINUTE_IN_SECONDS );
 		return $code;
 	}
 	private static function check_code( $kind, $id, $code ) {
@@ -159,7 +169,14 @@ class ALS_Auth {
 		}
 		return preg_match( '/^7[67]\d{9}$/', $d ) ? $d : '';
 	}
+	/** Код/пароль на номер: сначала Telegram (если номер привязан к боту), затем SMS */
 	public static function send_sms( $phone, $text ) {
+		if ( class_exists( 'ALS_Tg' ) && ALS_Tg::send( $phone, $text ) ) {
+			return true;
+		}
+		if ( ! self::sms_ready() ) {
+			return false;
+		}
 		$s = self::get();
 		if ( 'mobizon' === $s['sms_provider'] ) {
 			$r = wp_remote_post( 'https://api.mobizon.kz/service/message/sendsmsmessage?output=json&api=v1&apiKey=' . rawurlencode( $s['sms_key'] ), array( 'timeout' => 15, 'body' => array( 'recipient' => $phone, 'text' => $text, 'from' => $s['sms_sender'] ) ) );
@@ -178,7 +195,7 @@ class ALS_Auth {
 	}
 	public static function phone_start( WP_REST_Request $r ) {
 		if ( ! self::methods()['phone'] ) {
-			return ALS_Account::err( 'SMS арқылы кіру қосылмаған', 'Вход по SMS не подключён', 403 );
+			return ALS_Account::err( 'Телефон арқылы кіру қосылмаған', 'Вход по телефону не подключён', 403 );
 		}
 		if ( ALS_Account::throttle( 'sms', 5 ) ) {
 			return ALS_Account::err( 'Тым көп әрекет. 10 минуттан кейін қайталаңыз', 'Слишком много попыток. Повторите через 10 минут', 429 );
@@ -187,14 +204,25 @@ class ALS_Auth {
 		if ( ! $phone ) {
 			return ALS_Account::err( 'Нөмір дұрыс емес: +7 7XX XXX XX XX', 'Неверный номер: +7 7XX XXX XX XX', 400 );
 		}
+		$tg = class_exists( 'ALS_Tg' ) && ALS_Tg::ready();
+		if ( $tg && ! ALS_Tg::chat( $phone ) ) {
+			// номер ещё не привязан к боту: человек откроет бота, подтвердит номер — код придёт туда
+			return array( 'sent' => true, 'via' => 'tg', 'tg' => ALS_Tg::link( $phone ) );
+		}
 		$code = self::new_code( 'phone', $phone );
 		if ( is_wp_error( $code ) ) {
 			return $code;
 		}
-		if ( ! self::send_sms( $phone, 'ALASH LAW: ' . $code ) ) {
+		if ( $tg && ALS_Tg::send( $phone, 'ALASH LAW — кіру коды / код входа: ' . $code ) ) {
+			return array( 'sent' => true, 'via' => 'tg' );
+		}
+		if ( ! self::sms_ready() || ! self::send_sms( $phone, 'ALASH LAW: ' . $code ) ) {
+			if ( $tg ) {
+				return array( 'sent' => true, 'via' => 'tg', 'tg' => ALS_Tg::link( $phone ) );
+			}
 			return ALS_Account::err( 'SMS жіберілмеді. Кейінірек қайталаңыз', 'Не удалось отправить SMS. Попробуйте позже', 502 );
 		}
-		return array( 'sent' => true );
+		return array( 'sent' => true, 'via' => 'sms' );
 	}
 	public static function phone_verify( WP_REST_Request $r ) {
 		$phone = self::norm_phone( $r->get_param( 'phone' ) );
