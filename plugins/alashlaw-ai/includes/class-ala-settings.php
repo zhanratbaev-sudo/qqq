@@ -41,7 +41,7 @@ class ALA_Settings {
 	}
 	public static function save_kb( $items ) {
 		$out = array();
-		foreach ( array_slice( (array) $items, 0, 300 ) as $it ) {
+		foreach ( array_slice( (array) $items, 0, 600 ) as $it ) {
 			$title = sanitize_text_field( mb_substr( (string) ( isset( $it['title'] ) ? $it['title'] : '' ), 0, 200 ) );
 			$text  = sanitize_textarea_field( mb_substr( (string) ( isset( $it['text'] ) ? $it['text'] : '' ), 0, 8000 ) );
 			if ( '' === trim( $title . $text ) ) {

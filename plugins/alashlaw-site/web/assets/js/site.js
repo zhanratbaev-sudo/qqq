@@ -550,10 +550,14 @@
 	}
 	/* галочка: круг рисуется, затем «птичка», затем человек уже внутри */
 	function success(box, text, then) {
-		box.innerHTML = '<div class="vf-ok"><svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><circle class="vf-ok__c" cx="32" cy="32" r="29"/><path class="vf-ok__k" d="M19 33.5l9 9 18-19"/></svg><b>' + esc(text) + '</b></div>';
+		if (KB) KB.hide(); try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+		var ov = document.createElement('div'); ov.className = 'vf-ok-ov';
+		ov.innerHTML = '<div class="vf-ok"><svg viewBox="0 0 64 64" width="96" height="96" aria-hidden="true"><circle class="vf-ok__c" cx="32" cy="32" r="29"/><path class="vf-ok__k" d="M19 33.5l9 9 18-19"/></svg><b>' + esc(text) + '</b></div>';
+		document.body.appendChild(ov); box.innerHTML = '';
 		if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
-		setTimeout(then, 1250);
+		setTimeout(function () { ov.classList.add('is-out'); try { window.scrollTo(0, 0); } catch (e) {} then(); setTimeout(function () { ov.remove(); }, 320); }, 1350);
 	}
+
 	var authTab = 'login';
 	function pwForm() {
 		var reg = authTab === 'reg', fld = function (n, type, icn, ph, ac, extra) { return '<div class="al-field"><span class="al-field__ic">' + ic(icn) + '</span><input name="' + n + '" type="' + type + '" placeholder="' + esc(ph) + '" autocomplete="' + ac + '"' + (extra || '') + '></div>'; };

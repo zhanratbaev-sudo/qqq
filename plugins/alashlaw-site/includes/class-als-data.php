@@ -305,6 +305,11 @@ class ALS_Data {
 			return new WP_Error( 'als', 'adilet: HTTP ' . wp_remote_retrieve_response_code( $r ) );
 		}
 		$html = (string) wp_remote_retrieve_body( $r );
+		/* защита от неверного кода документа: на странице должно быть название именно этого закона */
+		$title = preg_match( '#<title[^>]*>(.*?)</title>#si', $html, $tm ) ? html_entity_decode( wp_strip_all_tags( $tm[1] ), ENT_QUOTES, 'UTF-8' ) : '';
+		if ( ! self::same_law( $law, $lang, $title . ' ' . mb_substr( wp_strip_all_tags( $html ), 0, 6000 ) ) ) {
+			return new WP_Error( 'als', 'По ссылке другой документ («' . mb_substr( trim( $title ), 0, 90 ) . '») — проверьте код или вставьте ссылку на нужный закон' );
+		}
 		$html = preg_replace( '#<(script|style|noscript|header|footer|nav)[^>]*>.*?</\1>#si', ' ', $html );
 		$html = preg_replace( '#<\s*(br|/p|/div|/h\d|/li|/tr)\s*/?>#i', "\n", $html );
 		$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
@@ -312,6 +317,28 @@ class ALS_Data {
 		$text = preg_replace( "/\n\s*\n+/", "\n", $text );
 		$n    = self::import( $law_id, $lang, $text, $url );
 		return $n ? $n : new WP_Error( 'als', 'Статьи не найдены на странице (возможно, adilet изменил вёрстку) — вставьте текст вручную' );
+	}
+
+	/** Совпадает ли страница с законом: ищем 2 самых длинных слова из названия (по основе) */
+	private static function same_law( $law, $lang, $hay ) {
+		$name = 'kz' === $lang ? $law['kz'] : $law['ru'];
+		if ( preg_match( '/«([^»]+)»/u', $name, $m ) ) {
+			$name = $m[1];
+		}
+		$ws = preg_split( '/[^\p{L}]+/u', mb_strtolower( $name ), -1, PREG_SPLIT_NO_EMPTY );
+		$ws = array_filter( $ws, function ( $w ) { return mb_strlen( $w ) >= 5 && ! in_array( $w, array( 'республики', 'казахстан', 'қазақстан', 'республикасының', 'кодекс', 'кодексі', 'туралы' ), true ); } );
+		usort( $ws, function ( $a, $b ) { return mb_strlen( $b ) - mb_strlen( $a ); } );
+		$ws = array_slice( $ws, 0, 2 );
+		if ( ! $ws ) {
+			return true;
+		}
+		$hay = mb_strtolower( $hay );
+		foreach ( $ws as $w ) {
+			if ( false === mb_strpos( $hay, mb_substr( $w, 0, max( 4, mb_strlen( $w ) - 3 ) ) ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/* ---------- RAG: поиск по базе ---------- */

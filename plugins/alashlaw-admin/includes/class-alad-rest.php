@@ -49,6 +49,7 @@ class ALAD_Rest {
 		self::r( '/ai/test', 'POST', 'ai_test', 'alash_ai' );
 		self::r( '/ai/probe', 'POST', 'ai_probe', 'alash_ai' );
 		self::r( '/ai/kb', 'GET,POST', 'ai_kb', 'alash_ai' );
+		self::r( '/ai/kb/upload', 'POST', 'ai_kb_upload', 'alash_ai' );
 		self::r( '/audit', 'GET', 'audit_rows', 'alash_users' );
 	}
 
@@ -650,6 +651,75 @@ class ALAD_Rest {
 			self::act( 'ai.kb', array( 'count' => count( $items ) ) );
 		}
 		return array( 'items' => ALA_Settings::kb() );
+	}
+
+	/**
+	 * Файл в базу знаний ИИ: TXT/MD, DOCX (текст из word/document.xml), PDF (текст извлекает Gemini).
+	 * Текст режется на части по ~6000 знаков — каждая часть отдельная запись «Сведения» (ИИ берёт подходящие к вопросу).
+	 */
+	public static function ai_kb_upload( WP_REST_Request $r ) {
+		if ( ! self::ai_on() ) {
+			return new WP_Error( 'alad', 'Плагин ALASHLAW — AI выключен', array( 'status' => 400 ) );
+		}
+		$name = sanitize_file_name( (string) $r->get_param( 'name' ) );
+		$ext  = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
+		$raw  = base64_decode( preg_replace( '/[^A-Za-z0-9+\/=]/', '', (string) $r->get_param( 'data' ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
+		if ( ! $raw || strlen( $raw ) > 12 * MB_IN_BYTES ) {
+			return new WP_Error( 'alad', 'Файл пустой или больше 12 МБ', array( 'status' => 400 ) );
+		}
+		$text = '';
+		if ( in_array( $ext, array( 'txt', 'md', 'csv' ), true ) ) {
+			$text = mb_convert_encoding( $raw, 'UTF-8', mb_detect_encoding( $raw, array( 'UTF-8', 'Windows-1251' ), true ) ?: 'UTF-8' );
+		} elseif ( 'docx' === $ext && class_exists( 'ZipArchive' ) ) {
+			$tmp = wp_tempnam( 'kb.docx' );
+			file_put_contents( $tmp, $raw ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$z = new ZipArchive();
+			if ( true === $z->open( $tmp ) ) {
+				$x    = (string) $z->getFromName( 'word/document.xml' );
+				$x    = preg_replace( '#</w:p>#', "\n", $x );
+				$x    = preg_replace( '#<w:tab/>#', "\t", $x );
+				$text = html_entity_decode( wp_strip_all_tags( $x ), ENT_QUOTES | ENT_XML1, 'UTF-8' );
+				$z->close();
+			}
+			@unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		} elseif ( 'pdf' === $ext ) {
+			$res = ALA_AI::request( array(
+				'contents'         => array( array( 'role' => 'user', 'parts' => array(
+					array( 'inlineData' => array( 'mimeType' => 'application/pdf', 'data' => base64_encode( $raw ) ) ),
+					array( 'text' => 'Перепиши полный текст этого документа без сокращений и без своих комментариев. Сохрани нумерацию статей и пунктов. Только текст документа.' ),
+				) ) ),
+				'generationConfig' => array( 'temperature' => 0, 'maxOutputTokens' => 16384 ),
+			), ALA_Settings::keys() );
+			if ( is_wp_error( $res ) ) {
+				return new WP_Error( 'alad', 'ИИ не смог прочитать PDF: ' . $res->get_error_message(), array( 'status' => 502 ) );
+			}
+			$text = (string) $res['text'];
+		} else {
+			return new WP_Error( 'alad', 'Поддерживаются PDF, DOCX и TXT', array( 'status' => 400 ) );
+		}
+		$text = trim( preg_replace( "/[ \t]+/u", ' ', preg_replace( "/\n\s*\n+/u", "\n", (string) $text ) ) );
+		if ( mb_strlen( $text ) < 20 ) {
+			return new WP_Error( 'alad', 'В файле не найден текст (скан без текста?)', array( 'status' => 400 ) );
+		}
+		$title = mb_substr( preg_replace( '/\.[a-z0-9]+$/i', '', (string) $r->get_param( 'name' ) ), 0, 120 );
+		$mode  = in_array( $r->get_param( 'mode' ), array( 'law', 'cyber' ), true ) ? $r->get_param( 'mode' ) : 'all';
+		$parts = array();
+		while ( '' !== $text && count( $parts ) < 40 ) {
+			$cut = mb_substr( $text, 0, 6000 );
+			if ( mb_strlen( $text ) > 6000 ) {
+				$p = mb_strrpos( $cut, "\n" );
+				$cut = $p > 3000 ? mb_substr( $cut, 0, $p ) : $cut;
+			}
+			$parts[] = trim( $cut );
+			$text    = trim( mb_substr( $text, mb_strlen( $cut ) ) );
+		}
+		$items = ALA_Settings::kb();
+		foreach ( $parts as $i => $t ) {
+			$items[] = array( 'type' => 'fact', 'title' => $title . ( count( $parts ) > 1 ? ' · часть ' . ( $i + 1 ) : '' ), 'text' => $t, 'mode' => $mode, 'on' => true, 'src' => 'file' );
+		}
+		$items = ALA_Settings::save_kb( $items );
+		self::act( 'ai.kb.file', array( 'file' => $name, 'parts' => count( $parts ) ) );
+		return array( 'ok' => true, 'parts' => count( $parts ), 'items' => $items );
 	}
 
 	public static function ai_probe() {

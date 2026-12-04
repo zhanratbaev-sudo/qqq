@@ -623,3 +623,6 @@
 .th--staff .th-ava{ box-shadow:0 0 0 2px var(--card),0 0 0 4px #C9973F; }
 html[data-theme="dark"] .th--staff:not(.th--big) .th__main{ background:rgba(233,194,122,.09); }
 html[data-theme="dark"] .th__staff{ color:#0E1116; }
+/* отметка «Анализ и ответ» — видят только админы */
+.th__ai{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:650;line-height:18px;background:rgba(107,114,128,.12);color:#6B7280;vertical-align:middle}
+.th__ai--answered{background:rgba(201,151,63,.15);color:#9A6F22}

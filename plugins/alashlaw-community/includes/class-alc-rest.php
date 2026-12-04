@@ -115,7 +115,19 @@ class ALC_Rest {
 			'likes' => (int) $r['likes'], 'replies' => (int) $r['replies'], 'created' => get_gmt_from_date( $r['created'], 'Y-m-d\TH:i:s\Z' ),
 			'status' => $r['status'], 'author' => self::author( (int) $r['user_id'], (bool) $r['anon'] ), 'images' => ! empty( $r['images'] ) ? (array) json_decode( $r['images'], true ) : array(), 'files' => ! empty( $r['files'] ) ? (array) json_decode( $r['files'], true ) : array(),
 			'liked' => in_array( (int) $r['id'], $liked, true ), 'mine' => $me && (int) $r['user_id'] === $me,
+			'ai' => self::ai_mark( (int) $r['id'] ), // отметка «Анализ и ответ» — только для модераторов
 		);
+	}
+	private static $mod = null;
+	private static function ai_mark( $id ) {
+		if ( null === self::$mod ) {
+			self::$mod = current_user_can( 'alash_moderate' ) || current_user_can( 'manage_options' );
+		}
+		if ( ! self::$mod || ! class_exists( 'ALC_AI' ) ) {
+			return null;
+		}
+		$m = ALC_AI::mark( $id );
+		return $m ? array( 'v' => $m['v'], 'why' => $m['why'] ) : null;
 	}
 	private static function liked( $ids ) {
 		global $wpdb;

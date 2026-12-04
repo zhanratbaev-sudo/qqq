@@ -370,17 +370,53 @@
 	function kbAdd(item) { return api('ai/kb').then(function (j) { var l = j.items || []; l.unshift(item); return api('ai/kb', { items: l }); }); }
 	S.train = function (q) {
 		var tab = q.t === 'qa' ? 'qa' : 'fact', KB = [];
-		var v = shell('train', 'Обучение ИИ', 'Сведения — факты, которые Alash.ai должен знать. Образцы ответов — вопрос и правильный ответ: на похожие вопросы ИИ ответит так же.', '<div class="toolbar">' + seg([['fact', 'Сведения'], ['qa', 'Образцы ответов']], tab, 'data-tt') + '</div><div id="kb"><div class="empty">Загрузка…</div></div>', '<button class="btn btn--line" id="kb-add">' + ic('plus', 16) + 'Добавить</button><button class="btn" id="kb-save">Сохранить</button>');
+		var v = shell('train', 'Обучение ИИ', 'Сведения — факты, которые Alash.ai должен знать. Образцы ответов — вопрос и правильный ответ: на похожие вопросы ИИ ответит так же.', '<div class="kb-top"><a class="card kb-laws" href="#/laws" id="kb-laws"><span class="ic" style="--tint:#0A2A66">' + ic('book', 18) + '</span><span><b>База законов</b><small>Загрузка…</small></span><i class="kb-bar"><i></i></i></a>' +
+			'<label class="card kb-drop" id="kb-drop"><input type="file" multiple accept=".pdf,.docx,.txt,.md" hidden><span class="kb-drop__ic">' + ic('plus', 22) + '</span><b>Перетащите файлы сюда</b><small>PDF, DOCX или TXT — законы, приказы, разъяснения. Alash.ai выучит их и будет отвечать по ним.</small><span class="kb-drop__list"></span></label></div>' +
+			'<div class="toolbar">' + seg([['fact', 'Сведения'], ['qa', 'Образцы ответов']], tab, 'data-tt') + '</div><p class="hint" style="margin:-4px 0 10px">Порядок важен: перетащите карточку за значок слева — верхние записи ИИ учитывает в первую очередь.</p><div id="kb"><div class="empty">Загрузка…</div></div>', '<button class="btn btn--line" id="kb-add">' + ic('plus', 16) + 'Добавить</button><button class="btn" id="kb-save">Сохранить</button>');
 		var MODES = [['all', 'Везде'], ['law', 'Право'], ['cyber', 'Кибербезопасность']];
 		function item(e, i) {
 			var qa = e.type === 'qa';
-			return '<div class="card form kb-it" data-k="' + i + '" style="margin-bottom:10px"><div class="grid2"><label class="field"><span>' + (qa ? 'Тема (коротко)' : 'Заголовок') + '</span><input data-f="title" value="' + esc(e.title) + '"></label><label class="field"><span>Где использовать</span><select data-f="mode">' + MODES.map(function (o) { return '<option value="' + o[0] + '"' + (e.mode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
+			return '<div class="card form kb-it" data-k="' + i + '" style="margin-bottom:10px"><span class="kb-grip" data-grip title="Перетащить">' + ic('list', 16) + '</span><div class="grid2"><label class="field"><span>' + (qa ? 'Тема (коротко)' : 'Заголовок') + '</span><input data-f="title" value="' + esc(e.title) + '"></label><label class="field"><span>Где использовать</span><select data-f="mode">' + MODES.map(function (o) { return '<option value="' + o[0] + '"' + (e.mode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
 				(qa ? '<label class="field"><span>Вопрос пользователя</span><textarea data-f="q" style="min-height:70px">' + esc(e.q || '') + '</textarea></label>' : '') +
 				'<label class="field"><span>' + (qa ? 'Правильный ответ' : 'Текст') + '</span><textarea data-f="text" style="min-height:' + (qa ? 160 : 110) + 'px">' + esc(e.text) + '</textarea></label><div class="field field--row"><span>Включено</span><label class="sw"><input type="checkbox" data-f="on"' + (e.on !== false ? ' checked' : '') + '><i></i></label></div><div class="btns" style="margin:0"><button class="btn btn--danger btn--sm" data-kx>' + ic('trash', 14) + 'Удалить</button></div></div>';
 		}
 		function draw() { var el = v.querySelector('#kb'), n = 0; el.innerHTML = KB.map(function (e, i) { if ((e.type || 'fact') !== tab) return ''; n++; return item(e, i); }).join('') || '<div class="empty">' + (tab === 'qa' ? 'Образцов пока нет. Добавьте вручную или нажмите «Научить ИИ» в разделе «Диалоги ИИ».' : 'Сведений пока нет. Например: о проекте, контакты, частые вопросы, свежие изменения в законах.') + '</div>'; }
 		function collect() { v.querySelectorAll('.kb-it').forEach(function (c) { var e = KB[+c.getAttribute('data-k')]; ['title', 'mode', 'text', 'q'].forEach(function (f) { var x = c.querySelector('[data-f="' + f + '"]'); if (x) e[f] = x.value; }); e.on = c.querySelector('[data-f="on"]').checked; }); }
 		api('ai/kb').then(function (j) { KB = j.items || []; draw(); });
+		/* база законов: сколько официальных текстов уже загружено */
+		if (B.caps.content) api('laws').then(function (j) { var t = j.laws.length, d = j.laws.filter(function (l) { return Object.keys(l.imported || {}).length; }).length, el = v.querySelector('#kb-laws'); el.querySelector('small').textContent = d + ' из ' + t + ' законов с официальным текстом · откройте, чтобы загрузить все с adilet.zan.kz'; el.querySelector('.kb-bar i').style.width = Math.round(d / Math.max(1, t) * 100) + '%'; }).catch(function () {}); else v.querySelector('#kb-laws').hidden = true;
+		/* файлы: перетаскивание или выбор */
+		var drop = v.querySelector('#kb-drop'), fin = drop.querySelector('input'), list = drop.querySelector('.kb-drop__list');
+		function upload(files) {
+			files = Array.prototype.slice.call(files || []); if (!files.length) return;
+			(function next() {
+				var f = files.shift(); if (!f) { draw(); return; }
+				var li = document.createElement('span'); li.className = 'kb-file'; li.innerHTML = '<i class="spin"></i>' + esc(f.name); list.appendChild(li);
+				if (f.size > 12 * 1024 * 1024) { li.className = 'kb-file bad'; li.textContent = f.name + ' — больше 12 МБ'; next(); return; }
+				var rd = new FileReader(); rd.onload = function () {
+					api('ai/kb/upload', { name: f.name, data: String(rd.result).split(',')[1] || '' }).then(function (j) { KB = j.items; li.className = 'kb-file ok'; li.textContent = f.name + ' — выучено (' + j.parts + (j.parts > 1 ? ' части' : ' часть') + ')'; next(); }).catch(function (x) { li.className = 'kb-file bad'; li.textContent = f.name + ' — ' + x.message; next(); });
+				}; rd.readAsDataURL(f);
+			})();
+		}
+		fin.addEventListener('change', function () { collect(); upload(fin.files); fin.value = ''; });
+		['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+		['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('is-over'); }); });
+		drop.addEventListener('drop', function (e) { collect(); upload(e.dataTransfer.files); });
+		/* порядок карточек: перетаскивание за значок (мышь и палец) */
+		v.querySelector('#kb').addEventListener('pointerdown', function (e) {
+			var g = e.target.closest('[data-grip]'); if (!g) return; e.preventDefault(); collect();
+			var card = g.closest('.kb-it'), box = card.parentNode, ph = document.createElement('div'), r = card.getBoundingClientRect(), dy = e.clientY - r.top;
+			ph.className = 'kb-ph'; ph.style.height = r.height + 'px'; box.insertBefore(ph, card);
+			card.classList.add('is-drag'); card.style.width = r.width + 'px'; card.style.top = r.top + 'px'; card.style.left = r.left + 'px';
+			function mv(ev) { card.style.top = (ev.clientY - dy) + 'px'; var sib = Array.prototype.filter.call(box.querySelectorAll('.kb-it:not(.is-drag)'), function (c) { var b = c.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; })[0]; if (sib) box.insertBefore(ph, sib); else box.appendChild(ph); if (ev.clientY < 70) window.scrollBy(0, -12); else if (ev.clientY > innerHeight - 70) window.scrollBy(0, 12); }
+			function up() {
+				document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up);
+				box.insertBefore(card, ph); ph.remove(); card.classList.remove('is-drag'); card.style.cssText = 'margin-bottom:10px';
+				var order = Array.prototype.map.call(box.querySelectorAll('.kb-it'), function (c) { return KB[+c.getAttribute('data-k')]; }), rest = KB.filter(function (x) { return order.indexOf(x) < 0; });
+				KB = order.concat(rest); draw(); toast('Порядок изменён — нажмите «Сохранить»');
+			}
+			document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+		});
 		v.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('[data-tt]'); if (!b) return; collect(); tab = b.getAttribute('data-tt'); v.querySelectorAll('[data-tt]').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); });
 		app.querySelector('#kb-add').addEventListener('click', function () { collect(); KB.unshift({ id: '', type: tab, title: '', q: '', text: '', mode: 'all', on: true }); draw(); var f = v.querySelector('.kb-it [data-f="' + (tab === 'qa' ? 'q' : 'title') + '"]'); if (f) f.focus(); });
 		v.querySelector('#kb').addEventListener('click', function (e) { var b = e.target.closest('[data-kx]'); if (!b || !confirm('Удалить запись?')) return; collect(); KB.splice(+b.closest('.kb-it').getAttribute('data-k'), 1); draw(); });
@@ -391,7 +427,7 @@
 	S.community = function (q) {
 		var f = q.f || 'all', CA = B.community;
 		var cr = function (p, b) { return req(CA, p, b); };
-		var v = shell('community', 'Сообщество', 'Лента на странице «Блог». Записи публикуются сразу; мат блокируется автоматически. Здесь — жалобы, удаление и блокировка.', '<div class="toolbar" id="cm-seg"></div><div class="group" id="cm"><div class="empty">Загрузка…</div></div><div class="sec"><h2>Состояние базы</h2><div class="card form" id="cm-db"><div class="empty">Проверка…</div></div></div><div class="sec"><h2>Настройки</h2><div class="card form" id="cm-set"></div></div>');
+		var v = shell('community', 'Сообщество', 'Лента на странице «Блог». Записи публикуются сразу; мат блокируется автоматически. Здесь — жалобы, удаление и блокировка.', '<div class="card ai-scan" id="cm-ai"><div class="ai-scan__l"><span class="al-spark2">' + ic('sparkle', 20) + '</span><span><b>Анализ и ответ</b><small id="cm-ai-s">Alash.ai просмотрит записи: если человеку нужна помощь — ответит в ветке, если нет — отметит «Проверено». Отметку видят только админы.</small></span></div><button class="btn" id="cm-ai-go">' + ic('sparkle', 16) + 'Анализ и ответ</button><div class="ai-scan__bar" hidden><i></i></div><div class="ai-scan__log"></div></div><div class="toolbar" id="cm-seg"></div><div class="group" id="cm"><div class="empty">Загрузка…</div></div><div class="sec"><h2>Состояние базы</h2><div class="card form" id="cm-db"><div class="empty">Проверка…</div></div></div><div class="sec"><h2>Настройки</h2><div class="card form" id="cm-set"></div></div>');
 		var rows = [];
 		function load() {
 			cr('mod?f=' + f).then(function (j) {
@@ -399,7 +435,7 @@
 				v.querySelector('#cm-seg').innerHTML = seg([['all', 'Все записи'], ['reported', 'Жалобы · ' + c.reported], ['hidden', 'Скрытые · ' + c.hidden]].concat(c.pending ? [['pending', 'На проверке · ' + c.pending]] : []), f, 'data-f');
 				v.querySelector('#cm').innerHTML = rows.length ? rows.map(function (r, i) {
 					var a = r.real || r.author;
-					return '<div class="row" style="align-items:flex-start"><span class="ava">' + initials(a.name) + '</span><span class="row__main"><span class="row__t">' + esc(a.name) + (r.author.anon ? ' <span class="badge">анонимно</span>' : '') + (r.banned ? ' <span class="badge bad">заблокирован</span>' : '') + ' <small class="muted">' + esc(date(r.created.replace('T', ' ').slice(0, 16))) + (r.parent ? ' · ответ' : '') + '</small></span><span class="row__s wrap2" style="white-space:pre-wrap;color:var(--ink)">' + esc(r.body) + '</span>' + ((r.images || []).length ? '<span class="btns" style="margin-top:6px">' + r.images.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px"></a>'; }).join('') + '</span>' : '') + ((r.files || []).length ? '<span class="btns" style="margin-top:6px">' + r.files.map(function (f) { return '<a class="btn btn--line btn--sm" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + ic('doc', 14) + esc(f.name || 'файл') + '</a>'; }).join('') + '</span>' : '') + (r.reports ? '<span class="row__s wrap2" style="color:var(--warn)">Жалобы (' + r.reports + '): ' + esc((r.reasons || []).join(', ')) + '</span>' : '') +
+					return '<div class="row" style="align-items:flex-start"><span class="ava">' + initials(a.name) + '</span><span class="row__main"><span class="row__t">' + esc(a.name) + (r.author.anon ? ' <span class="badge">анонимно</span>' : '') + (r.banned ? ' <span class="badge bad">заблокирован</span>' : '') + (r.ai ? ' <span class="badge ' + (r.ai.v === 'answered' ? 'warn' : 'ok') + '" title="' + esc(r.ai.why || '') + '">' + (r.ai.v === 'answered' ? 'ИИ ответил' : r.ai.v === 'checked' ? 'проверено ИИ' : 'ошибка ИИ') + '</span>' : '') + ' <small class="muted">' + esc(date(r.created.replace('T', ' ').slice(0, 16))) + (r.parent ? ' · ответ' : '') + '</small></span><span class="row__s wrap2" style="white-space:pre-wrap;color:var(--ink)">' + esc(r.body) + '</span>' + ((r.images || []).length ? '<span class="btns" style="margin-top:6px">' + r.images.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px"></a>'; }).join('') + '</span>' : '') + ((r.files || []).length ? '<span class="btns" style="margin-top:6px">' + r.files.map(function (f) { return '<a class="btn btn--line btn--sm" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + ic('doc', 14) + esc(f.name || 'файл') + '</a>'; }).join('') + '</span>' : '') + (r.reports ? '<span class="row__s wrap2" style="color:var(--warn)">Жалобы (' + r.reports + '): ' + esc((r.reasons || []).join(', ')) + '</span>' : '') +
 						'<span class="btns" style="margin-top:8px">' + (r.status !== 'publish' || r.reports ? '<button class="btn btn--sm" data-a="approve" data-i="' + i + '">' + ic('check', 14) + 'Опубликовать</button>' : '') + (r.status !== 'hidden' ? '<button class="btn btn--line btn--sm" data-a="hide" data-i="' + i + '">Скрыть</button>' : '') + '<button class="btn btn--danger btn--sm" data-a="delete" data-i="' + i + '">' + ic('trash', 14) + 'Удалить</button><button class="btn btn--line btn--sm" data-a="' + (r.banned ? 'unban' : 'ban') + '" data-i="' + i + '">' + (r.banned ? 'Разблокировать автора' : 'Заблокировать автора') + '</button></span></span><span class="badge ' + (r.status === 'publish' ? 'ok' : r.status === 'pending' ? 'warn' : 'bad') + '">' + ({ publish: 'опубликовано', pending: 'на проверке', hidden: 'скрыто' }[r.status] || r.status) + '</span></div>';
 				}).join('') : '<div class="empty">Пусто</div>';
 			}).catch(function (x) { v.querySelector('#cm').innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
@@ -418,6 +454,22 @@
 				'<div class="btns"><button class="btn btn--line btn--sm" id="cm-fix">Проверить и исправить</button></div>';
 			el.querySelector('#cm-fix').addEventListener('click', function () { cr('mod/status', { repair: 1 }).then(function (r) { dbs(r); toast('Готово'); load(); }).catch(function (x) { toast(x.message); }); });
 		}
+		/* «Анализ и ответ»: по 4 записи за запрос, пока не просмотрены все */
+		var aiBox = v.querySelector('#cm-ai'), aiGo = aiBox.querySelector('#cm-ai-go'), aiS = aiBox.querySelector('#cm-ai-s'), aiBar = aiBox.querySelector('.ai-scan__bar'), aiLog = aiBox.querySelector('.ai-scan__log');
+		function aiState(j) { aiS.textContent = 'Не просмотрено: ' + j.left + ' · ответил ИИ: ' + j.counts.answered + ' · проверено без ответа: ' + j.counts.checked + (j.ready === false ? ' · ИИ не подключён' : ''); aiGo.disabled = j.ready === false || !j.left; }
+		cr('mod/ai').then(aiState).catch(function () { aiBox.hidden = true; });
+		aiGo.addEventListener('click', function () {
+			aiGo.disabled = true; aiBar.hidden = false; aiLog.innerHTML = ''; var total = 0, done = 0;
+			(function step() {
+				cr('mod/ai', {}).then(function (j) {
+					if (!total) total = j.left + j.done.length; done += j.done.length;
+					aiBar.firstChild.style.width = Math.round(done / Math.max(1, total) * 100) + '%';
+					j.done.forEach(function (d) { var el = document.createElement('div'); el.className = 'ai-scan__it ' + d.v; el.innerHTML = '<b>' + (d.v === 'answered' ? 'Ответил' : d.v === 'checked' ? 'Проверено' : 'Ошибка') + '</b><span>' + esc(d.text) + '</span><small>' + esc(d.why || '') + '</small>'; aiLog.insertBefore(el, aiLog.firstChild); });
+					aiState(j);
+					if (j.left && j.done.length) step(); else { aiGo.disabled = false; toast('Готово: просмотрено ' + done); load(); }
+				}).catch(function (x) { aiGo.disabled = false; toast(x.message); });
+			})();
+		});
 		cr('mod/status').then(dbs).catch(function (x) { v.querySelector('#cm-db').innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
 		cr('mod/settings').then(function (s) {
 			var el = v.querySelector('#cm-set');
