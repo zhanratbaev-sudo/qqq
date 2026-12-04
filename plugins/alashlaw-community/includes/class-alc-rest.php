@@ -5,7 +5,8 @@
  *   GET  post/<id>                        — пост и ответы
  *   POST post {body, parent?, anon?, topic?} — написать (только вошедшим; проверка мата)
  *   POST like {id} · POST report {id, reason} · POST delete {id}
- *   GET  user/<id>                        — профиль и посты пользователя
+ *   GET  user/<id>                        — профиль и посты пользователя (подписчики, подписки, «друзья»)
+ *   POST follow {id}                      — подписаться / отписаться
  *   push/key · push/sub · push/unsub · push/pull · notif — уведомления «вам ответили» (см. ALC_Push)
  *   Модерация (право alash_moderate): GET mod?f=pending|reported|hidden|all · POST mod/act {id, act} · GET/POST mod/settings
  */
@@ -42,6 +43,7 @@ class ALC_Rest {
 		self::r( '/report', 'POST', 'report', $user );
 		self::r( '/delete', 'POST', 'delete', $user );
 		self::r( '/user/(?P<id>\d+)', 'GET', 'user', $all );
+		self::r( '/follow', 'POST', 'follow', $user );
 		self::r( '/mod', 'GET', 'mod_list', $mod );
 		self::r( '/mod/act', 'POST', 'mod_act', $mod );
 		self::r( '/mod/settings', 'GET,POST', 'mod_settings', $mod );
@@ -61,16 +63,52 @@ class ALC_Rest {
 		if ( ! $u ) {
 			return array( 'id' => 0, 'name' => '—', 'nick' => '', 'avatar' => '' );
 		}
+		$rel = self::rel( (int) $u->ID );
 		return array(
+			'fol' => $rel[0], 'friend' => $rel[0] && $rel[1],
 			'id' => (int) $u->ID, 'name' => $u->display_name, 'nick' => (string) get_user_meta( $u->ID, 'nickname', true ),
 			'avatar' => (string) get_user_meta( $u->ID, 'alash_avatar', true ), 'staff' => user_can( $u, 'alash_panel' ),
 			'egov' => (bool) get_user_meta( $u->ID, 'alash_egov', true ),
 		);
 	}
+	/** [я подписан на него, он подписан на меня] — один запрос на всю страницу */
+	private static $fl = null;
+	public static function rel( $uid ) {
+		global $wpdb;
+		$me = get_current_user_id();
+		if ( ! $me || $uid === $me ) {
+			return array( false, false );
+		}
+		if ( null === self::$fl ) {
+			$f        = ALC_DB::t( 'follows' );
+			self::$fl = array(
+				array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM $f WHERE follower_id = %d", $me ) ) ) ), // phpcs:ignore WordPress.DB
+				array_flip( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT follower_id FROM $f WHERE user_id = %d", $me ) ) ) ), // phpcs:ignore WordPress.DB
+			);
+		}
+		return array( isset( self::$fl[0][ $uid ] ), isset( self::$fl[1][ $uid ] ) );
+	}
+	public static function follow( WP_REST_Request $r ) {
+		global $wpdb;
+		$f  = ALC_DB::t( 'follows' );
+		$me = get_current_user_id();
+		$id = (int) $r->get_param( 'id' );
+		if ( ! $id || $id === $me || ! get_user_by( 'id', $id ) ) {
+			return self::err( 'Пайдаланушы табылмады', 'Пользователь не найден', 404 );
+		}
+		if ( $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM $f WHERE follower_id = %d AND user_id = %d", $me, $id ) ) ) { // phpcs:ignore WordPress.DB
+			$wpdb->delete( $f, array( 'follower_id' => $me, 'user_id' => $id ) ); // phpcs:ignore WordPress.DB
+		} else {
+			$wpdb->insert( $f, array( 'follower_id' => $me, 'user_id' => $id, 'created' => current_time( 'mysql' ) ) ); // phpcs:ignore WordPress.DB
+		}
+		self::$fl = null;
+		$rel = self::rel( $id );
+		return array( 'following' => $rel[0], 'friends' => $rel[0] && $rel[1], 'followers' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $f WHERE user_id = %d", $id ) ) ); // phpcs:ignore WordPress.DB
+	}
 	private static function shape( $r, $liked = array() ) {
 		$me = get_current_user_id();
 		return array(
-			'id' => (int) $r['id'], 'parent' => (int) $r['parent_id'], 'body' => $r['body'], 'topic' => $r['topic'],
+			'id' => (int) $r['id'], 'parent' => (int) $r['parent_id'], 'to' => isset( $r['reply_to'] ) ? (int) $r['reply_to'] : 0, 'body' => $r['body'], 'topic' => $r['topic'],
 			'likes' => (int) $r['likes'], 'replies' => (int) $r['replies'], 'created' => mysql_to_rfc3339( $r['created'] ),
 			'status' => $r['status'], 'author' => self::author( (int) $r['user_id'], (bool) $r['anon'] ), 'images' => ! empty( $r['images'] ) ? (array) json_decode( $r['images'], true ) : array(), 'files' => ! empty( $r['files'] ) ? (array) json_decode( $r['files'], true ) : array(),
 			'liked' => in_array( (int) $r['id'], $liked, true ), 'mine' => $me && (int) $r['user_id'] === $me,
@@ -180,8 +218,13 @@ class ALC_Rest {
 		if ( $parent && ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . ALC_DB::t( 'threads' ) . " WHERE id = %d AND parent_id = 0 AND status = 'publish'", $parent ) ) ) { // phpcs:ignore WordPress.DB
 			return self::err( 'Жазба табылмады', 'Пост не найден', 404 );
 		}
+		/* ответ конкретному человеку внутри ветки (как в Threads) */
+		$to = (int) $r->get_param( 'to' );
+		if ( $to && ( ! $parent || ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . ALC_DB::t( 'threads' ) . ' WHERE id = %d AND parent_id = %d', $to, $parent ) ) ) ) { // phpcs:ignore WordPress.DB
+			$to = 0;
+		}
 		$status = 'publish'; // публикуется сразу у всех; мат блокирует фильтр, остальное удаляет модератор
-		$row = array( 'user_id' => $me, 'parent_id' => $parent, 'body' => $body, 'topic' => sanitize_key( (string) $r->get_param( 'topic' ) ), 'anon' => $r->get_param( 'anon' ) && ! $parent ? 1 : 0, 'status' => $status, 'images' => $imgs ? wp_json_encode( $imgs ) : '', 'files' => $files ? wp_json_encode( $files ) : '', 'created' => current_time( 'mysql' ) );
+		$row = array( 'user_id' => $me, 'parent_id' => $parent, 'reply_to' => $to, 'body' => $body, 'topic' => sanitize_key( (string) $r->get_param( 'topic' ) ), 'anon' => $r->get_param( 'anon' ) && ! $parent ? 1 : 0, 'status' => $status, 'images' => $imgs ? wp_json_encode( $imgs ) : '', 'files' => $files ? wp_json_encode( $files ) : '', 'created' => current_time( 'mysql' ) );
 		$ok  = $wpdb->insert( ALC_DB::t( 'threads' ), $row ); // phpcs:ignore WordPress.DB
 		if ( ! $ok ) {
 			/* таблица не та (старая версия, сбой обновления) — чиним и пробуем ещё раз */
@@ -316,6 +359,10 @@ class ALC_Rest {
 		$a = self::author( $id );
 		$a['since'] = substr( $u->user_registered, 0, 10 );
 		$a['count'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE user_id = %d AND parent_id = 0 AND status = 'publish'$an", $id ) ); // phpcs:ignore WordPress.DB
+		$f              = ALC_DB::t( 'follows' );
+		$a['followers'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $f WHERE user_id = %d", $id ) ); // phpcs:ignore WordPress.DB
+		$a['following'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $f WHERE follower_id = %d", $id ) ); // phpcs:ignore WordPress.DB
+		$a['friends']   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $f a JOIN $f b ON b.follower_id = a.user_id AND b.user_id = a.follower_id WHERE a.follower_id = %d", $id ) ); // phpcs:ignore WordPress.DB
 		return array( 'user' => $a, 'posts' => $posts, 'replies' => $replies, 'self' => $self );
 	}
 

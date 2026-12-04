@@ -619,6 +619,14 @@
 
 	/* ============================================================ клавиатура ALASH (телефон) */
 	var KB = null;
+	/* клавиатура телефона: высота над полем (--kb-h) и скрытие нижнего меню, пока человек печатает */
+	if (!(window.ALKB && ALKB.touch) && window.visualViewport && matchMedia('(pointer: coarse)').matches) (function () {
+		var vv = window.visualViewport, de = document.documentElement, t = 0;
+		function typing() { var a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || a.isContentEditable || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file|range|color)$/.test(a.type))); }
+		function upd() { var on = typing(), h = on ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0; if (h < 60) h = 0; de.style.setProperty('--kb-h', h + 'px'); document.body.classList.toggle('al-kb-open', on); }
+		vv.addEventListener('resize', upd); vv.addEventListener('scroll', upd);
+		document.addEventListener('focusin', upd); document.addEventListener('focusout', function () { clearTimeout(t); t = setTimeout(upd, 120); });
+	})();
 	if (window.ALKB && ALKB.touch) KB = ALKB.Keyboard({ order: lang === 'ru' ? ['ru', 'kz', 'en'] : ['kz', 'ru', 'en'], context: function () { return ''; } });
 	function bindField(inp, o) {
 		o = o || {}; if (inp._vf || inp._bound) return inp; inp._bound = true; var box = inp.closest('.al-field') || inp.parentNode;

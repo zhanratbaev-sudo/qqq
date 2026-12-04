@@ -422,8 +422,10 @@
 		};
 	}
 
-	/* Сенсорное устройство без мыши → своя клавиатура. (?nokb=1 в адресе — отключить для отладки) */
-	var touch = window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches && !/[?&]nokb=1/.test(location.search);
+	/* По умолчанию — клавиатура самого телефона: родные «Вставить · Копировать · Выделить», автозаполнение, свои языки.
+	   Своя клавиатура сайта включается настройкой ui.vkb (или ?kb=1 в адресе). */
+	var CF = window.ALASH_CONFIG || {}, vkb = (CF.ui && CF.ui.vkb) || /[?&]kb=1/.test(location.search);
+	var touch = vkb && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches && !/[?&]nokb=1/.test(location.search);
 
 	/* Страховка: на телефоне ни одно текстовое поле не должно получать фокус (иначе откроется системная клавиатура) */
 	if (touch) {

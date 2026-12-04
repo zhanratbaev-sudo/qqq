@@ -19,7 +19,7 @@
 			empty: 'Әзірге жазба жоқ. Бірінші болып жазыңыз!', more: 'Тағы көрсету', pending: 'Жазба модераторға жіберілді — тексерілгеннен кейін шығады.', posted: 'Жарияланды',
 			del: 'Жою', del_q: 'Жазбаны жою керек пе?', report: 'Шағымдану', reported: 'Шағым жіберілді. Рахмет!', share: 'Сілтемені көшіру', copied: 'Сілтеме көшірілді',
 			profile: 'Профиль', posts: 'Жазбалар', since: 'Тіркелген', ask: 'Alash.ai-дан сұрау', back: 'Лента', write: 'Жазу', login_need: 'Жазу үшін кіріңіз',
-			new_n: 'жаңа жазба', np_t: 'Хабарламаларды қосыңыз', np_p: 'Сізге біреу жауап бергенде телефоныңызға немесе компьютеріңізге бірден хабар келеді.', np_on: 'Қосу', np_later: 'Кейін', np_ok: 'Хабарламалар қосылды', np_no: 'Хабарламалар браузер баптауында өшірілген', np_ios: 'iPhone-да хабарлама алу үшін: «Бөлісу» → «Басты экранға қосу», сосын ALASH LAW-ды сол белгіден ашыңыз.', reply_new: 'Жаңа жауап',
+			new_n: 'жаңа жазба', np_t: 'Хабарламаларға рұқсат беріңіз', np_p: 'Сізге біреу жауап бергенде телефоныңызға бірден хабар келеді — сайт жабық болса да.', np_on: 'Рұқсат беру', np_later: 'Өткізу', follow: 'Жазылу', following: 'Жазылғансыз', friends: 'Достар', followers: 'жазылушы', following_n: 'жазылым', friends_n: 'дос', ans: 'Жауап', to_l: 'жауап:', att_doc: 'Құжат (PDF, Word)', att_photo: 'Сурет', np_ok: 'Хабарламалар қосылды', np_no: 'Хабарламалар браузер баптауында өшірілген', np_ios: 'iPhone-да хабарлама алу үшін: «Бөлісу» → «Басты экранға қосу», сосын ALASH LAW-ды сол белгіден ашыңыз.', reply_new: 'Жаңа жауап',
 			reasons: ['Мат немесе қорлау', 'Жеке деректер', 'Спам немесе жарнама', 'Заңсыз әрекетке шақыру'], anon_name: 'Аноним', now: 'қазір', m: 'мин', h: 'сағ', d: 'күн', post_t: 'Жазба', count: 'жазба'
 		},
 		ru: {
@@ -30,7 +30,7 @@
 			empty: 'Пока нет записей. Напишите первым!', more: 'Показать ещё', pending: 'Запись отправлена модератору — появится после проверки.', posted: 'Опубликовано',
 			del: 'Удалить', del_q: 'Удалить запись?', report: 'Пожаловаться', reported: 'Жалоба отправлена. Спасибо!', share: 'Скопировать ссылку', copied: 'Ссылка скопирована',
 			profile: 'Профиль', posts: 'Записи', since: 'С нами с', ask: 'Спросить Alash.ai', back: 'Лента', write: 'Написать', login_need: 'Войдите, чтобы писать',
-			new_n: 'новых записей', np_t: 'Включите уведомления', np_p: 'Когда вам кто-то ответит, на телефон или компьютер сразу придёт уведомление.', np_on: 'Включить', np_later: 'Позже', np_ok: 'Уведомления включены', np_no: 'Уведомления запрещены в настройках браузера', np_ios: 'Чтобы получать уведомления на iPhone: «Поделиться» → «На экран „Домой“», затем откройте ALASH LAW с этого значка.', reply_new: 'Новый ответ',
+			new_n: 'новых записей', np_t: 'Разрешите уведомления', np_p: 'Когда вам кто-то ответит, на телефон сразу придёт уведомление — даже если сайт закрыт.', np_on: 'Разрешить', np_later: 'Пропустить', follow: 'Подписаться', following: 'Вы подписаны', friends: 'Друзья', followers: 'подписчиков', following_n: 'подписок', friends_n: 'друзей', ans: 'Ответить', to_l: 'ответ:', att_doc: 'Документ (PDF, Word)', att_photo: 'Фото', np_ok: 'Уведомления включены', np_no: 'Уведомления запрещены в настройках браузера', np_ios: 'Чтобы получать уведомления на iPhone: «Поделиться» → «На экран „Домой“», затем откройте ALASH LAW с этого значка.', reply_new: 'Новый ответ',
 			reasons: ['Мат или оскорбления', 'Личные данные', 'Спам или реклама', 'Призыв к незаконным действиям'], anon_name: 'Аноним', now: 'сейчас', m: 'мин', h: 'ч', d: 'дн', post_t: 'Запись', count: 'записей'
 		}
 	};
@@ -82,6 +82,9 @@
 		userx: '<circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.8-3.6 3.4-5.6 6.5-5.6 1.3 0 2.5.3 3.5.9"/><path d="m16.5 15.5 4 4m0-4-4 4"/>',
 		expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/>',
 		up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+		replyto: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v4"/>',
+		plus: '<path d="M12 5v14M5 12h14"/>',
+		cam: '<path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.4"/>',
 		share: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v6.5h14V13"/>',
 		down: '<path d="m7 10 5 5 5-5"/>',
 		wa: '<path d="M4 20l1.2-3.8A8 8 0 1 1 8.1 19z"/><path d="M9.2 8.6c-.4 2.6 2.6 6 5.6 6.2l1-1.3-1.8-1-1 .7c-.9-.4-1.7-1.2-2.1-2.1l.7-1-1-1.8z"/>',
@@ -95,7 +98,12 @@
 	function isSaved(p) { return ls('alc_saved', []).some(function (x) { return x.id === p.id; }); }
 	function num(n) { n = +n || 0; if (!n) return ''; if (n < 1000) return String(n); var k = (n / 1000).toFixed(n < 10000 ? 1 : 0).replace('.0', ''); return (A.lang() === 'ru' ? k.replace('.', ',') + ' тыс.' : k.replace('.', ',') + ' мың'); }
 	function postUrl(p) { return location.href.split('#')[0] + '#/t/' + p.id; }
+	function folBtn(a) {
+		if (!a || !a.id || a.anon || !A.user() || (A.user().id && +A.user().id === +a.id)) return '';
+		return '<button type="button" class="th__fol' + (a.fol ? ' is-on' : '') + '" data-follow="' + a.id + '">' + esc(a.friend ? tx('friends') : a.fol ? tx('following') : tx('follow')) + '</button>';
+	}
 	function acts(p, o) {
+		if (o.reply) return '<div class="th__acts"><button type="button" class="th__act' + (p.liked ? ' is-on' : '') + '" data-like>' + ic(p.liked ? 'heartf' : 'heart', 19) + '<span>' + num(p.likes) + '</span></button><button type="button" class="th__act th__act--ans" data-reply-to>' + ico('replyto', 18) + '<span>' + esc(tx('ans')) + '</span></button><button type="button" class="th__act" data-share>' + ic('send', 19) + '</button></div>';
 		return '<div class="th__acts"><button type="button" class="th__act' + (p.liked ? ' is-on' : '') + '" data-like>' + ic(p.liked ? 'heartf' : 'heart', 21) + '<span>' + num(p.likes) + '</span></button>' +
 			(o.reply ? '' : (o.big ? '<button type="button" class="th__act" data-focus-reply>' : '<a class="th__act" href="#/t/' + p.id + '">') + ic('chat', 21) + '<span>' + num(p.replies) + '</span>' + (o.big ? '</button>' : '</a>')) +
 			'<button type="button" class="th__act" data-share>' + ic('send', 21) + '</button></div>';
@@ -111,9 +119,9 @@
 		var by = o.op && p.author.id && p.author.id === o.op ? ' · ' + esc(tx('author')) : '';
 		var content = (p.status === 'pending' ? '<p class="th__pending">' + esc(tx('pending')) + '</p>' : '') +
 			(p.body ? '<div class="th__body"' + (o.big || o.reply ? '' : ' data-open') + '>' + linkify(p.body) + '</div>' : '') + pics(p.images) + docs(p.files) + acts(p, o);
-		if (o.big) return '<article class="th th--big" data-id="' + p.id + '"><div class="th__top">' + ava(p.author) + '<div class="th__who"><div class="th__head">' + nameLine(p) + '</div><span class="th__time">' + esc(ago(p.created)) + '</span></div><button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</article>';
+		if (o.big) return '<article class="th th--big" data-id="' + p.id + '"><div class="th__top">' + ava(p.author) + '<div class="th__who"><div class="th__head">' + nameLine(p) + '</div><span class="th__time">' + esc(ago(p.created)) + '</span></div>' + (p.mine ? '' : folBtn(p.author)) + '<button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</article>';
 		return '<article class="th' + (o.reply ? ' th--reply' : '') + '" data-id="' + p.id + '"><div class="th__rail">' + ava(p.author) + '</div>' +
-			'<div class="th__main"><div class="th__head">' + nameLine(p) + '<span class="th__time">' + esc(ago(p.created)) + by + '</span><button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</div></article>';
+			'<div class="th__main"><div class="th__head">' + nameLine(p) + (o.toName ? '<span class="th__to">' + ico('replyto', 13) + esc(o.toName) + '</span>' : '') + '<span class="th__time">' + esc(ago(p.created)) + by + '</span><button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</div></article>';
 	}
 
 	/* ---------- окно «Написать» ---------- */
@@ -268,13 +276,24 @@
 	/* общий обработчик действий в списке */
 	function bind(root, list, opts) {
 		root.addEventListener('click', function (e) {
+			var fb = e.target.closest('[data-follow]'); if (fb) { if (needLogin()) return; follow(+fb.getAttribute('data-follow'), list(), root); return; }
 			var art = e.target.closest('.th'); if (!art) return; var p = list().filter(function (x) { return String(x.id) === art.getAttribute('data-id'); })[0]; if (!p) return;
 			if (e.target.closest('[data-like]')) { if (needLogin()) return; var b = e.target.closest('[data-like]'); b.classList.add('is-pop'); req('like', { id: p.id }).then(function (j) { p.liked = j.liked; p.likes = j.likes; b.classList.toggle('is-on', j.liked); b.innerHTML = ic(j.liked ? 'heartf' : 'heart', 20) + '<span>' + (j.likes || '') + '</span>'; setTimeout(function () { b.classList.remove('is-pop'); }, 400); }); return; }
 			var pc = e.target.closest('[data-pic]'); if (pc) { viewer(p.images, +pc.getAttribute('data-pic')); return; }
 			if (e.target.closest('[data-share]')) { share(p); return; }
 			if (e.target.closest('[data-more]')) { more(p, { onDel: function () { art.remove(); if (opts && opts.onDel) opts.onDel(p); }, onHide: function () { art.remove(); if (opts && opts.onHide) opts.onHide(p); } }); return; }
+			if (e.target.closest('[data-reply-to]')) { if (opts && opts.onReplyTo) opts.onReplyTo(p); return; }
+			var sel = window.getSelection && String(window.getSelection()); if (sel) return; // человек выделяет текст — не открываем запись
 			if (e.target.closest('[data-open]') && !e.target.closest('a')) A.go('#/t/' + p.id);
 		});
+	}
+	/* подписка: взаимная — «Достар / Друзья» */
+	function follow(id, items, root) {
+		req('follow', { id: id }).then(function (j) {
+			items.forEach(function (x) { if (x && x.author && +x.author.id === id) { x.author.fol = j.following; x.author.friend = j.friends; } });
+			$$('[data-follow="' + id + '"]', root).forEach(function (b) { b.classList.toggle('is-on', j.following); b.textContent = j.friends ? tx('friends') : j.following ? tx('following') : tx('follow'); });
+			document.dispatchEvent(new CustomEvent('alc:follow', { detail: { id: id, j: j } }));
+		}).catch(function (x) { A.toast(msg(x)); });
 	}
 
 	/* ---------- #/blog: Лента · Жаңалықтар · Мақалалар ---------- */
@@ -351,14 +370,15 @@
 	var RS = 'top';
 	A.page('t', function () {
 		return '<div class="wrap wrap--narrow page th-page th-page--one">' + topBar(tx('thread'), '') + '<div id="th-one"><div class="th-skel"></div><div class="th-skel"></div></div></div>' +
-			'<div class="th-rbar" id="th-rbar" data-kb-keep><div class="th-rbar__q" hidden><span id="rb-to"></span><p id="rb-qt"></p></div><div class="th-rbar__att" id="rb-att"></div>' +
+			'<div class="th-rbar" id="th-rbar" data-kb-keep><div class="th-att" id="rb-menu" role="menu" hidden></div><div class="th-rbar__q" hidden><button type="button" class="th-rbar__qx" data-rb-qx aria-label="×">' + ic('close', 14) + '</button><span id="rb-to"></span><p id="rb-qt"></p></div><div class="th-rbar__att" id="rb-att"></div>' +
 			'<div class="th-rbar__box">' + (A.user() ? ava({ id: 0, name: A.user().name, avatar: A.user().avatar }) : '<span class="th-ava">' + ic('user', 18) + '</span>') +
 			'<div class="th-rbar__in"><textarea id="rb-ta" rows="1" maxlength="3000" placeholder="' + esc(tx('add_reply')) + '"></textarea></div>' +
-			'<label class="th-rbar__i" aria-label="' + esc(tx('gallery')) + '">' + ic('img', 22) + '<input type="file" accept="image/*" multiple hidden id="rb-file"></label>' +
+			'<button type="button" class="th-rbar__i th-rbar__plus" data-rb-plus aria-label="+" aria-haspopup="menu">' + ico('plus', 22) + '</button>' +
+			'<input type="file" accept="image/*" multiple hidden id="rb-file"><input type="file" accept="image/*" capture="environment" hidden id="rb-cam"><input type="file" accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple hidden id="rb-doc">' +
 			'<button type="button" class="th-rbar__i" data-rb-full aria-label="↗">' + ico('expand', 21) + '</button>' +
 			'<button type="button" class="th-rbar__send" data-rb-send aria-label="' + esc(tx('reply')) + '" disabled>' + ico('up', 20) + '</button></div></div>';
 	}, function (p) {
-		var id = p[1], post = null, replies = [], imgs = [], busy = 0;
+		var id = p[1], post = null, replies = [], imgs = [], docsL = [], busy = 0, replyTo = null;
 		var root = $('#th-one'), main = $('.th-page--one'), bar = $('#th-rbar'), ta = $('#rb-ta');
 		document.body.classList.add('th-one-open');
 		function sorted() { var l = replies.filter(visible).slice(); return RS === 'new' ? l.sort(function (a, b) { return b.id - a.id; }) : l.sort(function (a, b) { return (b.likes - a.likes) || (a.id - b.id); }); }
@@ -367,13 +387,30 @@
 			var l = sorted();
 			root.innerHTML = item(post, { big: true }) +
 				'<div class="th-rhead"><button type="button" class="th-rhead__s" data-rsort>' + esc(RS === 'new' ? tx('new_r') : tx('top_r')) + ico('down', 18) + '</button><button type="button" class="th-rhead__ai" data-ask-ai data-ai-only>' + ic('sparkle', 16) + esc(tx('ask')) + ic('chev', 14) + '</button></div>' +
-				'<div class="th-list th-list--r">' + (l.length ? l.map(function (r) { return item(r, { reply: true, op: post.author.id }); }).join('') : '<div class="th-noreply">' + ic('chat', 28) + '<p>' + esc(tx('no_replies')) + '</p></div>') + '</div>';
+				'<div class="th-list th-list--r">' + (l.length ? tree(l) : '<div class="th-noreply">' + ic('chat', 28) + '<p>' + esc(tx('no_replies')) + '</p></div>') + '</div>';
 			window.ALI && ALI.fill(root);
 			var s = $('#th-bar-s'); if (s) s.textContent = post.replies ? post.replies + ' ' + tx('replies_n') : '';
-			$('#rb-to').textContent = tx('your_reply') + ' ' + (post.author.id ? post.author.name : tx('anon_name'));
-			$('#rb-qt').textContent = (post.body || '').replace(/\s+/g, ' ').slice(0, 90);
+			quote();
 		}
-		bind(root, function () { return [post].concat(replies); }, { onDel: function (x) { if (x === post) A.go('#/blog'); else { replies = replies.filter(function (r) { return r !== x; }); post.replies = Math.max(0, post.replies - 1); draw(); } }, onHide: function (x) { if (x === post) A.go('#/blog'); else draw(); } });
+		/* ветки как в Threads: ответ человеку — под его ответом, со сдвигом и линией; видно, кому отвечают */
+		function tree(l) {
+			var by = {}; replies.forEach(function (r) { by[r.id] = r; });
+			function top(r) { var x = r, n = 0; while (x.to && by[x.to] && n++ < 30) x = by[x.to]; return x.id; }
+			function nm(r) { return r ? (r.author.id ? r.author.name : tx('anon_name')) : ''; }
+			var kids = {}; replies.filter(visible).forEach(function (r) { var t = top(r); if (t !== r.id) (kids[t] = kids[t] || []).push(r); });
+			return l.filter(function (r) { return top(r) === r.id; }).map(function (r) {
+				var k = (kids[r.id] || []).sort(function (a, b) { return a.id - b.id; });
+				return '<div class="th-br' + (k.length ? ' has-kids' : '') + '">' + item(r, { reply: true, op: post.author.id }) +
+					(k.length ? '<div class="th-kids">' + k.map(function (c) { return item(c, { reply: true, op: post.author.id, toName: nm(by[c.to]) }); }).join('') + '</div>' : '') + '</div>';
+			}).join('');
+		}
+		function quote() {
+			var t = replyTo || post; if (!t) return;
+			$('#rb-to').textContent = (replyTo ? tx('to_l') : tx('your_reply')) + ' ' + (t.author.id ? t.author.name : tx('anon_name'));
+			$('#rb-qt').textContent = (t.body || '').replace(/\s+/g, ' ').slice(0, 90);
+			bar.classList.toggle('is-to', !!replyTo);
+		}
+		bind(root, function () { return [post].concat(replies); }, { onReplyTo: function (r) { replyTo = r; quote(); openBar(); var nm = r.author.id ? r.author.name : ''; ta.setAttribute('placeholder', nm ? '@' + nm : tx('add_reply')); }, onDel: function (x) { if (x === post) A.go('#/blog'); else { replies = replies.filter(function (r) { return r !== x; }); post.replies = Math.max(0, post.replies - 1); draw(); } }, onHide: function (x) { if (x === post) A.go('#/blog'); else draw(); } });
 		main.addEventListener('click', function (e) {
 			if (e.target.closest('[data-back]')) { goBack(); return; }
 			if (e.target.closest('[data-focus-reply]')) { openBar(); return; }
@@ -387,33 +424,49 @@
 		/* строка ответа снизу, как в Threads */
 		A.bindField(ta, { enter: '↵' });
 		function val() { return (ta.value || '').trim(); }
-		function upd() { var has = val().length > 0 || imgs.length > 0; bar.classList.toggle('has-text', has); $('[data-rb-send]', bar).disabled = (val().length < 2 && !imgs.length) || busy > 0; }
+		function upd() { var has = val().length > 0 || imgs.length > 0 || docsL.length > 0; bar.classList.toggle('has-text', has); $('[data-rb-send]', bar).disabled = (val().length < 2 && !imgs.length && !docsL.length) || busy > 0; }
 		function openBar() {
 			if (needLogin()) return;
 			bar.classList.add('is-open'); $('.th-rbar__q', bar).hidden = false;
 			if (ta._vf && A.kb()) A.kb().show(ta._vf); else ta.focus();
 		}
-		function closeBar() { if (val() || imgs.length) return; bar.classList.remove('is-open'); $('.th-rbar__q', bar).hidden = true; }
-		function drawAtt() { $('#rb-att', bar).innerHTML = imgs.map(function (u, i) { return '<span class="thc__pic"><img src="' + esc(u) + '" alt=""><button type="button" data-rb-rm="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + (busy ? '<span class="thc__pic thc__pic--wait"><span class="spin"></span></span>' : ''); window.ALI && ALI.fill(bar); upd(); }
+		function closeBar(force) { if (!force && (val() || imgs.length || docsL.length)) return; bar.classList.remove('is-open'); $('.th-rbar__q', bar).hidden = true; attMenu(false); if (replyTo) { replyTo = null; quote(); ta.setAttribute('placeholder', tx('add_reply')); } }
+		function drawAtt() { $('#rb-att', bar).innerHTML = imgs.map(function (u, i) { return '<span class="thc__pic"><img src="' + esc(u) + '" alt=""><button type="button" data-rb-rm="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + docsL.map(function (f, i) { return '<span class="thc__file">' + ic('doc', 18) + '<span>' + esc(f.name) + '</span><button type="button" data-rb-rmd="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + (busy ? '<span class="thc__pic thc__pic--wait"><span class="spin"></span></span>' : ''); window.ALI && ALI.fill(bar); upd(); }
 		ta.addEventListener('input', upd);
 		bar.addEventListener('click', function (e) {
 			if (e.target.closest('.th-rbar__in')) { openBar(); return; }
 			if (e.target.closest('[data-rb-full]')) { if (needLogin()) return; var v = ta.value; compose(post.id, added); var t2 = $('#thc-ta', box); if (t2 && v) { A.setField(t2, v); } A.setField(ta, ''); closeBar(); return; }
 			var rm = e.target.closest('[data-rb-rm]'); if (rm) { imgs.splice(+rm.getAttribute('data-rb-rm'), 1); drawAtt(); return; }
+			var rmd = e.target.closest('[data-rb-rmd]'); if (rmd) { docsL.splice(+rmd.getAttribute('data-rb-rmd'), 1); drawAtt(); return; }
+			if (e.target.closest('[data-rb-qx]')) { replyTo = null; quote(); ta.setAttribute('placeholder', tx('add_reply')); return; }
+			if (e.target.closest('[data-rb-plus]')) { if (needLogin()) return; attMenu(); return; }
+			var pk = e.target.closest('[data-rb-pick]'); if (pk) { attMenu(false); $('#rb-' + pk.getAttribute('data-rb-pick'), bar).click(); return; }
 			var sb = e.target.closest('[data-rb-send]'); if (sb && !sb.disabled) send(sb);
 		});
-		$('.th-rbar__i input', bar).parentNode.addEventListener('click', function (e) { if (needLogin()) e.preventDefault(); });
-		$('#rb-file', bar).addEventListener('change', function (e) {
-			var fl = Array.prototype.slice.call(e.target.files || []).slice(0, 4 - imgs.length); e.target.value = ''; if (fl.length) openBar();
-			fl.forEach(function (f) { busy++; drawAtt(); toBlob(f, 1600).then(function (b) { return upload(b, 'photo.jpg'); }).then(function (j) { imgs.push(j.url); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; drawAtt(); }); });
+		/* «+» как в чате Alash.ai: фото · камера · документ */
+		var menuEl = $('#rb-menu', bar);
+		function attMenu(open) {
+			if (open == null) open = menuEl.hidden; menuEl.hidden = !open; $('[data-rb-plus]', bar).classList.toggle('is-on', open);
+			if (open) { menuEl.innerHTML = [['file', 'img', 'att_photo'], ['cam', 'cam', 'camera'], ['doc', 'doc', 'att_doc']].map(function (x) { return '<button type="button" role="menuitem" data-rb-pick="' + x[0] + '">' + ico(x[1], 22) + '<span>' + esc(tx(x[2])) + '</span></button>'; }).join(''); window.ALI && ALI.fill(menuEl); }
+		}
+		function takeImgs(list) {
+			list = list.slice(0, 4 - imgs.length); if (list.length) openBar();
+			list.forEach(function (f) { busy++; drawAtt(); toBlob(f, 1600).then(function (b) { return upload(b, 'photo.jpg'); }).then(function (j) { imgs.push(j.url); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; drawAtt(); }); });
+		}
+		['#rb-file', '#rb-cam'].forEach(function (sel) { $(sel, bar).addEventListener('change', function (e) { var fl = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; takeImgs(fl); }); });
+		$('#rb-doc', bar).addEventListener('change', function (e) {
+			var fl = Array.prototype.slice.call(e.target.files || []).slice(0, 4 - docsL.length); e.target.value = ''; if (fl.length) openBar();
+			fl.forEach(function (f) { busy++; drawAtt(); upload(f, f.name).then(function (j) { if (j.image) imgs.push(j.url); else docsL.push({ url: j.url, name: f.name }); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; drawAtt(); }); });
 		});
+		/* Ctrl+V фото на компьютере */
+		ta.addEventListener('paste', function (e) { var it = e.clipboardData && e.clipboardData.files; if (it && it.length) { e.preventDefault(); takeImgs(Array.prototype.slice.call(it).filter(function (f) { return /^image\//.test(f.type); })); } });
 		document.addEventListener('pointerdown', function od(e) { if (!document.body.contains(bar)) { document.removeEventListener('pointerdown', od); return; } if (!bar.contains(e.target) && !e.target.closest('[class*="al-kb"],#al-kb')) closeBar(); });
-		function added(np) { replies.push(np); post.replies++; RS = 'new'; draw(); }
+		function added(np) { replies.push(np); post.replies++; if (!np.to) RS = 'new'; draw(); var el = $('.th[data-id="' + np.id + '"]', root); if (el) { el.classList.add('th--new'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
 		function send(btn) {
 			btn.disabled = true;
-			req('post', { body: ta.value, parent: post.id, images: imgs }).then(function (j) {
+			req('post', { body: ta.value, parent: post.id, to: replyTo ? replyTo.id : 0, images: imgs, files: docsL }).then(function (j) {
 				if (!j.post || !j.post.id) throw new Error(tx('not_saved'));
-				A.setField(ta, ''); imgs = []; drawAtt(); closeBar(); if (A.kb()) A.kb().hide(); added(j.post); A.toast(tx('posted')); NP.ask(true);
+				A.setField(ta, ''); imgs = []; docsL = []; drawAtt(); closeBar(true); if (A.kb()) A.kb().hide(); added(j.post); A.toast(tx('posted')); NP.ask(true);
 			}).catch(function (x) { A.toast(msg(x)); upd(); });
 		}
 		/* живая ветка: новые ответы появляются сами (каждые 10 секунд и сразу, когда пришло уведомление) */
@@ -450,8 +503,9 @@
 			var u = data.user, l = list(), tabs = [['posts', tx('threads')], ['replies', tx('replies')], ['media', tx('media')]];
 			if (data.self) tabs.push(['saved', tx('saved')]); else if (UT === 'saved') UT = 'posts';
 			root.innerHTML = '<section class="th-prof"><div class="th-prof__t"><h1>' + esc(u.name) + '</h1>' + (u.nick ? '<p class="th-prof__nick">' + esc(u.nick) + '</p>' : '') + '</div>' + ava(u, true) + '</section>' +
+				'<p class="th-prof__meta"><b>' + (u.followers || 0) + '</b> ' + esc(tx('followers')) + ' · <b>' + (u.following || 0) + '</b> ' + esc(tx('following_n')) + (u.friends ? ' · <b>' + u.friends + '</b> ' + esc(tx('friends_n')) : '') + '</p>' +
 				'<p class="th-prof__meta">' + u.count + ' ' + esc(tx('count')) + ' · ' + esc(tx('since')) + ' ' + esc(A.fmtDate(u.since)) + '</p>' +
-				'<div class="th-prof__acts">' + (data.self ? '<a class="btn btn--line" href="#/kabinet">' + esc(tx('edit_prof')) + '</a><button type="button" class="btn btn--line" data-pshare>' + esc(tx('share_prof')) + '</button>' : '<button type="button" class="btn btn--line" data-pshare>' + esc(tx('share_prof')) + '</button>') + '</div>' +
+				'<div class="th-prof__acts">' + (data.self ? '<a class="btn btn--line" href="#/kabinet">' + esc(tx('edit_prof')) + '</a><button type="button" class="btn btn--line" data-pshare>' + esc(tx('share_prof')) + '</button>' : (A.user() ? folBtn(u).replace('class="th__fol', 'class="btn th__fol th__fol--big') : '') + '<button type="button" class="btn btn--line" data-pshare>' + esc(tx('share_prof')) + '</button>') + '</div>' +
 				'<div class="th-tabs">' + tabs.map(function (x) { return '<button type="button" class="' + (UT === x[0] ? 'is-on' : '') + '" data-ut="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
 				(data.self && UT === 'posts' ? '<div class="th-compose th-compose--flat" data-compose>' + ava({ id: 0, name: u.name, avatar: u.avatar }) + '<span class="th-compose__ph">' + esc(tx('ph')) + '</span><span class="btn btn--sm">' + esc(tx('post')) + '</span></div>' : '') +
 				'<div class="th-list">' + (l.length ? l.map(function (x) { return item(x, { reply: UT === 'replies' }); }).join('') : '<p class="empty">' + esc(UT === 'saved' ? tx('no_saved') : tx('empty')) + '</p>') + '</div>';
@@ -465,6 +519,7 @@
 			var b = e.target.closest('[data-ut]'); if (b) { UT = b.getAttribute('data-ut'); draw(); return; }
 			if (e.target.closest('[data-compose]')) compose(0, function () { A.rerender(); });
 		});
+		document.addEventListener('alc:follow', function onF(e) { if (!document.body.contains(root)) { document.removeEventListener('alc:follow', onF); return; } if (data && +data.user.id === e.detail.id) { data.user.fol = e.detail.j.following; data.user.friend = e.detail.j.friends; data.user.followers = e.detail.j.followers; draw(); } });
 		req('user/' + encodeURIComponent(p[1])).then(function (j) { data = j; draw(); }).catch(function (x) { root.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; });
 	}, { nav: 'blog', crumbs: function () { return [[tx('profile')]]; } });
 
@@ -492,7 +547,7 @@
 			if (!hasP) return;
 			navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { if (!s) return; req('push/unsub', { endpoint: s.endpoint }).catch(function () {}); return s.unsubscribe(); }).catch(function () {});
 		}
-		function hideCard() { if (card) { card.classList.add('is-out'); var c = card; card = null; setTimeout(function () { c.remove(); }, 250); } }
+		function hideCard() { if (card) { card.classList.add('is-out'); document.body.classList.remove('al-menu-open'); var c = card; card = null; setTimeout(function () { c.remove(); }, 260); } }
 		/* просьба включить уведомления: карточка над нижним меню; разрешение браузер спрашивает после нажатия «Қосу» */
 		function ask(force) {
 			if (card || !A.user()) return;
@@ -500,11 +555,13 @@
 			var later = +ls('alc_np_later', 0); if (!force && Date.now() - later < 3 * 864e5) return;
 			var iosTip = !hasP && ios && !standalone; if (!hasP && !iosTip) return;
 			if (iosTip && Date.now() - later < 14 * 864e5) return;
-			card = document.createElement('div'); card.className = 'th-np'; card.setAttribute('role', 'dialog');
-			card.innerHTML = '<span class="th-np__ic">' + ic('bell', 22) + '</span><div class="th-np__t"><b>' + esc(tx('np_t')) + '</b><p>' + esc(iosTip ? tx('np_ios') : tx('np_p')) + '</p><div class="th-np__b">' + (iosTip ? '' : '<button type="button" class="btn btn--sm" data-np-on>' + esc(tx('np_on')) + '</button>') + '<button type="button" class="btn btn--plain btn--sm" data-np-x>' + esc(iosTip ? 'OK' : tx('np_later')) + '</button></div></div>';
-			document.getElementById('al').appendChild(card); window.ALI && ALI.fill(card);
+			/* окно поверх затемнённого экрана: колокольчик, текст, «Рұқсат беру» и «Өткізу» */
+			card = document.createElement('div'); card.className = 'th-npm'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true');
+			card.innerHTML = '<div class="th-npm__p"><span class="th-npm__bell">' + ic('bell', 34) + '<i></i></span><b>' + esc(tx('np_t')) + '</b><p>' + esc(iosTip ? tx('np_ios') : tx('np_p')) + '</p>' +
+				(iosTip ? '' : '<button type="button" class="btn btn--block" data-np-on>' + esc(tx('np_on')) + '</button>') + '<button type="button" class="th-npm__skip" data-np-x>' + esc(iosTip ? 'OK' : tx('np_later')) + '</button></div>';
+			document.getElementById('al').appendChild(card); window.ALI && ALI.fill(card); document.body.classList.add('al-menu-open');
 			card.addEventListener('click', function (e) {
-				if (e.target.closest('[data-np-x]')) { lsSet('alc_np_later', Date.now()); hideCard(); return; }
+				if (e.target === card || e.target.closest('[data-np-x]')) { lsSet('alc_np_later', Date.now()); hideCard(); return; }
 				if (e.target.closest('[data-np-on]')) {
 					hideCard();
 					Notification.requestPermission().then(function (p) {

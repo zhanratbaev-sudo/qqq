@@ -6,7 +6,7 @@ defined( 'ABSPATH' ) || exit;
 
 class ALC_DB {
 
-	const DBV = '3';
+	const DBV = '4';
 
 	public static function t( $n ) {
 		global $wpdb;
@@ -20,6 +20,7 @@ class ALC_DB {
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			user_id bigint(20) unsigned NOT NULL,
 			parent_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			reply_to bigint(20) unsigned NOT NULL DEFAULT 0,
 			body text NOT NULL,
 			topic varchar(30) NOT NULL DEFAULT '',
 			anon tinyint(1) NOT NULL DEFAULT 0,
@@ -39,6 +40,14 @@ class ALC_DB {
 			thread_id bigint(20) unsigned NOT NULL,
 			user_id bigint(20) unsigned NOT NULL,
 			PRIMARY KEY  (thread_id, user_id)
+		) $c;" );
+		/* v4: подписки (кто на кого подписан); взаимная подписка — «друзья» */
+		dbDelta( 'CREATE TABLE ' . self::t( 'follows' ) . " (
+			follower_id bigint(20) unsigned NOT NULL,
+			user_id bigint(20) unsigned NOT NULL,
+			created datetime NOT NULL,
+			PRIMARY KEY  (follower_id, user_id),
+			KEY user (user_id)
 		) $c;" );
 		dbDelta( 'CREATE TABLE ' . self::t( 'thread_reports' ) . " (
 			thread_id bigint(20) unsigned NOT NULL,
@@ -66,7 +75,7 @@ class ALC_DB {
 		}
 		self::install();
 		$cols = $have || $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) === $t ? $wpdb->get_col( "SHOW COLUMNS FROM $t", 0 ) : array(); // phpcs:ignore WordPress.DB
-		foreach ( array( 'images' => 'text NULL', 'files' => 'text NULL', 'topic' => "varchar(30) NOT NULL DEFAULT ''", 'anon' => 'tinyint(1) NOT NULL DEFAULT 0', 'reports' => 'int(11) NOT NULL DEFAULT 0', 'likes' => 'int(11) NOT NULL DEFAULT 0', 'replies' => 'int(11) NOT NULL DEFAULT 0' ) as $c => $def ) {
+		foreach ( array( 'images' => 'text NULL', 'files' => 'text NULL', 'topic' => "varchar(30) NOT NULL DEFAULT ''", 'anon' => 'tinyint(1) NOT NULL DEFAULT 0', 'reports' => 'int(11) NOT NULL DEFAULT 0', 'likes' => 'int(11) NOT NULL DEFAULT 0', 'replies' => 'int(11) NOT NULL DEFAULT 0', 'reply_to' => 'bigint(20) unsigned NOT NULL DEFAULT 0' ) as $c => $def ) {
 			if ( $cols && ! in_array( $c, $cols, true ) ) {
 				$wpdb->query( "ALTER TABLE $t ADD $c $def" ); // phpcs:ignore WordPress.DB
 				$out[] = 'добавлена колонка ' . $c;

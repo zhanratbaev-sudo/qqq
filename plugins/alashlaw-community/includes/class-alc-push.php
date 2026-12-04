@@ -134,18 +134,18 @@ class ALC_Push {
 		global $wpdb;
 		$t    = ALC_DB::t( 'threads' );
 		$rows = $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB
-			"SELECT r.id, r.parent_id, r.user_id, r.anon, r.body, p.user_id AS owner FROM $t r JOIN $t p ON p.id = r.parent_id
+			"SELECT r.id, r.parent_id, r.user_id, r.anon, r.body, p.user_id AS owner, q.user_id AS target FROM $t r JOIN $t p ON p.id = r.parent_id LEFT JOIN $t q ON q.id = r.reply_to
 			 WHERE r.id > %d AND r.status = 'publish' AND r.user_id <> %d
-			   AND ( p.user_id = %d OR EXISTS ( SELECT 1 FROM $t m WHERE m.parent_id = r.parent_id AND m.user_id = %d AND m.id < r.id ) )
+			   AND ( p.user_id = %d OR q.user_id = %d OR EXISTS ( SELECT 1 FROM $t m WHERE m.parent_id = r.parent_id AND m.user_id = %d AND m.id < r.id ) )
 			 ORDER BY r.id DESC LIMIT %d",
-			$since, $uid, $uid, $uid, $limit
+			$since, $uid, $uid, $uid, $uid, $limit
 		), ARRAY_A );
 		$ru  = 0 === strpos( (string) get_user_meta( $uid, 'alash_lang', true ), 'ru' );
 		$out = array();
 		foreach ( (array) $rows as $x ) {
 			$a     = ALC_Rest::author( (int) $x['user_id'], (bool) $x['anon'] );
 			$name  = ! empty( $a['anon'] ) ? 'Аноним' : $a['name'];
-			$mine  = (int) $x['owner'] === (int) $uid;
+			$mine  = (int) $x['owner'] === (int) $uid || (int) $x['target'] === (int) $uid;
 			$out[] = array(
 				'id'     => (int) $x['id'],
 				'post'   => (int) $x['parent_id'],
