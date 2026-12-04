@@ -287,7 +287,7 @@ class ALA_News {
 				$a[ $k ] .= "\n\n" . $line;
 			}
 		}
-		$photo = self::photo( ! empty( $a['photo'] ) ? $a['photo'] : 'Kazakhstan law' );
+		$photo = self::photo( array( ! empty( $a['photo'] ) ? $a['photo'] : 'Kazakhstan law', 'Kazakhstan law court' ), array(), $a['title_ru'] );
 		$s     = self::get();
 		$id    = ALS_Blog::save( array(
 			'status'     => ( null === $publish ? $s['publish'] : $publish ) ? 'publish' : 'draft',
@@ -340,7 +340,7 @@ class ALA_News {
 			$lic   = strtoupper( (string) $x['license'] );
 			$lic   = 'PDM' === $lic ? 'Public domain' : ( 'CC0' === $lic ? 'CC0' : 'CC ' . $lic . ( ! empty( $x['license_version'] ) ? ' ' . $x['license_version'] : '' ) );
 			$where = ucfirst( (string) ( ! empty( $x['source'] ) ? $x['source'] : ( isset( $x['provider'] ) ? $x['provider'] : '' ) ) );
-			$o[]   = array( 'url' => $x['url'], 'credit' => 'Фото: ' . ( ! empty( $x['creator'] ) ? mb_substr( wp_strip_all_tags( $x['creator'] ), 0, 60 ) . ', ' : '' ) . $lic . ( $where ? ', ' . $where : '' ), 'page' => isset( $x['foreign_landing_url'] ) ? $x['foreign_landing_url'] : '' );
+			$o[]   = array( 'thumb' => ! empty( $x['thumbnail'] ) ? $x['thumbnail'] : $x['url'], 'url' => $x['url'], 'credit' => 'Фото: ' . ( ! empty( $x['creator'] ) ? mb_substr( wp_strip_all_tags( $x['creator'] ), 0, 60 ) . ', ' : '' ) . $lic . ( $where ? ', ' . $where : '' ), 'page' => isset( $x['foreign_landing_url'] ) ? $x['foreign_landing_url'] : '' );
 		}
 		return $o;
 	}
@@ -357,7 +357,24 @@ class ALA_News {
 			if ( empty( $x['src']['large2x'] ) || ! self::landscape( (int) $x['width'], (int) $x['height'] ) ) {
 				continue;
 			}
-			$o[] = array( 'url' => $x['src']['large2x'], 'credit' => 'Фото: ' . mb_substr( (string) $x['photographer'], 0, 60 ) . ', Pexels', 'page' => (string) $x['url'] );
+			$o[] = array( 'thumb' => isset( $x['src']['medium'] ) ? $x['src']['medium'] : $x['src']['large2x'], 'url' => $x['src']['large2x'], 'credit' => 'Фото: ' . mb_substr( (string) $x['photographer'], 0, 60 ) . ', Pexels', 'page' => (string) $x['url'] );
+		}
+		return $o;
+	}
+	/** Pixabay — бесплатная лицензия, нужен ключ (pixabay.com/api/docs) */
+	private static function src_pixabay( $q ) {
+		$k = self::pkeys();
+		if ( empty( $k['pixabay'] ) ) {
+			return array();
+		}
+		$r = wp_remote_get( add_query_arg( array( 'key' => $k['pixabay'], 'q' => $q, 'image_type' => 'photo', 'orientation' => 'horizontal', 'safesearch' => 'true', 'per_page' => 20 ), 'https://pixabay.com/api/' ), array( 'timeout' => 15 ) );
+		$j = is_wp_error( $r ) ? null : json_decode( (string) wp_remote_retrieve_body( $r ), true );
+		$o = array();
+		foreach ( (array) ( isset( $j['hits'] ) ? $j['hits'] : array() ) as $x ) {
+			if ( empty( $x['largeImageURL'] ) || ! self::landscape( (int) $x['imageWidth'], (int) $x['imageHeight'] ) ) {
+				continue;
+			}
+			$o[] = array( 'thumb' => isset( $x['webformatURL'] ) ? $x['webformatURL'] : $x['largeImageURL'], 'url' => $x['largeImageURL'], 'credit' => 'Фото: ' . mb_substr( (string) $x['user'], 0, 60 ) . ', Pixabay', 'page' => (string) $x['pageURL'] );
 		}
 		return $o;
 	}
@@ -383,7 +400,7 @@ class ALA_News {
 				continue;
 			}
 			$who = isset( $m['Artist']['value'] ) ? trim( wp_strip_all_tags( $m['Artist']['value'] ) ) : '';
-			$o[] = array( 'url' => ! empty( $ii['thumburl'] ) ? $ii['thumburl'] : $ii['url'], 'credit' => 'Фото: ' . ( $who ? mb_substr( $who, 0, 60 ) . ', ' : '' ) . $lic . ', Wikimedia Commons', 'page' => isset( $ii['descriptionurl'] ) ? $ii['descriptionurl'] : '' );
+			$o[] = array( 'thumb' => ! empty( $ii['thumburl'] ) ? $ii['thumburl'] : $ii['url'], 'url' => ! empty( $ii['thumburl'] ) ? $ii['thumburl'] : $ii['url'], 'credit' => 'Фото: ' . ( $who ? mb_substr( $who, 0, 60 ) . ', ' : '' ) . $lic . ', Wikimedia Commons', 'page' => isset( $ii['descriptionurl'] ) ? $ii['descriptionurl'] : '' );
 		}
 		return $o;
 	}
@@ -397,6 +414,9 @@ class ALA_News {
 		if ( isset( $in['pexels'] ) && '' !== trim( (string) $in['pexels'] ) ) {
 			$k['pexels'] = '-' === trim( (string) $in['pexels'] ) ? '' : preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $in['pexels'] );
 		}
+		if ( isset( $in['pixabay'] ) && '' !== trim( (string) $in['pixabay'] ) ) {
+			$k['pixabay'] = '-' === trim( (string) $in['pixabay'] ) ? '' : preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $in['pixabay'] );
+		}
 		update_option( self::PKEYS, $k, false );
 	}
 
@@ -407,28 +427,90 @@ class ALA_News {
 	}
 
 	/**
-	 * Лучшее подходящее фото по запросу (или нескольким запросам), кроме $no (адреса, которые не подходят).
+	 * Лучшее подходящее фото к статье, кроме $no (адреса, которые не подходят).
+	 * Собираем кандидатов из всех фотобанков по нескольким запросам, затем Alash.ai (модель «проверка»)
+	 * смотрит на сами картинки и выбирает ту, что действительно подходит к заголовку — а не первую попавшуюся.
 	 * Фото сохраняется в медиатеку сайта, чтобы не зависеть от чужого сервера.
 	 */
-	public static function photo( $q, $no = array() ) {
-		$no = array_merge( (array) $no, self::used() );
+	public static function photo( $q, $no = array(), $title = '' ) {
+		$no   = array_merge( (array) $no, self::used() );
+		$seen = array();
+		$all  = array();
 		foreach ( (array) $q as $one ) {
 			$one = trim( (string) $one );
 			if ( '' === $one ) {
 				continue;
 			}
-			foreach ( array( 'src_openverse', 'src_pexels', 'src_commons' ) as $fn ) {
+			$got = array();
+			foreach ( array( 'src_openverse', 'src_pexels', 'src_pixabay', 'src_commons' ) as $fn ) {
+				$n = 0;
 				foreach ( self::$fn( $one ) as $c ) {
-					if ( in_array( $c['url'], $no, true ) ) {
+					if ( in_array( $c['url'], $no, true ) || isset( $seen[ $c['url'] ] ) ) {
 						continue;
 					}
-					$c['src'] = $c['url'];
-					$c['url'] = self::keep( $c['url'] );
-					return $c;
+					$seen[ $c['url'] ] = 1;
+					$got[]             = $c;
+					if ( ++$n >= 4 ) {
+						break; // из каждого источника — лучшие 4, чтобы было из чего выбрать
+					}
 				}
 			}
+			$all = array_merge( $all, $got );
+			if ( count( $all ) >= 10 ) {
+				break;
+			}
 		}
-		return null;
+		if ( ! $all ) {
+			return null;
+		}
+		$best = $title ? self::judge( $title, array_slice( $all, 0, 10 ) ) : 0;
+		if ( $best < 0 ) {
+			return null; // ИИ посмотрел — ни одно фото не подходит
+		}
+		$c        = $all[ $best ];
+		$c['src'] = $c['url'];
+		$c['url'] = self::keep( $c['url'] );
+		unset( $c['thumb'] );
+		return $c;
+	}
+	/** Alash.ai смотрит на миниатюры и возвращает индекс лучшего фото (-1 — ни одно не подходит, 0 — если ИИ недоступен) */
+	private static function judge( $title, $cands ) {
+		if ( ! class_exists( 'ALA_AI' ) || ! ALA_Settings::keys() ) {
+			return 0;
+		}
+		$parts = array( array( 'text' => 'Статья на правовом сайте: «' . $title . '». Ниже пронумерованные фото-кандидаты на обложку.' ) );
+		$map   = array();
+		foreach ( $cands as $i => $c ) {
+			$r = wp_remote_get( $c['thumb'], array( 'timeout' => 8, 'limit_response_size' => 600 * 1024, 'user-agent' => 'ALASHLAW/4.9 (' . home_url( '/' ) . ')' ) );
+			if ( is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ) {
+				continue;
+			}
+			$bin = (string) wp_remote_retrieve_body( $r );
+			$sz  = $bin ? @getimagesizefromstring( $bin ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			if ( ! $sz || ! in_array( $sz['mime'], array( 'image/jpeg', 'image/png', 'image/webp' ), true ) ) {
+				continue;
+			}
+			$map[]   = $i;
+			$parts[] = array( 'text' => 'Фото ' . count( $map ) . ':' );
+			$parts[] = array( 'inlineData' => array( 'mimeType' => $sz['mime'], 'data' => base64_encode( $bin ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions
+		}
+		if ( ! $map ) {
+			return 0;
+		}
+		$parts[] = array( 'text' => 'Выбери ОДНО фото, которое лучше всего подходит как обложка к этой статье: реальная фотография по теме статьи (суд, документы, деньги, транспорт, город, люди за работой — то, о чём статья), хорошего качества, без надписей, логотипов, коллажей, рисунков и схем, без неприличного. Если ни одно не подходит по смыслу — ответь 0. Ответ строго JSON: {"best": номер, "why": "кратко"}' );
+		$res = ALA_AI::request( array(
+			'contents'         => array( array( 'role' => 'user', 'parts' => $parts ) ),
+			'generationConfig' => array( 'temperature' => 0, 'maxOutputTokens' => 120, 'responseMimeType' => 'application/json' ),
+		), ALA_Settings::keys(), 'check' );
+		if ( is_wp_error( $res ) ) {
+			return 0;
+		}
+		$j = json_decode( preg_replace( '/^```(?:json)?|```$/m', '', trim( (string) $res['text'] ) ), true );
+		$n = isset( $j['best'] ) ? (int) $j['best'] : 1;
+		if ( 0 === $n ) {
+			return -1;
+		}
+		return isset( $map[ $n - 1 ] ) ? $map[ $n - 1 ] : 0;
 	}
 	/** Скачать фото к нам (до 8 МБ); не вышло — оставляем ссылку на источник */
 	private static function keep( $url ) {
@@ -482,7 +564,7 @@ class ALA_News {
 			}
 		}
 		$qs  = array_merge( array_slice( $qs, 0, 3 ), array( 'Kazakhstan law court', 'Astana city' ) );
-		$ph  = self::photo( $qs, $no );
+		$ph  = self::photo( $qs, $no, $title );
 		if ( ! $ph ) {
 			return new WP_Error( 'ala', 'Другого подходящего фото не нашлось — загрузите свою картинку' );
 		}

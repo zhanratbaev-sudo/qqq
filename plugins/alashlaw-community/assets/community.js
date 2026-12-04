@@ -110,13 +110,31 @@
 			(o.reply ? '' : (o.big ? '<button type="button" class="th__act" data-focus-reply>' : '<a class="th__act" href="#/t/' + p.id + '">') + ic('chat', 21) + '<span>' + num(p.replies) + '</span>' + (o.big ? '</button>' : '</a>')) +
 			'<button type="button" class="th__act" data-share>' + ic('send', 21) + '</button></div>';
 	}
-	function nameLine(p) {
-		var a = p.author;
-		return (a.id ? '<a class="th__name" href="#/u/' + a.id + '">' + esc(a.name) + '</a>' : '<span class="th__name">' + esc(tx('anon_name')) + '</span>') +
-			(a.staff && !a.anon ? '<span class="th__staff' + (a.owner ? ' th__staff--owner' : '') + '" title="' + esc(A.lang() === 'ru' ? (a.owner ? 'Основатель · Alash Team' : 'Команда Alash Team') : (a.owner ? 'Негізін қалаушы · Alash Team' : 'Alash Team командасы')) + '">' + ic('check', 11) + (a.owner ? esc(A.lang() === 'ru' ? 'Основатель · Alash Team' : 'Негізін қалаушы · Alash Team') : 'Alash Team') + '</span>' : '') +
-			(p.topic && topicName(p.topic) ? '<span class="th__topic">' + ic('chev', 12) + esc(topicName(p.topic)) + '</span>' : '') +
-			(p.ai && p.ai.v !== 'error' ? '<span class="th__ai th__ai--' + p.ai.v + '" title="' + esc(p.ai.why || '') + ' · ' + esc(A.lang() === 'ru' ? 'видят только админы' : 'тек әкімшілер көреді') + '">' + ic('check', 11) + esc(p.ai.v === 'answered' ? (A.lang() === 'ru' ? 'ИИ ответил' : 'ИИ жауап берді') : (A.lang() === 'ru' ? 'Проверено ИИ' : 'ИИ тексерді')) + '</span>' : '');
+	/* Шапка записи в две строки, чтобы ничего не сжималось и не переносилось:
+	   1) имя + золотая печать у команды; 2) роль (Alash Team / Негізін қалаушы) · тема · время.
+	   Отметка Alash.ai — маленький значок справа сверху (видят только админы; у записей команды не ставится). */
+	function roleName(a) {
+		var ru = A.lang() === 'ru';
+		return a.owner ? (ru ? 'Основатель · Alash Team' : 'Негізін қалаушы · Alash Team') : 'Alash Team';
 	}
+	function nameL1(p) {
+		var a = p.author, team = a.staff && !a.anon;
+		return '<span class="th__l1">' + (a.id ? '<a class="th__name" href="#/u/' + a.id + '">' + esc(a.name) + '</a>' : '<span class="th__name">' + esc(tx('anon_name')) + '</span>') +
+			(team ? '<span class="th__seal" title="' + esc(roleName(a)) + '">' + ic('check', 10) + '</span>' : '') + '</span>';
+	}
+	function metaL2(p, more) {
+		var a = p.author, bits = [];
+		if (a.staff && !a.anon) bits.push('<span class="th__role">' + esc(roleName(a)) + '</span>');
+		if (p.topic && topicName(p.topic)) bits.push('<span class="th__topic">' + esc(topicName(p.topic)) + '</span>');
+		(more || []).forEach(function (x) { if (x) bits.push(x); });
+		return '<span class="th__l2">' + bits.join('<i class="th__dot">·</i>') + '</span>';
+	}
+	function aiChip(p) {
+		if (!p.ai || p.ai.v === 'error' || (p.author && p.author.staff && !p.author.anon)) return '';
+		var ru = A.lang() === 'ru', ans = p.ai.v === 'answered';
+		return '<span class="th__ai th__ai--' + esc(p.ai.v) + '" title="' + esc((ans ? (ru ? 'Alash.ai ответил' : 'Alash.ai жауап берді') : (ru ? 'Проверено Alash.ai' : 'Alash.ai тексерді')) + (p.ai.why ? ' — ' + p.ai.why : '') + ' · ' + (ru ? 'видят только админы' : 'тек әкімшілер көреді')) + '">' + ic(ans ? 'sparkle' : 'check', 11) + '<b>' + esc(ans ? (ru ? 'Ответ ИИ' : 'ИИ жауабы') : 'ИИ') + '</b></span>';
+	}
+	function nameLine(p) { return nameL1(p) + metaL2(p); }
 	function newsCard(n) {
 		var ru = A.lang() === 'ru', tl = (ru ? n.title_ru : n.title_kz) || n.title_ru || n.title_kz, ex = (ru ? n.excerpt_ru : n.excerpt_kz) || n.excerpt_ru || '';
 		return '<a class="th-news" href="#/blog/' + esc(n.slug) + '" data-news="' + esc(n.slug) + '">' + (n.cover ? '<span class="th-news__img"><img src="' + esc(n.cover) + '" alt="" loading="lazy"></span>' : '') + '<span class="th-news__b"><span class="th-news__k">' + ic('globe', 13) + esc(ru ? 'Новости' : 'Жаңалық') + ' · ' + esc(A.fmtDate(n.date)) + '</span><b>' + esc(tl) + '</b>' + (ex ? '<small>' + esc(ex) + '</small>' : '') + '<span class="th-news__by">' + esc(n.author || 'ALASH LAW') + '</span></span></a>';
@@ -128,9 +146,9 @@
 		var content = (p.status === 'pending' ? '<p class="th__pending">' + esc(tx('pending')) + '</p>' : '') +
 			(p.body ? '<div class="th__body"' + (o.big || o.reply ? '' : ' data-open') + '>' + linkify(p.body) + '</div>' : '') + pics(p.images) + docs(p.files) + acts(p, o);
 		var st = p.author && p.author.staff && !p.author.anon ? ' th--staff' : '';
-		if (o.big) return '<article class="th th--big' + st + '" data-id="' + p.id + '"><div class="th__top">' + ava(p.author) + '<div class="th__who"><div class="th__head">' + nameLine(p) + '</div><span class="th__time">' + esc(ago(p.created)) + '</span></div>' + (p.mine ? '' : folBtn(p.author)) + '<button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</article>';
+		if (o.big) return '<article class="th th--big' + st + '" data-id="' + p.id + '"><div class="th__top">' + ava(p.author) + '<div class="th__who">' + nameL1(p) + metaL2(p, ['<span class="th__time">' + esc(ago(p.created)) + '</span>']) + '</div>' + aiChip(p) + (p.mine ? '' : folBtn(p.author)) + '<button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</article>';
 		return '<article class="th' + (o.reply ? ' th--reply' : '') + st + '" data-id="' + p.id + '"><div class="th__rail">' + ava(p.author) + '</div>' +
-			'<div class="th__main"><div class="th__head">' + nameLine(p) + (o.toName ? '<span class="th__to">' + ico('replyto', 13) + esc(o.toName) + '</span>' : '') + '<span class="th__time">' + esc(ago(p.created)) + by + '</span><button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</div></article>';
+			'<div class="th__main"><div class="th__head"><div class="th__id">' + nameL1(p) + metaL2(p, [o.toName ? '<span class="th__to">' + ico('replyto', 12) + esc(o.toName) + '</span>' : '', '<span class="th__time">' + esc(ago(p.created)) + by + '</span>']) + '</div>' + aiChip(p) + '<button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</div></article>';
 	}
 
 	/* ---------- окно «Написать» ---------- */
@@ -605,7 +623,10 @@
 			root.innerHTML = '<section class="th-prof"><div class="th-prof__t"><h1>' + esc(u.name) + '</h1>' + (u.nick ? '<p class="th-prof__nick">' + esc(u.nick) + '</p>' : '') + '</div>' + ava(u, true) + '</section>' +
 				'<p class="th-prof__meta"><b>' + (u.followers || 0) + '</b> ' + esc(tx('followers')) + ' · <b>' + (u.following || 0) + '</b> ' + esc(tx('following_n')) + (u.friends ? ' · <b>' + u.friends + '</b> ' + esc(tx('friends_n')) : '') + '</p>' +
 				'<p class="th-prof__meta">' + u.count + ' ' + esc(tx('count')) + ' · ' + esc(tx('since')) + ' ' + esc(A.fmtDate(u.since)) + '</p>' +
-				'<div class="th-prof__acts">' + (data.self ? '<a class="btn btn--line" href="#/kabinet">' + esc(tx('edit_prof')) + '</a><a class="btn btn--line" href="#/friends">' + esc(DT('friends')) + '</a>' : (A.user() ? folBtn(u).replace('class="th__fol', 'class="btn th__fol th__fol--big') : '') + (u.friend ? '<a class="btn btn--line" href="#/dm/' + u.id + '">' + esc(DT('write')) + '</a>' : '') + '<button type="button" class="btn btn--line" data-pshare>' + esc(tx('share_prof')) + '</button>') + '</div>' +
+				'<div class="th-prof__acts" role="toolbar">' + (data.self
+					? '<a class="btn btn--line" href="#/kabinet">' + ic('pen', 16) + esc(tx('edit_prof')) + '</a><a class="btn btn--line" href="#/friends">' + ic('people', 16) + esc(DT('friends')) + '</a><a class="btn btn--line" href="#/dm">' + ic('chat', 16) + esc(A.lang() === 'ru' ? 'Сообщения' : 'Хабарламалар') + '</a>'
+					: (A.user() ? folBtn(u).replace('class="th__fol', 'class="btn th__fol th__fol--big') : '') + (u.friend ? '<a class="btn btn--line" href="#/dm/' + u.id + '">' + ic('chat', 16) + esc(DT('write')) + '</a>' : '')) +
+					'<button type="button" class="btn btn--line" data-pshare>' + ic('send', 16) + esc(tx('share_prof')) + '</button></div>' +
 				'<div class="th-tabs">' + tabs.map(function (x) { return '<button type="button" class="' + (UT === x[0] ? 'is-on' : '') + '" data-ut="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
 				(data.self && UT === 'posts' ? '<div class="th-compose th-compose--flat" data-compose>' + ava({ id: 0, name: u.name, avatar: u.avatar }) + '<span class="th-compose__ph">' + esc(tx('ph')) + '</span><span class="btn btn--sm">' + esc(tx('post')) + '</span></div>' : '') +
 				'<div class="th-list">' + (l.length ? l.map(function (x) { return item(x, { reply: UT === 'replies' }); }).join('') : '<p class="empty">' + esc(UT === 'saved' ? tx('no_saved') : tx('empty')) + '</p>') + '</div>';

@@ -58,6 +58,9 @@ class ALC_AI {
 		if ( ! self::auto() ) {
 			return;
 		}
+		if ( current_user_can( 'alash_panel' ) || current_user_can( 'manage_options' ) ) {
+			return; // записи команды сайта Alash.ai не проверяет
+		}
 		if ( function_exists( 'fastcgi_finish_request' ) ) {
 			add_action( 'shutdown', function () use ( $id ) {
 				if ( function_exists( 'fastcgi_finish_request' ) ) {

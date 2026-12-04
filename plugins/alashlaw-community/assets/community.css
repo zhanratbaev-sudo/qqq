@@ -673,3 +673,40 @@ html[data-theme="dark"] .th__staff{ color:#0E1116; }
 .th--big .th__top .th__more{ flex:none; }
 @media (max-width:420px){ .th__staff{ font-size:0; gap:0; padding:0 4px; } .th__staff .ali{ margin:0; } }
 @media (max-width:420px){ .th__staff.th__staff--owner{ font-size:10px; gap:3px; padding:0 7px 0 5px; } }
+
+/* ===== 4.9.5: аккуратная шапка записи (две строки) и профиль ===== */
+.th__head{ display:flex; align-items:flex-start; gap:8px; min-height:0; }
+.th__id{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.th__l1{ display:flex; align-items:center; gap:5px; min-width:0; }
+.th__l1 .th__name{ flex:0 1 auto; min-width:0; max-width:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.th__seal{ flex:none; display:inline-grid; place-items:center; width:16px; height:16px; border-radius:50%; background:linear-gradient(135deg,#E9C27A,#C9973F); color:#14213A; }
+.th__seal .ali{ width:10px; height:10px; stroke-width:3.2; }
+.th__l2{ display:flex; align-items:center; gap:0; min-width:0; font-size:13px; line-height:18px; color:var(--muted); white-space:nowrap; overflow:hidden; }
+.th__l2 > *{ flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.th__l2 .th__time{ flex:none; font-size:13px; }
+.th__l2 .th__topic{ font-size:13px; font-weight:500; color:var(--muted); }
+.th__dot{ flex:none !important; font-style:normal; padding:0 5px; opacity:.7; }
+.th__role{ color:#A77A2B; font-weight:650; }
+html[data-theme="dark"] .th__role{ color:#E9C27A; }
+.th__to{ display:inline-flex; align-items:center; gap:3px; }
+.th__ai{ flex:none; display:inline-flex; align-items:center; gap:3px; height:22px; margin:0; padding:0 8px 0 6px; border-radius:11px; font-size:11.5px; font-weight:700; line-height:22px; background:rgba(22,163,74,.10); color:#15803D; white-space:nowrap; }
+.th__ai b{ font-weight:700; }
+.th__ai .ali{ width:11px; height:11px; stroke-width:3; }
+.th__ai--answered{ background:rgba(201,151,63,.14); color:#9A6F22; }
+html[data-theme="dark"] .th__ai{ background:rgba(74,222,128,.12); color:#4ADE80; }
+html[data-theme="dark"] .th__ai--answered{ background:rgba(233,194,122,.14); color:#E9C27A; }
+.th__head .th__more{ margin-top:-4px; }
+.th__top .th__ai{ align-self:center; }
+.th__who{ gap:1px; }
+/* запись команды: без полосы и подложки — только печать у имени и золотая обводка аватара */
+.th--staff:not(.th--big) .th__main{ background:none; box-shadow:none; border-radius:0; padding:0; margin:0; }
+html[data-theme="dark"] .th--staff:not(.th--big) .th__main{ background:none; }
+.th--staff.th--big{ background:none; box-shadow:none; }
+@media (max-width:420px){ .th__staff{ font-size:inherit; } }
+
+/* профиль: кнопки в одну строку, листаются вбок */
+.th-prof__acts{ display:flex !important; gap:8px; margin:16px calc(-1 * var(--gut,16px)) 0; padding:2px var(--gut,16px) 4px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.th-prof__acts::-webkit-scrollbar{ display:none; }
+.th-prof__acts .btn{ flex:none !important; display:inline-flex; align-items:center; gap:7px; height:40px !important; padding:0 16px; border-radius:20px !important; font-size:14.5px; font-weight:650; white-space:nowrap; scroll-snap-align:start; }
+.th-prof__acts .btn .ali{ width:16px; height:16px; }
+.th-prof__acts .th__fol--big{ padding:0 20px; }

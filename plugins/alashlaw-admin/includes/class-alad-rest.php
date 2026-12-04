@@ -427,7 +427,7 @@ class ALAD_Rest {
 		}
 		$day = (array) get_option( 'alashlaw_ai_news_day', array() );
 		$nx  = wp_next_scheduled( ALA_News::HOOK );
-		return array( 'cfg' => ALA_News::get(), 'pexels' => method_exists( 'ALA_News', 'pkeys' ) && ! empty( ALA_News::pkeys()['pexels'] ), 'ready' => $ready, 'today' => isset( $day['d'] ) && wp_date( 'Y-m-d' ) === $day['d'] ? (int) $day['n'] : 0, 'next' => $nx ? wp_date( 'd.m H:i', $nx ) : '', 'error' => get_option( 'alashlaw_ai_news_err', '' ) );
+		return array( 'cfg' => ALA_News::get(), 'pexels' => method_exists( 'ALA_News', 'pkeys' ) && ! empty( ALA_News::pkeys()['pexels'] ), 'pixabay' => method_exists( 'ALA_News', 'pkeys' ) && ! empty( ALA_News::pkeys()['pixabay'] ), 'ready' => $ready, 'today' => isset( $day['d'] ) && wp_date( 'Y-m-d' ) === $day['d'] ? (int) $day['n'] : 0, 'next' => $nx ? wp_date( 'd.m H:i', $nx ) : '', 'error' => get_option( 'alashlaw_ai_news_err', '' ) );
 	}
 	/** Обложка статьи: картинка уже сжата в браузере (до 1600 px). */
 	public static function upload( WP_REST_Request $r ) {
