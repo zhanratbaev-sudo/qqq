@@ -63,6 +63,38 @@ class ALAD_Rest {
 	}
 
 	/* ---------- обзор ---------- */
+	/** Пользователи без команды (владелец и роли ALASHLAW не считаются): всего, за неделю и по дням за 30 дней */
+	private static function people() {
+		$staff = array_merge( array( 'administrator' ), array_keys( ALAD_Roles::caps() ) );
+		$rows  = get_users( array( 'role__not_in' => $staff, 'fields' => array( 'ID', 'user_registered' ) ) );
+		$day   = DAY_IN_SECONDS;
+		$first = strtotime( gmdate( 'Y-m-d', time() - 29 * $day ) );
+		$days  = array();
+		for ( $i = 0; $i < 30; $i++ ) {
+			$days[ gmdate( 'Y-m-d', $first + $i * $day ) ] = 0;
+		}
+		$before = 0;
+		$week   = 0;
+		foreach ( $rows as $u ) {
+			$d = substr( $u->user_registered, 0, 10 );
+			if ( isset( $days[ $d ] ) ) {
+				$days[ $d ]++;
+			} elseif ( $d < gmdate( 'Y-m-d', $first ) ) {
+				$before++;
+			}
+			if ( strtotime( $u->user_registered . ' UTC' ) >= time() - 7 * $day ) {
+				$week++;
+			}
+		}
+		$list = array();
+		$c    = $before;
+		foreach ( $days as $d => $n ) {
+			$c     += $n;
+			$list[] = array( 'd' => $d, 'n' => $n, 'c' => $c );
+		}
+		return array( 'total' => count( $rows ), 'staff' => max( 0, (int) count_users()['total_users'] - count( $rows ) ), 'week' => $week, 'days' => $list );
+	}
+
 	public static function bootstrap() {
 		global $wpdb;
 		$u     = wp_get_current_user();
@@ -85,6 +117,9 @@ class ALAD_Rest {
 			'blog'  => count( ALS_Blog::all( false ) ),
 			'users' => array( 'total' => (int) count_users()['total_users'], 'week' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->users} WHERE user_registered >= %s", gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ) ) ) ), // phpcs:ignore WordPress.DB
 		);
+		if ( current_user_can( 'alash_stats' ) || current_user_can( 'alash_users' ) ) {
+			$out['people'] = self::people();
+		}
 		if ( self::ai_on() ) {
 			$t   = self::log_t();
 			$now = current_time( 'timestamp' );
