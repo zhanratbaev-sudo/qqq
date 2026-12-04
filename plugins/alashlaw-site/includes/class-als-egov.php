@@ -93,6 +93,9 @@ class ALS_Egov {
 			$id = $u[0]->ID;
 			wp_update_user( array( 'ID' => $id, 'display_name' => $name ) );
 		} else {
+			if ( ALS_Ban::check_register() ) {
+				self::fail( 'banned' );
+			}
 			$email = ! empty( $c['email'] ) && is_email( $c['email'] ) && ! email_exists( $c['email'] ) ? $c['email'] : 'egov-' . substr( $hash, 0, 12 ) . '@egov.invalid';
 			$id    = wp_insert_user( array( 'user_login' => 'egov_' . substr( $hash, 0, 12 ), 'user_email' => $email, 'user_pass' => wp_generate_password( 32 ), 'display_name' => $name, 'first_name' => $name, 'nickname' => 'egov_' . substr( $hash, 0, 6 ), 'role' => 'subscriber' ) );
 			if ( is_wp_error( $id ) ) {

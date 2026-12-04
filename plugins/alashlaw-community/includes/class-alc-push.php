@@ -164,7 +164,7 @@ class ALC_Push {
 		if ( $since <= 0 ) {
 			return array( 'last' => $last, 'items' => array(), 'dmlast' => ALC_DM::last_id(), 'dm' => array(), 'unread' => ALC_DM::unread( $me ), 'fr' => count( ALC_DM::friends( $me ) ) ); // первый запрос — только запомнить, с какого места
 		}
-		$items = self::items( $me, $since );
+		$items = self::items( $me, max( $since, (int) get_user_meta( $me, self::SEEN, true ) ) ); // то, что уже пришло push‑уведомлением, второй раз не показываем
 		if ( $items ) {
 			update_user_meta( $me, self::SEEN, max( (int) get_user_meta( $me, self::SEEN, true ), $items[0]['id'] ) ); // уже показали на сайте — push не повторит
 		}
@@ -197,7 +197,16 @@ class ALC_Push {
 		if ( $dm ) {
 			update_user_meta( $uid, ALC_DM::SEEN, $dm[0]['id'] );
 		}
-		return array( 'items' => array_merge( $dm, $items ) );
+		$all = array_merge( $dm, $items );
+		/* у человека несколько устройств (подписок): первое забрало уведомление, остальные получают то же самое
+		   с пометкой again — оно заменяет прежнее с тем же tag, а не приходит вторым («Вам ответили») */
+		$rk = 'alc_push_recent_' . $uid;
+		if ( $all ) {
+			set_transient( $rk, $all, 3 * MINUTE_IN_SECONDS );
+		} else {
+			$all = array_map( function ( $x ) { $x['again'] = 1; return $x; }, (array) get_transient( $rk ) );
+		}
+		return array( 'items' => $all );
 	}
 
 	/* ---------- отправка: после ответа «будим» автора записи и участников ветки ---------- */

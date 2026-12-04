@@ -107,7 +107,7 @@ class ALS_Account {
 			$out['user'] = array(
 				'id' => $user->ID, 'name' => $user->display_name, 'nick' => (string) get_user_meta( $user->ID, 'nickname', true ), 'email' => preg_match( '/\.invalid$/', $user->user_email ) ? '' : $user->user_email,
 				'avatar' => (string) get_user_meta( $user->ID, 'alash_avatar', true ), 'lang' => (string) get_user_meta( $user->ID, 'alash_lang', true ), 'theme' => (string) get_user_meta( $user->ID, 'alash_theme', true ),
-				'since' => substr( $user->user_registered, 0, 10 ), 'staff' => user_can( $user, 'alash_panel' ),
+				'since' => substr( $user->user_registered, 0, 10 ), 'staff' => user_can( $user, 'alash_panel' ), 'owner' => user_can( $user, 'manage_options' ),
 				'egov' => (bool) get_user_meta( $user->ID, 'alash_egov', true ), // ИИН наружу не отдаётся вообще
 				'phone' => (string) get_user_meta( $user->ID, 'alash_phone_mask', true ), 'google' => (bool) get_user_meta( $user->ID, 'alash_google_sub', true ),
 				'news' => 'off' !== get_user_meta( $user->ID, 'alash_news', true ),
@@ -202,6 +202,10 @@ class ALS_Account {
 
 	/** Создать аккаунт из проверенных данных регистрации (пароль уже в виде хэша) */
 	public static function create( $d ) {
+		$ban = ALS_Ban::check_register();
+		if ( $ban ) {
+			return $ban;
+		}
 		if ( username_exists( $d['login'] ) ) {
 			return self::err( 'Бұл логин бос емес — басқасын таңдаңыз', 'Этот логин занят — выберите другой', 409 );
 		}

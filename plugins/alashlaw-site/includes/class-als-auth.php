@@ -101,6 +101,10 @@ class ALS_Auth {
 		if ( ! self::may_register() ) {
 			return ALS_Account::err( 'Тіркелу уақытша жабық', 'Регистрация временно закрыта', 403 );
 		}
+		$ban = ALS_Ban::check_register();
+		if ( $ban ) {
+			return $ban;
+		}
 		$base  = sanitize_user( $login_base, true );
 		$base  = $base ? substr( $base, 0, 40 ) : 'user';
 		$login = $base;
@@ -291,6 +295,10 @@ class ALS_Auth {
 		if ( ! $id ) {
 			$byemail = get_user_by( 'email', $email );
 			$id      = $byemail ? $byemail->ID : self::create_user( strstr( $email, '@', true ), $email, sanitize_text_field( isset( $c['name'] ) ? $c['name'] : '' ) );
+			if ( is_wp_error( $id ) && 'als_banned' === $id->get_error_code() ) {
+				wp_safe_redirect( add_query_arg( 'auth_error', 'banned', ALS_Front::site_url() ) . '#/kabinet' );
+				exit;
+			}
 			if ( is_wp_error( $id ) ) {
 				self::g_fail( 'register' );
 			}

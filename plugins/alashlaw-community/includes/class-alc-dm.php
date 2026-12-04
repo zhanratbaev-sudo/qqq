@@ -115,6 +115,9 @@ class ALC_DM {
 		if ( get_user_meta( $me, 'alash_banned', true ) ) {
 			return self::err( 'Сізге жазуға тыйым салынған', 'Вам запрещено писать', 403 );
 		}
+		if ( class_exists( 'ALS_Ban' ) && ALS_Ban::check( $me ) ) {
+			return ALS_Ban::check( $me );
+		}
 		if ( ! self::is_friend( $me, $id ) ) {
 			return self::err( 'Тек достарға жазуға болады — бір-біріңізге жазылыңыз', 'Писать можно только друзьям — подпишитесь друг на друга', 403 );
 		}

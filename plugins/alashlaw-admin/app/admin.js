@@ -518,7 +518,7 @@
 	S.community = function (q) {
 		var f = q.f || 'all', CA = B.community;
 		var cr = function (p, b) { return req(CA, p, b); };
-		var v = shell('community', 'Сообщество', 'Лента на странице «Блог». Записи публикуются сразу; мат блокируется автоматически. Здесь — жалобы, удаление и блокировка.', '<div class="card ai-scan" id="cm-ai"><div class="ai-scan__l"><span class="al-spark2">' + ic('sparkle', 20) + '</span><span><b>Анализ и ответ</b><small id="cm-ai-s">Alash.ai просмотрит записи: если человеку нужна помощь — ответит в ветке, если нет — отметит «Проверено». Отметку видят только админы.</small></span></div><button class="btn" id="cm-ai-go">' + ic('sparkle', 16) + 'Анализ и ответ</button><div class="ai-scan__bar" hidden><i></i></div><div class="ai-scan__log"></div></div><div class="toolbar" id="cm-seg"></div><div class="group" id="cm"><div class="empty">Загрузка…</div></div><div class="sec"><h2>Состояние базы</h2><div class="card form" id="cm-db"><div class="empty">Проверка…</div></div></div><div class="sec"><h2>Настройки</h2><div class="card form" id="cm-set"></div></div>');
+		var v = shell('community', 'Сообщество', 'Лента на странице «Блог». Записи публикуются сразу; мат блокируется автоматически. Здесь — жалобы, удаление и блокировка.', '<div class="card ai-scan" id="cm-ai"><div class="ai-scan__l"><span class="al-spark2">' + ic('sparkle', 20) + '</span><span><b>Alash.ai — проверка и ответы</b><small>Каждая новая запись и ответ: 1) проверка на оскорбления и запрещённое — нарушение удаляется сразу (5 удалений за 30 дней — блок на месяц, аккаунт и IP); 2) если нужна помощь — Alash.ai отвечает один раз; отвечает снова, только если человек ответил ему. Отметку видят только админы.</small><small id="cm-ai-s"></small></span></div><div class="cm-ai-r"><label class="field field--row" style="margin:0;gap:10px"><span>Автоматически</span>' + sw('cm-auto', true) + '</label><button class="btn btn--sm" id="cm-ai-go">' + ic('sparkle', 16) + 'Проверить старые</button></div><div class="ai-scan__bar" hidden><i></i></div><div class="ai-scan__log"></div></div><div class="toolbar" id="cm-seg"></div><div class="group" id="cm"><div class="empty">Загрузка…</div></div><div class="sec"><h2>Блокировки и удалённое ИИ</h2><div id="cm-bans"><div class="empty">Загрузка…</div></div></div><div class="sec"><h2>Состояние базы</h2><div class="card form" id="cm-db"><div class="empty">Проверка…</div></div></div><div class="sec"><h2>Настройки</h2><div class="card form" id="cm-set"></div></div>');
 		var rows = [];
 		function load() {
 			cr('mod?f=' + f).then(function (j) {
@@ -547,7 +547,15 @@
 		}
 		/* «Анализ и ответ»: по 4 записи за запрос, пока не просмотрены все */
 		var aiBox = v.querySelector('#cm-ai'), aiGo = aiBox.querySelector('#cm-ai-go'), aiS = aiBox.querySelector('#cm-ai-s'), aiBar = aiBox.querySelector('.ai-scan__bar'), aiLog = aiBox.querySelector('.ai-scan__log');
-		function aiState(j) { aiS.textContent = 'Не просмотрено: ' + j.left + ' · ответил ИИ: ' + j.counts.answered + ' · проверено без ответа: ' + j.counts.checked + (j.ready === false ? ' · ИИ не подключён' : ''); aiGo.disabled = j.ready === false || !j.left; }
+		function aiState(j) { aiS.textContent = 'Старых без проверки: ' + j.left + ' · ответил ИИ: ' + j.counts.answered + ' · проверено: ' + j.counts.checked + ' · удалено: ' + (j.counts.removed || 0) + (j.ready === false ? ' · ИИ не подключён' : ''); aiGo.disabled = j.ready === false || !j.left; if (j.auto != null) aiBox.querySelector('#cm-auto').checked = !!j.auto; }
+		aiBox.querySelector('#cm-auto').addEventListener('change', function (e) { cr('mod/ai', { auto: e.target.checked ? 1 : 0 }).then(function (j) { aiState(j); toast(e.target.checked ? 'Автопроверка включена' : 'Автопроверка выключена'); }).catch(function (x) { toast(x.message); }); });
+		function bans(j) {
+			var el = v.querySelector('#cm-bans');
+			el.innerHTML = '<div class="group">' + (j.rows.length ? j.rows.map(function (b) { return '<div class="row"><span class="ic" style="--tint:#DC2626">' + ic('alert', 18) + '</span><span class="row__main"><span class="row__t">' + esc(b.name) + ' · до ' + esc(b.until) + '</span><span class="row__s wrap2">' + esc(b.why) + ' · IP заблокировано: ' + b.ips + '</span></span><button class="btn btn--line btn--sm" data-unban="' + b.id + '">Снять</button></div>'; }).join('') : '<div class="row"><span class="row__main"><span class="row__t">Заблокированных нет</span></span></div>') + '</div>' +
+				(j.removed && j.removed.length ? '<p class="hint" style="margin-top:12px">Удалено Alash.ai (последние):</p><div class="group">' + j.removed.map(function (r) { return '<div class="row"><span class="row__main"><span class="row__t">' + esc(r.name) + ' <small class="muted">· нарушений за 30 дней: ' + r.strikes + '/5 · ' + esc(String(r.ts).slice(0, 16)) + '</small></span><span class="row__s wrap2">' + esc(r.why) + (r.text ? ' — «' + esc(r.text) + '»' : '') + '</span></span></div>'; }).join('') + '</div>' : '');
+		}
+		cr('mod/bans').then(bans).catch(function () { v.querySelector('#cm-bans').innerHTML = ''; });
+		v.querySelector('#cm-bans').addEventListener('click', function (e) { var b = e.target.closest('[data-unban]'); if (!b || !confirm('Снять блокировку раньше срока?')) return; cr('mod/bans', { unban: +b.getAttribute('data-unban') }).then(function (j) { bans(j); toast('Блокировка снята'); }).catch(function (x) { toast(x.message); }); });
 		cr('mod/ai').then(aiState).catch(function () { aiBox.hidden = true; });
 		aiGo.addEventListener('click', function () {
 			aiGo.disabled = true; aiBar.hidden = false; aiLog.innerHTML = ''; var total = 0, done = 0;
@@ -555,7 +563,7 @@
 				cr('mod/ai', {}).then(function (j) {
 					if (!total) total = j.left + j.done.length; done += j.done.length;
 					aiBar.firstChild.style.width = Math.round(done / Math.max(1, total) * 100) + '%';
-					j.done.forEach(function (d) { var el = document.createElement('div'); el.className = 'ai-scan__it ' + d.v; el.innerHTML = '<b>' + (d.v === 'answered' ? 'Ответил' : d.v === 'checked' ? 'Проверено' : 'Ошибка') + '</b><span>' + esc(d.text) + '</span><small>' + esc(d.why || '') + '</small>'; aiLog.insertBefore(el, aiLog.firstChild); });
+					j.done.forEach(function (d) { var el = document.createElement('div'); el.className = 'ai-scan__it ' + d.v; el.innerHTML = '<b>' + (d.v === 'answered' ? 'Ответил' : d.v === 'checked' ? 'Проверено' : d.v === 'removed' ? 'Удалено' : 'Ошибка') + '</b><span>' + esc(d.text) + '</span><small>' + esc(d.why || '') + '</small>'; aiLog.insertBefore(el, aiLog.firstChild); });
 					aiState(j);
 					if (j.left && j.done.length) step(); else { aiGo.disabled = false; toast('Готово: просмотрено ' + done); load(); }
 				}).catch(function (x) { aiGo.disabled = false; toast(x.message); });

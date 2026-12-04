@@ -95,7 +95,7 @@ class ALS_Blog {
 	public static function shape( $post, $full ) {
 		$m   = function ( $k ) use ( $post ) { return (string) get_post_meta( $post->ID, '_al_' . $k, true ); };
 		$out = array(
-			'id' => $post->ID, 'slug' => $post->post_name, 'date' => substr( $post->post_date, 0, 10 ), 'status' => $post->post_status, 'tag' => $m( 'tag' ),
+			'id' => $post->ID, 'slug' => $post->post_name, 'date' => substr( $post->post_date, 0, 10 ), 'time' => substr( $post->post_date, 11, 5 ), 'status' => $post->post_status, 'tag' => $m( 'tag' ),
 			'title_kz' => $post->post_title, 'title_ru' => $m( 'title_ru' ), 'excerpt_kz' => $m( 'excerpt_kz' ), 'excerpt_ru' => $m( 'excerpt_ru' ), 'cover' => self::cover( $m( 'cover' ) ), 'author' => '' !== $m( 'author' ) ? $m( 'author' ) : self::AUTHOR, 'credit' => $m( 'credit' ),
 		);
 		if ( $full ) {

@@ -345,3 +345,6 @@ a.row:hover,button.row:hover{ background:color-mix(in srgb,var(--fill) 45%,trans
 .me-acc button{ width:34px; height:34px; border-radius:50%; background:var(--c); box-shadow:0 0 0 2px var(--card),0 0 0 3px transparent; transition:transform .3s var(--spring),box-shadow .2s; }
 .me-acc button:hover{ transform:scale(1.1); }
 .me-acc button.on{ box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--c); transform:scale(1.05); }
+.cm-ai-r{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:flex-end; }
+.ai-scan__it.removed b{ background:rgba(220,38,38,.12); color:#B91C1C; }
+#cm-ai-s:not(:empty){ margin-top:6px; font-weight:600; }

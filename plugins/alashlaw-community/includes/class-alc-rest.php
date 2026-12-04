@@ -341,6 +341,9 @@ class ALC_Rest {
 		if ( get_user_meta( $me, 'alash_banned', true ) ) {
 			return self::err( 'Сізге жазуға тыйым салынған', 'Вам запрещено писать в ленту', 403 );
 		}
+		if ( class_exists( 'ALS_Ban' ) && ALS_Ban::check( $me ) ) {
+			return ALS_Ban::check( $me );
+		}
 		$body = trim( preg_replace( "/\n{3,}/", "\n\n", str_replace( "\r", '', sanitize_textarea_field( (string) $r->get_param( 'body' ) ) ) ) );
 		if ( mb_strlen( $body ) < 3 && ! $r->get_param( 'images' ) && ! $r->get_param( 'files' ) ) {
 			return self::err( 'Мәтін тым қысқа', 'Слишком короткий текст' );
@@ -417,6 +420,10 @@ class ALC_Rest {
 		if ( ! $row ) {
 			return self::err( 'Жазба сақталмады', 'Запись не сохранилась', 500 );
 		}
+		/* после публикации: Alash.ai проверяет на нарушения (удаляет) и при необходимости отвечает */
+		if ( class_exists( 'ALC_AI' ) ) {
+			ALC_AI::queue( $id );
+		}
 		return array( 'post' => self::shape( $row ), 'pending' => false );
 	}
 	/**
@@ -427,6 +434,9 @@ class ALC_Rest {
 		$me = get_current_user_id();
 		if ( get_user_meta( $me, 'alash_banned', true ) ) {
 			return self::err( 'Сізге жазуға тыйым салынған', 'Вам запрещено писать в ленту', 403 );
+		}
+		if ( class_exists( 'ALS_Ban' ) && ALS_Ban::check( $me ) ) {
+			return ALS_Ban::check( $me );
 		}
 		$k = 'alc_up_' . $me . gmdate( 'Ymd' );
 		$n = (int) get_transient( $k );

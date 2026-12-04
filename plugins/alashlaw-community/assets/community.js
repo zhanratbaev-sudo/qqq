@@ -332,7 +332,29 @@
 		/* после публикации — перечитать ленту с сервера, свежие сверху */
 		function fresh() { NP.ask(true); S.sort = 'new'; $$('[data-sort]', main).forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-sort') === 'new'); }); page = 1; list = []; load(); }
 		if (S.tab !== 'feed') {
-			A.posts().then(function (b) { var el = $('#th-posts'); if (!el) return; var l = b.filter(function (x) { return S.tab === 'news' ? x.tag === 'news' : x.tag !== 'news'; }); el.innerHTML = l.map(A.postCard).join('') || '<p class="empty">—</p>'; window.ALI && ALI.fill(el); });
+			function list2() { A.posts().then(function (b) { var el = $('#th-posts'); if (!el) return; var l = b.filter(function (x) { return S.tab === 'news' ? x.tag === 'news' : x.tag !== 'news'; }); el.innerHTML = l.map(A.postCard).join('') || '<p class="empty">—</p>'; window.ALI && ALI.fill(el); }); }
+			list2();
+			/* «ИИ‑новости» — только владелец сайта: 5 статей по свежим новостям, публикуются сразу по очереди */
+			var u0 = A.user();
+			if (S.tab === 'news' && u0 && u0.owner) {
+				var pe = $('#th-posts'), ru = A.lang() === 'ru', box2 = document.createElement('div'); box2.className = 'ai-news';
+				box2.innerHTML = '<button type="button" class="btn ai-news__b">' + ic('sparkle', 18) + '<span>' + esc(ru ? 'ИИ‑новости (5 статей)' : 'ЖИ‑жаңалықтар (5 мақала)') + '</span></button><div class="ai-news__log" hidden></div>';
+				pe.parentNode.insertBefore(box2, pe); window.ALI && ALI.fill(box2);
+				var btn = $('.ai-news__b', box2), logEl = $('.ai-news__log', box2);
+				var say = function (t, cls) { logEl.hidden = false; var d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; logEl.appendChild(d); };
+				btn.addEventListener('click', function () {
+					if (btn.disabled) return; btn.disabled = true; btn.classList.add('is-busy'); logEl.innerHTML = ''; var made = 0;
+					say(ru ? 'Читаю новости и выбираю 5 о праве…' : 'Жаңалықтарды оқып, құқыққа қатыстысын таңдап жатырмын…');
+					A.api('ai/news', { act: 'pick' }).then(function (j) {
+						var items = j.items || [];
+						if (!items.length) { say(j.error ? (ru ? 'Ленты недоступны: ' : 'Арналар қолжетімсіз: ') + j.error : (ru ? 'Новых новостей о праве пока нет' : 'Құқық туралы жаңа жаңалық әзірге жоқ'), 'is-bad'); return; }
+						return items.reduce(function (pr, it, i) { return pr.then(function () {
+							say((i + 1) + '/' + items.length + ' ✍ ' + it.title);
+							return A.api('ai/news', { item: it }).then(function (r) { made++; say('✓ ' + r.time + ' — ' + (r.title || it.title), 'is-ok'); A.postsReset(); list2(); }).catch(function (x) { say('✕ ' + it.title + ' — ' + msg(x), 'is-bad'); });
+						}); }, Promise.resolve());
+					}).catch(function (x) { say(msg(x), 'is-bad'); }).then(function () { btn.disabled = false; btn.classList.remove('is-busy'); if (made) A.toast((ru ? 'Опубликовано: ' : 'Жарияланды: ') + made); });
+				});
+			}
 			return;
 		}
 		var el = $('#th-list');

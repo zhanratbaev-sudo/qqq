@@ -52,6 +52,10 @@ class ALA_News {
 
 	public static function init() {
 		add_action( self::HOOK, array( __CLASS__, 'cron' ) );
+		/* Кнопка «ИИ‑новости» на сайте — только владелец (администратор WordPress): 5 статей сразу, публикуются по очереди */
+		add_action( 'rest_api_init', function () {
+			register_rest_route( ALS_NS, '/ai/news', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'rest' ), 'permission_callback' => function () { return current_user_can( 'manage_options' ); } ) );
+		} );
 		add_action( 'init', array( __CLASS__, 'schedule' ), 30 );
 	}
 	/** Раз в день в выбранный час (по времени сайта) + повторы через 3 минуты, пока не готовы все статьи дня */
@@ -98,6 +102,29 @@ class ALA_News {
 		} else {
 			self::schedule();
 		}
+	}
+
+	public static function rest( WP_REST_Request $r ) {
+		if ( ! ALA_Settings::keys() ) {
+			return new WP_Error( 'ala', 'Нет ключа ИИ / ЖИ кілті жоқ', array( 'status' => 400 ) );
+		}
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 240 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		}
+		if ( 'pick' === $r->get_param( 'act' ) ) {
+			return array( 'items' => self::pick( 5 ), 'error' => get_option( 'alashlaw_ai_news_err', '' ) );
+		}
+		$it = (array) $r->get_param( 'item' );
+		$it = array( 'title' => sanitize_text_field( isset( $it['title'] ) ? $it['title'] : '' ), 'desc' => sanitize_textarea_field( isset( $it['desc'] ) ? $it['desc'] : '' ), 'link' => esc_url_raw( isset( $it['link'] ) ? $it['link'] : '' ), 'source' => sanitize_text_field( isset( $it['source'] ) ? $it['source'] : '' ) );
+		if ( ! $it['link'] || ! $it['title'] ) {
+			return new WP_Error( 'ala', 'Нет новости', array( 'status' => 400 ) );
+		}
+		$id = self::write( $it, true ); // сразу на сайт, дата — сегодня, время — момент публикации
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+		$p = get_post( $id );
+		return array( 'id' => $id, 'slug' => $p->post_name, 'title' => get_post_meta( $id, '_al_title_ru', true ), 'time' => wp_date( 'H:i', strtotime( $p->post_date_gmt . ' UTC' ) ) );
 	}
 
 	/* ---------- 1. новости из RSS ---------- */
@@ -164,7 +191,7 @@ class ALA_News {
 	}
 
 	/* ---------- 3. статья ---------- */
-	public static function write( $item ) {
+	public static function write( $item, $publish = null ) {
 		if ( function_exists( 'set_time_limit' ) ) {
 			@set_time_limit( 240 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 		}
@@ -221,7 +248,7 @@ class ALA_News {
 		$photo = self::photo( ! empty( $a['photo'] ) ? $a['photo'] : 'Kazakhstan law' );
 		$s     = self::get();
 		$id    = ALS_Blog::save( array(
-			'status'     => $s['publish'] ? 'publish' : 'draft',
+			'status'     => ( null === $publish ? $s['publish'] : $publish ) ? 'publish' : 'draft',
 			'title_kz'   => ! empty( $a['title_kz'] ) ? $a['title_kz'] : $a['title_ru'],
 			'title_ru'   => $a['title_ru'],
 			'excerpt_kz' => isset( $a['excerpt_kz'] ) ? $a['excerpt_kz'] : '',

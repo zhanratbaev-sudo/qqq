@@ -651,3 +651,11 @@ html[data-theme="dark"] .th__staff{ color:#0E1116; }
 .th-news__by{font-size:12px;color:var(--muted,#6b7280)}
 @keyframes th-news-in{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-color-scheme:dark){.th-news__k{color:#E9C27A}}
+/* кнопка «ИИ‑новости» (только владелец) */
+.ai-news{margin:14px 0 4px}
+.ai-news__b{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#14213A,#2A4A8F);color:#fff}
+.ai-news__b.is-busy{opacity:.75;pointer-events:none;animation:ai-news-p 1.4s ease-in-out infinite}
+@keyframes ai-news-p{50%{box-shadow:0 0 0 6px rgba(201,151,63,.25)}}
+.ai-news__log{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:13px}
+.ai-news__log div{padding:7px 10px;border-radius:10px;background:var(--fill,rgba(15,23,42,.05));animation:th-news-in .3s ease both}
+.ai-news__log .is-ok{color:#15803D}.ai-news__log .is-bad{color:#B91C1C}
