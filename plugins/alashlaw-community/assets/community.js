@@ -113,7 +113,7 @@
 	function nameLine(p) {
 		var a = p.author;
 		return (a.id ? '<a class="th__name" href="#/u/' + a.id + '">' + esc(a.name) + '</a>' : '<span class="th__name">' + esc(tx('anon_name')) + '</span>') +
-			(a.staff && !a.anon ? '<span class="th__staff" title="' + esc(A.lang() === 'ru' ? 'Команда ALASH LAW' : 'ALASH LAW командасы') + '">' + ic('check', 11) + 'ALASH LAW</span>' : '') +
+			(a.staff && !a.anon ? '<span class="th__staff" title="' + esc(A.lang() === 'ru' ? 'Команда Alash Team' : 'Alash Team командасы') + '">' + ic('check', 11) + 'Alash Team</span>' : '') +
 			(p.topic && topicName(p.topic) ? '<span class="th__topic">' + ic('chev', 12) + esc(topicName(p.topic)) + '</span>' : '');
 	}
 	function item(p, o) {
@@ -249,8 +249,8 @@
 		cb = cb || {};
 		var g = [group([['link', tx('copy_link'), 'link']])], sv = isSaved(p);
 		g.push(group([['save', sv ? tx('unsave') : tx('save'), sv ? 'bookmarkf' : 'bookmark']].concat(p.mine ? [] : [['hide', tx('not_int'), 'eyeoff']])));
-		if (p.mine) g.push(group([['del', tx('del'), 'trash', 1]]));
-		else {
+		if (p.mine || (A.user() && A.user().staff)) g.push(group([['del', tx('del'), 'trash', 1]])); /* команда сайта может удалить любой пост или комментарий */
+		if (!p.mine) {
 			if (p.author.id) g.push(group([['hideu', tx('hide_user'), 'userx']]));
 			if (A.user()) g.push(group([['rep', tx('report'), 'alert', 1]]));
 		}

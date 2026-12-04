@@ -2,6 +2,7 @@
 /**
  * Восстановление пароля только через команду сайта.
  *   Человек на сайте: «Забыли пароль?» → указывает email, логин или телефон → запрос уходит администраторам и менеджерам.
+ *   Если человек указал почту своего аккаунта — новый пароль сразу приходит на неё письмом (без команды).
  *   Администратор или менеджер в админке: «Создать новый пароль» → пароль сразу показывается (копируется)
  *   и отправляется на email аккаунта или SMS на указанный номер (если номер совпадает с аккаунтом).
  * Номер телефона хранится в запросе только до его обработки (не дольше 7 дней).
@@ -59,6 +60,9 @@ class ALS_Reset {
 		} else {
 			$user = get_user_by( 'login', sanitize_user( $who, true ) );
 		}
+		if ( $user && ! in_array( 'administrator', (array) $user->roles, true ) && is_email( $who ) && self::real_email( $user ) && self::auto( $user ) ) {
+			return array( 'ok' => true );
+		}
 		if ( $user && ! in_array( 'administrator', (array) $user->roles, true ) ) {
 			$list = array_values( array_filter( self::all(), function ( $x ) use ( $user ) {
 				return (int) $x['user'] !== (int) $user->ID;
@@ -68,6 +72,67 @@ class ALS_Reset {
 			do_action( 'alashlaw_audit', 'pw.request', array( 'user' => (int) $user->ID ) );
 		}
 		return array( 'ok' => true );
+	}
+
+	const PENDING = 'alash_pw_pending';
+
+	/**
+	 * Человек указал почту своего аккаунта — новый пароль сразу уходит на эту почту.
+	 * Старый пароль продолжает работать, пока новым не войдут (чужой не сможет «выбить» человека из аккаунта).
+	 * Новый пароль действует 24 часа. Не чаще раза в 10 минут на аккаунт.
+	 */
+	private static function auto( $u ) {
+		$p = get_user_meta( $u->ID, self::PENDING, true );
+		if ( is_array( $p ) && ! empty( $p['t'] ) && time() - (int) $p['t'] < 10 * MINUTE_IN_SECONDS ) {
+			return true; // уже отправили только что — не засыпаем почту
+		}
+		$pass = self::make_pass();
+		update_user_meta( $u->ID, self::PENDING, array( 'h' => wp_hash_password( $pass ), 't' => time() ) );
+		if ( ! self::mail_pass( $u, $pass, false ) ) {
+			delete_user_meta( $u->ID, self::PENDING );
+			return false; // почта не ушла — запрос попадёт к команде
+		}
+		do_action( 'alashlaw_audit', 'pw.auto', array( 'user' => (int) $u->ID ) );
+		return true;
+	}
+
+	/** Вход новым паролем из письма: он становится основным, все прежние входы завершаются */
+	public static function try_pending( $u, $pass ) {
+		$p = get_user_meta( $u->ID, self::PENDING, true );
+		if ( ! is_array( $p ) || empty( $p['h'] ) || time() - (int) $p['t'] > DAY_IN_SECONDS || '' === (string) $pass ) {
+			return false;
+		}
+		if ( ! wp_check_password( (string) $pass, $p['h'] ) ) {
+			return false;
+		}
+		wp_set_password( (string) $pass, $u->ID );
+		delete_user_meta( $u->ID, self::PENDING );
+		delete_user_meta( $u->ID, ALS_Account::DEV );
+		self::save( array_filter( self::all(), function ( $x ) use ( $u ) {
+			return (int) $x['user'] !== (int) $u->ID;
+		} ) );
+		return true;
+	}
+
+	/** Письмо с логином и паролем в стиле сайта */
+	private static function mail_pass( $u, $pass, $by_team ) {
+		$email = self::real_email( $u );
+		if ( ! $email ) {
+			return false;
+		}
+		$ru    = 0 === strpos( (string) get_user_meta( $u->ID, 'alash_lang', true ), 'ru' );
+		$title = $ru ? 'Новый пароль для входа' : 'Кіруге арналған жаңа құпиясөз';
+		$text  = $ru
+			? 'Здравствуйте, ' . $u->display_name . '! ' . ( $by_team ? 'Команда Alash Team создала для вас новый пароль.' : 'Вы запросили восстановление доступа к аккаунту ALASH LAW.' )
+			: 'Сәлеметсіз бе, ' . $u->display_name . '! ' . ( $by_team ? 'Alash Team командасы сізге жаңа құпиясөз жасады.' : 'Сіз ALASH LAW аккаунтына кіруді қалпына келтіруді сұрадыңыз.' );
+		$note  = $by_team
+			? ( $ru ? 'Все прежние входы завершены. После входа смените пароль в разделе «Аккаунт».' : 'Бұрынғы кірулердің бәрі аяқталды. Кіргеннен кейін «Аккаунт» бөлімінде құпиясөзді өзгертіңіз.' )
+			: ( $ru ? "Пароль действует 24 часа. Пока вы им не вошли, старый пароль тоже работает.\nЕсли вы ничего не запрашивали — просто проигнорируйте письмо." : "Құпиясөз 24 сағат жарамды. Онымен кірмейінше ескі құпиясөз де жұмыс істейді.\nЕгер сіз ештеңе сұрамасаңыз — хатты елемеңіз." );
+		$rows  = array( array( $ru ? 'Логин' : 'Логин', $u->user_login ), array( $ru ? 'Пароль' : 'Құпиясөз', $pass ) );
+		if ( class_exists( 'ALS_Mail' ) ) {
+			return ALS_Mail::send( $email, 'ALASH LAW: ' . ( $ru ? 'новый пароль' : 'жаңа құпиясөз' ), $title, $text, $rows, $note );
+		}
+		return wp_mail( $email, 'ALASH LAW', $title . "\n" . $u->user_login . ' / ' . $pass );
 	}
 
 	/** Для админки: открытые запросы */
@@ -109,8 +174,7 @@ class ALS_Reset {
 		$pass = self::make_pass();
 		wp_set_password( $pass, $u->ID ); // завершает все входы этого человека
 		delete_user_meta( $u->ID, ALS_Account::DEV ); // и «вечные» входы с устройств
-		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-		$text = "ALASH LAW\nЛогин: {$u->user_login}\nЖаңа құпиясөз / Новый пароль: $pass\nКіргеннен кейін оны өзгертіңіз / После входа смените его в Аккаунте.";
+		delete_user_meta( $u->ID, self::PENDING );
 		$sent = '';
 		$to   = '';
 		if ( $phone && class_exists( 'ALS_Auth' ) && ALS_Auth::send_sms( $phone, "ALASH LAW: {$u->user_login} / $pass" ) ) {
@@ -118,7 +182,7 @@ class ALS_Reset {
 			$to   = self::mask_phone( $phone );
 		}
 		$email = self::real_email( $u );
-		if ( ! $sent && $email && wp_mail( $email, 'ALASH LAW: ' . ( 0 === strpos( (string) get_user_meta( $u->ID, 'alash_lang', true ), 'ru' ) ? 'новый пароль' : 'жаңа құпиясөз' ), $text . "\n\n" . $site ) ) {
+		if ( ! $sent && $email && self::mail_pass( $u, $pass, true ) ) {
 			$sent = 'email';
 			$to   = self::mask_email( $email );
 		}
@@ -126,7 +190,8 @@ class ALS_Reset {
 			return (int) $x['user'] !== (int) $u->ID;
 		} ) );
 		do_action( 'alashlaw_audit', 'pw.reset', array( 'user' => (int) $u->ID, 'sent' => $sent ) );
-		return array( 'password' => $pass, 'login' => $u->user_login, 'sent' => $sent, 'to' => $to );
+		// wa — номер для кнопки «Отправить в WhatsApp» (только если человек указал телефон своего аккаунта)
+		return array( 'password' => $pass, 'login' => $u->user_login, 'sent' => $sent, 'to' => $to, 'wa' => ( 'sms' === $sent ? '' : (string) $phone ), 'name' => $u->display_name, 'has_email' => (bool) $email );
 	}
 
 	/** Обработать запрос: reset — новый пароль, reject — отклонить */

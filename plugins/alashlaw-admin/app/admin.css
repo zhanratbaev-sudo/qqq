@@ -230,3 +230,4 @@ a.row:hover,button.row:hover{ background:color-mix(in srgb,var(--fill) 45%,trans
 .rq__note{ font-style:italic; }
 .rq__btns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
 .rq__btns .btn{ display:inline-flex; align-items:center; gap:6px; }
+.btn--wa{ background:#1FA855; color:#fff; text-decoration:none; }

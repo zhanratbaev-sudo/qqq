@@ -41,6 +41,8 @@ class ALAD_Rest {
 		self::r( '/users/ban', 'POST', 'user_ban', 'alash_users' );
 		self::r( '/users/edit', 'POST', 'user_edit', 'alash_users' );
 		self::r( '/users/password', 'POST', 'user_password', 'alash_reset' );
+		self::r( '/users/email', 'POST', 'user_email', 'alash_reset' );
+		self::r( '/mail/test', 'POST', 'mail_test', 'alash_site' );
 		self::r( '/resets', 'GET', 'resets', 'alash_reset' );
 		self::r( '/resets/do', 'POST', 'resets_do', 'alash_reset' );
 		self::r( '/ai', 'GET,POST', 'ai', 'alash_ai' );
@@ -317,6 +319,7 @@ class ALAD_Rest {
 			'googleKeys' => $a['g_client_id'] && $a['g_client_secret'],
 			'egov' => class_exists( 'ALS_Egov' ) && ALS_Egov::ready(),
 			'smsError' => (string) get_option( 'alashlaw_sms_last_error', '' ),
+			'mail' => class_exists( 'ALS_Mail' ) ? array( 'from' => ALS_Mail::from(), 'smtp' => ALS_Mail::smtp(), 'error' => (string) get_option( 'alashlaw_mail_last_error', '' ) ) : null,
 		);
 	}
 	public static function site( WP_REST_Request $r ) {
@@ -472,6 +475,43 @@ class ALAD_Rest {
 		self::act( 'user.edit', array( 'user' => $u->ID ) );
 		return array( 'ok' => true, 'name' => $name );
 	}
+	/** Почта аккаунта (например, человек с телефоном продиктовал свою почту по звонку) */
+	public static function user_email( WP_REST_Request $r ) {
+		$u = self::target( $r );
+		if ( is_wp_error( $u ) ) {
+			return $u;
+		}
+		$email = sanitize_email( (string) $r->get_param( 'email' ) );
+		if ( ! is_email( $email ) ) {
+			return new WP_Error( 'alad', 'Неверный адрес почты', array( 'status' => 400 ) );
+		}
+		if ( class_exists( 'ALS_Account' ) && method_exists( 'ALS_Account', 'mail_exists' ) && ! ALS_Account::mail_exists( $email ) ) {
+			return new WP_Error( 'alad', 'Такой почты не существует — проверьте адрес', array( 'status' => 400 ) );
+		}
+		$other = email_exists( $email );
+		if ( $other && (int) $other !== (int) $u->ID ) {
+			return new WP_Error( 'alad', 'Эта почта уже у другого аккаунта', array( 'status' => 400 ) );
+		}
+		$res = wp_update_user( array( 'ID' => $u->ID, 'user_email' => $email ) );
+		if ( is_wp_error( $res ) ) {
+			return new WP_Error( 'alad', $res->get_error_message(), array( 'status' => 400 ) );
+		}
+		self::act( 'user.email', array( 'user' => $u->ID ) );
+		return array( 'ok' => true, 'email' => $email );
+	}
+
+	/** Тестовое письмо на почту сотрудника */
+	public static function mail_test() {
+		if ( ! class_exists( 'ALS_Mail' ) ) {
+			return new WP_Error( 'alad', 'Обновите плагин «ALASHLAW — Сайт»', array( 'status' => 400 ) );
+		}
+		$me = wp_get_current_user();
+		if ( ! is_email( $me->user_email ) || preg_match( '/\.invalid$/', $me->user_email ) ) {
+			return new WP_Error( 'alad', 'У вашего аккаунта нет почты', array( 'status' => 400 ) );
+		}
+		return ALS_Mail::test( $me->user_email );
+	}
+
 	public static function user_delete( WP_REST_Request $r ) {
 		$u = self::target( $r );
 		if ( is_wp_error( $u ) ) {

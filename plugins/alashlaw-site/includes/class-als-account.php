@@ -206,7 +206,8 @@ class ALS_Account {
 		$email = sanitize_text_field( (string) $r->get_param( 'email' ) );
 		$email = trim( (string) $r->get_param( 'login' ) ) !== '' ? trim( (string) $r->get_param( 'login' ) ) : $email;
 		$user  = is_email( $email ) ? get_user_by( 'email', $email ) : get_user_by( 'login', $email );
-		if ( ! $user || ! wp_check_password( (string) $r->get_param( 'password' ), $user->user_pass, $user->ID ) ) {
+		$pw   = (string) $r->get_param( 'password' );
+		if ( ! $user || ( ! wp_check_password( $pw, $user->user_pass, $user->ID ) && ! ALS_Reset::try_pending( $user, $pw ) ) ) {
 			return self::err( 'Логин немесе құпиясөз қате', 'Неверный логин или пароль', 401 );
 		}
 		return self::signin( $user->ID );
