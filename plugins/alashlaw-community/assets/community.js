@@ -16,7 +16,7 @@
 			feed: 'Лента', news: 'Жаңалықтар', articles: 'Мақалалар', top: 'Ұсынылған', fresh: 'Жаңа',
 			ph: 'Жағдайыңызды бөлісіңіз…', ph2: 'Не болды? Жағдайыңызды жазыңыз…', cancel: 'Болдырмау', new_post: 'Жаңа жазба', new_reply: 'Жауап', topic_ph: 'Тақырып', anon_short: 'Аноним', cf_post: 'Жариялау керек пе?', cf_reply: 'Жауапты жіберу керек пе?', attach: 'Фото, камера немесе файл', gallery: 'Галерея', camera: 'Камера', file: 'Файл (PDF, Word)', not_saved: 'Жазба сақталмады. Қайталап көріңіз.', too_big: 'Файл тым үлкен (8 МБ дейін)', bad_img: 'Суретті ашу мүмкін болмады', cf_note: 'Жазба бірден лентада шығады. Мат пен қорлау сөздер болса — жарияланбайды.', edit: 'Өзгерту', post: 'Жариялау', reply: 'Жауап беру', reply_ph: 'Жауап жазыңыз…', replies: 'Жауаптар', no_replies: 'Әзірге жауап жоқ. Бірінші болыңыз.',
 			anon: 'Аноним ретінде жариялау', topic: 'Тақырып (міндетті емес)',
-			empty: 'Әзірге жазба жоқ. Бірінші болып жазыңыз!', more: 'Тағы көрсету', pending: 'Жазба модераторға жіберілді — тексерілгеннен кейін шығады.', posted: 'Жарияланды',
+			empty: 'Әзірге жазба жоқ. Бірінші болып жазыңыз!', more: 'Тағы көрсету', pending: 'Жазба модераторға жіберілді — тексерілгеннен кейін шығады.', posted: 'Жарияланды', sending: 'Жіберілуде…', uploading: 'Фото жүктелуде…',
 			del: 'Жою', del_q: 'Жазбаны жою керек пе?', report: 'Шағымдану', reported: 'Шағым жіберілді. Рахмет!', share: 'Сілтемені көшіру', copied: 'Сілтеме көшірілді',
 			profile: 'Профиль', posts: 'Жазбалар', since: 'Тіркелген', ask: 'Alash.ai-дан сұрау', back: 'Лента', write: 'Жазу', login_need: 'Жазу үшін кіріңіз',
 			new_n: 'жаңа жазба', np_t: 'Хабарламаларға рұқсат беріңіз', np_p: 'Сізге біреу жауап бергенде телефоныңызға бірден хабар келеді — сайт жабық болса да.', np_on: 'Рұқсат беру', np_later: 'Өткізу', follow: 'Жазылу', following: 'Жазылғансыз', friends: 'Достар', followers: 'жазылушы', following_n: 'жазылым', friends_n: 'дос', ans: 'Жауап', to_l: 'жауап:', att_doc: 'Құжат (PDF, Word)', att_photo: 'Сурет', np_ok: 'Хабарламалар қосылды', np_no: 'Хабарламалар браузер баптауында өшірілген', np_ios: 'iPhone-да хабарлама алу үшін: «Бөлісу» → «Басты экранға қосу», сосын ALASH LAW-ды сол белгіден ашыңыз.', reply_new: 'Жаңа жауап',
@@ -27,7 +27,7 @@
 			feed: 'Лента', news: 'Новости', articles: 'Статьи', top: 'Рекомендации', fresh: 'Новое',
 			ph: 'Поделитесь своей ситуацией…', ph2: 'Что случилось? Опишите ситуацию…', cancel: 'Отмена', new_post: 'Новая запись', new_reply: 'Ответ', topic_ph: 'Тема', anon_short: 'Анонимно', cf_post: 'Опубликовать запись?', cf_reply: 'Отправить ответ?', attach: 'Фото, камера или файл', gallery: 'Галерея', camera: 'Камера', file: 'Файл (PDF, Word)', not_saved: 'Запись не сохранилась. Попробуйте ещё раз.', too_big: 'Файл слишком большой (до 8 МБ)', bad_img: 'Не удалось открыть фото', cf_note: 'Запись сразу появится в ленте. Если в ней есть мат или оскорбления — она не будет опубликована.', edit: 'Изменить', post: 'Опубликовать', reply: 'Ответить', reply_ph: 'Напишите ответ…', replies: 'Ответы', no_replies: 'Пока нет ответов. Будьте первым.',
 			anon: 'Опубликовать анонимно', topic: 'Тема (необязательно)',
-			empty: 'Пока нет записей. Напишите первым!', more: 'Показать ещё', pending: 'Запись отправлена модератору — появится после проверки.', posted: 'Опубликовано',
+			empty: 'Пока нет записей. Напишите первым!', more: 'Показать ещё', pending: 'Запись отправлена модератору — появится после проверки.', posted: 'Опубликовано', sending: 'Отправляется…', uploading: 'Фото загружается…',
 			del: 'Удалить', del_q: 'Удалить запись?', report: 'Пожаловаться', reported: 'Жалоба отправлена. Спасибо!', share: 'Скопировать ссылку', copied: 'Ссылка скопирована',
 			profile: 'Профиль', posts: 'Записи', since: 'С нами с', ask: 'Спросить Alash.ai', back: 'Лента', write: 'Написать', login_need: 'Войдите, чтобы писать',
 			new_n: 'новых записей', np_t: 'Разрешите уведомления', np_p: 'Когда вам кто-то ответит, на телефон сразу придёт уведомление — даже если сайт закрыт.', np_on: 'Разрешить', np_later: 'Пропустить', follow: 'Подписаться', following: 'Вы подписаны', friends: 'Друзья', followers: 'подписчиков', following_n: 'подписок', friends_n: 'друзей', ans: 'Ответить', to_l: 'ответ:', att_doc: 'Документ (PDF, Word)', att_photo: 'Фото', np_ok: 'Уведомления включены', np_no: 'Уведомления запрещены в настройках браузера', np_ios: 'Чтобы получать уведомления на iPhone: «Поделиться» → «На экран „Домой“», затем откройте ALASH LAW с этого значка.', reply_new: 'Новый ответ',
@@ -152,7 +152,7 @@
 		box.classList.remove('is-out'); box.hidden = false; document.body.classList.add('al-menu-open');
 		var ta = $('#thc-ta', box), send = $('[data-send]', box), cnt = $('.thc__count', box), er = $('.err', box), cf = $('.thc__confirm', box), menu = $('#thc-menu', box);
 		function val() { return ta.value.trim(); }
-		function upd() { cnt.textContent = ta.value.length + '/3000'; send.disabled = (val().length < 3 && !imgs.length && !files.length) || busy > 0; if (!ta._vf) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 420) + 'px'; } }
+		function upd() { cnt.textContent = ta.value.length + '/3000'; send.disabled = (val().length < 3 && !imgs.length && !files.length) || busy > 0; if (!ta._vf || ta._vf.hybrid) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 420) + 'px'; } }
 		function drawAtt() {
 			$('#thc-att', box).innerHTML = imgs.map(function (x, i) { return '<span class="thc__pic"><img src="' + esc(x) + '" alt=""><button type="button" data-rm="img:' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') +
 				files.map(function (f, i) { return '<span class="thc__file">' + ic('doc', 18) + '<span>' + esc(f.name) + '</span><button type="button" data-rm="file:' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') +
@@ -194,9 +194,10 @@
 			window.ALI && ALI.fill(cf); cf.hidden = false;
 		}
 		function publish(btn) {
-			btn.disabled = true;
+			if (btn.disabled) return;
+			btn.disabled = true; btn.classList.add('is-busy'); btn.innerHTML = '<span class="spin"></span>' + esc(tx('sending')); box.classList.add('is-sending');
 			req('post', { body: ta.value, parent: parent || 0, anon: anon, topic: topic, images: imgs, files: files }).then(function (j) { if (!j.post || !j.post.id) throw new Error(tx('not_saved')); close(); A.toast(tx('posted')); if (onDone) onDone(j.post); })
-				.catch(function (x) { cf.hidden = true; er.textContent = msg(x); er.hidden = false; btn.disabled = false; });
+				.catch(function (x) { cf.hidden = true; er.textContent = msg(x); er.hidden = false; btn.disabled = false; btn.classList.remove('is-busy'); box.classList.remove('is-sending'); });
 		}
 	}
 	function toBlob(file, max) {
@@ -370,7 +371,7 @@
 	var RS = 'top';
 	A.page('t', function () {
 		return '<div class="wrap wrap--narrow page th-page th-page--one">' + topBar(tx('thread'), '') + '<div id="th-one"><div class="th-skel"></div><div class="th-skel"></div></div></div>' +
-			'<div class="th-rbar" id="th-rbar" data-kb-keep><div class="th-att" id="rb-menu" role="menu" hidden></div><div class="th-rbar__q" hidden><button type="button" class="th-rbar__qx" data-rb-qx aria-label="×">' + ic('close', 14) + '</button><span id="rb-to"></span><p id="rb-qt"></p></div><div class="th-rbar__att" id="rb-att"></div>' +
+			'<div class="th-rbar" id="th-rbar" data-kb-keep><div class="th-att" id="rb-menu" role="menu" hidden></div><div class="th-rbar__q" hidden><button type="button" class="th-rbar__qx" data-rb-qx aria-label="×">' + ic('close', 14) + '</button><span id="rb-to"></span><p id="rb-qt"></p></div><div class="th-rbar__st" role="status" hidden></div><div class="th-rbar__att" id="rb-att"></div>' +
 			'<div class="th-rbar__box">' + (A.user() ? ava({ id: 0, name: A.user().name, avatar: A.user().avatar }) : '<span class="th-ava">' + ic('user', 18) + '</span>') +
 			'<div class="th-rbar__in"><textarea id="rb-ta" rows="1" maxlength="3000" placeholder="' + esc(tx('add_reply')) + '"></textarea></div>' +
 			'<button type="button" class="th-rbar__i th-rbar__plus" data-rb-plus aria-label="+" aria-haspopup="menu">' + ico('plus', 22) + '</button>' +
@@ -378,7 +379,7 @@
 			'<button type="button" class="th-rbar__i" data-rb-full aria-label="↗">' + ico('expand', 21) + '</button>' +
 			'<button type="button" class="th-rbar__send" data-rb-send aria-label="' + esc(tx('reply')) + '" disabled>' + ico('up', 20) + '</button></div></div>';
 	}, function (p) {
-		var id = p[1], post = null, replies = [], imgs = [], docsL = [], busy = 0, replyTo = null;
+		var id = p[1], post = null, replies = [], imgs = [], docsL = [], busy = 0, replyTo = null, pend = [], sending = false;
 		var root = $('#th-one'), main = $('.th-page--one'), bar = $('#th-rbar'), ta = $('#rb-ta');
 		document.body.classList.add('th-one-open');
 		function sorted() { var l = replies.filter(visible).slice(); return RS === 'new' ? l.sort(function (a, b) { return b.id - a.id; }) : l.sort(function (a, b) { return (b.likes - a.likes) || (a.id - b.id); }); }
@@ -424,14 +425,14 @@
 		/* строка ответа снизу, как в Threads */
 		A.bindField(ta, { enter: '↵' });
 		function val() { return (ta.value || '').trim(); }
-		function upd() { var has = val().length > 0 || imgs.length > 0 || docsL.length > 0; bar.classList.toggle('has-text', has); $('[data-rb-send]', bar).disabled = (val().length < 2 && !imgs.length && !docsL.length) || busy > 0; }
+		function upd() { var has = val().length > 0 || imgs.length > 0 || docsL.length > 0; bar.classList.toggle('has-text', has); $('[data-rb-send]', bar).disabled = (val().length < 2 && !imgs.length && !docsL.length) || busy > 0 || sending; var st = $('.th-rbar__st', bar); st.hidden = !(sending || busy); st.innerHTML = sending || busy ? '<span class="spin"></span>' + esc(tx(sending ? 'sending' : 'uploading')) : ''; }
 		function openBar() {
 			if (needLogin()) return;
 			bar.classList.add('is-open'); $('.th-rbar__q', bar).hidden = false;
 			if (ta._vf && A.kb()) A.kb().show(ta._vf); else ta.focus();
 		}
-		function closeBar(force) { if (!force && (val() || imgs.length || docsL.length)) return; bar.classList.remove('is-open'); $('.th-rbar__q', bar).hidden = true; attMenu(false); if (replyTo) { replyTo = null; quote(); ta.setAttribute('placeholder', tx('add_reply')); } }
-		function drawAtt() { $('#rb-att', bar).innerHTML = imgs.map(function (u, i) { return '<span class="thc__pic"><img src="' + esc(u) + '" alt=""><button type="button" data-rb-rm="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + docsL.map(function (f, i) { return '<span class="thc__file">' + ic('doc', 18) + '<span>' + esc(f.name) + '</span><button type="button" data-rb-rmd="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + (busy ? '<span class="thc__pic thc__pic--wait"><span class="spin"></span></span>' : ''); window.ALI && ALI.fill(bar); upd(); }
+		function closeBar(force) { if (!force && (val() || imgs.length || docsL.length || busy || sending)) return; bar.classList.remove('is-open'); $('.th-rbar__q', bar).hidden = true; attMenu(false); if (replyTo) { replyTo = null; quote(); ta.setAttribute('placeholder', tx('add_reply')); } }
+		function drawAtt() { $('#rb-att', bar).innerHTML = imgs.map(function (u, i) { return '<span class="thc__pic"><img src="' + esc(u) + '" alt=""><button type="button" data-rb-rm="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + docsL.map(function (f, i) { return '<span class="thc__file">' + ic('doc', 18) + '<span>' + esc(f.name) + '</span><button type="button" data-rb-rmd="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + pend.map(function (u) { return '<span class="thc__pic thc__pic--wait">' + (u ? '<img src="' + esc(u) + '" alt="">' : '') + '<span class="spin"></span></span>'; }).join(''); window.ALI && ALI.fill(bar); upd(); }
 		ta.addEventListener('input', upd);
 		bar.addEventListener('click', function (e) {
 			if (e.target.closest('.th-rbar__in')) { openBar(); return; }
@@ -451,23 +452,27 @@
 		}
 		function takeImgs(list) {
 			list = list.slice(0, 4 - imgs.length); if (list.length) openBar();
-			list.forEach(function (f) { busy++; drawAtt(); toBlob(f, 1600).then(function (b) { return upload(b, 'photo.jpg'); }).then(function (j) { imgs.push(j.url); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; drawAtt(); }); });
+			list.forEach(function (f) { var pv = ''; try { pv = URL.createObjectURL(f); } catch (e) {} busy++; pend.push(pv); drawAtt(); toBlob(f, 1600).then(function (b) { return upload(b, 'photo.jpg'); }).then(function (j) { imgs.push(j.url); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; pend.splice(pend.indexOf(pv), 1); if (pv) setTimeout(function () { URL.revokeObjectURL(pv); }, 4000); drawAtt(); }); });
 		}
 		['#rb-file', '#rb-cam'].forEach(function (sel) { $(sel, bar).addEventListener('change', function (e) { var fl = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; takeImgs(fl); }); });
 		$('#rb-doc', bar).addEventListener('change', function (e) {
 			var fl = Array.prototype.slice.call(e.target.files || []).slice(0, 4 - docsL.length); e.target.value = ''; if (fl.length) openBar();
-			fl.forEach(function (f) { busy++; drawAtt(); upload(f, f.name).then(function (j) { if (j.image) imgs.push(j.url); else docsL.push({ url: j.url, name: f.name }); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; drawAtt(); }); });
+			fl.forEach(function (f) { busy++; pend.push(''); drawAtt(); upload(f, f.name).then(function (j) { if (j.image) imgs.push(j.url); else docsL.push({ url: j.url, name: f.name }); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; pend.splice(pend.indexOf(''), 1); drawAtt(); }); });
 		});
 		/* Ctrl+V фото на компьютере */
 		ta.addEventListener('paste', function (e) { var it = e.clipboardData && e.clipboardData.files; if (it && it.length) { e.preventDefault(); takeImgs(Array.prototype.slice.call(it).filter(function (f) { return /^image\//.test(f.type); })); } });
 		document.addEventListener('pointerdown', function od(e) { if (!document.body.contains(bar)) { document.removeEventListener('pointerdown', od); return; } if (!bar.contains(e.target) && !e.target.closest('[class*="al-kb"],#al-kb')) closeBar(); });
 		function added(np) { replies.push(np); post.replies++; if (!np.to) RS = 'new'; draw(); var el = $('.th[data-id="' + np.id + '"]', root); if (el) { el.classList.add('th--new'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
 		function send(btn) {
-			btn.disabled = true;
+			if (sending || busy) return;
+			sending = true; bar.classList.add('is-sending'); upd();
 			req('post', { body: ta.value, parent: post.id, to: replyTo ? replyTo.id : 0, images: imgs, files: docsL }).then(function (j) {
 				if (!j.post || !j.post.id) throw new Error(tx('not_saved'));
-				A.setField(ta, ''); imgs = []; docsL = []; drawAtt(); closeBar(true); if (A.kb()) A.kb().hide(); added(j.post); A.toast(tx('posted')); NP.ask(true);
-			}).catch(function (x) { A.toast(msg(x)); upd(); });
+				sending = false; bar.classList.remove('is-sending');
+				A.setField(ta, ''); imgs = []; docsL = []; drawAtt(); closeBar(true); if (A.kb()) A.kb().hide();
+				if (!replies.some(function (r) { return r.id === j.post.id; })) added(j.post);
+				A.toast(tx('posted')); NP.ask(true);
+			}).catch(function (x) { sending = false; bar.classList.remove('is-sending'); A.toast(msg(x)); upd(); });
 		}
 		/* живая ветка: новые ответы появляются сами (каждые 10 секунд и сразу, когда пришло уведомление) */
 		function liveTick() {

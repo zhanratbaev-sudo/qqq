@@ -185,6 +185,7 @@
 	/* ---------------- Виртуальное поле ----------------
 	 * Заменяет <input>/<textarea> на <div>. API как у поля: .value, .placeholder, .el, onEnter */
 	function VField(native, opts) {
+		if (HYB) return HField(native, opts);
 		var el = document.createElement('div');
 		el.className = 'al-vfield ' + (native.tagName === 'TEXTAREA' ? '' : 'al-vfield--one ') + (opts.cls || '');
 		el.setAttribute('role', 'textbox');
@@ -215,6 +216,25 @@
 		return self;
 	}
 
+	/* ---------------- Гибридное поле (4.2.1, по умолчанию) ----------------
+	 * Поле остаётся настоящим <input>/<textarea>, но с inputmode="none": системная клавиатура не открывается,
+	 * печатает клавиатура сайта — а курсор, выделение и родное меню телефона «Вставить · Скопировать · Выбрать всё»
+	 * работают как обычно. Буквы вставляются туда, где стоит курсор. */
+	function HField(native, opts) {
+		native.setAttribute('inputmode', 'none'); native.removeAttribute('readonly'); native.setAttribute('data-kbh', '');
+		if (!native.hasAttribute('autocomplete')) native.setAttribute('autocomplete', 'off');
+		native.setAttribute('autocorrect', 'off'); native.setAttribute('autocapitalize', 'off'); native.setAttribute('spellcheck', 'false');
+		var self = {
+			hybrid: true, el: native, native: native, multi: native.tagName === 'TEXTAREA', onEnter: opts.onEnter || null, onMic: opts.onMic || null, kbLang: opts.lang || (/^(email|password|url)$/.test(native.type) ? 'en' : null), mask: native.type === 'password', num: native.type === 'tel' || native.hasAttribute('data-num'), enter: opts.enter || null,
+			get value() { return native.value; },
+			set value(v) { native.value = v; try { native.setSelectionRange(v.length, v.length); } catch (e) {} native.dispatchEvent(new Event('input', { bubbles: true })); },
+			get placeholder() { return native.getAttribute('placeholder') || ''; },
+			render: function () {}
+		};
+		return self;
+	}
+	function caret(n) { var s = null, e = null; try { s = n.selectionStart; e = n.selectionEnd; } catch (x) {} if (s == null) { s = e = n.value.length; } return [s, e]; }
+
 	/* ---------------- Сама клавиатура (одна на всю страницу) ---------------- */
 	function Keyboard(o) {
 		var p = 'al-kb', ORDER = o.order, field = null;
@@ -230,8 +250,18 @@
 		document.body.appendChild(kb);
 		var bar = kb.firstChild, sug = bar.querySelector('.' + p + '__sug'), sb = sug.children, keys = bar.nextSibling, pop = keys.nextSibling, mic = bar.querySelector('.' + p + '__mic');
 
-		function val() { return field ? field.value : ''; }
-		function setVal(v) { if (field) field.value = v; }
+		/* в гибридном поле «значение» для клавиатуры — текст до курсора; текст после курсора сохраняется */
+		function val() { if (!field) return ''; if (field.hybrid) { var n = field.native; return n.value.slice(0, caret(n)[0]); } return field.value; }
+		function setVal(v) {
+			if (!field) return;
+			if (!field.hybrid) { field.value = v; return; }
+			var n = field.native, after = n.value.slice(caret(n)[1]), max = +n.getAttribute('maxlength') || 1e6;
+			v = v.slice(0, Math.max(0, max - after.length)); n.value = v + after;
+			try { n.setSelectionRange(v.length, v.length); } catch (e) {}
+			n.dispatchEvent(new Event('input', { bubbles: true }));
+			if (n.tagName === 'INPUT' && n.scrollWidth > n.clientWidth && !after) n.scrollLeft = n.scrollWidth;
+		}
+		function hasSel() { if (!field || !field.hybrid) return false; var c = caret(field.native); return c[1] > c[0]; }
 		function btn(cls, attr, label) { return '<button type="button" tabindex="-1" class="' + p + '__k' + (cls ? ' ' + cls : '') + '" ' + attr + '>' + label + '</button>'; }
 		function esc(c) { return c.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 		function draw() {
@@ -295,11 +325,12 @@
 				else { setVal(v + ' '); lastSpace = now; if (mode === 'num') { mode = 'abc'; draw(); } setShift(autoCap()); }
 			} else if (k === 'punct') { insert(punctB ? punctB.textContent : '.'); return; }
 			else if (k === 'nl') { setVal(v + '\n'); setShift(true); }
+			else if (k === 'bksp' && hasSel()) { setVal(v); sugJust = false; }
 			else if (k === 'bksp') { setVal(Array.from(v).slice(0, -1).join('')); sugJust = false; if (mode === 'abc') setShift(autoCap()); }
 			else if (k === 'shift') { setShift(!shift); return; }
 			else if (k === 'mode') { mode = mode === 'num' ? 'abc' : 'num'; draw(); return; }
 			else if (k === 'lang') { lang = ORDER[(ORDER.indexOf(lang) + 1) % ORDER.length]; ls('al_kbd_lang', lang); mode = 'abc'; draw(); return; }
-			else if (k === 'send') { learn(v); if (field && field.onEnter) field.onEnter(v); return; }
+			else if (k === 'send') { var full = field ? field.value : v; learn(full); if (field && field.onEnter) field.onEnter(full); return; }
 			changed();
 		}
 		function bkspWord() { setVal(val().replace(/\s+$/, '').replace(/[^\s]+$/, '')); if (mode === 'abc') setShift(autoCap()); changed(); }
@@ -373,6 +404,7 @@
 		function show(f) {
 			if (field && field !== f) field.el.classList.remove('is-active');
 			field = f; f.el.classList.add('is-active');
+			if (f.hybrid && document.activeElement !== f.native) { try { f.native.focus({ preventScroll: true }); } catch (e) { f.native.focus(); } }
 			if (f.kbLang && ORDER.indexOf(f.kbLang) > -1 && f.kbLang !== lang) { lang = f.kbLang; mode = 'abc'; }
 			if (f.num) mode = 'num'; else if (mode === 'num' && f.kbLang) mode = 'abc';
 			var wasHidden = kb.hidden || !!hT; clearTimeout(hT); hT = 0; kb.hidden = false; draw(); setShift(autoCap(), true);
@@ -417,21 +449,30 @@
 		}, true);
 		return {
 			el: kb, show: show, hide: hide, isOpen: function () { return !kb.hidden && !hT; }, setVal: function (v) { setVal(v); changed(); }, current: function () { return field; },
-			bind: function (f) { f.el.addEventListener('click', function () { show(f); }); f.el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(f); } }); return f; },
+			bind: function (f) {
+				if (f.hybrid) {
+					f.el.addEventListener('focus', function () { if (field !== f || kb.hidden || hT) show(f); });
+					f.el.addEventListener('click', function () { if (field !== f || kb.hidden || hT) show(f); });
+					f.el.addEventListener('input', function () { if (field === f) changed(); });
+					return f;
+				}
+				f.el.addEventListener('click', function () { show(f); }); f.el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(f); } }); return f; },
 			learn: learn
 		};
 	}
 
-	/* По умолчанию — клавиатура самого телефона: родные «Вставить · Копировать · Выделить», автозаполнение, свои языки.
-	   Своя клавиатура сайта включается настройкой ui.vkb (или ?kb=1 в адресе). */
-	var CF = window.ALASH_CONFIG || {}, vkb = (CF.ui && CF.ui.vkb) || /[?&]kb=1/.test(location.search);
+	/* На телефоне — клавиатура сайта (казахские буквы, подсказки) в гибридном поле: курсор, выделение и родное меню
+	   «Вставить · Скопировать» — как у системной. ui.vkb = false (или ?nokb=1) — системная клавиатура телефона,
+	   ui.vkb = 'classic' — старое поле без курсора. */
+	var CF = window.ALASH_CONFIG || {}, UIV = CF.ui ? CF.ui.vkb : undefined, vkb = UIV !== false && UIV !== 0 && UIV !== '0';
+	var HYB = UIV !== 'classic';
 	var touch = vkb && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches && !/[?&]nokb=1/.test(location.search);
 
 	/* Страховка: на телефоне ни одно текстовое поле не должно получать фокус (иначе откроется системная клавиатура) */
 	if (touch) {
 		document.addEventListener('focusin', function (e) {
 			var t = e.target;
-			if (t && t.hasAttribute && t.hasAttribute('data-native')) return; // логин и пароль — системная клавиатура (автозаполнение паролей)
+			if (t && t.hasAttribute && (t.hasAttribute('data-native') || t.hasAttribute('data-kbh'))) return; // логин и пароль — системная клавиатура (автозаполнение паролей)
 			if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|email|tel|url|number|password|)$/.test(t.type || '')) || t.isContentEditable)) { t.blur(); }
 		}, true);
 	}

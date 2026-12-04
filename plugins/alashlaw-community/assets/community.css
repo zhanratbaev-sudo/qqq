@@ -59,7 +59,7 @@
 .th-fab .ali{ width:26px; height:26px; stroke-width:2; }
 :root[data-theme="dark"] .th-fab{ color:#14213A; background:#E9C27A; }
 .al-kb-open .th-fab,.al-menu-open .th-fab,.alc-open .th-fab{ opacity:0; pointer-events:none; }
-@media (min-width:1024px){ .th-fab{ right:var(--cx,32px); bottom:calc(12px + (var(--dock) - 58px) / 2); } }
+@media (min-width:1024px){ .th-fab{ right:calc(var(--cx,32px) + 36px); bottom:calc(12px + (var(--dock) - 58px) / 2); } }
 
 /* окно «Написать» */
 .thc .al-sheet__panel{ max-width:560px; }
@@ -412,6 +412,29 @@
 /* выделение текста записей на телефоне (длинное нажатие → «Копировать») */
 .th__body,.th--big .th__body{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; }
 
-/* плавная прокрутка ленты: браузер не рисует записи за экраном */
-.th-list > .th,.th-list > .th-br{ content-visibility:auto; contain-intrinsic-size:auto 150px; }
-.th__pic img{ content-visibility:auto; }
+/* 4.2.1 — без content-visibility: высота ленты прыгала при быстрой прокрутке и страница «качалась».
+   Плавность даёт другое: фото декодируются вне основного потока, у записи свой слой отрисовки */
+.th-list > .th,.th-list > .th-br{ contain:style; }
+
+/* ===== 4.2.1 ===== */
+/* + на ПК: справа такой же отступ, как у текста «Ұсынылған» слева (36px внутри карточки) */
+@media (min-width:1024px){ html .th-fab{ right:calc(var(--cx,32px) + 36px); } }
+/* фото в ответе: сразу видно превью и что идёт загрузка */
+.thc__pic--wait{ position:relative; overflow:hidden; }
+.thc__pic--wait img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(.6) saturate(.8); }
+.thc__pic--wait::after{ content:""; position:absolute; inset:0; background:rgba(15,23,42,.45); }
+.th-rbar.is-sending .thc__pic button,.th-rbar.is-sending .thc__file button{ display:none; }
+.thc__pic--wait .spin{ position:relative; z-index:2; width:28px; height:28px; border-width:3px; border-color:rgba(255,255,255,.35); border-top-color:#fff; }
+/* «Жіберілуде…» — строка над полем; кнопку нельзя нажать второй раз */
+.th-rbar__st{ display:flex; align-items:center; gap:8px; padding:6px 12px 2px; font:600 13px var(--font); color:var(--muted); }
+.th-rbar__st[hidden]{ display:none; }
+.th-rbar__st .spin{ width:15px; height:15px; border-width:2px; }
+.th-rbar.is-sending .th-rbar__send{ display:grid; opacity:.55; pointer-events:none; }
+.th-rbar.is-sending .th-rbar__send .ali,.th-rbar.is-sending .th-rbar__send svg{ animation:th-pulse 1s ease-in-out infinite; }
+.th-rbar.is-sending textarea,.th-rbar.is-sending .th-rbar__in{ opacity:.6; pointer-events:none; }
+@keyframes th-pulse{ 50%{ transform:translateY(-3px); opacity:.5; } }
+.btn.is-busy{ display:inline-flex; align-items:center; justify-content:center; gap:8px; opacity:.8; pointer-events:none; }
+.btn.is-busy .spin{ width:16px; height:16px; border-color:rgba(255,255,255,.4); border-top-color:#fff; }
+.is-sending .thc__cf-btns [data-cf-back]{ opacity:.4; pointer-events:none; }
+/* телефон: у поля ответа нет тени — только тонкая рамка */
+@media (max-width:1023px){ .th-rbar{ box-shadow:inset 0 0 0 .5px var(--line-2); } }

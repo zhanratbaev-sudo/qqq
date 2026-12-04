@@ -233,7 +233,7 @@
 	function updAct() { var t = hasText(); act.classList.toggle('is-mic', !t); act.innerHTML = t ? S.up : S.mic; act.setAttribute('aria-label', t ? 'Send' : 'Mic'); act.disabled = !!busy && t; }
 	function focusIn() { if (input._vf) A.kb().show(input._vf); else input.focus(); }
 	A.bindField(input, { onEnter: function (v) { send(v); }, onMic: startVoice });
-	input.addEventListener('input', function () { updAct(); if (input._vf) return; input.style.height = 'auto'; input.style.height = Math.min(160, input.scrollHeight) + 'px'; });
+	input.addEventListener('input', function () { updAct(); if (input._vf && !input._vf.hybrid) return; input.style.height = 'auto'; input.style.height = Math.min(160, input.scrollHeight) + 'px'; });
 	input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); } });
 	$('#alc-form').addEventListener('submit', function (e) { e.preventDefault(); send(input.value); });
 	act.addEventListener('click', function () { if (hasText()) send(input.value); else startVoice(); });

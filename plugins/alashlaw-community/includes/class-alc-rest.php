@@ -109,7 +109,7 @@ class ALC_Rest {
 		$me = get_current_user_id();
 		return array(
 			'id' => (int) $r['id'], 'parent' => (int) $r['parent_id'], 'to' => isset( $r['reply_to'] ) ? (int) $r['reply_to'] : 0, 'body' => $r['body'], 'topic' => $r['topic'],
-			'likes' => (int) $r['likes'], 'replies' => (int) $r['replies'], 'created' => mysql_to_rfc3339( $r['created'] ),
+			'likes' => (int) $r['likes'], 'replies' => (int) $r['replies'], 'created' => get_gmt_from_date( $r['created'], 'Y-m-d\TH:i:s\Z' ),
 			'status' => $r['status'], 'author' => self::author( (int) $r['user_id'], (bool) $r['anon'] ), 'images' => ! empty( $r['images'] ) ? (array) json_decode( $r['images'], true ) : array(), 'files' => ! empty( $r['files'] ) ? (array) json_decode( $r['files'], true ) : array(),
 			'liked' => in_array( (int) $r['id'], $liked, true ), 'mine' => $me && (int) $r['user_id'] === $me,
 		);
@@ -187,6 +187,11 @@ class ALC_Rest {
 		}
 		if ( preg_match_all( '#https?://#i', $body ) > 2 ) {
 			return self::err( 'Сілтемелер тым көп', 'Слишком много ссылок' );
+		}
+		/* повторное нажатие «Отправить» (тот же текст в ту же ветку за минуту) — возвращаем уже сохранённую запись, без дубля */
+		$dup = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . ALC_DB::t( 'threads' ) . ' WHERE user_id = %d AND parent_id = %d AND body = %s AND created >= %s ORDER BY id DESC LIMIT 1', $me, (int) $r->get_param( 'parent' ), $body, gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - 60 ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		if ( $dup && '' !== $body ) {
+			return array( 'post' => self::shape( $dup ), 'pending' => false, 'dup' => true );
 		}
 		/* записи — не чаще раза в 20 секунд, ответы — раз в 5 секунд; всего не больше 30 в сутки (ответы — 100) */
 		$is_reply = (int) $r->get_param( 'parent' ) > 0;
