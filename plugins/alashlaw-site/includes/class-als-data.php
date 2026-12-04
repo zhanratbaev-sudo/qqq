@@ -28,7 +28,7 @@ class ALS_Data {
 	public static function ui() {
 		$u = (array) self::settings()['ui'];
 		$b = isset( $u['blocks'] ) && is_array( $u['blocks'] ) ? $u['blocks'] : array();
-		$out = array( 'blocks' => array(), 'logo' => isset( $u['logo'] ) ? esc_url_raw( $u['logo'] ) : '', 'slides' => array() );
+		$out = array( 'blocks' => array(), 'logo' => isset( $u['logo'] ) ? esc_url_raw( $u['logo'] ) : '', 'slides' => array(), 'contacts' => self::contacts( isset( $u['contacts'] ) ? $u['contacts'] : array() ) );
 		foreach ( self::blocks() as $k ) {
 			$out['blocks'][ $k ] = isset( $b[ $k ] ) ? (bool) $b[ $k ] : true;
 		}
@@ -39,6 +39,22 @@ class ALS_Data {
 			}
 		}
 		return $out;
+	}
+
+	/** Контакты в подвале сайта (меняются в приложении администратора → «Сайт»). */
+	public static function contacts( $c ) {
+		$c = is_array( $c ) ? $c : array();
+		$g = function ( $k ) use ( $c ) { return isset( $c[ $k ] ) ? trim( (string) $c[ $k ] ) : ''; };
+		$ig = $g( 'instagram' );
+		if ( $ig && ! preg_match( '#^https?://#', $ig ) ) {
+			$ig = 'https://instagram.com/' . ltrim( $ig, '@/' );
+		}
+		return array(
+			'phone'     => preg_replace( '/[^0-9+()\- ]/', '', mb_substr( $g( 'phone' ), 0, 30 ) ),
+			'email'     => sanitize_email( $g( 'email' ) ),
+			'instagram' => $ig ? esc_url_raw( $ig ) : '',
+			'address'   => sanitize_text_field( mb_substr( $g( 'address' ), 0, 160 ) ),
+		);
 	}
 
 	/** Стандартные слайды главной — в приложении администратора их можно заменить (картинка и текст). */

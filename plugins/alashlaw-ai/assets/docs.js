@@ -35,8 +35,22 @@
 			.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
 	}
 	function b64(buf) { var s = '', a = new Uint8Array(buf), c = 0x8000; for (var i = 0; i < a.length; i += c) s += String.fromCharCode.apply(null, a.subarray(i, i + c)); return btoa(s); }
-	/** → { name, kind:'text'|'pdf', text?, mime?, data? } */
+	/* Фото: уменьшаем в браузере до 1600 px и JPEG ~85 % — обычно 200–600 КБ, сервер не перегружается */
+	function loadImg(file) { return new Promise(function (ok, no) { var u = URL.createObjectURL(file), im = new Image(); im.onload = function () { ok(im); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); }; im.onerror = function () { URL.revokeObjectURL(u); no(new Error('type')); }; im.src = u; }); }
+	function draw(im, side, q) {
+		var k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k)), c = document.createElement('canvas');
+		c.width = w; c.height = h; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+		return c.toDataURL('image/jpeg', q);
+	}
+	async function readImage(file) {
+		if (file.size > 25 * 1024 * 1024) throw new Error('size');
+		var im = await loadImg(file), side = 1600, q = 0.85, url = draw(im, side, q);
+		while (url.length > 3800000 && side > 700) { side -= 300; q -= 0.07; url = draw(im, side, q); }
+		return { name: file.name || 'photo.jpg', kind: 'image', mime: 'image/jpeg', data: url.split(',')[1], thumb: draw(im, 160, 0.7) };
+	}
+	/** → { name, kind:'text'|'pdf'|'image', text?, mime?, data?, thumb? } */
 	async function read(file) {
+		if (/^image\//.test(file.type) || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(file.name || '')) return readImage(file);
 		if (file.size > MAX) throw new Error('size');
 		var name = file.name || 'file', lower = name.toLowerCase(), buf = await file.arrayBuffer();
 		if (lower.endsWith('.docx')) return { name: name, kind: 'text', text: docxText(await unzipEntry(buf, 'word/document.xml')).slice(0, 60000) };

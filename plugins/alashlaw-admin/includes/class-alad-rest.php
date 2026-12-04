@@ -300,7 +300,7 @@ class ALAD_Rest {
 	public static function site( WP_REST_Request $r ) {
 		if ( 'POST' === $r->get_method() ) {
 			$in  = (array) $r->get_param( 'ui' );
-			$ui  = array( 'blocks' => array(), 'logo' => isset( $in['logo'] ) ? esc_url_raw( (string) $in['logo'] ) : '', 'slides' => array() );
+			$ui  = array( 'blocks' => array(), 'logo' => isset( $in['logo'] ) ? esc_url_raw( (string) $in['logo'] ) : '', 'slides' => array(), 'contacts' => ALS_Data::contacts( isset( $in['contacts'] ) ? $in['contacts'] : array() ) );
 			foreach ( ALS_Data::blocks() as $k ) {
 				$ui['blocks'][ $k ] = ! empty( $in['blocks'][ $k ] );
 			}

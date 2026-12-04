@@ -103,11 +103,25 @@ class ALS_Egov {
 			update_user_meta( $id, 'show_admin_bar_front', 'false' );
 			do_action( 'alashlaw_audit', 'user.register', array( 'user' => $id, 'via' => 'egov' ) );
 		}
-		update_user_meta( $id, 'alash_iin_mask', '•••••••• ' . substr( $iin, -4 ) );
+		delete_user_meta( $id, 'alash_iin_mask' ); // ИИН не храним и не показываем (только хэш для поиска аккаунта)
+		/* остальные данные из eGov: имя, фамилия, email, телефон (если IDP их отдаёт) */
+		foreach ( array( 'given_name' => 'first_name', 'family_name' => 'last_name' ) as $ck => $wk ) {
+			if ( ! empty( $c[ $ck ] ) ) {
+				update_user_meta( $id, $wk, sanitize_text_field( mb_substr( (string) $c[ $ck ], 0, 60 ) ) );
+			}
+		}
+		if ( ! empty( $c['email'] ) && is_email( $c['email'] ) && ! email_exists( $c['email'] ) && preg_match( '/\.invalid$/', (string) get_userdata( $id )->user_email ) ) {
+			wp_update_user( array( 'ID' => $id, 'user_email' => sanitize_email( $c['email'] ) ) );
+		}
+		$ph = ! empty( $c['phone_number'] ) ? $c['phone_number'] : ( ! empty( $c['phone'] ) ? $c['phone'] : '' );
+		if ( $ph && class_exists( 'ALS_Auth' ) && ( $ph = ALS_Auth::norm_phone( $ph ) ) ) {
+			update_user_meta( $id, 'alash_phone_hash', ALS_Auth::phone_hash( $ph ) );
+			update_user_meta( $id, 'alash_phone_mask', '+7 ••• ••• ' . substr( $ph, -4, 2 ) . ' ' . substr( $ph, -2 ) );
+		}
 		update_user_meta( $id, 'alash_egov', 1 );
 		wp_set_current_user( $id );
 		wp_set_auth_cookie( $id, true, is_ssl() );
-		wp_safe_redirect( ALS_Front::site_url() . '#/kabinet' );
+		wp_safe_redirect( add_query_arg( 'egov', 'ok', ALS_Front::site_url() ) . '#/kabinet' );
 		exit;
 	}
 

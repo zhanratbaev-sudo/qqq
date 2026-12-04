@@ -24,7 +24,7 @@
 			q_cyber: ['Маған мынадай SMS келді: «Картаңыз бұғатталды, kaspi-bank-security.top сілтемесіне өтіңіз». Бұл қауіпті ме?', 'Маған «банк қызметкері» қоңырау шалып, SMS-кодты сұрады. Не істеуім керек?', 'Менің аккаунтымды бұзып алды. Не істеуім керек?', 'Баламды интернеттегі қауіптерден қалай қорғаймын?'],
 			disc: 'AI көмекшісі ұсынған ақпарат таныстыру және ақпараттық мақсатта берілген. Ол кәсіби заңгерлік кеңес немесе мемлекеттік органның ресми шешімі болып табылмайды. Нақты құқықтық жағдай бойынша білікті маманға жүгіну ұсынылады.',
 			think: 'Alash.ai ойланып жатыр', copied: 'Көшірілді', thanks: 'Рахмет!', off_t: 'Қазір AI серверіне қосылу мүмкін емес. ALASHLAW базасынан табылғандар:', off_none: 'Базадан сәйкес бап табылмады. Сұрақты басқаша жазыңыз немесе adilet.zan.kz сайтынан іздеңіз.', off_cyber: 'Қазір AI серверіне қосылу мүмкін емес. Негізгі ұсыныстар:',
-			analyze: 'Осы құжатты талдаңыз: негізгі мазмұны, тәуекелдер, қолданылатын заң нормалары.', err_file: 'Тек PDF, DOCX немесе TXT, 8 МБ-қа дейін.', rate: 'Сұрақтар тым көп. Бірнеше минуттан кейін қайталаңыз.', sync: 'Тарих барлық құрылғыда сақталуы үшін', sync_a: 'аккаунтқа кіріңіз',
+			analyze: 'Осы құжатты талдаңыз: негізгі мазмұны, тәуекелдер, қолданылатын заң нормалары.', photo: 'Сурет', camera: 'Камера', doc: 'Құжат (PDF, DOCX, TXT)', analyze_img: 'Осы суретті қараңыз: не көрсетілген және заң тұрғысынан маңызды не бар?', err_big: 'Файл тым үлкен: құжат 8 МБ-қа дейін, сурет 25 МБ-қа дейін.', err_files: 'Бүгінгі файл лимиті таусылды. Ертең қайталаңыз немесе кіріңіз.', err_file: 'Тек PDF, DOCX немесе TXT, 8 МБ-қа дейін.', rate: 'Сұрақтар тым көп. Бірнеше минуттан кейін қайталаңыз.', sync: 'Тарих барлық құрылғыда сақталуы үшін', sync_a: 'аккаунтқа кіріңіз',
 			listen: 'Тыңдап тұрмын…', conn: 'Микрофон қосылуда…', decode: 'Сөзіңізді танып жатырмын…', err_nokey: 'Alash.ai әлі қосылмаған: әкімші API кілтін қосуы керек. Төменде — ALASHLAW базасынан табылғандар.', err_blocked: 'Сайт серверіне сұрау жетпеді (REST API жабық немесе кэш). Бетті жаңартып көріңіз.', err_ai: 'Alash.ai қазір жауап бере алмады. Себебі: ', need_login: 'Тіркелусіз сұрақтар лимиті бітті. Alash.ai-ды толық пайдалану үшін кіріңіз — eGov, Google, телефон немесе email арқылы.', login: 'Кіру', left: 'Тіркелусіз қалған сұрақтар: ', no_mic: 'Микрофонға рұқсат жоқ. Браузер баптауларынан рұқсат беріңіз.', no_voice: 'Дауысты тану мүмкін болмады. Қайталап көріңіз немесе жазыңыз.', kbd: 'Пернетақта', stop: 'Жіберу', cancel: 'Болдырмау'
 		},
 		ru: {
@@ -36,7 +36,7 @@
 			q_cyber: ['Мне пришло SMS: «Ваша карта заблокирована, перейдите по ссылке kaspi-bank-security.top». Это опасно?', 'Мне позвонил «сотрудник банка» и попросил SMS-код. Что делать?', 'Мой аккаунт взломали. Что делать?', 'Как защитить ребёнка от опасностей в интернете?'],
 			disc: 'Информация AI помощника носит ознакомительный и информационный характер. Она не является профессиональной юридической консультацией или официальным решением государственного органа. По конкретной правовой ситуации рекомендуется обратиться к квалифицированному специалисту.',
 			think: 'Alash.ai думает', copied: 'Скопировано', thanks: 'Спасибо!', off_t: 'Сейчас нет связи с сервером AI. Найдено в базе ALASHLAW:', off_none: 'В базе не найдено подходящих статей. Переформулируйте вопрос или найдите на adilet.zan.kz.', off_cyber: 'Сейчас нет связи с сервером AI. Основные рекомендации:',
-			analyze: 'Проанализируйте этот документ: суть, риски, применимые нормы закона.', err_file: 'Только PDF, DOCX или TXT до 8 МБ.', rate: 'Слишком много вопросов. Повторите через несколько минут.', sync: 'Чтобы история сохранялась на всех устройствах,', sync_a: 'войдите в аккаунт',
+			analyze: 'Проанализируйте этот документ: суть, риски, применимые нормы закона.', photo: 'Фото', camera: 'Камера', doc: 'Документ (PDF, DOCX, TXT)', analyze_img: 'Посмотрите это изображение: что на нём и что важно с точки зрения закона?', err_big: 'Файл слишком большой: документ до 8 МБ, фото до 25 МБ.', err_files: 'Лимит файлов на сегодня исчерпан. Попробуйте завтра или войдите.', err_file: 'Только PDF, DOCX, TXT или фото; документ до 8 МБ.', rate: 'Слишком много вопросов. Повторите через несколько минут.', sync: 'Чтобы история сохранялась на всех устройствах,', sync_a: 'войдите в аккаунт',
 			listen: 'Слушаю…', conn: 'Подключаю микрофон…', decode: 'Распознаю речь…', err_nokey: 'Alash.ai ещё не подключён: администратор должен добавить API‑ключ. Ниже — найденное в базе ALASHLAW.', err_blocked: 'Запрос не дошёл до сервера сайта (REST API закрыт или кэш). Обновите страницу.', err_ai: 'Alash.ai сейчас не смог ответить. Причина: ', need_login: 'Лимит вопросов без регистрации исчерпан. Войдите, чтобы пользоваться Alash.ai полностью — через eGov, Google, телефон или email.', login: 'Войти', left: 'Без регистрации осталось вопросов: ', no_mic: 'Нет доступа к микрофону. Разрешите его в настройках браузера.', no_voice: 'Не удалось распознать голос. Повторите или напишите.', kbd: 'Клавиатура', stop: 'Отправить', cancel: 'Отмена'
 		}
 	};
@@ -48,6 +48,7 @@
 		x: sv('<path d="M6 6l12 12M18 6 6 18"/>'), copy: sv('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'), spk: sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
 		yes: sv('<path d="M7 10.5v9.5H4v-9.5zM7 10.5 11 3.5a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 6.5A2 2 0 0 1 17.7 21H7"/>'), no: sv('<g transform="rotate(180 12 12)"><path d="M7 10.5v9.5H4v-9.5zM7 10.5 11 3.5a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.3 6.5A2 2 0 0 1 17.7 21H7"/></g>'),
 		clip: sv('<path d="m20.5 11.5-8.2 8.2a5.3 5.3 0 0 1-7.5-7.5l8.2-8.2a3.5 3.5 0 0 1 5 5l-8.2 8.2a1.8 1.8 0 0 1-2.5-2.5l7.6-7.6"/>'), ext: sv('<path d="M14 4.5h5.5V10M19.5 4.5l-8.5 8.5M17.5 14v5.5h-13v-13H10"/>'), stop: '<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
+		img: sv('<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 2.5-2 4.5 4"/>'), cam: sv('<path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z"/><circle cx="12" cy="13" r="3.4"/>'), doc: sv('<path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5M9.5 12.5h6M9.5 16h6"/>'),
 		spark: window.ALI ? ALI.svg('alash') : '', user: window.ALI ? ALI.svg('user') : ''
 	};
 
@@ -57,7 +58,9 @@
 	box.innerHTML = '<header class="alc-top"><button type="button" class="alc-ib" data-alc-close aria-label="Back">' + S.back + '</button><div class="alc-mode" id="alc-mode"></div><div class="alc-top__r"><button type="button" class="alc-ib" data-alc-hist aria-label="History">' + S.menu + '</button><button type="button" class="alc-ib" data-alc-new aria-label="New">' + S.edit + '</button><button type="button" class="alc-accb" id="alc-accb" data-alc-acc></button></div></header>' +
 		'<div class="alc-body"><aside class="alc-hist" id="alc-hist"></aside><main class="alc-main"><div class="alc-log" id="alc-log"><div class="alc-col" id="alc-col"></div></div>' +
 		'<div class="alc-bottom" id="alc-bottom"><div class="alc-strip" id="alc-strip"></div><div class="alc-file" id="alc-file" hidden></div>' +
-		'<form class="alc-form" id="alc-form" autocomplete="off"><label class="alc-plus" aria-label="PDF / DOCX"><input type="file" id="alc-fi" accept=".pdf,.docx,.txt" hidden>' + S.clip + '</label>' +
+		'<form class="alc-form" id="alc-form" autocomplete="off"><button type="button" class="alc-plus" id="alc-plus" aria-label="+" aria-haspopup="menu">' + S.plus + '</button>' +
+		'<input type="file" id="alc-fi" accept=".pdf,.docx,.txt" hidden><input type="file" id="alc-fimg" accept="image/*" hidden><input type="file" id="alc-fcam" accept="image/*" capture="environment" hidden>' +
+		'<div class="alc-att" id="alc-att" role="menu" hidden data-kb-keep></div>' +
 		'<textarea id="alc-in" rows="1" maxlength="4000"></textarea><button type="button" class="alc-act is-mic" id="alc-act" aria-label="Mic">' + S.mic + '</button></form>' +
 		'<div class="alc-voice" id="alc-voice" data-state="conn" hidden><p class="alc-voice__txt" id="alc-vt"></p><div class="alc-wave" id="alc-wave">' + new Array(29).join('<i></i>') + '</div><span class="alc-voice__time" id="alc-vtime">0:00</span>' +
 		'<div class="alc-voice__ctl"><button type="button" class="alc-ib alc-v-kbd" data-v-kbd aria-label="Keyboard">' + S.kbd + '</button><button type="button" class="alc-rec" data-v-stop aria-label="Send">' + S.up + '</button><button type="button" class="alc-ib alc-v-x" data-v-x aria-label="Cancel">' + S.x + '</button></div></div>' +
@@ -118,7 +121,7 @@
 	/* без эмодзи и стикеров, без чужих алфавитов — и в старых сообщениях из истории */
 	function clean(t) { return String(t || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/[\u0590-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u4E00-\u9FFF]+/g, ''); }
 	function msg(m, i) {
-		if (m.role === 'user') return '<div class="alc-u">' + (m.file ? '<small>' + S.clip + esc(m.file) + '</small>' : m.voice ? '<small>' + S.mic + '</small>' : '') + esc(m.text) + '</div>';
+		if (m.role === 'user') return '<div class="alc-u">' + (m.thumb ? '<img class="alc-u__img" src="' + esc(m.thumb) + '" alt="">' : m.file ? '<small>' + S.clip + esc(m.file) + '</small>' : m.voice ? '<small>' + S.mic + '</small>' : '') + esc(m.text) + '</div>';
 		var src = (m.sources || []).length ? '<div class="alc-src">' + m.sources.slice(0, 6).map(function (s) { var own = s.url.indexOf(location.origin + '/') === 0; return '<a href="' + esc(s.url) + '"' + (own ? '' : ' target="_blank" rel="noopener nofollow"') + '>' + S.ext + esc(s.title || s.url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>'; }).join('') + '</div>' : '';
 		var tools = '<div class="alc-tools"><button type="button" data-copy="' + i + '" aria-label="Copy">' + S.copy + '</button>' + ('speechSynthesis' in window ? '<button type="button" data-say="' + i + '" aria-label="Speak">' + S.spk + '</button>' : '') +
 			(m.id ? '<button type="button" data-rate="1" data-i="' + i + '" class="' + (m.rating === 1 ? 'is-on' : '') + '" aria-label="+">' + S.yes + '</button><button type="button" data-rate="-1" data-i="' + i + '" class="' + (m.rating === -1 ? 'is-on' : '') + '" aria-label="−">' + S.no + '</button>' : '') + '</div>';
@@ -130,15 +133,42 @@
 		$('#alc-mode').innerHTML = '<div class="seg">' + ['law', 'cyber'].map(function (k) { return '<button type="button" data-m="' + k + '" class="' + (k === mode ? 'is-on' : '') + '">' + esc(tx(k)) + '</button>'; }).join('') + '<i class="seg__thumb"></i></div>';
 		thumb();
 		col.innerHTML = cur.messages.length ? cur.messages.map(msg).join('') : '<div class="alc-hello"><span class="al-spark alc-orn-big">' + S.spark + '</span><h2>' + esc(tx('hi')) + (A.account.user ? ', ' + esc(A.account.user.name.split(' ')[0]) : '') + '</h2><p>' + esc(tx(mode === 'cyber' ? 'hello_cyber' : 'hello_law')) + '</p></div>';
-		if (busy && busy === cur.id) col.insertAdjacentHTML('beforeend', '<div class="alc-a"><span class="alc-a__who"><span class="alc-mini">' + S.spark + '</span>Alash.ai</span><span class="alc-think">' + esc(tx('think')) + '…</span></div>');
+		if (busy && busy === cur.id) col.insertAdjacentHTML('beforeend', '<div class="alc-a"><span class="alc-a__who"><span class="alc-mini">' + S.spark + '</span>Alash.ai</span><span class="alc-think">' + esc(tx('think')) + '<i></i><i></i><i></i></span></div>');
 		$('#alc-strip').innerHTML = cur.messages.length ? '' : tx(mode === 'cyber' ? 's_cyber' : 's_law').map(function (s, i) { return '<button type="button" data-s="' + i + '">' + esc(s) + '</button>'; }).join('');
 		input.setAttribute('placeholder', tx(mode === 'cyber' ? 'ph_c' : 'ph')); if (input._vf) input._vf.render();
 		$('#alc-disc').textContent = tx('disc');
-		updAct(); renderHist(); scroll();
+		updAct(); renderHist();
+		if (typeNext) { typeNext = false; var last = col.lastElementChild; if (last && last.classList.contains('alc-a')) { smooth(); typeIn(last); return; } }
+		typing = null; scroll();
 	}
+	/* Ответ появляется постепенно: текст «набирается», лента плавно едет вниз, кнопки появляются в конце */
+	var typeNext = false, typing = null, follow = true;
+	logEl.addEventListener('scroll', function () { follow = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 80; }, { passive: true });
+	function typeIn(a) {
+		var md = $('.alc-md', a); if (!md || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		var nodes = [], w = document.createTreeWalker(md, NodeFilter.SHOW_TEXT, null), n, total = 0;
+		while ((n = w.nextNode())) { nodes.push({ n: n, t: n.nodeValue, b: n.parentElement.closest('p,li,h3,blockquote') }); total += n.nodeValue.length; n.nodeValue = ''; }
+		nodes.forEach(function (x) { if (x.b) x.b.classList.add('tw-wait'); });
+		a.classList.add('is-typing'); follow = true;
+		var i = 0, pos = 0, t0 = performance.now(), dur = Math.min(4200, Math.max(700, total * 9)), my = {};
+		typing = my;
+		(function step(now) {
+			if (typing !== my) return;
+			var target = Math.min(total, Math.round(total * Math.min(1, (now - t0) / dur)));
+			while (pos < target && i < nodes.length) {
+				var x = nodes[i], need = target - pos, have = x.t.length - x.n.nodeValue.length;
+				if (x.b) x.b.classList.remove('tw-wait');
+				if (need >= have) { x.n.nodeValue = x.t; pos += have; i++; } else { x.n.nodeValue = x.t.slice(0, x.n.nodeValue.length + need); pos += need; }
+			}
+			if (follow) { var gap = logEl.scrollHeight - logEl.clientHeight - logEl.scrollTop; if (gap > 0) logEl.scrollTop += Math.max(1, gap * 0.18); }
+			if (pos < total) requestAnimationFrame(step);
+			else { typing = null; a.classList.remove('is-typing'); a.classList.add('is-done'); smooth(); }
+		})(t0);
+	}
+	function smooth() { if (!follow) return; logEl.scrollTo({ top: logEl.scrollHeight, behavior: 'smooth' }); }
 	function thumb() { requestAnimationFrame(function () { var s = $('#alc-mode .seg'), on = s && $('.is-on', s), th = s && $('.seg__thumb', s); if (on && th) { th.style.width = on.offsetWidth + 'px'; th.style.transform = 'translateX(' + (on.offsetLeft - 2) + 'px)'; } }); }
-	function scroll() { requestAnimationFrame(function () { logEl.scrollTop = logEl.scrollHeight; }); }
-	if (window.ResizeObserver) new ResizeObserver(function () { if (!box.hidden) logEl.scrollTop = logEl.scrollHeight; }).observe(logEl);
+	function scroll() { requestAnimationFrame(function () { if (busy) smooth(); else logEl.scrollTop = logEl.scrollHeight; }); }
+	if (window.ResizeObserver) new ResizeObserver(function () { if (!box.hidden && !typing) logEl.scrollTop = logEl.scrollHeight; }).observe(logEl);
 	function renderHist() {
 		var list = chats.filter(function (c) { return c.messages.length; }), today = new Date().toDateString(), a = [], b = [];
 		list.forEach(function (c) { (new Date(c.ts).toDateString() === today ? a : b).push(c); });
@@ -176,11 +206,26 @@
 	$('#alc-disc').addEventListener('click', function () { this.classList.toggle('is-open'); });
 
 	/* ---------- файл ---------- */
-	$('#alc-fi').addEventListener('change', function (e) {
-		var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !window.ALDOCS) return;
-		ALDOCS.read(f).then(function (d) { attached = d; showFile(); if (!input.value.trim()) A.setField(input, tx('analyze')); }).catch(function () { A.toast(tx('err_file')); });
-	});
-	function showFile() { var b = $('#alc-file'); b.hidden = !attached; b.innerHTML = attached ? S.clip + '<span>' + esc(attached.name) + '</span><button type="button" class="alc-ib" style="width:32px;height:32px" aria-label="×">' + S.x + '</button>' : ''; if (attached) $('button', b).onclick = function () { attached = null; showFile(); updAct(); }; updAct(); }
+	function takeFile(f) {
+		if (!f || !window.ALDOCS) return;
+		ALDOCS.read(f).then(function (d) { attached = d; showFile(); if (!input.value.trim()) A.setField(input, tx(d.kind === 'image' ? 'analyze_img' : 'analyze')); }).catch(function (er) { A.toast(tx(er && er.message === 'size' ? 'err_big' : 'err_file')); });
+	}
+	['#alc-fi', '#alc-fimg', '#alc-fcam'].forEach(function (id) { $(id).addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; takeFile(f); }); });
+	/* «+»: фото · камера · документ */
+	var att = $('#alc-att');
+	function attMenu(open) {
+		if (open == null) open = att.hidden; att.hidden = !open; $('#alc-plus').classList.toggle('is-on', open);
+		if (open) { var kb = A.kb(); if (kb) kb.hide(); att.innerHTML = [['fimg', 'img', 'photo'], ['fcam', 'cam', 'camera'], ['fi', 'doc', 'doc']].map(function (x) { return '<button type="button" role="menuitem" data-pick="' + x[0] + '">' + S[x[1]] + '<span>' + esc(tx(x[2])) + '</span></button>'; }).join(''); }
+	}
+	$('#alc-plus').addEventListener('click', function (e) { e.stopPropagation(); attMenu(); });
+	att.addEventListener('click', function (e) { var b = e.target.closest('[data-pick]'); if (!b) return; attMenu(false); $('#alc-' + b.getAttribute('data-pick')).click(); });
+	document.addEventListener('pointerdown', function (e) { if (!att.hidden && !att.contains(e.target) && !e.target.closest('#alc-plus')) attMenu(false); }, true);
+	/* Ctrl+V картинки или файла на компьютере, перетаскивание файла в чат */
+	input.addEventListener('paste', function (e) { var it = e.clipboardData && e.clipboardData.files; if (it && it.length) { e.preventDefault(); takeFile(it[0]); } });
+	box.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') > -1) { e.preventDefault(); box.classList.add('is-drop'); } });
+	box.addEventListener('dragleave', function (e) { if (e.target === box || !box.contains(e.relatedTarget)) box.classList.remove('is-drop'); });
+	box.addEventListener('drop', function (e) { box.classList.remove('is-drop'); var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) { e.preventDefault(); takeFile(f); } });
+	function showFile() { var b = $('#alc-file'); b.hidden = !attached; b.innerHTML = attached ? (attached.thumb ? '<img src="' + esc(attached.thumb) + '" alt="">' : S.clip) + '<span>' + esc(attached.name) + '</span><button type="button" class="alc-ib" style="width:32px;height:32px" aria-label="×">' + S.x + '</button>' : ''; if (attached) $('button', b).onclick = function () { attached = null; showFile(); updAct(); }; updAct(); }
 
 	/* ---------- поле и кнопка «микрофон / отправить» ---------- */
 	function hasText() { return !!(input.value.trim() || attached); }
@@ -198,15 +243,17 @@
 		if (busy || (!text && !attached)) return;
 		if (!text) text = tx('analyze');
 		var file = attached; attached = null; showFile();
-		cur.messages.push({ role: 'user', text: text, file: file ? file.name : null, voice: !!viaVoice });
+		cur.messages.push({ role: 'user', text: text, file: file ? file.name : null, thumb: file && file.thumb ? file.thumb : null, voice: !!viaVoice });
 		if (!cur.title) cur.title = text.slice(0, 70);
 		A.setField(input, ''); speakNext = !!viaVoice;
 		var chat = cur; busy = chat.id; touchChat(); render();
 		var body = { mode: chat.mode, lang: A.lang(), session: chat.id, messages: chat.messages.filter(function (m) { return m.text; }).slice(-12).map(function (m) { return { role: m.role === 'user' ? 'user' : 'model', text: m.text }; }) };
-		if (file) body.file = file.kind === 'pdf' ? { name: file.name, mime: file.mime, data: file.data } : { name: file.name, text: file.text };
-		A.api('chat', body).then(function (j) { if (!j.reply) throw new Error('empty'); chat.messages.push({ role: 'ai', text: j.reply + (j.guestLeft >= 0 && j.guestLeft <= 2 ? '\n\n_' + tx('left') + j.guestLeft + '_' : ''), sources: j.sources || [], id: j.id || null, login: j.guestLeft === 0 }); })
+		if (file) body.file = file.kind === 'pdf' || file.kind === 'image' ? { name: file.name, mime: file.mime, data: file.data } : { name: file.name, text: file.text };
+		A.api('chat', body).then(function (j) { if (!j.reply) throw new Error('empty'); typeNext = true; chat.messages.push({ role: 'ai', text: j.reply + (j.guestLeft >= 0 && j.guestLeft <= 2 ? '\n\n_' + tx('left') + j.guestLeft + '_' : ''), sources: j.sources || [], id: j.id || null, login: j.guestLeft === 0 }); })
 			.catch(function (e) {
 				if (e.code === 'ala_login') { chat.messages.push({ role: 'ai', text: tx('need_login'), login: true, err: true }); return; }
+				if (e.code === 'ala_big' || e.status === 413) { chat.messages.push({ role: 'ai', text: tx('err_big'), err: true }); return; }
+				if (e.code === 'ala_files') { chat.messages.push({ role: 'ai', text: tx('err_files'), login: !A.account.user, err: true }); return; }
 				var why = e.status === 429 ? tx('rate') : e.status === 503 ? tx('err_nokey') : (e.status === 401 || e.status === 403 || e.status === 404) ? tx('err_blocked') + ' (' + (e.code || e.status) + ')' : e.status ? tx('err_ai') + (e.message || e.status) : '';
 				chat.messages.push({ role: 'ai', text: (why ? why + '\n\n' : '') + (e.status === 429 ? '' : offline(text, chat.mode)), sources: [], err: true });
 			})
@@ -309,7 +356,7 @@
 
 	/* ---------- синхронизация истории с аккаунтом ---------- */
 	var syncT = 0, pulled = false;
-	function pushSync(c) { if (!A.account.user) return; clearTimeout(syncT); syncT = setTimeout(function () { A.api('ai/history', { chat: { id: c.id, mode: c.mode, title: c.title, ts: c.ts, messages: c.messages.slice(-40) } }).catch(function () {}); }, 800); }
+	function pushSync(c) { if (!A.account.user) return; clearTimeout(syncT); syncT = setTimeout(function () { A.api('ai/history', { chat: { id: c.id, mode: c.mode, title: c.title, ts: c.ts, messages: c.messages.slice(-40).map(function (m) { if (!m.thumb) return m; var x = {}; for (var k in m) if (k !== 'thumb') x[k] = m[k]; return x; }) } }).catch(function () {}); }, 800); }
 	function pullSync() {
 		if (!A.account.user || pulled) return; pulled = true;
 		A.api('ai/history').then(function (j) { (j.chats || []).forEach(function (sc) { var lc = chats.filter(function (c) { return c.id === sc.id; })[0]; if (!lc) chats.push(sc); else if (sc.ts > lc.ts) chats[chats.indexOf(lc)] = sc; }); chats.sort(function (a, b) { return b.ts - a.ts; }); save(); renderHist(); }).catch(function () { pulled = false; });

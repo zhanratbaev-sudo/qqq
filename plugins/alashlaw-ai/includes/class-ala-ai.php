@@ -166,6 +166,9 @@ class ALA_AI {
 			$msgs[ $last ]['parts'][] = array( 'text' => "\n\n=== Документ пользователя «" . sanitize_text_field( mb_substr( (string) $file['name'], 0, 80 ) ) . "» ===\n" . mb_substr( (string) $file['text'], 0, 60000 ) );
 		} elseif ( $file && ! empty( $file['data'] ) && isset( $file['mime'] ) && 'application/pdf' === $file['mime'] && strlen( $file['data'] ) < 11500000 ) {
 			$msgs[ $last ]['parts'][] = array( 'inlineData' => array( 'mimeType' => 'application/pdf', 'data' => preg_replace( '/[^A-Za-z0-9+\/=]/', '', (string) $file['data'] ) ) );
+		} elseif ( $file && ! empty( $file['data'] ) && isset( $file['mime'] ) && in_array( $file['mime'], array( 'image/jpeg', 'image/png', 'image/webp' ), true ) && strlen( $file['data'] ) < 4200000 ) {
+			/* Фото или снимок с камеры (браузер уже уменьшил до 1600 px). На сервере не сохраняется. */
+			$msgs[ $last ]['parts'][] = array( 'inlineData' => array( 'mimeType' => $file['mime'], 'data' => preg_replace( '/[^A-Za-z0-9+\/=]/', '', (string) $file['data'] ) ) );
 		}
 		$body = array(
 			'systemInstruction' => array( 'parts' => array( array( 'text' => self::prompt( $mode, $lang, $hits ) ) ) ),

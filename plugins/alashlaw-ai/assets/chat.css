@@ -166,3 +166,36 @@ body.al-kb-open .alc-bottom{ padding-bottom:8px; }
 @media (min-width:960px){ .alc-top [data-alc-hist]{ display:grid; } .alc-hist:not(.is-sheet){ display:none; } }
 .alc-accb:not(.is-in) b{ display:none; }
 .alc-accb:not(.is-in){ width:36px; padding:0; justify-content:center; }
+
+/* ===== 4.0: вложения (фото · камера · документ), печать ответа, логотип ИИ на белом фоне в тёмной теме ===== */
+.alc-form{ position:relative; }
+.alc-plus{ border:0; background:none; padding:0; font:inherit; }
+.alc-plus.is-on{ background:var(--fill); color:var(--ink); transform:rotate(45deg); }
+.alc-att{ position:absolute; left:0; bottom:calc(100% + 10px); z-index:5; display:grid; min-width:236px; padding:6px; border-radius:18px; background:var(--card); box-shadow:0 14px 40px rgba(10,20,40,.18),inset 0 0 0 1px var(--line); transform-origin:12% 100%; animation:alc-pop .26s var(--spring); }
+.alc-att[hidden]{ display:none; }
+.alc-att button{ display:flex; align-items:center; gap:12px; height:46px; padding:0 12px; border:0; border-radius:12px; background:none; color:var(--ink); font:inherit; font-size:15.5px; text-align:left; cursor:pointer; }
+.alc-att button:hover,.alc-att button:active{ background:var(--fill); }
+.alc-att svg{ width:22px; height:22px; color:#C9973F; }
+@keyframes alc-pop{ from{ opacity:0; transform:translateY(8px) scale(.92); } to{ opacity:1; transform:none; } }
+.alc-file img{ width:40px; height:40px; flex:none; border-radius:9px; object-fit:cover; margin-left:-6px; }
+.alc-u__img{ display:block; width:100%; max-width:220px; margin:2px 0 8px; border-radius:14px; }
+.alc.is-drop .alc-main{ outline:2px dashed #C9973F; outline-offset:-10px; border-radius:20px; }
+
+/* печать ответа */
+.alc-a .tw-wait{ visibility:hidden; }
+.alc-a.is-typing .alc-tools,.alc-a.is-typing .alc-src,.alc-a.is-typing .alc-login{ opacity:0; transform:translateY(6px); pointer-events:none; }
+.alc-a.is-done .alc-tools,.alc-a.is-done .alc-src,.alc-a.is-done .alc-login{ animation:alc-up .5s var(--ease) both; }
+@keyframes alc-up{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+.alc-a.is-typing .alc-md > :last-child:not(ul):not(ol)::after,.alc-a.is-typing .alc-md li:last-child::after{ content:""; display:inline-block; width:8px; height:8px; margin-left:4px; border-radius:50%; background:#C9973F; vertical-align:middle; animation:alc-blink .9s ease-in-out infinite; }
+@keyframes alc-blink{ 50%{ opacity:.25; transform:scale(.7); } }
+.alc-think::before{ display:none; }
+.alc-think i{ width:6px; height:6px; border-radius:50%; background:#C9973F; animation:alc-dot 1.2s ease-in-out infinite; }
+.alc-think i:first-of-type{ margin-left:2px; }
+.alc-think i:nth-of-type(2){ animation-delay:.15s; } .alc-think i:nth-of-type(3){ animation-delay:.3s; }
+.alc-think{ gap:5px; }
+@keyframes alc-dot{ 0%,80%,100%{ opacity:.25; transform:translateY(0); } 40%{ opacity:1; transform:translateY(-4px); } }
+.alc-log{ scroll-behavior:auto; overscroll-behavior:contain; }
+
+/* логотип ИИ — всегда на белом круге (в тёмной теме тоже, без синего) */
+:root[data-theme="dark"] .alc-mini,:root .alc-mini{ background:#fff; box-shadow:inset 0 0 0 1px rgba(201,151,63,.5); }
+:root[data-theme="dark"] .al-spark{ background:#fff; color:#14213A; }

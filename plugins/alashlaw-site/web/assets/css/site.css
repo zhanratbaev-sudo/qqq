@@ -753,16 +753,157 @@ mark{ background:rgba(201,151,63,.28); }
 .al-hero-search .al-bar__search{ opacity:0; pointer-events:none; }
 .al-bar__search{ transition:opacity .2s; }
 
+/* ==========================================================================
+   4.0 — общие новые блоки (телефон и ПК)
+   ========================================================================== */
+/* долгое нажатие на поле: «Вставить · Копировать · Очистить» */
+.al-lp{ position:fixed; z-index:400; display:flex; padding:4px; border-radius:12px; background:#1C1C1E; box-shadow:0 10px 30px rgba(0,0,0,.3); animation:al-lp .18s var(--spring); }
+.al-lp button{ padding:9px 14px; border-radius:9px; color:#fff; font:600 14.5px/1 var(--font); white-space:nowrap; }
+.al-lp button + button{ box-shadow:-.5px 0 0 rgba(255,255,255,.22); border-radius:0 9px 9px 0; }
+.al-lp button:active{ background:rgba(255,255,255,.16); }
+@keyframes al-lp{ from{ opacity:0; transform:translateY(4px) scale(.94); } to{ opacity:1; transform:none; } }
 
-/* ===== Ноутбук и ПК: свой дизайн — меню слева, язык и аккаунт в шапке, Alash.ai — кнопка справа внизу ===== */
+/* плавная смена языка */
+.al-main,.al-rail,.al-bar__q span:not([data-icon]),.al-acc__t,.al-dock span[data-i]{ transition:opacity .2s var(--ease),transform .25s var(--ease),filter .2s; }
+html.al-lang-sw .al-main,html.al-lang-sw .al-rail,html.al-lang-sw .al-bar__q span:not([data-icon]),html.al-lang-sw .al-acc__t,html.al-lang-sw .al-dock span[data-i]{ opacity:0; transform:translateY(4px); filter:blur(2px); }
+html.al-lang-sw .al-rail{ transform:none; }
+
+/* большой блок Alash.ai на главной */
+.aib{ position:relative; margin-top:28px; padding:22px; border-radius:var(--r-lg); color:#fff; background:radial-gradient(120% 140% at 100% 0%,rgba(233,194,122,.22),transparent 55%),linear-gradient(150deg,#1B2A47,#0E1828); overflow:hidden; }
+.aib__l{ display:flex; gap:14px; align-items:flex-start; }
+.aib__logo.al-spark{ width:52px; height:52px; flex:none; }
+.aib__k{ margin:2px 0 4px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#E9C27A; }
+.aib h2{ margin:0; font-size:clamp(19px,2.4vw,26px); line-height:1.22; letter-spacing:-.01em; }
+.aib__p{ margin:8px 0 0; font-size:14.5px; line-height:1.45; color:rgba(255,255,255,.72); }
+.aib__in{ display:flex; align-items:center; gap:10px; width:100%; height:54px; margin-top:18px; padding:0 6px 0 18px; border-radius:16px; background:#fff; color:#6B7280; font:500 16px var(--font); text-align:left; box-shadow:0 8px 24px -10px rgba(0,0,0,.5); transition:transform .3s var(--spring); }
+.aib__in span{ flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.aib__in b{ display:grid; place-items:center; width:42px; height:42px; border-radius:12px; color:#14213A; background:linear-gradient(150deg,#E9C27A,#C9973F); }
+.aib__in:hover{ transform:translateY(-1px); } .aib__in:active{ transform:scale(.99); }
+.aib__qs{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.aib__qs button{ padding:8px 12px; border-radius:999px; font:500 13.5px/1.3 var(--font); color:#fff; text-align:left; background:rgba(255,255,255,.1); box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); transition:background-color .2s; }
+.aib__qs button:hover{ background:rgba(255,255,255,.18); }
+
+/* небольшой блок «Спросить Alash.ai» на страницах */
+.aicta{ display:flex; align-items:center; gap:14px; margin:22px 0; padding:14px 14px 14px 16px; border-radius:var(--r); background:var(--card); box-shadow:inset 0 0 0 1px rgba(201,151,63,.38),var(--shadow); }
+.aicta .al-spark{ width:44px; height:44px; flex:none; }
+.aicta__t{ flex:1; min-width:0; }
+.aicta__t b{ display:block; font-size:15.5px; }
+.aicta__t p{ margin:2px 0 0; font-size:13.5px; line-height:1.4; color:var(--muted); }
+.aicta__b{ flex:none; display:inline-flex; align-items:center; gap:4px; color:#14213A !important; background:linear-gradient(150deg,#E9C27A,#C9973F) !important; }
+.aicta__b .ali{ width:18px; height:18px; }
+@media (max-width:560px){ .aicta{ flex-wrap:wrap; } .aicta__b{ width:100%; justify-content:center; } }
+
+/* официальный подвал */
+.al-main > .foot{ width:100%; max-width:calc(var(--wrap) + var(--gut) * 2); margin-left:auto; margin-right:auto; }
+.foot.foot--x{ margin-top:40px; padding:0; border:0; border-radius:var(--r-lg); color:rgba(255,255,255,.78); background:#14213A; overflow:hidden; }
+.al-main > .foot.foot--x{ width:calc(100% - var(--gut) * 2); }
+.foot__top{ display:grid; grid-template-columns:1fr; gap:24px; padding:26px 22px; }
+@media (min-width:640px){ .foot__top{ grid-template-columns:1.4fr 1fr 1fr; } .foot__brand{ grid-column:1 / -1; } }
+@media (min-width:1180px){ .foot__top{ grid-template-columns:1.5fr 1fr 1fr 1.3fr; } .foot__brand{ grid-column:auto; } }
+.foot--x .foot__logo .al-logo__img{ display:block !important; height:34px; }
+.foot__brand p{ margin:12px 0 0; font-size:14px; line-height:1.5; }
+.foot__q{ font-size:11.5px !important; font-weight:700; letter-spacing:.14em; color:#E9C27A; }
+.foot__soc{ display:flex; gap:8px; margin-top:14px; }
+.foot__soc a{ display:grid; place-items:center; width:40px; height:40px; border-radius:12px; color:#fff; background:rgba(255,255,255,.08); transition:background-color .2s; }
+.foot__soc a:hover{ background:rgba(201,151,63,.35); }
+.foot__soc .ali{ width:20px; height:20px; }
+.foot__col h4{ margin:0 0 10px; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#E9C27A; }
+.foot__col > a{ display:block; padding:5px 0; font-size:14.5px; color:rgba(255,255,255,.82); transition:color .2s; }
+.foot__col > a:hover{ color:#fff; }
+.foot__ct{ display:flex; align-items:center; gap:12px; padding:6px 0; color:#fff; font-size:15px; }
+.foot__ct > .ali,.foot__ct > [data-icon]{ width:20px; height:20px; flex:none; color:#E9C27A; }
+.foot__ct small{ display:block; font-size:11.5px; color:rgba(255,255,255,.55); }
+.foot__none{ margin:0; font-size:14px; color:rgba(255,255,255,.55); }
+.foot__bot{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 18px; padding:14px 22px; font-size:12.5px; color:rgba(255,255,255,.55); border-top:1px solid rgba(255,255,255,.08); }
+:root[data-theme="dark"] .foot.foot--x{ background:#0E1420; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
+
+/* шапка: элементы только для ПК */
+.al-bar__q,.al-bar__ai{ display:none; }
+
+/* ==========================================================================
+   4.0 — ПК (от 1024 px): как официальный портал — шапка с поиском, боковое меню
+   со всеми страницами, контент на белых карточках. Телефон не меняется.
+   ========================================================================== */
 @media (min-width:1024px){
-	html .al-dock{ left:auto; right:28px; bottom:28px; transform:none; width:auto; height:auto; grid-template-columns:auto; padding:7px 22px 7px 7px; }
-	.al-dock .al-dock__it{ display:none; }
-	.al-dock__ai{ flex-direction:row; align-items:center; justify-content:flex-start; gap:12px; height:auto; padding:0; }
-	.al-dock__ai .al-spark{ position:relative; left:auto; top:auto; transform:none; width:48px; height:48px; box-shadow:inset 0 0 0 1.5px rgba(201,151,63,.55); }
-	.al-dock__ai-t{ font-size:16px; letter-spacing:0; }
-	html .al-dock:hover{ transform:translateY(-2px); box-shadow:inset 0 .5px 0 var(--rim),inset 0 0 0 .5px var(--line-2),var(--shadow-float); }
-	html.al-kb-open .al-dock,html.alc-open .al-dock,html.al-menu-open .al-dock,.al-kb-open .al-dock,.alc-open .al-dock,.al-menu-open .al-dock{ transform:translateY(calc(100% + 60px)); opacity:0; pointer-events:none; }
-	.al-no-ai .al-dock{ display:none; }
-	.al-main{ padding-bottom:96px; }
+	:root{ --side:276px; --bar:72px; --rail:0px; }
+	html body{ background:var(--bg); }
+	html .al-dock{ display:none !important; }
+	html .al-main{ padding:22px 32px 40px calc(var(--side) + 8px); min-height:calc(100dvh - var(--bar)); }
+	html .al-crumbs{ max-width:none; margin:0; padding:16px 32px 0 calc(var(--side) + 12px); -webkit-mask-image:none; mask-image:none; }
+	html .al-main .wrap,html .al-main .wrap.wrap--narrow{ max-width:1240px; margin:0 auto; padding:0; }
+	html .al-main > .foot.foot--x{ max-width:1240px; width:100%; }
+
+	/* шапка */
+	html .al-bar{ position:sticky; background:var(--card); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 1px 0 var(--line-2); }
+	html .al-bar.is-hidden{ transform:none; }
+	html .al-bar__in{ display:grid; grid-template-columns:calc(var(--side) - 28px) minmax(0,1fr) auto; gap:24px; max-width:none; height:var(--bar); padding:0 28px; }
+	html .al-bar__in > .al-logo{ position:static; transform:none; }
+	html .al-logo__img{ height:38px; }
+	html .al-bar__q{ display:flex; align-items:center; gap:12px; width:100%; max-width:640px; height:46px; padding:0 8px 0 16px; border-radius:14px; color:var(--muted); font:500 15px var(--font); background:var(--bg); box-shadow:inset 0 0 0 1px var(--line); text-align:left; transition:box-shadow .2s,background-color .2s; }
+	html .al-bar__q:hover{ box-shadow:inset 0 0 0 1.5px rgba(201,151,63,.55); background:var(--card); }
+	html .al-bar__q > [data-icon]{ width:20px; height:20px; flex:none; }
+	html .al-bar__q > span:not([data-icon]){ flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+	html .al-bar__q kbd{ display:grid; place-items:center; width:26px; height:26px; border-radius:8px; font:600 13px var(--font); color:var(--muted); background:var(--card); box-shadow:inset 0 0 0 1px var(--line-2); }
+	html .al-bar__r{ display:flex; align-items:center; gap:10px; }
+	html .al-bar__ai{ display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px 0 5px; border-radius:999px; font:700 15px var(--font); color:#14213A; background:linear-gradient(150deg,#F3D79F,#C9973F); box-shadow:0 6px 18px -8px rgba(201,151,63,.8); transition:transform .3s var(--spring),box-shadow .2s; }
+	html .al-bar__ai b{ font-weight:700; color:#fff; }
+	html .al-bar__ai:hover{ transform:translateY(-1px); box-shadow:0 10px 22px -8px rgba(201,151,63,.9); }
+	html .al-bar__ai .al-spark{ width:34px; height:34px; background:#fff; }
+	html .al-acc{ height:44px; padding:0 16px 0 5px; color:#fff; background:#14213A; box-shadow:none; }
+	html .al-acc .al-acc__ava{ background:rgba(255,255,255,.14); color:#fff; }
+	:root[data-theme="dark"] .al-acc{ background:#2A3550; }
+	html .al-lang--bar{ height:44px; }
+
+	/* боковое меню */
+	html .al-rail{ position:fixed; z-index:40; left:0; top:var(--bar); bottom:0; display:flex; flex-direction:column; gap:0; width:var(--side); padding:18px 14px 16px 18px; border-radius:0; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none; overflow-y:auto; scrollbar-width:thin; }
+	html .al-rail a,html .al-rail button{ display:flex; place-items:initial; width:auto; height:auto; border-radius:12px; }
+	html .al-rail em{ display:none; }
+	.sd-sec{ display:flex; flex-direction:column; gap:2px; padding:6px 0; }
+	.sd-sec + .sd-sec{ margin-top:6px; border-top:1px solid var(--line-2); padding-top:12px; }
+	.sd-h{ margin:0 0 4px 12px; font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+	html .al-rail .sd{ position:relative; display:flex; align-items:center; gap:12px; min-height:42px; padding:8px 12px; color:var(--ink-2); font:500 15px/1.25 var(--font); transition:background-color .2s,color .2s; }
+	html .al-rail .sd .ali,html .al-rail .sd > [data-icon]{ width:21px; height:21px; flex:none; }
+	html .al-rail .sd:hover{ background:color-mix(in srgb,var(--card) 70%,transparent); color:var(--ink); }
+	html .al-rail .sd.is-on{ color:#14213A; font-weight:650; background:var(--card); box-shadow:0 1px 2px rgba(15,23,42,.06),inset 0 0 0 1px var(--line); }
+	html .al-rail .sd.is-on::before{ content:""; position:absolute; left:-18px; top:9px; bottom:9px; width:4px; border-radius:0 4px 4px 0; background:#C9973F; }
+	:root[data-theme="dark"] .al-rail .sd.is-on{ color:#fff; }
+	html .al-rail .sd .sd-ai.al-spark{ width:26px; height:26px; flex:none; }
+	.sd-row{ display:flex; align-items:center; }
+	.sd-row .sd{ flex:1; min-width:0; }
+	html .al-rail .sd-tog{ display:grid; place-items:center; width:34px; height:34px; flex:none; border-radius:10px; color:var(--muted); }
+	html .al-rail .sd-tog:hover{ background:var(--fill); }
+	.sd-tog .ali{ width:16px; height:16px; transform:rotate(90deg); transition:transform .3s var(--ease); }
+	.sd-tree.is-open .sd-tog .ali{ transform:rotate(-90deg); }
+	.sd-kids{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .35s var(--ease); }
+	.sd-tree.is-open .sd-kids{ grid-template-rows:1fr; }
+	.sd-kids > div{ overflow:hidden; display:flex; flex-direction:column; padding-left:33px; }
+	.sd-cap{ margin:8px 0 2px 12px; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+	html .al-rail .sd-sub{ display:block; padding:7px 12px; border-radius:10px; font-size:14px; line-height:1.3; color:var(--ink-2); }
+	html .al-rail .sd-sub:hover{ background:color-mix(in srgb,var(--card) 70%,transparent); color:var(--ink); }
+	html .al-rail .sd-sub.is-on{ color:#B07F2C; font-weight:600; background:color-mix(in srgb,#C9973F 12%,transparent); }
+	.sd-foot{ margin-top:auto; padding-top:16px; }
+	.sd-foot p{ margin:12px 0 0 12px; font-size:12.5px; color:var(--muted); }
+	html .al-rail .sd-cta{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:44px; border-radius:12px; font:700 14.5px var(--font); color:#fff; background:#14213A; transition:transform .3s var(--spring); }
+	html .al-rail .sd-cta:hover{ transform:translateY(-1px); }
+	html .al-rail .sd-cta .ali{ width:18px; height:18px; color:#E9C27A; }
+
+	/* контент на белых карточках (как у портала госуслуг) */
+	html .al-main .page:not(.page--home){ padding:30px 36px 34px; border-radius:var(--r-lg); background:var(--card); box-shadow:0 1px 2px rgba(15,23,42,.05),inset 0 0 0 1px var(--line); }
+	html .al-main .page:not(.page--home) .list,html .al-main .page:not(.page--home) .callout{ box-shadow:inset 0 0 0 1px var(--line-2); }
+	html .page--home .sec{ margin-top:22px; padding:24px 26px 26px; border-radius:var(--r-lg); background:var(--card); box-shadow:0 1px 2px rgba(15,23,42,.05),inset 0 0 0 1px var(--line); }
+	html .page--home .sec .list,html .page--home .sec .callout{ box-shadow:inset 0 0 0 1px var(--line-2); }
+	html .page--home .hero2{ margin-top:0; }
+	html .page--home .hero2 .slides{ height:400px; }
+	html .page--home .tiles{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+	html .page--home .posts--4{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+	html .aib{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:14px 32px; align-items:center; margin-top:22px; padding:30px 32px; }
+	html .aib__in{ margin-top:0; }
+	html .aib__qs{ grid-column:1 / -1; margin-top:0; }
+	html .al-main > .foot.foot--x{ margin-top:24px; }
+
+	html .page .toolbar{ margin:14px -36px 0; padding:10px 36px; background:color-mix(in srgb,var(--card) 92%,transparent); transform:none !important; top:var(--bar); }
+	html .is-bar-hidden .page .toolbar{ top:var(--bar); }
+	/* в чате Alash.ai — без бокового меню и шапки сайта (на весь экран) */
+	html .alc-open .al-rail{ visibility:hidden; }
 }
+@media (min-width:1440px){ :root{ --side:296px; } }

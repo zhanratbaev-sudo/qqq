@@ -66,7 +66,7 @@ class ALSEO {
 	}
 
 	public static function logo() {
-		return defined( 'ALS_URL' ) ? ALS_URL . 'web/assets/icons/icon-512.png' : ALSEO_URL . 'assets/og.png';
+		return defined( 'ALS_URL' ) ? ALS_URL . 'web/assets/icons/favicon-512.png' : ALSEO_URL . 'assets/og.png';
 	}
 
 	public static function names() {

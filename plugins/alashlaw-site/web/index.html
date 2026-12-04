@@ -12,7 +12,9 @@
 <meta name="apple-mobile-web-app-title" content="ALASH LAW">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./assets/icons/icon-192.png" type="image/png">
+<link rel="icon" href="./assets/icons/favicon.ico" sizes="any">
+<link rel="icon" href="./assets/icons/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="./assets/icons/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +32,10 @@ if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light
 	<header class="al-bar" id="al-bar">
 		<div class="al-bar__in">
 			<a class="al-logo" href="#/" aria-label="ALASH LAW"><img class="al-logo__img" src="./assets/img/logo.png" alt="ALASH LAW" width="125" height="32"><img class="al-logo__img al-logo__img--dark" src="./assets/img/logo-dark.png" alt="" width="125" height="32"></a>
+			<!-- ПК: поиск по центру шапки -->
+			<button type="button" class="al-bar__q" data-search><span data-icon="search"></span><span data-i="search_ph">Алимент, 188-бап, демалыс…</span><kbd>/</kbd></button>
 			<div class="al-bar__r">
+				<button type="button" class="al-bar__ai" data-ai="law" data-ai-only><span class="al-spark"><span data-icon="alash"></span></span><span>Alash<b>.ai</b></span></button>
 				<div class="al-lang al-lang--bar" role="group" aria-label="Language"><button type="button" data-setlang="kz">ҚАЗ</button><button type="button" data-setlang="ru">РУС</button><i class="al-lang__thumb"></i></div>
 				<a class="al-acc" href="#/kabinet" id="al-acc"><span class="al-acc__ava" id="al-bar-ava" data-icon="user"></span><span class="al-acc__t" id="al-acc-t" data-i="login">Кіру</span></a>
 				<button type="button" class="al-ib al-bar__search" data-search aria-label="Search"><span data-icon="search"></span></button>
@@ -39,7 +44,7 @@ if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light
 		</div>
 	</header>
 
-	<!-- Ноутбук: меню слева — иконки, при наведении появляется название -->
+	<!-- ПК: боковое меню со всеми страницами и подстраницами (заполняется скриптом) -->
 	<nav class="al-rail" id="al-rail" aria-label="Main">
 		<a href="#/" data-nav="home"><span data-icon="house"></span><em data-i="home">Басты</em></a>
 		<a href="#/zan" data-nav="zan"><span data-icon="book"></span><em data-i="laws">Заңдар</em></a>

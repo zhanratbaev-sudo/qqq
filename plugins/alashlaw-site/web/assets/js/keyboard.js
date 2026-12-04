@@ -145,6 +145,43 @@
 		return /(^|\s)(ли|ма|ме|ба|бе|па|пе)(\s|$)/.test(s);
 	}
 
+	/* ---------------- Долгое нажатие на поле: «Вставить · Копировать · Очистить» (как у системной клавиатуры) ---------------- */
+	var LP_T = { kz: ['Қою', 'Көшіру', 'Тазалау', 'Буфер бос'], ru: ['Вставить', 'Копировать', 'Очистить', 'Буфер пуст'], en: ['Paste', 'Copy', 'Clear', 'Clipboard is empty'] }, lpMenu = null;
+	function lpText() { var l = (document.documentElement.lang || 'kk').slice(0, 2); return LP_T[l === 'ru' ? 'ru' : l === 'en' ? 'en' : 'kz']; }
+	function lpClose() { if (lpMenu) { lpMenu.remove(); lpMenu = null; } }
+	function lpOpen(f) {
+		lpClose();
+		var T = lpText(), r = f.el.getBoundingClientRect(), m = document.createElement('div');
+		m.className = 'al-lp'; m.setAttribute('data-kb-keep', ''); m.setAttribute('role', 'menu');
+		m.innerHTML = '<button type="button" data-lp="paste">' + T[0] + '</button>' + (f.value && !f.mask ? '<button type="button" data-lp="copy">' + T[1] + '</button>' : '') + (f.value ? '<button type="button" data-lp="clear">' + T[2] + '</button>' : '');
+		document.body.appendChild(m);
+		var w = m.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, r.left + Math.min(r.width, 220) / 2 - w / 2)), y = r.top - m.offsetHeight - 8;
+		if (y < 8) y = r.bottom + 8;
+		m.style.left = x + 'px'; m.style.top = y + 'px';
+		m.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); });
+		m.addEventListener('click', function (e) {
+			var b = e.target.closest('[data-lp]'); if (!b) return; var k = b.getAttribute('data-lp');
+			if (k === 'paste') {
+				var put = function (t) { t = String(t || ''); if (!t) { toastLp(T[3]); return; } if (!f.multi) t = t.replace(/\s*\n+\s*/g, ' '); var max = +f.native.getAttribute('maxlength') || 1e5; f.value = (f.value + t).slice(0, max); if (f.onChange) f.onChange(); };
+				if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(put, function () { toastLp(T[3]); });
+				else toastLp(T[3]);
+			} else if (k === 'copy') { if (navigator.clipboard) navigator.clipboard.writeText(f.value).catch(function () {}); }
+			else if (k === 'clear') { f.value = ''; if (f.onChange) f.onChange(); }
+			lpClose();
+		});
+		setTimeout(function () { document.addEventListener('pointerdown', lpClose, { once: true, capture: true }); }, 0);
+		if (navigator.vibrate) { try { navigator.vibrate(8); } catch (er) {} }
+	}
+	function toastLp(t) { if (window.ALASH && ALASH.toast) ALASH.toast(t); }
+	function longPress(el, get) {
+		var t = 0, x = 0, y = 0;
+		el.addEventListener('pointerdown', function (e) { x = e.clientX; y = e.clientY; clearTimeout(t); t = setTimeout(function () { t = 0; el._lp = Date.now(); lpOpen(get()); }, 480); });
+		el.addEventListener('pointermove', function (e) { if (t && (Math.abs(e.clientX - x) > 10 || Math.abs(e.clientY - y) > 10)) { clearTimeout(t); t = 0; } });
+		['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { el.addEventListener(n, function () { clearTimeout(t); t = 0; }); });
+		/* после долгого нажатия не открывать клавиатуру повторным «кликом» */
+		el.addEventListener('click', function (e) { if (el._lp && Date.now() - el._lp < 700) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+	}
+
 	/* ---------------- Виртуальное поле ----------------
 	 * Заменяет <input>/<textarea> на <div>. API как у поля: .value, .placeholder, .el, onEnter */
 	function VField(native, opts) {
@@ -155,6 +192,8 @@
 		el.setAttribute('aria-multiline', native.tagName === 'TEXTAREA' ? 'true' : 'false');
 		el.tabIndex = -1;
 		el.addEventListener('pointerdown', function (e) { e.preventDefault(); }); // без фокуса → браузер не прокручивает страницу
+		el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+		longPress(el, function () { return self; });
 		native.parentNode.insertBefore(el, native);
 		native.hidden = true; native.tabIndex = -1; native.setAttribute('aria-hidden', 'true');
 		native.setAttribute('readonly', 'readonly'); native.setAttribute('inputmode', 'none');
@@ -340,7 +379,27 @@
 			if (wasHidden) { kb.classList.add('is-enter'); void kb.offsetHeight; requestAnimationFrame(function () { kb.classList.remove('is-enter'); }); }
 			setH();
 			if (wasHidden && o.onShow) o.onShow(f);
+			reveal(f);
 		}
+		/* Поле над клавиатурой: прокрутить так, чтобы оно было видно с отступом */
+		var guard = 0;
+		function scroller(el) { for (var n = el.parentElement; n && n !== document.body; n = n.parentElement) { var cs = getComputedStyle(n); if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 4) return n; } return null; }
+		function reveal(f) {
+			setTimeout(function () {
+				if (!field || field !== f || kb.hidden) return;
+				var r = f.el.getBoundingClientRect(), kh = kb.offsetHeight, vh = window.visualViewport ? visualViewport.height : innerHeight, top = 76, bot = vh - kh - 24, d = 0;
+				if (r.bottom > bot) d = r.bottom - bot; else if (r.top < top) d = r.top - top;
+				if (!d || f.el.closest('.alc-bottom')) return; // чат сам держит поле над клавиатурой
+				guard = Date.now(); var sc = scroller(f.el);
+				if (sc) sc.scrollBy({ top: d, behavior: 'smooth' }); else window.scrollBy({ top: d, behavior: 'smooth' });
+			}, 60);
+		}
+		/* поле ушло из виду (человек прокрутил страницу) — клавиатура закрывается */
+		document.addEventListener('scroll', function () {
+			if (kb.hidden || !field || Date.now() - guard < 900 || field.el.closest('.alc-bottom')) return;
+			var r = field.el.getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight;
+			if (r.bottom < 0 || r.top > vh - kb.offsetHeight) hide();
+		}, true);
 		var hT = 0;
 		function hide() {
 			if (kb.hidden) return;
@@ -370,6 +429,7 @@
 	if (touch) {
 		document.addEventListener('focusin', function (e) {
 			var t = e.target;
+			if (t && t.hasAttribute && t.hasAttribute('data-native')) return; // логин и пароль — системная клавиатура (автозаполнение паролей)
 			if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|email|tel|url|number|password|)$/.test(t.type || '')) || t.isContentEditable)) { t.blur(); }
 		}, true);
 	}

@@ -18,9 +18,24 @@ class ALA_Rest {
 		} );
 	}
 
+	const MAX_BODY = 12582912; // 12 МБ на весь запрос (PDF до 8 МБ в base64 ≈ 11 МБ)
+
 	public static function chat( WP_REST_Request $r ) {
 		$s   = ALA_Settings::get();
 		$who = ALA_Settings::who();
+		/* Защита сервера: размер запроса и число файлов в день (гость — 3, вошедший — 20) */
+		if ( strlen( (string) $r->get_body() ) > self::MAX_BODY ) {
+			return new WP_Error( 'ala_big', 'file too large', array( 'status' => 413 ) );
+		}
+		$req = $r->get_json_params();
+		if ( is_array( $req ) && ! empty( $req['file'] ) ) {
+			$fk = 'ala_files_' . $who . gmdate( 'Ymd' );
+			$fc = (int) get_transient( $fk );
+			if ( $fc >= ( is_user_logged_in() ? 20 : 3 ) ) {
+				return new WP_Error( 'ala_files', 'daily file limit', array( 'status' => 429 ) );
+			}
+			set_transient( $fk, $fc + 1, DAY_IN_SECONDS );
+		}
 		$k   = 'ala_rl_' . $who;
 		$cnt = (int) get_transient( $k );
 		if ( $cnt >= max( 1, (int) $s['per_ip'] ) ) {
@@ -43,7 +58,6 @@ class ALA_Rest {
 		}
 		set_transient( $dk, $day + 1, DAY_IN_SECONDS );
 
-		$req = $r->get_json_params();
 		$res = ALA_AI::ask( is_array( $req ) ? $req : array() );
 		if ( is_wp_error( $res ) ) {
 			return $res;

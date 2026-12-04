@@ -28,9 +28,14 @@
 	/* ---------- вход ---------- */
 	function login(msg) {
 		app.innerHTML = '<div class="login"><form class="login__in" id="lf"><img class="login__logo" src="' + esc((C.siteAssets || '') + 'img/logo.png') + '" alt="ALASH LAW"><h1><span>Admin</span></h1><p>Приложение администратора ALASHLAW</p><div class="card form"><label class="field"><span>Email или логин</span><input name="e" autocomplete="username" required></label><label class="field"><span>Пароль</span><input name="p" type="password" autocomplete="current-password" required></label></div><button class="btn btn--block">Войти</button><p class="err" id="le">' + esc(msg || '') + '</p></form></div>';
+		/* браузер сам предлагает сохранённый логин и пароль (Chrome / Android — сразу «Войти как …») */
+		if (window.PasswordCredential && navigator.credentials && !msg) navigator.credentials.get({ password: true, mediation: 'optional' }).then(function (c) {
+			if (!c || !c.password) return; var f = document.getElementById('lf'); if (!f) return; f.e.value = c.id; f.p.value = c.password; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true }));
+		}).catch(function () {});
 		document.getElementById('lf').addEventListener('submit', function (e) {
 			e.preventDefault(); var f = e.target;
-			req(C.siteApi, 'account/login', { email: f.e.value.trim(), password: f.p.value }).then(function (j) { NONCE = j.nonce; if (!j.user || !j.user.staff) { login('У этого аккаунта нет доступа к приложению.'); return; } start(); })
+			var em = f.e.value.trim(), pw = f.p.value;
+			req(C.siteApi, 'account/login', { email: em, password: pw }).then(function (j) { NONCE = j.nonce; dev(j.device); saveCred(em, pw, j.user && j.user.name); if (!j.user || !j.user.staff) { login('У этого аккаунта нет доступа к приложению.'); return; } start(); })
 				.catch(function (x) { document.getElementById('le').textContent = x.message; });
 		});
 	}
@@ -54,7 +59,14 @@
 		app.querySelectorAll('[data-out]').forEach(function (o) { o.addEventListener('click', function (e) { e.preventDefault(); logout(); }); });
 		return document.getElementById('v');
 	}
-	function logout() { req(C.siteApi, 'account/logout', {}).then(function (j) { NONCE = j.nonce; login(); }).catch(function () { location.reload(); }); }
+	/* Ключ устройства: если приложение на телефоне потеряло cookie, вход восстанавливается сам, без пароля */
+	function dev(v) { try { if (v === undefined) return localStorage.getItem('al_adev') || ''; if (v) localStorage.setItem('al_adev', v); else localStorage.removeItem('al_adev'); } catch (e) {} return ''; }
+	function saveCred(id, pw, name) { try { if (window.PasswordCredential && navigator.credentials) navigator.credentials.store(new PasswordCredential({ id: id, password: pw, name: name || id })).catch(function () {}); } catch (e) {} }
+	function resume() {
+		var d = dev(); if (!d) return Promise.reject(new Error('no device'));
+		return req(C.siteApi, 'account/resume', { device: d }).then(function (j) { NONCE = j.nonce; return j; }, function (x) { if (x.code === 'als_device') dev(''); throw x; });
+	}
+	function logout() { var d = dev(); dev(''); if (navigator.credentials && navigator.credentials.preventSilentAccess) navigator.credentials.preventSilentAccess().catch(function () {}); req(C.siteApi, 'account/logout', { device: d }).then(function (j) { NONCE = j.nonce; login(); }).catch(function () { location.reload(); }); }
 	var TINT = { house: '#1D5BD8', chat: '#16A34A', book: '#0A2A66', news: '#E5484D', team: '#7C3AED', user: '#5856D6', sparkle: '#4F46E5', list: '#6B7280', ext: '#0EA5E9', globe: '#0E9F6E', alert: '#D97706', img: '#D97706', chart: '#1D5BD8', check: '#16A34A' };
 	function row(href, t, s, v, icn) { return '<a class="row" href="' + href + '"' + (/^http/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + (icn ? '<span class="ic" style="--tint:' + (TINT[icn] || '#1D5BD8') + '">' + ic(icn, 18) + '</span>' : '') + '<span class="row__main"><span class="row__t">' + esc(t) + '</span>' + (s ? '<span class="row__s">' + esc(s) + '</span>' : '') + '</span>' + (v != null ? '<span class="row__v">' + v + '</span>' : '') + '<span class="chev">' + ic('chev', 18) + '</span></a>'; }
 	function sw(id, on) { return '<label class="sw"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><i></i></label>'; }
@@ -205,7 +217,7 @@
 
 	/* ---------- сайт: блоки главной, логотип, слайды ---------- */
 	S.site = function () {
-		var v = shell('site', 'Сайт', 'Что показывать на главной, логотип и слайды наверху', '<div class="empty">Загрузка…</div>', '<button class="btn" id="ss">Сохранить</button>');
+		var v = shell('site', 'Сайт', 'Блоки главной, контакты, логотип и слайды', '<div class="empty">Загрузка…</div>', '<button class="btn" id="ss">Сохранить</button>');
 		var NAMES = { slides: ['Слайды наверху', 'Картинки с текстом и поиском'], groups: ['Отрасли права', '7 групп законов'], news: ['Последние новости', 'Записи блога с рубрикой «Новости»'], popular: ['Часто ищут', 'Популярные статьи законов'], cyber: ['Цифровая безопасность', 'Проверка сообщения через Alash.ai'], help: ['Помощь гражданам', 'eGov, e-Otinish, 102'], about: ['О проекте', 'Цель проекта'] };
 		var ui;
 		api('site').then(function (j) {
@@ -215,12 +227,15 @@
 		function draw() {
 			v.innerHTML = '<div class="sec"><h2>Блоки главной страницы</h2><div class="group">' + Object.keys(NAMES).map(function (k) { return '<div class="row"><span class="row__main"><span class="row__t">' + esc(NAMES[k][0]) + '</span><span class="row__s">' + esc(NAMES[k][1]) + '</span></span>' + sw('b-' + k, ui.blocks[k] !== false) + '</div>'; }).join('') + '</div></div>' +
 				'<div class="sec"><h2>Логотип</h2><div class="card logo-edit"><img class="logo-prev" src="' + esc(ui.logo || (C.siteAssets + 'img/logo.png')) + '" alt=""><div><p class="hint" style="margin:0 0 10px">Горизонтальный логотип (PNG или SVG) с прозрачным фоном, высота от 64 px. Сейчас стоит логотип ALASH LAW.</p><div class="btns" style="margin:0"><label class="btn btn--line btn--sm">' + ic('img', 16) + 'Загрузить логотип<input type="file" accept="image/*" id="lf2" hidden></label>' + (ui.logo ? '<button class="btn btn--line btn--sm" id="lr">Вернуть стандартный</button>' : '') + '</div></div></div></div>' +
+				'<div class="sec"><h2>Контакты в подвале сайта</h2><p class="hint">Показываются внизу каждой страницы. Пустое поле — не показывается.</p><div class="card form">' +
+				[['phone', 'Телефон', '+7 7XX XXX XX XX', 'tel'], ['email', 'Почта', 'info@alash-law.kz', 'email'], ['instagram', 'Instagram (ссылка или @имя)', '@alashlaw', 'text'], ['address', 'Адрес (необязательно)', 'Астана, …', 'text']].map(function (f) { return '<label class="field"><span>' + f[1] + '</span><input data-ct="' + f[0] + '" type="' + f[3] + '" placeholder="' + esc(f[2]) + '" value="' + esc((ui.contacts || {})[f[0]] || '') + '"></label>'; }).join('') + '</div></div>' +
 				'<div class="sec"><h2>Слайды наверху главной</h2><p class="hint">Нажмите «Картинка», чтобы поставить своё фото (лучше горизонтальное, от 1600 px). Текст меняется в полях рядом. Поиск остаётся под слайдами.</p><div id="sl">' + ui.slides.map(slideHTML).join('') + '</div><div class="btns"><button class="btn btn--line" id="sa">' + ic('plus', 16) + 'Добавить слайд</button></div></div>' +
 				(B.wpSite ? '<div class="sec"><div class="group">' + row(B.wpSite, 'Вход, регистрация, eGov, Google, SMS', 'Настройки в консоли WordPress', null, 'ext') + '</div></div>' : '');
 		}
 		function slideHTML(s, i) { return '<div class="card slide-edit" data-s="' + i + '"><div class="slide-edit__img">' + (s.img ? '<img src="' + esc(asset(s.img)) + '" alt="">' : ic('img', 28)) + '<label class="btn btn--line btn--sm">' + ic('img', 16) + 'Картинка<input type="file" accept="image/*" data-si hidden></label></div><div class="form"><label class="field"><span>Надпись сверху (необязательно)</span><input data-sk="kicker" value="' + esc(s.kicker || '') + '"></label><label class="field"><span>Подпись к фото (автор, лицензия)</span><input data-sk="credit" value="' + esc(s.credit || '') + '"></label><div class="grid2"><label class="field"><span>Заголовок · қазақша</span><input data-sk="title_kz" value="' + esc(s.title_kz) + '"></label><label class="field"><span>Заголовок · по‑русски</span><input data-sk="title_ru" value="' + esc(s.title_ru) + '"></label><label class="field"><span>Текст · қазақша</span><input data-sk="text_kz" value="' + esc(s.text_kz) + '"></label><label class="field"><span>Текст · по‑русски</span><input data-sk="text_ru" value="' + esc(s.text_ru) + '"></label></div><div class="btns" style="margin:0"><button class="btn btn--danger btn--sm" data-sx>' + ic('trash', 16) + 'Удалить слайд</button></div></div></div>'; }
 		function collect() {
 			Object.keys(NAMES).forEach(function (k) { var x = v.querySelector('#b-' + k); if (x) ui.blocks[k] = x.checked; });
+			ui.contacts = ui.contacts || {}; v.querySelectorAll('[data-ct]').forEach(function (inp) { ui.contacts[inp.getAttribute('data-ct')] = inp.value.trim(); });
 			v.querySelectorAll('[data-s]').forEach(function (el) { var s = ui.slides[+el.getAttribute('data-s')]; el.querySelectorAll('[data-sk]').forEach(function (inp) { s[inp.getAttribute('data-sk')] = inp.value; }); });
 		}
 		v.addEventListener('change', function (e) {
@@ -393,8 +408,15 @@
 	}
 	window.addEventListener('hashchange', route);
 	function start() {
-		api('bootstrap').then(function (j) { B = j; route(); }).catch(function (x) { if (x.status === 401 || x.status === 403) login(x.status === 403 && C.logged ? 'У этого аккаунта нет доступа к приложению.' : ''); else app.innerHTML = '<div class="login"><div class="login__in"><h1>ALASH <span>Admin</span></h1><p class="err">' + esc(x.message) + '</p><p>REST API WordPress недоступен. Проверьте: Настройки → Постоянные ссылки → «Сохранить»; плагины безопасности не должны блокировать /wp-json/.</p></div></div>'; });
+		api('bootstrap').then(function (j) {
+			B = j; route();
+			/* продлить вход (cookie на год) и получить ключ устройства, если его ещё нет */
+			req(C.siteApi, 'account/me?_=' + Date.now()).then(function (m) { if (m.nonce) NONCE = m.nonce; }).catch(function () {});
+			if (!dev()) req(C.siteApi, 'account/device', {}).then(function (d) { dev(d.device); }).catch(function () {});
+		}).catch(function (x) { if ((x.status === 401 || x.status === 403) && dev() && !start.r) { start.r = 1; resume().then(start, function () { login(); }); return; } if (x.status === 401 || x.status === 403) login(x.status === 403 && C.logged ? 'У этого аккаунта нет доступа к приложению.' : ''); else app.innerHTML = '<div class="login"><div class="login__in"><h1>ALASH <span>Admin</span></h1><p class="err">' + esc(x.message) + '</p><p>REST API WordPress недоступен. Проверьте: Настройки → Постоянные ссылки → «Сохранить»; плагины безопасности не должны блокировать /wp-json/.</p></div></div>'; });
 	}
 	if ('serviceWorker' in navigator && C.sw) navigator.serviceWorker.register(C.sw).catch(function () {});
-	if (!C.logged) login(); else start();
+	if (C.logged) start(); else if (dev()) resume().then(start, function (x) { if (x && x.status && x.status !== 401) { start(); return; } login(); }); else login();
+	/* приложение вернулось из фона — проверить вход и продлить его */
+	document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && B) req(C.siteApi, 'account/me?_=' + Date.now()).then(function (m) { if (m.nonce) NONCE = m.nonce; }).catch(function (x) { if (x.code === 'als_guest' && dev()) resume().catch(function () {}); }); });
 })();

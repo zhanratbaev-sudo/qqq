@@ -13,6 +13,34 @@ class ALS_Front {
 		add_action( 'init', array( __CLASS__, 'early' ), 99 );
 		add_action( 'template_redirect', array( __CLASS__, 'serve' ), 0 );
 		add_filter( 'redirect_canonical', function ( $r ) { return get_query_var( 'alashlaw' ) ? false : $r; } );
+		/* Круглый логотип ALASH LAW — значок сайта во вкладке и в поиске Google / Яндекс (если в WordPress не задан свой) */
+		add_filter( 'get_site_icon_url', array( __CLASS__, 'site_icon' ), 10, 2 );
+		add_action( 'wp_head', array( __CLASS__, 'icon_tags' ), 2 );
+		add_action( 'do_faviconico', function () { wp_safe_redirect( ALS_URL . 'web/assets/icons/favicon.ico', 301 ); exit; }, 5 );
+	}
+
+	public static function site_icon( $url, $size = 512 ) {
+		if ( $url ) {
+			return $url;
+		}
+		$n = $size <= 48 ? 48 : ( $size <= 96 ? 96 : ( $size <= 192 ? 192 : 512 ) );
+		return ALS_URL . 'web/assets/icons/favicon-' . $n . '.png';
+	}
+
+	public static function icon_tags() {
+		if ( has_site_icon() ) {
+			return;
+		}
+		echo self::icon_html(); // phpcs:ignore WordPress.Security.EscapeOutput
+	}
+
+	public static function icon_html() {
+		$i = ALS_URL . 'web/assets/icons/';
+		return '<link rel="icon" href="' . esc_url( $i . 'favicon.ico' ) . '" sizes="any">' . "\n" .
+			'<link rel="icon" type="image/png" sizes="48x48" href="' . esc_url( $i . 'favicon-48.png' ) . '">' . "\n" .
+			'<link rel="icon" type="image/png" sizes="96x96" href="' . esc_url( $i . 'favicon-96.png' ) . '">' . "\n" .
+			'<link rel="icon" type="image/png" sizes="192x192" href="' . esc_url( $i . 'favicon-192.png' ) . '">' . "\n" .
+			'<link rel="apple-touch-icon" href="' . esc_url( $i . 'apple-touch-icon.png' ) . '">' . "\n";
 	}
 
 	public static function rewrites() {

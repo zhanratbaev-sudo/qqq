@@ -18,6 +18,73 @@ class ALS_Account {
 		$nonce = function () { nocache_headers(); wp_send_json( array( 'nonce' => wp_create_nonce( 'wp_rest' ), 'logged' => is_user_logged_in() ) ); };
 		add_action( 'wp_ajax_alashlaw_nonce', $nonce );
 		add_action( 'wp_ajax_nopriv_alashlaw_nonce', $nonce );
+		// «Запомнить меня» = 1 год (WordPress по умолчанию — 14 дней). Сессия продлевается сама при каждом заходе.
+		add_filter( 'auth_cookie_expiration', function ( $len, $uid, $remember ) { return $remember ? YEAR_IN_SECONDS : $len; }, 10, 3 );
+	}
+
+	const DEV = 'alash_devices';
+
+	/** Ключ устройства: если браузер или приложение потеряли cookie, вход восстанавливается без пароля. Хранится только хэш. */
+	public static function device_issue( $id ) {
+		$list = get_user_meta( $id, self::DEV, true );
+		$list = is_array( $list ) ? $list : array();
+		$key  = wp_generate_password( 40, false );
+		$sel  = wp_generate_password( 10, false );
+		$list[ $sel ] = array( 'h' => wp_hash( $key, 'secure_auth' ), 't' => time() );
+		uasort( $list, function ( $a, $b ) { return $b['t'] - $a['t']; } );
+		update_user_meta( $id, self::DEV, array_slice( $list, 0, 10, true ) );
+		return $id . '.' . $sel . '.' . $key;
+	}
+
+	private static function device_check( $tok, $drop = false ) {
+		if ( ! preg_match( '/^(\d+)\.([A-Za-z0-9]{10})\.([A-Za-z0-9]{40})$/', (string) $tok, $m ) ) {
+			return 0;
+		}
+		$list = get_user_meta( (int) $m[1], self::DEV, true );
+		if ( ! is_array( $list ) || empty( $list[ $m[2] ] ) || ! hash_equals( $list[ $m[2] ]['h'], wp_hash( $m[3], 'secure_auth' ) ) || $list[ $m[2] ]['t'] < time() - 2 * YEAR_IN_SECONDS ) {
+			return 0;
+		}
+		if ( $drop ) {
+			unset( $list[ $m[2] ] );
+		} else {
+			$list[ $m[2] ]['t'] = time();
+		}
+		update_user_meta( (int) $m[1], self::DEV, $list );
+		return (int) $m[1];
+	}
+
+	/** Восстановить вход по ключу устройства. */
+	public static function resume( WP_REST_Request $r ) {
+		nocache_headers();
+		if ( is_user_logged_in() ) {
+			return self::payload();
+		}
+		if ( self::throttle( 'resume', 30 ) ) {
+			return self::err( 'Тым көп әрекет', 'Слишком много попыток', 429 );
+		}
+		$id = self::device_check( $r->get_param( 'device' ) );
+		if ( ! $id || ! get_user_by( 'id', $id ) ) {
+			return new WP_Error( 'als_device', 'device key invalid', array( 'status' => 401 ) );
+		}
+		wp_set_current_user( $id );
+		wp_set_auth_cookie( $id, true, is_ssl() );
+		return self::payload( get_user_by( 'id', $id ) );
+	}
+
+	/** Выдать ключ устройства уже вошедшему (после входа через eGov / Google). */
+	public static function device() {
+		return array( 'device' => self::device_issue( get_current_user_id() ) );
+	}
+
+	/** Продлить сессию, если до конца осталось меньше 300 дней — человек, который пользуется сайтом, не выходит никогда. */
+	private static function extend() {
+		$tok = wp_get_session_token();
+		$s   = $tok ? WP_Session_Tokens::get_instance( get_current_user_id() )->get( $tok ) : null;
+		if ( ! $s || ( isset( $s['expiration'] ) && $s['expiration'] < time() + 300 * DAY_IN_SECONDS ) ) {
+			wp_set_auth_cookie( get_current_user_id(), true, is_ssl() );
+			return true;
+		}
+		return false;
 	}
 
 	public static function routes() {
@@ -26,6 +93,7 @@ class ALS_Account {
 		foreach ( array(
 			array( 'me', 'GET', 'me', $pub ), array( 'register', 'POST', 'register', $pub ), array( 'login', 'POST', 'login', $pub ), array( 'logout', 'POST', 'logout', $pub ),
 			array( 'forgot', 'POST', 'forgot', $pub ), array( 'data', 'POST', 'data', $in ), array( 'profile', 'POST', 'profile', $in ), array( 'avatar', 'POST', 'avatar', $in ), array( 'password', 'POST', 'password', $in ),
+			array( 'resume', 'POST', 'resume', $pub ), array( 'device', 'POST', 'device', $in ),
 		) as $r ) {
 			register_rest_route( ALS_NS, '/account/' . $r[0], array( 'methods' => $r[1], 'callback' => array( __CLASS__, $r[2] ), 'permission_callback' => $r[3] ) );
 		}
@@ -40,7 +108,7 @@ class ALS_Account {
 				'id' => $user->ID, 'name' => $user->display_name, 'nick' => (string) get_user_meta( $user->ID, 'nickname', true ), 'email' => preg_match( '/\.invalid$/', $user->user_email ) ? '' : $user->user_email,
 				'avatar' => (string) get_user_meta( $user->ID, 'alash_avatar', true ), 'lang' => (string) get_user_meta( $user->ID, 'alash_lang', true ), 'theme' => (string) get_user_meta( $user->ID, 'alash_theme', true ),
 				'since' => substr( $user->user_registered, 0, 10 ), 'staff' => user_can( $user, 'alash_panel' ),
-				'egov' => (bool) get_user_meta( $user->ID, 'alash_egov', true ), 'iin' => (string) get_user_meta( $user->ID, 'alash_iin_mask', true ),
+				'egov' => (bool) get_user_meta( $user->ID, 'alash_egov', true ), // ИИН наружу не отдаётся вообще
 				'phone' => (string) get_user_meta( $user->ID, 'alash_phone_mask', true ), 'google' => (bool) get_user_meta( $user->ID, 'alash_google_sub', true ),
 			);
 			$out['data'] = wp_parse_args( is_array( $d ) ? $d : array(), $out['data'] );
@@ -49,7 +117,12 @@ class ALS_Account {
 	}
 
 	public static function me() {
-		return is_user_logged_in() ? self::payload() : new WP_Error( 'als_guest', 'not logged in', array( 'status' => 401 ) );
+		nocache_headers();
+		if ( ! is_user_logged_in() ) {
+			return new WP_Error( 'als_guest', 'not logged in', array( 'status' => 401 ) );
+		}
+		self::extend();
+		return self::payload();
 	}
 
 	public static function throttle( $key, $max ) {
@@ -136,10 +209,15 @@ class ALS_Account {
 	public static function signin( $id ) {
 		wp_set_current_user( $id );
 		wp_set_auth_cookie( $id, true, is_ssl() );
-		return self::payload( get_user_by( 'id', $id ) );
+		$out           = self::payload( get_user_by( 'id', $id ) );
+		$out['device'] = self::device_issue( $id );
+		return $out;
 	}
 
-	public static function logout() {
+	public static function logout( WP_REST_Request $r = null ) {
+		if ( $r && $r->get_param( 'device' ) ) {
+			self::device_check( $r->get_param( 'device' ), true );
+		}
 		wp_logout();
 		wp_set_current_user( 0 );
 		$_COOKIE[ LOGGED_IN_COOKIE ] = '';
@@ -227,6 +305,7 @@ class ALS_Account {
 			return self::err( 'Жаңа құпиясөз кемінде 8 таңба', 'Новый пароль не менее 8 символов' );
 		}
 		wp_set_password( $new, $u->ID );
+		delete_user_meta( $u->ID, self::DEV ); // смена пароля — выход на всех других устройствах
 		return self::signin( $u->ID ); // wp_set_password завершает сессии — входим заново
 	}
 
