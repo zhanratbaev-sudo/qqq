@@ -314,7 +314,7 @@
 	function feedPage(p, q) {
 		if (q && q.tab) S.tab = q.tab;
 		var u = A.user();
-		return '<div class="wrap wrap--narrow page c-post th-page"><div class="th-top">' + A.seg([['feed', tx('feed')], ['news', tx('news')], ['articles', tx('articles')]], S.tab, 'data-tab2').replace('class="seg"', 'class="seg seg--big"') + '</div>' +
+		return '<div class="wrap wrap--narrow page c-post th-page"><div class="st-row st-row--feed" data-stories></div><div class="th-top">' + A.seg([['feed', tx('feed')], ['news', tx('news')], ['articles', tx('articles')]], S.tab, 'data-tab2').replace('class="seg"', 'class="seg seg--big"') + '</div>' +
 			(S.tab === 'feed' ? 
 				'<div class="th-sort">' + [['top', tx('top')], ['new', tx('fresh')]].map(function (x) { return '<button type="button" class="' + (S.sort === x[0] ? 'is-on' : '') + '" data-sort="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
 				'<div id="th-list" class="th-list"><div class="th-skel"></div><div class="th-skel"></div><div class="th-skel"></div></div><div class="th-more" id="th-more"></div>' : '<div class="posts" id="th-posts" style="margin-top:14px"></div>') +
@@ -323,6 +323,7 @@
 	function feedAfter() {
 		var main = document.getElementById('al-main'), page = 1, list = [];
 		A.segThumb(main, true);
+		if (A.stories) A.stories(main.querySelector('[data-stories]'));
 		main.onclick = function (e) {
 			var t = e.target.closest('[data-tab2]'); if (t) { S.tab = t.getAttribute('data-tab2'); history.replaceState(null, '', '#/blog' + (S.tab === 'feed' ? '' : '?tab=' + S.tab)); A.rerender(); return; }
 			var s = e.target.closest('[data-sort]'); if (s) { S.sort = s.getAttribute('data-sort'); $$('[data-sort]', main).forEach(function (x) { x.classList.toggle('is-on', x === s); }); page = 1; list = []; load(); return; }

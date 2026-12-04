@@ -659,3 +659,16 @@ html[data-theme="dark"] .th__staff{ color:#0E1116; }
 .ai-news__log{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:13px}
 .ai-news__log div{padding:7px 10px;border-radius:10px;background:var(--fill,rgba(15,23,42,.05));animation:th-news-in .3s ease both}
 .ai-news__log .is-ok{color:#15803D}.ai-news__log .is-bad{color:#B91C1C}
+/* «⋯» всегда на своём месте: справа в строке, не выходит за блок и не подсвечивается при нажатии */
+.th__head{ min-width:0; max-width:100%; }
+.th__head > *{ min-width:0; }
+.th__staff,.th__ai,.th__time,.th__to{ flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; }
+.th__more{ flex:none; margin-left:auto; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; outline:none; background:transparent; }
+.th__more:focus{ outline:none; background:transparent; }
+.th__more:focus-visible{ box-shadow:0 0 0 2px var(--accent,#1D5BD8); }
+.th__more:active{ background:var(--fill); }
+@media (hover:none){ .th__more:hover{ background:transparent; } }
+.th--staff .th__more{ margin-right:-4px; }
+.th--big .th__top{ min-width:0; }
+.th--big .th__top .th__more{ flex:none; }
+@media (max-width:420px){ .th__staff{ font-size:0; gap:0; padding:0 4px; } .th__staff .ali{ margin:0; } }

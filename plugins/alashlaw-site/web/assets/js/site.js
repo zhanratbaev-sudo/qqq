@@ -206,7 +206,7 @@
 		var nArts = DB.laws.reduce(function (s, l) { return s + l.articles.length; }, 0);
 		var pop = [['family', '139'], ['labour', '56'], ['criminal', '190'], ['civil-general', '178'], ['labour', '88']].map(function (x) { var l = byId[x[0]], a = l && l.articles.filter(function (y) { return y.n === x[1]; })[0]; return a ? artRow(l, a, '') : ''; }).join('');
 		var sl = slidesData();
-		return '<div class="wrap page page--home">' +
+		return '<div class="wrap page page--home"><div class="st-row" data-stories></div>' +
 			'<section class="hero2">' + (on_('slides') ? '<div class="slides" id="slides">' + sl.map(function (x, i) { return '<div class="slide' + (i ? '' : ' is-on') + '"><img src="' + esc(asset(x[0])) + '" alt="" ' + (i ? 'loading="lazy"' : 'fetchpriority="high"') + '><div class="slide__t">' + (x[1] ? '<p class="kicker">' + esc(x[1]) + '</p>' : '') + '<h2>' + esc(x[2]) + '</h2>' + (x[3] ? '<p>' + esc(x[3]) + '</p>' : '') + '</div>' + (x[5] ? '<small class="slide__cr">' + esc(x[5]) + '</small>' : '') + '</div>'; }).join('') + (sl.length > 1 ? '<div class="dots">' + sl.map(function (x, i) { return '<button type="button" data-dot="' + i + '" class="' + (i ? '' : 'is-on') + '" aria-label="' + (i + 1) + '"></button>'; }).join('') + '</div>' : '') : '<div class="slides slides--plain"><div class="slide is-on"><div class="slide__t"><h2>' + esc(t('hero_t')) + '</h2></div></div>') +
 			'<form class="hero2__search" id="hero-form" role="search"><span class="al-field__ic">' + ic('search') + '</span><input type="search" id="hero-q" autocomplete="off" placeholder="' + esc(t('search_ph')) + '" enterkeyhint="search"><button class="hero2__go" aria-label="Search">' + ic('chev') + '</button></form></div>' +
 			'<p class="hero__stats"><span><b>' + DB.laws.length + '</b> ' + esc(t('acts')) + '</span><span><b>' + nArts + '</b> ' + esc(t('arts')) + '</span></p></section><div class="hero2__res" id="hero-res" hidden></div>' + aiBanner() +
@@ -218,6 +218,81 @@
 			(on_('about') ? '<section class="sec c-about">' + secHead('info', t('sec_about'), '#/about') + '<div class="callout"><p>' + esc(t('about_goal')) + '</p></div></section>' : '') +
 			foot() + '</div>';
 	};
+	/* ============================================================ сторис
+	   Кружки сверху: первый — «ALASH LAW» (что это за сайт), дальше — свежие публикации сайта.
+	   На весь экран: полоски прогресса, 6 секунд на кадр, нажатие слева/справа — назад/вперёд,
+	   удержание — пауза, свайп вниз или × — закрыть, «Оқу / Читать» — открыть статью. Просмотренные — серым кольцом. */
+	function storySeen(id, add) { var l; try { l = JSON.parse(localStorage.getItem('al_st_seen') || '[]'); } catch (e) { l = []; } if (add && l.indexOf(id) < 0) { l.unshift(id); try { localStorage.setItem('al_st_seen', JSON.stringify(l.slice(0, 200))); } catch (e) {} } return l.indexOf(id) > -1; }
+	function storyData(posts) {
+		var ru = lang === 'ru', logo = asset('@img/logo-mark.png'), nA = DB.laws.reduce(function (n, l) { return n + l.articles.length; }, 0);
+		var intro = { id: 'alash-1', ring: logo, name: 'ALASH LAW', logo: true, frames: [
+			{ bg: asset('@img/slide-akorda.jpg'), kick: 'ALASH LAW', title: ru ? 'Первый сайт, который помогает людям разобраться в законе' : 'Адамдарға заңды түсінуге көмектесетін алғашқы сайт', text: ru ? 'Законы Казахстана — простым языком, бесплатно, на казахском и русском.' : 'Қазақстан заңдары — қарапайым тілмен, тегін, қазақ және орыс тілінде.', go: '#/about', btn: ru ? 'О проекте' : 'Жоба туралы' },
+			{ bg: asset('@img/slide-court.jpg'), kick: ru ? 'Законы' : 'Заңдар', title: DB.laws.length + ' ' + t('acts') + ' · ' + nA + ' ' + t('arts'), text: ru ? 'Найдите статью под свою ситуацию и откройте официальный текст на adilet.zan.kz.' : 'Жағдайыңызға сай бапты тауып, ресми мәтінді adilet.zan.kz сайтынан ашыңыз.', go: '#/zan', btn: ru ? 'Открыть законы' : 'Заңдарды ашу' },
+			{ bg: asset('@img/slide-esil.jpg'), kick: 'Alash.ai', title: ru ? 'Спросите — ответ со ссылкой на закон' : 'Сұраңыз — жауап заң сілтемесімен', text: ru ? 'Alash.ai объясняет ваши права и подсказывает, что делать дальше.' : 'Alash.ai құқықтарыңызды түсіндіріп, әрі қарай не істеу керегін айтады.', ai: 1, btn: ru ? 'Спросить Alash.ai' : 'Alash.ai-дан сұрау' },
+			{ bg: asset('@img/slide-court.jpg'), kick: ru ? 'Лента' : 'Лента', title: ru ? 'Задайте вопрос людям и команде Alash Team' : 'Адамдар мен Alash Team командасына сұрақ қойыңыз', text: ru ? 'Новости, разборы законов и ответы — каждый день.' : 'Жаңалықтар, заң талдаулары және жауаптар — күн сайын.', go: '#/blog', btn: ru ? 'Открыть ленту' : 'Лентаны ашу' }
+		] };
+		var list = [intro];
+		posts.slice(0, 12).forEach(function (p) {
+			var img = p.cover && !/\.svg$/i.test(p.cover) ? asset(p.cover) : '';
+			list.push({ id: 'p-' + p.slug, ring: img || logo, name: (L(p, 'title') || '').split(' ').slice(0, 2).join(' '), frames: [{ bg: img, kick: (p.tag === 'news' ? t('tag_news') : t('tag_blog')) + ' · ' + fmtDate(p.date), title: L(p, 'title'), text: L(p, 'excerpt'), by: p.author, go: '#/blog/' + p.slug, btn: ru ? 'Читать' : 'Оқу' }] });
+		});
+		return list;
+	}
+	function stories(el) {
+		if (!el) return;
+		loadBlog().then(function (posts) {
+			if (!document.body.contains(el)) return;
+			var S = storyData(posts.filter(function (p) { return !p.status || p.status === 'publish'; }));
+			el.innerHTML = S.map(function (x, i) { return '<button type="button" class="st-c' + (storySeen(x.id) ? ' is-seen' : '') + (x.logo ? ' st-c--logo' : '') + '" data-st="' + i + '"><span class="st-c__r"><img src="' + esc(x.ring) + '" alt="" loading="lazy"></span><span class="st-c__n">' + esc(x.name) + '</span></button>'; }).join('');
+			el.onclick = function (e) { var b = e.target.closest('[data-st]'); if (b) storyOpen(S, +b.getAttribute('data-st'), el); };
+		});
+	}
+	function storyOpen(S, si, row) {
+		var fi = 0, T = 0, start = 0, left = 0, paused = false, DUR = 6000;
+		var ov = document.createElement('div'); ov.className = 'st-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+		document.body.appendChild(ov); document.body.classList.add('al-menu-open');
+		requestAnimationFrame(function () { ov.classList.add('is-on'); });
+		function close() {
+			clearTimeout(T); ov.classList.remove('is-on'); document.body.classList.remove('al-menu-open'); document.removeEventListener('keydown', key);
+			setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 260);
+			if (row) $$('[data-st]', row).forEach(function (b) { b.classList.toggle('is-seen', storySeen(S[+b.getAttribute('data-st')].id)); });
+		}
+		function draw() {
+			var st = S[si], f = st.frames[fi]; storySeen(st.id, true);
+			ov.innerHTML = '<div class="st-box' + (f.bg ? '' : ' st-box--plain') + '">' + (f.bg ? '<img class="st-bg" src="' + esc(f.bg) + '" alt="">' : '') + '<div class="st-shade"></div>' +
+				'<div class="st-bars">' + st.frames.map(function (x, k) { return '<i class="' + (k < fi ? 'is-done' : '') + '"><b' + (k === fi ? ' class="is-run" style="animation-duration:' + DUR + 'ms"' : '') + '></b></i>'; }).join('') + '</div>' +
+				'<div class="st-top"><span class="st-av"><img src="' + esc(asset('@img/logo-mark.png')) + '" alt=""></span><b>ALASH LAW</b><button type="button" class="st-x" data-stx aria-label="×">' + ic('close') + '</button></div>' +
+				'<button type="button" class="st-tap st-tap--l" data-stp aria-label="←"></button><button type="button" class="st-tap st-tap--r" data-stn aria-label="→"></button>' +
+				'<div class="st-body">' + (f.kick ? '<p class="st-kick">' + esc(f.kick) + '</p>' : '') + '<h2>' + esc(f.title || '') + '</h2>' + (f.text ? '<p class="st-text">' + esc(f.text) + '</p>' : '') + (f.by ? '<p class="st-by">' + esc(f.by) + '</p>' : '') +
+				(f.btn ? '<button type="button" class="st-go" data-stgo>' + esc(f.btn) + ic('chev') + '</button>' : '') + '</div></div>';
+			ALI.fill(ov); start = Date.now(); left = DUR; paused = false; clearTimeout(T); T = setTimeout(next, DUR);
+			var n = S[si + 1]; if (n && n.frames[0].bg) { var im = new Image(); im.src = n.frames[0].bg; }
+		}
+		function next() { if (fi < S[si].frames.length - 1) fi++; else if (si < S.length - 1) { si++; fi = 0; } else { close(); return; } draw(); }
+		function prev() { if (fi > 0) fi--; else if (si > 0) { si--; fi = S[si].frames.length - 1; } else fi = 0; draw(); }
+		function pause(on) { var b = $('.st-bars .is-run', ov); if (on && !paused) { paused = true; clearTimeout(T); left -= Date.now() - start; if (b) b.style.animationPlayState = 'paused'; } else if (!on && paused) { paused = false; start = Date.now(); T = setTimeout(next, Math.max(300, left)); if (b) b.style.animationPlayState = 'running'; } }
+		function key(e) { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); }
+		document.addEventListener('keydown', key);
+		var y0 = null, x0 = null, held = 0, hT = 0;
+		ov.addEventListener('pointerdown', function (e) { if (e.target.closest('[data-stx],[data-stgo]')) return; y0 = e.clientY; x0 = e.clientX; held = 0; hT = setTimeout(function () { held = 1; pause(true); }, 250); });
+		ov.addEventListener('pointerup', function (e) {
+			clearTimeout(hT); if (y0 == null) return; var dy = e.clientY - y0, dx = e.clientX - x0; y0 = null;
+			if (held) { pause(false); return; }
+			if (dy > 80 && Math.abs(dx) < 60) { close(); return; }
+			if (Math.abs(dx) > 60) { if (dx < 0) { if (si < S.length - 1) { si++; fi = 0; draw(); } else close(); } else if (si > 0) { si--; fi = 0; draw(); } return; }
+			if (e.target.closest('[data-stp]')) prev(); else if (e.target.closest('[data-stn]')) next();
+		});
+		ov.addEventListener('click', function (e) {
+			if (e.target.closest('[data-stx]') || e.target === ov) { close(); return; }
+			if (e.target.closest('[data-stgo]')) {
+				var f = S[si].frames[fi]; close();
+				if (f.ai) openAI('law');
+				else go(f.go);
+			}
+		});
+		draw();
+	}
+
 	var slideT = 0;
 	function slider() {
 		var box = $('#slides'); clearInterval(slideT); if (!box) return;
@@ -230,6 +305,7 @@
 		auto();
 	}
 	P.home.after = function () {
+		stories($('[data-stories]'));
 		var q = $('#hero-q');
 		bindField(q, { onEnter: goSearch, enter: lang === 'ru' ? 'Найти' : 'Іздеу' });
 		$('#hero-form').addEventListener('submit', function (e) { e.preventDefault(); goSearch(); });
@@ -868,7 +944,7 @@
 	window.ALASH = {
 		cfg: CFG, t: t, L: L, esc: esc, lang: function () { return lang; }, on: on, route: function (n, f) { routes[n] = f; }, rerender: function () { render(); },
 		search: search, adilet: function (law) { return '#/zan/' + law.id; }, artLabel: artLabel, db: function () { return DB; }, cyber: function () { return CY; }, kb: function () { return KB; }, bindField: bindField, setField: setField,
-		account: ACC, api: api, track: track, social: setSocial, toast: toast, icon: ic, md: md, openAuth: function () { openAuth(); }, go: go, fmtDate: fmtDate, foot: foot, seg: seg, segThumb: segThumb, setCrumbs: setCrumbs, posts: loadBlog, postsReset: function () { BLOG = null; }, postCard: postCard, pageHead: pageHead,
+		account: ACC, api: api, track: track, social: setSocial, toast: toast, icon: ic, md: md, openAuth: function () { openAuth(); }, go: go, fmtDate: fmtDate, foot: foot, seg: seg, segThumb: segThumb, setCrumbs: setCrumbs, stories: stories, posts: loadBlog, postsReset: function () { BLOG = null; }, postCard: postCard, pageHead: pageHead,
 		/* плагины добавляют свои страницы: ALASH.page('имя', render, after, {crumbs, nav}) */
 		page: function (n, f, after, o) { P[n] = f; if (after) f.after = after; if (o) { f.crumbs = o.crumbs; f.nav = o.nav; } },
 		user: function () { return ACC.user; }, _pendingAsk: null

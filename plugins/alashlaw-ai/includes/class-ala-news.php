@@ -23,7 +23,7 @@ class ALA_News {
 			'per_day' => 5,
 			'publish' => 0, // 0 — черновик на проверку, 1 — сразу на сайт
 			'author'  => class_exists( 'ALS_Blog' ) ? ALS_Blog::AUTHOR : '',
-			'feeds'   => "https://tengrinews.kz/news.rss\nhttps://www.zakon.kz/rss/all.xml\nhttps://www.inform.kz/rss/rus.xml",
+			'feeds'   => "https://tengrinews.kz/news.rss\nhttps://www.inform.kz/rss/rus.xml\nhttps://www.zakon.kz/",
 			'hour'    => 9,
 		);
 	}
@@ -134,15 +134,9 @@ class ALA_News {
 		$out  = array();
 		$errs = array();
 		foreach ( array_filter( preg_split( '/\s+/', (string) $s['feeds'] ) ) as $feed ) {
-			$r = wp_remote_get( $feed, array( 'timeout' => 20, 'user-agent' => 'Mozilla/5.0 (compatible; ALASHLAW news; +' . home_url( '/' ) . ')' ) );
-			if ( is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ) {
-				$errs[] = wp_parse_url( $feed, PHP_URL_HOST ) . ': ' . ( is_wp_error( $r ) ? $r->get_error_message() : 'HTTP ' . wp_remote_retrieve_response_code( $r ) );
-				continue;
-			}
-			libxml_use_internal_errors( true );
-			$x = simplexml_load_string( (string) wp_remote_retrieve_body( $r ), 'SimpleXMLElement', LIBXML_NOCDATA | LIBXML_NONET );
-			if ( ! $x || empty( $x->channel->item ) ) {
-				$errs[] = wp_parse_url( $feed, PHP_URL_HOST ) . ': не RSS';
+			$x = self::feed( $feed );
+			if ( is_wp_error( $x ) ) {
+				$errs[] = wp_parse_url( $feed, PHP_URL_HOST ) . ': ' . $x->get_error_message();
 				continue;
 			}
 			$src = trim( (string) $x->channel->title );
@@ -160,6 +154,54 @@ class ALA_News {
 		}
 		update_option( 'alashlaw_ai_news_err', $errs ? current_time( 'mysql' ) . ' — ' . implode( '; ', $errs ) : '', false );
 		return $out;
+	}
+
+	/**
+	 * Лента RSS. Если адрес не работает (404) или это не RSS — ищем ленту на главной странице сайта
+	 * (<link rel="alternate" type="application/rss+xml">) и по частым адресам; найденный адрес запоминаем.
+	 */
+	private static function feed( $url ) {
+		$ua  = array( 'timeout' => 20, 'user-agent' => 'Mozilla/5.0 (compatible; ALASHLAW news; +' . home_url( '/' ) . ')' );
+		$map = (array) get_option( 'alashlaw_ai_news_feedmap', array() );
+		$try = array( isset( $map[ $url ] ) ? $map[ $url ] : $url );
+		$x   = null;
+		$err = '';
+		for ( $i = 0; $i < count( $try ) && $i < 8; $i++ ) {
+			$r = wp_remote_get( $try[ $i ], $ua );
+			$c = is_wp_error( $r ) ? 0 : (int) wp_remote_retrieve_response_code( $r );
+			if ( 200 === $c ) {
+				libxml_use_internal_errors( true );
+				$body = (string) wp_remote_retrieve_body( $r );
+				$x    = simplexml_load_string( $body, 'SimpleXMLElement', LIBXML_NOCDATA | LIBXML_NONET );
+				if ( $x && ! empty( $x->channel->item ) ) {
+					if ( $try[ $i ] !== $url ) {
+						$map[ $url ] = $try[ $i ];
+						update_option( 'alashlaw_ai_news_feedmap', $map, false );
+					}
+					return $x;
+				}
+				/* HTML: ищем ссылку на RSS */
+				if ( preg_match_all( '#<link[^>]+type=["\']application/(?:rss|atom)\+xml["\'][^>]*>#i', $body, $mm ) ) {
+					foreach ( $mm[0] as $tag ) {
+						if ( preg_match( '#href=["\']([^"\']+)#i', $tag, $h ) ) {
+							$try[] = 0 === strpos( $h[1], 'http' ) ? $h[1] : 'https://' . wp_parse_url( $url, PHP_URL_HOST ) . '/' . ltrim( $h[1], '/' );
+						}
+					}
+				}
+			}
+			if ( ! $err ) {
+				$err = is_wp_error( $r ) ? $r->get_error_message() : 'HTTP ' . $c;
+			}
+			if ( 0 === $i ) {
+				$host = 'https://' . wp_parse_url( $url, PHP_URL_HOST );
+				foreach ( array( $host . '/', $host . '/rss', $host . '/rss/', $host . '/rss.xml', $host . '/feed/', $host . '/rss/news' ) as $u ) {
+					if ( $u !== $url ) {
+						$try[] = $u;
+					}
+				}
+			}
+		}
+		return new WP_Error( 'ala', $err . ' (лента не найдена — проверьте адрес RSS на сайте издания)' );
 	}
 
 	/* ---------- 2. выбор новостей, связанных с правом ---------- */
