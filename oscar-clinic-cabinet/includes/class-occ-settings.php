@@ -15,6 +15,14 @@ class OCC_Settings {
 			'demo_codes'     => true,  // пока SMS не подключены — код входа показывается на экране
 			'consent_url'    => '',    // политика конфиденциальности
 			'review_links'   => array( 'almaty' => '', 'shymkent' => '' ), // 2ГИС / Google для довольных пациентов
+			'app'            => array(
+				'ios_url'         => '', // ссылка на приложение в App Store
+				'android_url'     => '', // ссылка на приложение в Google Play
+				'android_package' => 'kz.oscarclinic.app',
+				'android_sha256'  => '', // отпечатки ключа подписи (Play Console → Целостность приложения), через запятую
+				'apple_team'      => '', // Team ID в Apple Developer
+				'ios_bundle'      => 'kz.oscarclinic.app',
+			),
 			'amo'            => array(
 				'domain'      => '',    // oscarclinic.amocrm.ru
 				'token'       => '',    // долгосрочный токен интеграции

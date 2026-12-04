@@ -1,0 +1,19 @@
+{
+  "appId": "kz.oscarclinic.app",
+  "appName": "OSCAR CLINIC",
+  "webDir": "www",
+  "server": {
+    "url": "https://oscarclinic.kz/kabinet/",
+    "errorPath": "offline.html",
+    "allowNavigation": ["oscarclinic.kz", "*.oscarclinic.kz"]
+  },
+  "appendUserAgent": "OscarClinicApp",
+  "backgroundColor": "#FBF8F1",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scrollEnabled": true, "limitsNavigationsToAppBoundDomains": true },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "launchAutoHide": true, "backgroundColor": "#FBF8F1", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true, "style": "LIGHT" },
+    "LocalNotifications": { "smallIcon": "ic_stat_oscar", "iconColor": "#B39A5C" }
+  }
+}

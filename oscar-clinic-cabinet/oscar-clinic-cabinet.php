@@ -3,7 +3,7 @@
  * Plugin Name:       Oscar Clinic — Личный кабинет
  * Plugin URI:        https://oscarclinic.kz/
  * Description:       Личный кабинет пациента (/kabinet/): вход по SMS, ближайшие записи из amoCRM, медкарта, QR для регистратуры, чат с врачом, личный ИИ «Оскар», отзывы и самочувствие после операции. Отдельное приложение врача и регистратуры (/doctor/): пациенты, осмотры и назначения, сканер QR, сообщения. SMS‑напоминания и возврат пациентов. Работает вместе с «Oscar Clinic — Liquid Glass» (и «Oscar Clinic AI» для ИИ).
- * Version:           1.0.0
+ * Version:           1.3.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            WebFor
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OCC_VERSION', '1.2.1' );
+define( 'OCC_VERSION', '1.3.0' );
 define( 'OCC_FILE', __FILE__ );
 define( 'OCC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'OCC_URL', plugin_dir_url( __FILE__ ) );

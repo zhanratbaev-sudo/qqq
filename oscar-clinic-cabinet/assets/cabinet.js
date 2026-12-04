@@ -58,6 +58,10 @@
 			am_ok: 'Искажений не заметно. Повторяйте тест раз в месяц — так проще заметить изменения вовремя.', am_bad: 'Вы отметили искажения. Мы передали результат врачу — запишитесь на осмотр в ближайшие дни.',
 			am_note: 'Тест не заменяет осмотр врача.', am_hist: 'Самопроверки', am_last: 'Последняя проверка',
 			theme: 'Оформление', th_auto: 'Авто', th_light: 'Светлое', th_dark: 'Тёмное', install_btn: 'Установить',
+			nt_t: 'Напоминания на телефоне', nt_sub: 'Капли по расписанию, приём накануне и за 2 часа', nt_on: 'Напоминания включены', nt_off: 'Разрешите уведомления в настройках телефона', ob_notify: 'Включите напоминания на телефоне', ob_notify_sub: 'Не пропустите капли и приём',
+			nt_drop: 'Время закапать', nt_visit_day: 'Завтра приём в OSCAR CLINIC', nt_visit_soon: 'Через 2 часа приём в OSCAR CLINIC', nt_am: 'Пора проверить зрение — 1 минута', nt_cal: 'Напомним накануне и за 2 часа до приёма',
+			get_app: 'Приложение OSCAR CLINIC', get_app_sub: 'Напоминания о каплях и приёме прямо на телефоне',
+			del_t: 'Удалить аккаунт', del_txt: 'Будут удалены вход в кабинет, анкета здоровья, дневник капель, переписка и отзывы. SMS‑рассылки отключатся. Медицинские документы клиники (осмотры, визиты) хранятся клиникой по закону — их можно запросить в регистратуре.', del_btn: 'Удалить навсегда', del_ok: 'Аккаунт удалён',
 			ios_install: 'Нажмите «Поделиться» внизу Safari, затем «На экран „Домой“».', and_install: 'Откройте меню браузера ⋮ и выберите «Установить приложение» или «Добавить на главный экран».', tests: 'Тесты'
 		},
 		kz: {
@@ -107,6 +111,10 @@
 			am_ok: 'Бұрмалану байқалмайды. Тестті айына бір рет қайталаңыз.', am_bad: 'Сіз бұрмалануды белгіледіңіз. Нәтиже дәрігерге жіберілді — жақын күндері тексеруге жазылыңыз.',
 			am_note: 'Тест дәрігер тексеруін алмастырмайды.', am_hist: 'Өзін‑өзі тексеру', am_last: 'Соңғы тексеру',
 			theme: 'Безендіру', th_auto: 'Авто', th_light: 'Ашық', th_dark: 'Қараңғы', install_btn: 'Орнату',
+			nt_t: 'Телефондағы еске салулар', nt_sub: 'Тамшылар кестесі, қабылдау алдында және 2 сағат бұрын', nt_on: 'Еске салулар қосылды', nt_off: 'Телефон баптауларында хабарландыруға рұқсат беріңіз', ob_notify: 'Телефондағы еске салуды қосыңыз', ob_notify_sub: 'Тамшы мен қабылдауды өткізбеңіз',
+			nt_drop: 'Тамызу уақыты', nt_visit_day: 'Ертең OSCAR CLINIC‑те қабылдау', nt_visit_soon: '2 сағаттан кейін OSCAR CLINIC‑те қабылдау', nt_am: 'Көруді тексеру уақыты — 1 минут', nt_cal: 'Қабылдау алдында және 2 сағат бұрын еске саламыз',
+			get_app: 'OSCAR CLINIC қолданбасы', get_app_sub: 'Тамшы мен қабылдау туралы еске салу телефонда',
+			del_t: 'Аккаунтты жою', del_txt: 'Кабинетке кіру, сауалнама, тамшы күнделігі, хат алмасу мен пікірлер жойылады. SMS тоқтайды. Клиниканың медициналық құжаттары заң бойынша клиникада сақталады — оларды тіркеу орнынан сұрай аласыз.', del_btn: 'Біржола жою', del_ok: 'Аккаунт жойылды',
 			ios_install: 'Safari төменгі жағындағы «Бөлісу», содан кейін «Басты экранға» басыңыз.', and_install: 'Браузер мәзірін ⋮ ашып, «Қолданбаны орнату» таңдаңыз.', tests: 'Тесттер'
 		}
 	};
@@ -147,16 +155,84 @@
 		return diff === 0 ? t('today') : diff === 1 ? t('tomorrow') : t('wd')[x.getDay()] + ', ' + dd(s);
 	}
 	function toast(msg) { var el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2600); }
-	function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
+	/* ---- Мобильное приложение (Capacitor): нативные уведомления, вибрация, «Поделиться» ---- */
+	var CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform()), NP = NATIVE ? (CAP.Plugins || {}) : {};
+	if (NATIVE) document.documentElement.classList.add('in-app');
+	function buzz(ms) {
+		try {
+			if (NP.Haptics) { NP.Haptics.impact({ style: (Array.isArray(ms) || ms > 8) ? 'MEDIUM' : 'LIGHT' }); return; }
+			if (navigator.vibrate) navigator.vibrate(ms || 8);
+		} catch (e) {}
+	}
+	function notifyOn() { return NATIVE && !!NP.LocalNotifications && lsGet('occ_notify') === '1'; }
+	function enableNotify() {
+		if (!NATIVE || !NP.LocalNotifications) return Promise.resolve(false);
+		return NP.LocalNotifications.requestPermissions().then(function (r) {
+			var ok = r && r.display === 'granted';
+			lsSet('occ_notify', ok ? '1' : null);
+			toast(ok ? t('nt_on') : t('nt_off'));
+			if (ok) syncReminders();
+			return ok;
+		}).catch(function () { return false; });
+	}
+	function at(day, h, m) { var x = new Date(day + 'T00:00:00'); x.setHours(h, m || 0, 0, 0); return x; }
+	function dropHours(n) { return n === 1 ? [9] : n === 2 ? [9, 21] : n === 3 ? [9, 15, 21] : n === 4 ? [8, 12, 16, 20] : Array.apply(null, Array(n)).map(function (_, i) { return Math.round((8 + i * 14 / (n - 1)) * 2) / 2; }); }
+	/* Расписание на 7 дней вперёд — пересобирается при каждом открытии кабинета (у iOS лимит 64 уведомления) */
+	function syncReminders() {
+		if (!notifyOn() || !D) return;
+		var LN = NP.LocalNotifications, list = [], now = new Date();
+		var push = function (id, title, body, when, url) { if (when > now && list.length < 60) list.push({ id: id, title: title, body: body, schedule: { at: when, allowWhileIdle: true }, extra: { url: url } }); };
+		dropCourse().forEach(function (c, ci) {
+			for (var k = 0; k < 7; k++) {
+				var day = addDays(today(), k); if (day > c.end) break;
+				dropHours(c.times).forEach(function (h, hi) { push(1000 + ci * 100 + k * 10 + hi, t('nt_drop'), c.name + ' · ' + (t('drops_eye')[c.eye] || ''), at(day, Math.floor(h), (h % 1) * 60), '#/home'); });
+			}
+		});
+		D.visits.filter(function (v) { return v.upcoming && v.starts; }).slice(0, 5).forEach(function (v, i) {
+			var x = d(v.starts), c = city(v.city);
+			var eve = new Date(x); eve.setDate(eve.getDate() - 1); eve.setHours(19, 0, 0, 0);
+			push(2000 + i * 2, t('nt_visit_day'), hm(v.starts) + ' · ' + (v.doctor_name || v.service || '') + ' · ' + c.address, eve, '#/visits');
+			push(2001 + i * 2, t('nt_visit_soon'), hm(v.starts) + ' · ' + c.address, new Date(x.getTime() - 2 * 3600e3), '#/visits');
+		});
+		var am = lastAmsler();
+		if (am) { var nx = d(am.created); nx.setDate(nx.getDate() + 30); nx.setHours(11, 0, 0, 0); push(3000, t('am_t'), t('nt_am'), nx, '#/test'); }
+		LN.getPending().then(function (r) {
+			var old = ((r && r.notifications) || []).map(function (n) { return { id: n.id }; });
+			return old.length ? LN.cancel({ notifications: old }) : null;
+		}).then(function () { return list.length ? LN.schedule({ notifications: list }) : null; }).catch(function () {});
+	}
+	if (NATIVE && NP.LocalNotifications && NP.LocalNotifications.addListener) {
+		NP.LocalNotifications.addListener('localNotificationActionPerformed', function (a) { var u = a && a.notification && a.notification.extra && a.notification.extra.url; if (u) location.hash = u; });
+	}
+	if (NATIVE && NP.App && NP.App.addListener) {
+		// Ссылка из SMS (Universal Link / App Link) — открыть нужный экран кабинета
+		NP.App.addListener('appUrlOpen', function (e) { try { var u = new URL(e.url); if (u.host === location.host) location.href = u.href; } catch (x) {} });
+		// Вернулись в приложение — обновить данные и расписание напоминаний
+		NP.App.addListener('resume', function () { if (D && route().name !== 'chat' && route().name !== 'ai') load(); });
+	}
+	if (NATIVE) setTimeout(function () { applyTheme(lsGet('occ_theme') === 'dark' ? 'dark' : null); }, 0);
+	function nativeShare(title, text, url) {
+		if (NP.Share) return NP.Share.share({ title: title, text: text, url: url, dialogTitle: title }).catch(function () {});
+		if (navigator.share) return navigator.share({ title: title, text: text, url: url }).catch(function () {});
+		if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(function () { toast(t('copied')); });
+	}
+	function storeLink() {
+		var st = B.stores || {}, ios = /iphone|ipad|ipod/i.test(navigator.userAgent), andr = /android/i.test(navigator.userAgent);
+		return ios ? st.ios : andr ? st.android : (st.android || st.ios);
+	}
 	function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 	function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
-	function applyTheme(v) { if (v === 'light' || v === 'dark') document.documentElement.setAttribute('data-theme', v); else document.documentElement.removeAttribute('data-theme'); }
+	function applyTheme(v) {
+		if (v === 'light' || v === 'dark') document.documentElement.setAttribute('data-theme', v); else document.documentElement.removeAttribute('data-theme');
+		try { if (NP.StatusBar) NP.StatusBar.setStyle({ style: v === 'dark' ? 'DARK' : 'LIGHT' }); } catch (e) {}
+	}
 	var installEvt = null;
 	window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
 	function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
-	function installed() { return standalone() || lsGet('occ_installed') === '1'; }
+	function installed() { return NATIVE || standalone() || lsGet('occ_installed') === '1'; }
 	window.addEventListener('appinstalled', function () { lsSet('occ_installed', '1'); });
 	function openInstall() {
+		if (storeLink()) { window.open(storeLink(), '_blank'); return; }
 		if (installEvt) { installEvt.prompt(); installEvt.userChoice.then(function (c) { if (c.outcome === 'accepted') lsSet('occ_installed', '1'); installEvt = null; if (route().name === 'home') vHome(); }); return; }
 		var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
 		sheet(t('install'), '<p style="margin-bottom:16px">' + (ios ? t('ios_install') : t('and_install')) + '</p><button class="btn btn--glass btn--block" data-act="installed">' + ic('check', 18) + t('saved') + '</button>');
@@ -470,7 +546,8 @@
 	function onboarding() {
 		var steps = [
 			{ ok: anketaFilled(), t: t('ob_anketa'), s: t('ob_anketa_sub'), href: '#/card', act: 'anketa', ic: 'card' },
-			{ ok: installed(), t: t('ob_install'), s: t('ob_install_sub'), act: 'install', ic: 'plus' },
+			NATIVE ? { ok: notifyOn(), t: t('ob_notify'), s: t('ob_notify_sub'), act: 'notify', ic: 'cal' }
+				: { ok: installed(), t: storeLink() ? t('get_app') : t('ob_install'), s: storeLink() ? t('get_app_sub') : t('ob_install_sub'), act: 'install', ic: 'plus' },
 			{ ok: !!D.patient.sms_ok, t: t('ob_sms'), s: t('ob_sms_sub'), act: 'sms', ic: 'phone' }
 		];
 		var done = steps.filter(function (x) { return x.ok; }).length;
@@ -770,8 +847,10 @@
 			+ '<button class="btn btn--gold btn--block">' + t('save') + '</button></form>'
 			+ '<section class="glass card"><div class="row"><div class="row__grow"><b>' + t('lang') + '</b></div><div style="width:150px">' + langSeg() + '</div></div></section>'
 			+ '<section class="glass card"><div class="row"><div class="row__grow"><b>' + t('theme') + '</b></div><div class="seg" style="width:200px">' + ['light', 'dark'].map(function (k) { var cur = lsGet('occ_theme') === 'dark' ? 'dark' : 'light'; return '<button data-act="theme" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + t('th_' + k) + '</button>'; }).join('') + '</div></div></section>'
-			+ (standalone() ? '' : '<section class="glass card"><div class="row"><div class="row__grow"><b>' + t('install') + '</b><p class="sub small" style="margin-top:4px">' + t('ob_install_sub') + '</p></div><button class="btn btn--glass btn--sm" data-act="install">' + t('install_btn') + '</button></div></section>')
-			+ '<div class="btns" style="margin-top:6px"><a class="btn btn--glass" href="' + esc(B.site) + '">' + t('site') + '</a><button class="btn btn--danger" data-act="logout">' + ic('out', 18) + t('logout') + '</button></div>';
+			+ (NATIVE ? '<section class="glass card"><label class="row" style="cursor:pointer"><div class="row__grow"><b>' + t('nt_t') + '</b><p class="sub small" style="margin-top:4px">' + t('nt_sub') + '</p></div><input type="checkbox" class="switch" data-act="notify"' + (notifyOn() ? ' checked' : '') + '></label></section>'
+				: (standalone() ? '' : '<section class="glass card"><div class="row"><div class="row__grow"><b>' + (storeLink() ? t('get_app') : t('install')) + '</b><p class="sub small" style="margin-top:4px">' + (storeLink() ? t('get_app_sub') : t('ob_install_sub')) + '</p></div><button class="btn btn--glass btn--sm" data-act="install">' + t('install_btn') + '</button></div></section>'))
+			+ '<div class="btns" style="margin-top:6px"><a class="btn btn--glass" href="' + esc(B.site) + '">' + t('site') + '</a><button class="btn btn--danger" data-act="logout">' + ic('out', 18) + t('logout') + '</button></div>'
+			+ '<p class="center" style="margin:22px 0 8px"><button class="linkbtn" data-act="delete">' + t('del_t') + '</button></p>';
 		shell(html, { title: t('profile') });
 		$('#f-prof').addEventListener('submit', function (e) {
 			e.preventDefault(); var f = e.target, fd = new FormData(f);
@@ -836,11 +915,27 @@
 		var act = a.dataset.act;
 		if (act === 'back') { history.length > 1 ? history.back() : (location.hash = '#/home'); }
 		else if (act === 'qr') { openQR(); }
+		else if (act === 'ics' && NATIVE) { (notifyOn() ? Promise.resolve(true) : enableNotify()).then(function (ok) { if (ok) { syncReminders(); toast(t('nt_cal')); } }); }
 		else if (act === 'ics') { ics(D.visits.filter(function (v) { return v.id === +a.dataset.id; })[0]); }
 		else if (act === 'req') { openReq(a.dataset.id, a.dataset.kind); }
 		else if (act === 'visit') { openVisit(a.dataset.id); }
 		else if (act === 'cardtab') { cardTab = a.dataset.v; vCard(); }
 		else if (act === 'drop') { markDrop(a.dataset.key, +a.dataset.i); }
+		else if (act === 'notify') {
+			if (a.type === 'checkbox' && !a.checked) { lsSet('occ_notify', null); if (NP.LocalNotifications) NP.LocalNotifications.getPending().then(function (r) { var o = ((r && r.notifications) || []).map(function (n) { return { id: n.id }; }); if (o.length) NP.LocalNotifications.cancel({ notifications: o }); }); }
+			else enableNotify().then(function (ok) { if (a.type === 'checkbox') a.checked = ok; });
+		}
+		else if (act === 'delete') {
+			sheet(t('del_t'), '<p style="margin-bottom:16px">' + t('del_txt') + '</p><button class="btn btn--danger btn--block" data-act="delete-yes">' + t('del_btn') + '</button>');
+		}
+		else if (act === 'delete-yes') {
+			a.disabled = true;
+			api('me/delete', { body: { confirm: 'DELETE' } }).then(function () {
+				try { sessionStorage.clear(); localStorage.removeItem('occ_notify'); } catch (x) {}
+				if (NP.LocalNotifications) NP.LocalNotifications.getPending().then(function (r) { var o = ((r && r.notifications) || []).map(function (n) { return { id: n.id }; }); if (o.length) NP.LocalNotifications.cancel({ notifications: o }); });
+				toast(t('del_ok')); setTimeout(function () { location.hash = ''; location.reload(); }, 1200);
+			}).catch(function (er) { a.disabled = false; toast(er.message); });
+		}
 		else if (act === 'install') { openInstall(); }
 		else if (act === 'installed') { lsSet('occ_installed', '1'); closeSheet(); if (route().name === 'home') vHome(); }
 		else if (act === 'ob-hide') { lsSet('occ_ob_hide', '1'); var ob = a.closest('.ob'); if (ob) ob.remove(); }
@@ -849,20 +944,20 @@
 			var v = a.dataset.v;
 			if (v === 'anketa') { cardTab = 'anketa'; location.hash = '#/card'; }
 			else if (v === 'install') openInstall();
+			else if (v === 'notify') enableNotify().then(function () { if (route().name === 'home') vHome(); });
 			else if (v === 'sms') { a.disabled = true; api('me/profile', { body: { sms_ok: true } }).then(function (r) { D.patient = r.patient; toast(t('saved')); vHome(); }).catch(function (er) { a.disabled = false; toast(er.message); }); }
 		}
 		else if (act === 'logout') { api('auth/logout', { body: {} }).then(function () { try { sessionStorage.removeItem('occ_ai'); } catch (x) {} location.hash = ''; location.reload(); }); }
 		else if (act === 'share') {
 			var url = location.origin + location.pathname + '?ref=' + D.patient.ref_code;
 			var txt = 'OSCAR CLINIC — ' + (L === 'kz' ? 'көз клиникасы. Менің кодым: ' : 'клиника микрохирургии глаза. Мой код: ') + D.patient.ref_code;
-			if (navigator.share) navigator.share({ title: 'OSCAR CLINIC', text: txt, url: url }).catch(function () {});
-			else if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + url).then(function () { toast(t('copied')); });
+			nativeShare('OSCAR CLINIC', txt, url);
 		}
 	});
 	window.addEventListener('hashchange', function () { closeSheet(); if (D) render(); });
 
 	function load() {
-		return api('me').then(function (r) { D = r; L = r.patient.lang === 'kz' ? 'kz' : 'ru'; document.documentElement.lang = L === 'kz' ? 'kk' : 'ru'; render(); })
+		return api('me').then(function (r) { D = r; L = r.patient.lang === 'kz' ? 'kz' : 'ru'; document.documentElement.lang = L === 'kz' ? 'kk' : 'ru'; render(); syncReminders(); })
 			.catch(function (e) { if (e.status === 401 || e.status === 403) { D = null; authView(); } else { app.innerHTML = '<div class="auth"><div class="auth__card glass center"><p>' + esc(e.message) + '</p><button class="btn btn--gold" style="margin-top:14px" onclick="location.reload()">↻</button></div></div>'; } });
 	}
 
@@ -884,7 +979,7 @@
 		}, 30000);
 	}
 
-	if ('serviceWorker' in navigator && B.sw) { navigator.serviceWorker.register(B.sw, { scope: B.scope }).catch(function () {}); }
+	if (!NATIVE && 'serviceWorker' in navigator && B.sw) { navigator.serviceWorker.register(B.sw, { scope: B.scope }).catch(function () {}); }
 	document.documentElement.lang = L === 'kz' ? 'kk' : 'ru';
 	if (B.logged) { load().then(startPoll); } else { authView(); }
 })();

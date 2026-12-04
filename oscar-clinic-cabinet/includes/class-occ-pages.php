@@ -17,6 +17,7 @@ class OCC_Pages {
 		}, 99 );
 		add_filter( 'query_vars', function ( $v ) { $v[] = 'occ'; return $v; } );
 		add_action( 'template_redirect', array( __CLASS__, 'serve' ), -10 );
+		add_action( 'parse_request', array( __CLASS__, 'well_known' ), 1 );
 		add_action( 'oc_app_end', array( __CLASS__, 'site_button' ), 5, 5 );
 	}
 
@@ -131,6 +132,8 @@ class OCC_Pages {
 			'lang'     => $lang,
 			'site'     => home_url( '/' ),
 			'logo'     => OC_URL . 'assets/img/logo-gold.png',
+			'app'      => self::in_app(),
+			'stores'   => array( 'ios' => $s['app']['ios_url'], 'android' => $s['app']['android_url'] ),
 			'mark'     => OC_URL . 'assets/img/mark-gold.png',
 			'consent'  => $s['consent_url'] ? $s['consent_url'] : get_privacy_policy_url(),
 			'cities'   => array_map( function ( $c ) use ( $site, $lang ) { return array( 'id' => $c, 'name' => OC_Data::t( $site['cities'][ $c ]['name'], $lang ) ); }, OC_Data::CITIES ),
@@ -323,5 +326,35 @@ JS;
 <template id="occ-cab-tpl"><a class="occ-cab" href="<?php echo esc_url( $url ); ?>" title="<?php echo esc_attr( $title ); ?>" aria-label="<?php echo esc_attr( $title ); ?>"><?php echo $icon . $dot; // phpcs:ignore ?><span><?php echo esc_html( $label ); ?></span></a></template>
 <script>(function(){var t=document.getElementById('occ-cab-tpl'),h=document.querySelector('#oc-app .oc-header__tools');if(!t||!h)return;var b=h.querySelector('[data-book]')||h.querySelector('.oc-burger');h.insertBefore(t.content.cloneNode(true),b);})();</script>
 		<?php
+	}
+
+	/** Открыто ли внутри мобильного приложения (оно добавляет «OscarClinicApp» к User‑Agent). */
+	public static function in_app() {
+		return isset( $_SERVER['HTTP_USER_AGENT'] ) && false !== strpos( (string) $_SERVER['HTTP_USER_AGENT'], 'OscarClinicApp' ); // phpcs:ignore
+	}
+
+	/** Файлы привязки домена к приложению: ссылки на кабинет открываются сразу в приложении. */
+	public static function well_known() {
+		$path = wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH ); // phpcs:ignore
+		$base = rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
+		$a    = OCC_Settings::get()['app'];
+		if ( $base . '/.well-known/assetlinks.json' === $path ) {
+			$fp = array_values( array_filter( array_map( 'trim', explode( ',', strtoupper( (string) $a['android_sha256'] ) ) ) ) );
+			$out = $fp ? array( array(
+				'relation' => array( 'delegate_permission/common.handle_all_urls' ),
+				'target'   => array( 'namespace' => 'android_app', 'package_name' => $a['android_package'], 'sha256_cert_fingerprints' => $fp ),
+			) ) : array();
+		} elseif ( $base . '/.well-known/apple-app-site-association' === $path ) {
+			$out = array( 'applinks' => array( 'details' => $a['apple_team'] ? array( array(
+				'appIDs'     => array( $a['apple_team'] . '.' . $a['ios_bundle'] ),
+				'components' => array( array( '/' => '/kabinet*' ) ),
+			) ) : array() ) );
+		} else {
+			return;
+		}
+		header( 'Content-Type: application/json' );
+		header( 'Cache-Control: public, max-age=3600' );
+		echo wp_json_encode( $out, JSON_UNESCAPED_SLASHES );
+		exit;
 	}
 }

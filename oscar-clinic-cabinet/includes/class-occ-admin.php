@@ -33,6 +33,15 @@ class OCC_Admin {
 			foreach ( OC_Data::CITIES as $c ) {
 				$s['review_links'][ $c ] = esc_url_raw( self::post( 'review_' . $c ) );
 			}
+			$app = (array) self::post( 'app', array() );
+			foreach ( array( 'ios_url', 'android_url' ) as $k ) {
+				$s['app'][ $k ] = esc_url_raw( isset( $app[ $k ] ) ? $app[ $k ] : '' );
+			}
+			foreach ( array( 'android_package', 'ios_bundle' ) as $k ) {
+				$s['app'][ $k ] = preg_replace( '/[^a-zA-Z0-9_.]/', '', isset( $app[ $k ] ) ? $app[ $k ] : '' );
+			}
+			$s['app']['android_sha256'] = preg_replace( '/[^A-Fa-f0-9:,\s]/', '', isset( $app['android_sha256'] ) ? $app['android_sha256'] : '' );
+			$s['app']['apple_team']     = strtoupper( preg_replace( '/[^A-Za-z0-9]/', '', isset( $app['apple_team'] ) ? $app['apple_team'] : '' ) );
 			$amo = (array) self::post( 'amo', array() );
 			$s['amo']['domain'] = sanitize_text_field( isset( $amo['domain'] ) ? $amo['domain'] : '' );
 			if ( isset( $amo['token'] ) && '' !== trim( $amo['token'] ) && false === strpos( $amo['token'], '•' ) ) {
@@ -156,6 +165,14 @@ class OCC_Admin {
 				<?php echo esc_html( 'almaty' === $c ? 'Алматы' : 'Шымкент' ); ?>: <input type="url" name="review_<?php echo esc_attr( $c ); ?>" value="<?php echo esc_attr( $s['review_links'][ $c ] ); ?>" class="regular-text" placeholder="https://2gis.kz/…/tab/reviews"><br>
 			<?php endforeach; ?>
 		</p>
+
+		<h2>Мобильное приложение (App Store и Google Play)</h2>
+		<p class="description">Приложение открывает этот же кабинет. Ссылки на магазины появятся в кабинете и в шапке сайта, когда вы их заполните. Как выпустить приложение — в README проекта <code>oscar-clinic-app</code>.</p>
+		<p>App Store: <input type="url" name="app[ios_url]" value="<?php echo esc_attr( $s['app']['ios_url'] ); ?>" class="regular-text" placeholder="https://apps.apple.com/kz/app/…"></p>
+		<p>Google Play: <input type="url" name="app[android_url]" value="<?php echo esc_attr( $s['app']['android_url'] ); ?>" class="regular-text" placeholder="https://play.google.com/store/apps/details?id=kz.oscarclinic.app"></p>
+		<p>Android package: <input name="app[android_package]" value="<?php echo esc_attr( $s['app']['android_package'] ); ?>" class="regular-text"> · SHA‑256 ключа подписи: <input name="app[android_sha256]" value="<?php echo esc_attr( $s['app']['android_sha256'] ); ?>" class="large-text" placeholder="AA:BB:…"></p>
+		<p>iOS Bundle ID: <input name="app[ios_bundle]" value="<?php echo esc_attr( $s['app']['ios_bundle'] ); ?>" class="regular-text"> · Apple Team ID: <input name="app[apple_team]" value="<?php echo esc_attr( $s['app']['apple_team'] ); ?>" style="width:140px"></p>
+		<p class="description">Файлы для привязки домена: <code><?php echo esc_html( home_url( '/.well-known/assetlinks.json' ) ); ?></code> и <code><?php echo esc_html( home_url( '/.well-known/apple-app-site-association' ) ); ?></code> — плагин отдаёт их сам.</p>
 
 		<h2>amoCRM</h2>
 		<p style="color:#555">amoCRM → Настройки → Интеграции → «Создать интеграцию» (внешняя) → вкладка «Ключи и доступы» → <b>Долгосрочный токен</b>. Права: доступ к данным аккаунта. Существующая связка WPForms → amoCRM не меняется.</p>

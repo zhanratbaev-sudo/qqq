@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-128 -128 256 256">
+  <defs>
+    <linearGradient id="g" x1="0" y1="-128" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E6D3A0"/><stop offset=".55" stop-color="#C9AE6E"/><stop offset="1" stop-color="#A88B4C"/>
+    </linearGradient>
+  </defs>
+  <!-- знак OSCAR CLINIC: глаз — разомкнутое кольцо и зрачок -->
+  <g fill="none" stroke="url(#g)" stroke-width="27">
+    <path d="M -86.3 -31.4 A 91.8 91.8 0 0 1 86.3 -31.4"/>
+    <path d="M -86.3 31.4 A 91.8 91.8 0 0 0 86.3 31.4"/>
+  </g>
+  <circle r="33" fill="url(#g)"/>
+</svg>

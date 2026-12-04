@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OSCAR CLINIC</title>
+<style>
+:root{--bg:#FBF8F1;--ink:#1B2230;--muted:#5B6577;--gold:#B39A5C}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1116;--ink:#EEE9DE;--muted:#A4ACB9}}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 24px);box-sizing:border-box}
+img{width:84px;height:84px;margin-bottom:28px}
+h1{font-size:22px;margin:0 0 8px;font-weight:650}
+p{margin:0 0 28px;color:var(--muted);max-width:300px}
+button{min-height:50px;padding:0 32px;border:0;border-radius:999px;font:600 16px/1 inherit;color:#fff;background:linear-gradient(180deg,#D8C38C,#B39A5C);box-shadow:0 8px 22px rgba(179,154,92,.35);text-shadow:0 1px 1px rgba(0,0,0,.18)}
+</style></head>
+<body><main>
+<img src="mark.svg" alt="">
+<h1 id="h">Нет подключения к интернету</h1>
+<p id="p">Проверьте Wi‑Fi или мобильную сеть — кабинет откроется сам.</p>
+<button id="b" type="button">Повторить</button>
+</main>
+<script>
+var KABINET = 'https://oscarclinic.kz/kabinet/';
+if (/^kk|^kz/i.test(navigator.language)) { h.textContent = 'Интернет байланысы жоқ'; p.textContent = 'Wi‑Fi немесе мобильді желіні тексеріңіз — кабинет өзі ашылады.'; b.textContent = 'Қайталау'; }
+function go() { location.href = KABINET; }
+b.onclick = go;
+window.addEventListener('online', go);
+</script>
+</body></html>

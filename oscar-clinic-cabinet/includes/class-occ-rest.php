@@ -34,6 +34,7 @@ class OCC_Rest {
 			array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'send' ), 'permission_callback' => $pat ),
 		) );
 		register_rest_route( self::NS, '/me/feedback', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'feedback' ), 'permission_callback' => $pat ) );
+		register_rest_route( self::NS, '/me/delete', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'delete_account' ), 'permission_callback' => $pat ) );
 		register_rest_route( self::NS, '/me/drops', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'drops' ), 'permission_callback' => $pat ) );
 		register_rest_route( self::NS, '/me/ai', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'ai' ), 'permission_callback' => $pat ) );
 	}
@@ -548,5 +549,36 @@ class OCC_Rest {
 			return new WP_Error( 'occ_bad', 'Можно отметить только последние дни', array( 'status' => 400 ) );
 		}
 		return array( 'drops' => OCC_DB::drops_mark( $p, $day, $key, max( 0, min( 12, (int) $r['n'] ) ) ) );
+	}
+
+	/* ------------------------------------------------------------------ *
+	 * Удаление аккаунта (требование App Store и Google Play)
+	 * Удаляется вход в кабинет и то, что пациент вводил сам: анкета, дневник капель,
+	 * переписка, отзывы. Медицинская документация клиники (осмотры, визиты) хранится
+	 * клиникой по закону и в кабинете больше не видна.
+	 * ------------------------------------------------------------------ */
+
+	public static function delete_account( WP_REST_Request $r ) {
+		global $wpdb;
+		$p = OCC_Auth::patient();
+		if ( 'DELETE' !== strtoupper( (string) $r['confirm'] ) ) {
+			return new WP_Error( 'occ_bad', 'Нужно подтверждение', array( 'status' => 400 ) );
+		}
+		$pid = (int) $p['id'];
+		$wpdb->delete( OCC_DB::t( 'medcard' ), array( 'patient_id' => $pid ) );
+		$wpdb->delete( OCC_DB::t( 'messages' ), array( 'patient_id' => $pid ) );
+		$wpdb->delete( OCC_DB::t( 'feedback' ), array( 'patient_id' => $pid ) );
+		OCC_DB::update_patient( $pid, array( 'user_id' => 0, 'drops' => null, 'sms_ok' => 0, 'qr_secret' => wp_generate_password( 32, false ), 'last_seen' => null ) );
+		OCC_DB::add_message( $pid, self::CLINIC, 'p', 'Пациент удалил личный кабинет (' . wp_date( 'd.m.Y H:i' ) . '). SMS‑рассылки отключены.' );
+		if ( OCC_Amo::ready() ) {
+			OCC_Amo::contact_note( $p, 'Пациент удалил личный кабинет. SMS‑рассылки отключены.' );
+		}
+		$uid = (int) $p['user_id'];
+		wp_logout();
+		if ( $uid && ! user_can( $uid, 'edit_posts' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+			wp_delete_user( $uid );
+		}
+		return array( 'ok' => true );
 	}
 }

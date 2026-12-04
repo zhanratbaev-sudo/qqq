@@ -18,6 +18,7 @@ class OCC_Auth {
 	public static function init() {
 		add_action( 'admin_init', array( __CLASS__, 'block_wp_admin' ), 1 );
 		add_filter( 'show_admin_bar', function ( $show ) { return self::is_patient_user() ? false : $show; } );
+		add_filter( 'auth_cookie_expiration', array( __CLASS__, 'cookie_ttl' ), 10, 3 );
 		// Врач → своё приложение (кроме случаев, когда у него есть и другие должности).
 		add_action( 'template_redirect', array( __CLASS__, 'doctor_redirect' ), -5 );
 		add_filter( 'login_redirect', function ( $to, $req, $user ) {
@@ -39,6 +40,12 @@ class OCC_Auth {
 	}
 
 	/** Текущий пациент (строка таблицы) или null. */
+	/** Пациенты остаются в кабинете полгода — в приложении не нужно входить каждые две недели. */
+	public static function cookie_ttl( $ttl, $uid, $remember ) {
+		$u = get_userdata( $uid );
+		return ( $remember && $u && in_array( 'oc_patient', (array) $u->roles, true ) ) ? 180 * DAY_IN_SECONDS : $ttl;
+	}
+
 	public static function patient() {
 		static $cache = null;
 		if ( null === $cache ) {
