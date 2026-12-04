@@ -520,29 +520,33 @@
 		var reset = j.purpose === 'reset', left = 59, timer;
 		box.innerHTML = '<form class="vf" novalidate><span class="vf__ic">' + ic(j.via === 'sms' ? 'mobile' : 'mail') + '</span><h3 class="vf__t">' + esc(t('vf_t')) + '</h3>' +
 			'<p class="vf__p">' + esc(t(j.via === 'sms' ? 'vf_sms' : 'vf_sent')) + '</p><button type="button" class="vf__to" data-vf-back>' + esc(j.to) + '<small>' + esc(t('vf_change')) + '</small></button>' +
-			'<label class="vf__code"><input name="code" data-native inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" aria-label="' + esc(t('vf_code6')) + '">' + '<i></i><i></i><i></i><em></em><i></i><i></i><i></i>' + '</label>' +
-			(reset ? '<div class="al-field vf__pw"><span class="al-field__ic">' + ic('lock') + '</span><input name="password" data-native type="password" placeholder="' + esc(t('vf_newpw')) + '" autocomplete="new-password"></div>' : '') +
+			'<label class="vf__code"><input name="code" data-num inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" aria-label="' + esc(t('vf_code6')) + '">' + '<i></i><i></i><i></i><em></em><i></i><i></i><i></i>' + '</label>' +
+			(reset ? '<div class="al-field vf__pw"><span class="al-field__ic">' + ic('lock') + '</span><input name="password" type="password" placeholder="' + esc(t('vf_newpw')) + '" autocomplete="new-password"></div>' : '') +
 			'<p class="err" hidden></p><button class="btn btn--block vf__go">' + esc(t(reset ? 'vf_reset_btn' : 'vf_btn')) + '</button>' +
 			'<button type="button" class="vf__re" data-vf-re disabled></button>' + (j.via === 'email' ? '<p class="vf__hint">' + esc(t('vf_spam')) + '</p>' : '') + '</form>';
 		var f = $('form', box), inp = f.code, cells = $$('.vf__code i', f), x = $('.err', f), re = $('[data-vf-re]', f), busy = false;
+		/* код и новый пароль печатаются клавиатурой сайта (как во всех полях) */
+		bindField(inp, { enter: 'OK', onEnter: function () { submit(); } }); if (f.password) bindField(f.password, { enter: 'OK', onEnter: function () { submit(); } });
+		function focusIt(el) { if (KB && el._vf) { if (el._vf.hybrid) try { el.focus({ preventScroll: true }); } catch (e) {} KB.show(el._vf); } else try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
 		function paint() { var v = inp.value.replace(/\D/g, '').slice(0, 6); if (v !== inp.value) inp.value = v; cells.forEach(function (c, i) { c.textContent = v[i] || ''; c.className = (i === v.length || (i === 5 && v.length === 6)) && document.activeElement === inp ? 'on' : (v[i] ? 'full' : ''); }); f.classList.remove('is-bad'); }
 		function tick() { clearInterval(timer); re.disabled = true; left = 59; var up = function () { re.textContent = left > 0 ? t('vf_re_in') + ' 0:' + (left < 10 ? '0' : '') + left : t('vf_re'); re.disabled = left > 0; left--; if (left < -1) clearInterval(timer); }; up(); timer = setInterval(up, 1000); }
 		function bad(m) { x.textContent = m; x.hidden = false; f.classList.remove('is-bad'); void f.offsetWidth; f.classList.add('is-bad'); }
-		inp.addEventListener('input', function () { paint(); x.hidden = true; if (inp.value.length === 6 && !reset) submit(); else if (inp.value.length === 6 && f.password && f.password.value.length >= 8) submit(); else if (inp.value.length === 6 && f.password) f.password.focus(); });
+		inp.addEventListener('input', function () { paint(); x.hidden = true; if (inp.value.length === 6 && !reset) submit(); else if (inp.value.length === 6 && f.password && f.password.value.length >= 8) submit(); else if (inp.value.length === 6 && f.password) focusIt(f.password); });
+		$('.vf__code', f).addEventListener('click', function () { focusIt(inp); });
 		inp.addEventListener('focus', paint); inp.addEventListener('blur', paint);
 		function submit() {
 			if (busy) return; if (KB) KB.hide();
-			if (inp.value.length !== 6) { bad(t('vf_code6')); inp.focus(); return; }
-			if (reset && f.password.value.length < 8) { bad(t('vf_newpw')); f.password.focus(); return; }
+			if (inp.value.length !== 6) { bad(t('vf_code6')); focusIt(inp); return; }
+			if (reset && f.password.value.length < 8) { bad(t('vf_newpw')); focusIt(f.password); return; }
 			busy = true; $('.vf__go', f).disabled = true;
 			api('account/verify', { token: j.verify, code: inp.value, password: reset ? f.password.value : undefined }).then(function (r) {
 				clearInterval(timer); success(box, t(reset ? 'vf_ok_reset' : j.purpose === 'register' ? 'vf_ok_reg' : 'vf_ok_in'), function () { onDone(r); });
-			}).catch(function (er) { busy = false; $('.vf__go', f).disabled = false; if (er.status === 410 || er.status === 429) { re.disabled = false; clearInterval(timer); re.textContent = t('vf_re'); } if (!/password|құпиясөз|пароль/i.test(er.message)) { inp.value = ''; paint(); inp.focus(); } bad(er.status ? er.message : t('err_net')); });
+			}).catch(function (er) { busy = false; $('.vf__go', f).disabled = false; if (er.status === 410 || er.status === 429) { re.disabled = false; clearInterval(timer); re.textContent = t('vf_re'); } if (!/password|құпиясөз|пароль/i.test(er.message)) { inp.value = ''; paint(); focusIt(inp); } bad(er.status ? er.message : t('err_net')); });
 		}
 		f.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
-		re.addEventListener('click', function () { re.disabled = true; api('account/resend', { token: j.verify }).then(function () { toast(t('vf_re_ok')); tick(); inp.value = ''; paint(); inp.focus(); }).catch(function (er) { re.disabled = false; bad(er.message); }); });
+		re.addEventListener('click', function () { re.disabled = true; api('account/resend', { token: j.verify }).then(function () { toast(t('vf_re_ok')); tick(); inp.value = ''; paint(); focusIt(inp); }).catch(function (er) { re.disabled = false; bad(er.message); }); });
 		$('[data-vf-back]', f).addEventListener('click', function () { clearInterval(timer); onBack && onBack(); });
-		tick(); paint(); setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }, 60);
+		tick(); paint(); setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) { focusIt(inp); } }, 60);
 	}
 	/* галочка: круг рисуется, затем «птичка», затем человек уже внутри */
 	function success(box, text, then) {
