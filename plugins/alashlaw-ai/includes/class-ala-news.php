@@ -308,27 +308,74 @@ class ALA_News {
 		}
 		update_post_meta( $id, '_al_src', $item['link'] );
 		update_post_meta( $id, '_al_ai', 1 );
+		if ( $photo ) {
+			self::mark( $id, $photo );
+		}
 		do_action( 'alashlaw_audit', 'blog.ai', array( 'id' => $id, 'src' => $item['link'] ) );
 		return $id;
 	}
 
-	/* ---------- 4. реальное фото: Wikimedia Commons (свободные лицензии) ---------- */
-	public static function photo( $q ) {
+	/* ---------- фото: поиск по нескольким фотобанкам интернета ----------
+	 * Только фото, которые можно законно публиковать: Openverse (сотни миллионов фото со свободной лицензией
+	 * из Flickr, Wikimedia, музеев и др.), Pexels (если в админке указан ключ), Wikimedia Commons.
+	 * Фото, которые уже стоят в других статьях или были убраны в этой, повторно не предлагаются.
+	 */
+	const PKEYS = 'alashlaw_photo_keys';
+
+	private static function landscape( $w, $h ) {
+		return $w >= 900 && $w >= $h * 1.15;
+	}
+	/** Openverse — без ключа */
+	private static function src_openverse( $q ) {
+		$r = wp_remote_get( add_query_arg( array( 'q' => $q, 'license' => 'cc0,pdm,by,by-sa', 'aspect_ratio' => 'wide', 'size' => 'large', 'page_size' => 20, 'mature' => 'false' ), 'https://api.openverse.org/v1/images/' ), array( 'timeout' => 15, 'user-agent' => 'ALASHLAW/4.9 (' . home_url( '/' ) . ')' ) );
+		$j = is_wp_error( $r ) ? null : json_decode( (string) wp_remote_retrieve_body( $r ), true );
+		$o = array();
+		foreach ( (array) ( isset( $j['results'] ) ? $j['results'] : array() ) as $x ) {
+			if ( empty( $x['url'] ) || ! self::landscape( (int) ( isset( $x['width'] ) ? $x['width'] : 0 ), (int) ( isset( $x['height'] ) ? $x['height'] : 0 ) ) ) {
+				continue;
+			}
+			if ( isset( $x['filetype'] ) && $x['filetype'] && ! in_array( strtolower( $x['filetype'] ), array( 'jpg', 'jpeg' ), true ) ) {
+				continue;
+			}
+			$lic   = strtoupper( (string) $x['license'] );
+			$lic   = 'PDM' === $lic ? 'Public domain' : ( 'CC0' === $lic ? 'CC0' : 'CC ' . $lic . ( ! empty( $x['license_version'] ) ? ' ' . $x['license_version'] : '' ) );
+			$where = ucfirst( (string) ( ! empty( $x['source'] ) ? $x['source'] : ( isset( $x['provider'] ) ? $x['provider'] : '' ) ) );
+			$o[]   = array( 'url' => $x['url'], 'credit' => 'Фото: ' . ( ! empty( $x['creator'] ) ? mb_substr( wp_strip_all_tags( $x['creator'] ), 0, 60 ) . ', ' : '' ) . $lic . ( $where ? ', ' . $where : '' ), 'page' => isset( $x['foreign_landing_url'] ) ? $x['foreign_landing_url'] : '' );
+		}
+		return $o;
+	}
+	/** Pexels — бесплатная лицензия, нужен ключ (pexels.com/api) */
+	private static function src_pexels( $q ) {
+		$k = self::pkeys();
+		if ( empty( $k['pexels'] ) ) {
+			return array();
+		}
+		$r = wp_remote_get( add_query_arg( array( 'query' => $q, 'orientation' => 'landscape', 'per_page' => 15 ), 'https://api.pexels.com/v1/search' ), array( 'timeout' => 15, 'headers' => array( 'Authorization' => $k['pexels'] ) ) );
+		$j = is_wp_error( $r ) ? null : json_decode( (string) wp_remote_retrieve_body( $r ), true );
+		$o = array();
+		foreach ( (array) ( isset( $j['photos'] ) ? $j['photos'] : array() ) as $x ) {
+			if ( empty( $x['src']['large2x'] ) || ! self::landscape( (int) $x['width'], (int) $x['height'] ) ) {
+				continue;
+			}
+			$o[] = array( 'url' => $x['src']['large2x'], 'credit' => 'Фото: ' . mb_substr( (string) $x['photographer'], 0, 60 ) . ', Pexels', 'page' => (string) $x['url'] );
+		}
+		return $o;
+	}
+	/** Wikimedia Commons — без ключа */
+	private static function src_commons( $q ) {
 		$api = add_query_arg( array(
-			'action' => 'query', 'format' => 'json', 'generator' => 'search', 'gsrsearch' => 'filetype:bitmap ' . $q, 'gsrnamespace' => 6, 'gsrlimit' => 12,
+			'action' => 'query', 'format' => 'json', 'generator' => 'search', 'gsrsearch' => 'filetype:bitmap ' . $q, 'gsrnamespace' => 6, 'gsrlimit' => 15,
 			'prop' => 'imageinfo', 'iiprop' => 'url|mime|size|extmetadata', 'iiurlwidth' => 1280,
 		), 'https://commons.wikimedia.org/w/api.php' );
-		$r = wp_remote_get( $api, array( 'timeout' => 15, 'user-agent' => 'ALASHLAW/4.8 (' . home_url( '/' ) . ')' ) );
-		if ( is_wp_error( $r ) ) {
-			return null;
-		}
-		$j     = json_decode( (string) wp_remote_retrieve_body( $r ), true );
+		$r = wp_remote_get( $api, array( 'timeout' => 15, 'user-agent' => 'ALASHLAW/4.9 (' . home_url( '/' ) . ')' ) );
+		$j = is_wp_error( $r ) ? null : json_decode( (string) wp_remote_retrieve_body( $r ), true );
 		$pages = isset( $j['query']['pages'] ) ? $j['query']['pages'] : array();
 		usort( $pages, function ( $a, $b ) { return ( isset( $a['index'] ) ? $a['index'] : 0 ) - ( isset( $b['index'] ) ? $b['index'] : 0 ); } );
+		$o = array();
 		foreach ( $pages as $p ) {
 			$ii = isset( $p['imageinfo'][0] ) ? $p['imageinfo'][0] : null;
-			if ( ! $ii || 'image/jpeg' !== $ii['mime'] || $ii['width'] < 900 || $ii['width'] < $ii['height'] ) {
-				continue; // только горизонтальные фотографии (не рисунки, не схемы)
+			if ( ! $ii || 'image/jpeg' !== $ii['mime'] || ! self::landscape( (int) $ii['width'], (int) $ii['height'] ) ) {
+				continue;
 			}
 			$m   = isset( $ii['extmetadata'] ) ? $ii['extmetadata'] : array();
 			$lic = isset( $m['LicenseShortName']['value'] ) ? wp_strip_all_tags( $m['LicenseShortName']['value'] ) : '';
@@ -336,11 +383,73 @@ class ALA_News {
 				continue;
 			}
 			$who = isset( $m['Artist']['value'] ) ? trim( wp_strip_all_tags( $m['Artist']['value'] ) ) : '';
-			return array( 'url' => esc_url_raw( ! empty( $ii['thumburl'] ) ? $ii['thumburl'] : $ii['url'] ), 'credit' => 'Фото: ' . ( $who ? mb_substr( $who, 0, 60 ) . ', ' : '' ) . $lic . ', Wikimedia Commons', 'page' => isset( $ii['descriptionurl'] ) ? $ii['descriptionurl'] : '' );
+			$o[] = array( 'url' => ! empty( $ii['thumburl'] ) ? $ii['thumburl'] : $ii['url'], 'credit' => 'Фото: ' . ( $who ? mb_substr( $who, 0, 60 ) . ', ' : '' ) . $lic . ', Wikimedia Commons', 'page' => isset( $ii['descriptionurl'] ) ? $ii['descriptionurl'] : '' );
+		}
+		return $o;
+	}
+
+	public static function pkeys() {
+		$k = get_option( self::PKEYS, array() );
+		return is_array( $k ) ? $k : array();
+	}
+	public static function save_pkeys( $in ) {
+		$k = self::pkeys();
+		if ( isset( $in['pexels'] ) && '' !== trim( (string) $in['pexels'] ) ) {
+			$k['pexels'] = '-' === trim( (string) $in['pexels'] ) ? '' : preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $in['pexels'] );
+		}
+		update_option( self::PKEYS, $k, false );
+	}
+
+	/** Фото, которые уже стоят в статьях (чтобы не повторяться) */
+	private static function used() {
+		global $wpdb;
+		return array_filter( (array) $wpdb->get_col( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_al_photo_src'" ) ); // phpcs:ignore WordPress.DB
+	}
+
+	/**
+	 * Лучшее подходящее фото по запросу (или нескольким запросам), кроме $no (адреса, которые не подходят).
+	 * Фото сохраняется в медиатеку сайта, чтобы не зависеть от чужого сервера.
+	 */
+	public static function photo( $q, $no = array() ) {
+		$no = array_merge( (array) $no, self::used() );
+		foreach ( (array) $q as $one ) {
+			$one = trim( (string) $one );
+			if ( '' === $one ) {
+				continue;
+			}
+			foreach ( array( 'src_openverse', 'src_pexels', 'src_commons' ) as $fn ) {
+				foreach ( self::$fn( $one ) as $c ) {
+					if ( in_array( $c['url'], $no, true ) ) {
+						continue;
+					}
+					$c['src'] = $c['url'];
+					$c['url'] = self::keep( $c['url'] );
+					return $c;
+				}
+			}
 		}
 		return null;
 	}
-	/** Фото для существующей статьи: ИИ подбирает запрос по заголовку */
+	/** Скачать фото к нам (до 8 МБ); не вышло — оставляем ссылку на источник */
+	private static function keep( $url ) {
+		$r = wp_remote_get( $url, array( 'timeout' => 25, 'limit_response_size' => 8 * MB_IN_BYTES, 'user-agent' => 'ALASHLAW/4.9 (' . home_url( '/' ) . ')' ) );
+		if ( is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) ) {
+			return esc_url_raw( $url );
+		}
+		$bin = (string) wp_remote_retrieve_body( $r );
+		$sz  = $bin ? @getimagesizefromstring( $bin ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		if ( ! $sz || ! in_array( $sz['mime'], array( 'image/jpeg', 'image/png', 'image/webp' ), true ) ) {
+			return esc_url_raw( $url );
+		}
+		$up = wp_upload_bits( 'alash-photo-' . gmdate( 'Ymd-His' ) . '-' . substr( md5( $url ), 0, 6 ) . ( 'image/png' === $sz['mime'] ? '.png' : ( 'image/webp' === $sz['mime'] ? '.webp' : '.jpg' ) ), null, $bin );
+		return empty( $up['error'] ) ? $up['url'] : esc_url_raw( $url );
+	}
+	/** Запомнить, откуда фото у статьи */
+	public static function mark( $post_id, $ph ) {
+		update_post_meta( $post_id, '_al_photo_src', $ph['src'] );
+	}
+
+	/** Фото для статьи: ИИ придумывает 3 разных запроса по заголовку; прошлое фото больше не предлагается */
 	public static function photo_for( $post_id ) {
 		$p = get_post( $post_id );
 		if ( ! $p ) {
@@ -348,21 +457,42 @@ class ALA_News {
 		}
 		$title = (string) get_post_meta( $post_id, '_al_title_ru', true );
 		$title = $title ? $title : $p->post_title;
-		$q     = 'Kazakhstan';
-		$res   = ALA_AI::request( array(
-			'contents'         => array( array( 'role' => 'user', 'parts' => array( array( 'text' => 'Дай 2–4 английских слова для поиска реальной фотографии на Wikimedia Commons к статье «' . $title . '». Только слова, без кавычек.' ) ) ) ),
-			'generationConfig' => array( 'temperature' => 0.2, 'maxOutputTokens' => 30 ),
+		/* текущее фото и всё, что уже было у этой статьи, — не подходит */
+		$no  = array_filter( (array) get_post_meta( $post_id, '_al_photo_no', true ) );
+		$cur = (string) get_post_meta( $post_id, '_al_photo_src', true );
+		foreach ( array( $cur, (string) get_post_meta( $post_id, '_al_cover', true ) ) as $u ) {
+			if ( $u && ! in_array( $u, $no, true ) ) {
+				$no[] = $u;
+			}
+		}
+		$no = array_slice( $no, -60 );
+		update_post_meta( $post_id, '_al_photo_no', $no );
+		delete_post_meta( $post_id, '_al_photo_src' );
+		$qs  = array();
+		$res = ALA_AI::request( array(
+			'contents'         => array( array( 'role' => 'user', 'parts' => array( array( 'text' => 'Статья: «' . $title . '». Дай 3 разных поисковых запроса на английском (2–4 слова каждый) для поиска реальной фотографии к ней в фотобанке: первый — точно по теме, второй — шире, третий — общий вид, связанный с темой в Казахстане. Каждый запрос на новой строке, без нумерации и кавычек.' ) ) ) ),
+			'generationConfig' => array( 'temperature' => 0.4, 'maxOutputTokens' => 60 ),
 		), ALA_Settings::keys(), 'check' );
 		if ( ! is_wp_error( $res ) ) {
-			$q = trim( preg_replace( '/[^\p{L}\p{N} \-]/u', '', (string) $res['text'] ) );
+			foreach ( preg_split( '/\r?\n/', (string) $res['text'] ) as $l ) {
+				$l = trim( preg_replace( '/[^\p{L}\p{N} \-]/u', '', preg_replace( '/^\s*\d+[.)]\s*/', '', $l ) ) );
+				if ( $l ) {
+					$qs[] = $l;
+				}
+			}
 		}
-		$ph = self::photo( $q ) ?: self::photo( 'Kazakhstan ' . preg_replace( '/\s.*$/', '', $q ) ) ?: self::photo( 'Astana city' );
+		$qs  = array_merge( array_slice( $qs, 0, 3 ), array( 'Kazakhstan law court', 'Astana city' ) );
+		$ph  = self::photo( $qs, $no );
 		if ( ! $ph ) {
-			return new WP_Error( 'ala', 'Подходящее фото не найдено' );
+			return new WP_Error( 'ala', 'Другого подходящего фото не нашлось — загрузите свою картинку' );
 		}
 		update_post_meta( $post_id, '_al_cover', $ph['url'] );
 		update_post_meta( $post_id, '_al_credit', $ph['credit'] );
+		self::mark( $post_id, $ph );
 		delete_transient( 'alashlaw_blog' );
+		if ( class_exists( 'ALS_Blog' ) && method_exists( 'ALS_Blog', 'purge' ) ) {
+			ALS_Blog::purge();
+		}
 		return $ph;
 	}
 }

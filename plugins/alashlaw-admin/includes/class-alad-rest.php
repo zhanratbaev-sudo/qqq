@@ -396,6 +396,9 @@ class ALAD_Rest {
 			$act = (string) $r->get_param( 'act' );
 			if ( 'save' === $act ) {
 				ALA_News::save( (array) $r->get_param( 'cfg' ) );
+				if ( method_exists( 'ALA_News', 'save_pkeys' ) ) {
+					ALA_News::save_pkeys( (array) $r->get_param( 'cfg' ) );
+				}
 				self::act( 'blog.ai.settings', array() );
 			} elseif ( ! $ready ) {
 				return new WP_Error( 'alad', 'Нет ключа ИИ — впишите его в разделе «ИИ»', array( 'status' => 400 ) );
@@ -424,7 +427,7 @@ class ALAD_Rest {
 		}
 		$day = (array) get_option( 'alashlaw_ai_news_day', array() );
 		$nx  = wp_next_scheduled( ALA_News::HOOK );
-		return array( 'cfg' => ALA_News::get(), 'ready' => $ready, 'today' => isset( $day['d'] ) && wp_date( 'Y-m-d' ) === $day['d'] ? (int) $day['n'] : 0, 'next' => $nx ? wp_date( 'd.m H:i', $nx ) : '', 'error' => get_option( 'alashlaw_ai_news_err', '' ) );
+		return array( 'cfg' => ALA_News::get(), 'pexels' => method_exists( 'ALA_News', 'pkeys' ) && ! empty( ALA_News::pkeys()['pexels'] ), 'ready' => $ready, 'today' => isset( $day['d'] ) && wp_date( 'Y-m-d' ) === $day['d'] ? (int) $day['n'] : 0, 'next' => $nx ? wp_date( 'd.m H:i', $nx ) : '', 'error' => get_option( 'alashlaw_ai_news_err', '' ) );
 	}
 	/** Обложка статьи: картинка уже сжата в браузере (до 1600 px). */
 	public static function upload( WP_REST_Request $r ) {

@@ -141,7 +141,7 @@
 		api('me').then(function (j) { M = j; draw(); }).catch(function (x) { v.innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
 		function save(extra) { return api('me', Object.assign({ act: 'profile', name: v.querySelector('#me-n').value, nick: v.querySelector('#me-k').value, bio: v.querySelector('#me-b').value, avatar: M.avatar }, extra || {})).then(function (j) { M = j; B.me.name = j.name; B.me.avatar = j.avatar; S.me(); toast('Сохранено'); }).catch(function (x) { toast(x.message); }); }
 		v.addEventListener('change', function (e) {
-			if (e.target.id === 'me-f' && e.target.files[0]) { toast('Загрузка…'); shrinkImg(e.target.files[0], 512).then(function (d) { return api('upload', { image: d, avatar: 1 }); }).then(function (j) { return save({ avatar: j.url }); }).catch(function (x) { toast(x.message); }); }
+			if (e.target.id === 'me-f' && e.target.files[0]) { toast('Загрузка…'); shrinkImg(e.target.files[0], 512, 300000).then(function (d) { return api('upload', { image: d, avatar: 1 }); }).then(function (j) { return save({ avatar: j.url }); }).catch(function (x) { toast(x.message); }); }
 			if (e.target.id === 'me-mo') { P = prefs({ motion: e.target.checked ? 'on' : 'off' }); }
 			if (e.target.id === 'me-de') { P = prefs({ dense: e.target.checked ? 1 : 0 }); }
 			if (e.target.id === 'me-st') { P = prefs({ start: e.target.value }); toast('Сохранено'); }
@@ -255,10 +255,37 @@
 	};
 
 	/* ---------- блог и новости ---------- */
-	function shrinkImg(file, max) {
-		return new Promise(function (ok, no) { var img = new Image(), u = URL.createObjectURL(file); img.onload = function () { var k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL(/png/.test(file.type) ? 'image/png' : 'image/jpeg', .86)); }; img.onerror = no; img.src = u; });
+	/* Картинка уменьшается в браузере до нужного размера и сжимается в JPEG не больше ~700 КБ:
+	   хостинг не принимает большие запросы (ошибка HTTP 413 «слишком большой файл»).
+	   PNG остаётся PNG только для маленьких картинок (логотип, аватар) — ради прозрачности. */
+	function shrinkImg(file, max, limit) {
+		limit = limit || 700000;
+		return new Promise(function (ok, no) {
+			if (!/^image\//.test(file.type || 'image/')) { no(new Error('Это не картинка')); return; }
+			var img = new Image(), u = URL.createObjectURL(file);
+			img.onload = function () {
+				URL.revokeObjectURL(u);
+				var png = /png|webp|gif/.test(file.type) && max <= 600, size = max, q = .86, d = '';
+				for (var i = 0; i < 8; i++) {
+					var k = Math.min(1, size / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+					var x = c.getContext('2d'); if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } x.drawImage(img, 0, 0, c.width, c.height);
+					d = png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', q);
+					if (d.length <= limit * 1.37) break;
+					if (png) png = false; else if (q > .62) q -= .1; else size = Math.round(size * .8);
+				}
+				ok(d);
+			};
+			img.onerror = function () { URL.revokeObjectURL(u); no(new Error('Не удалось открыть картинку (формат HEIC? — сохраните фото как JPEG)')); };
+			img.src = u;
+		});
 	}
-	function upload(file, max) { toast('Загрузка…'); return shrinkImg(file, max || 1600).then(function (d) { return api('upload', { image: d }); }); }
+	function upload(file, max) {
+		toast('Загрузка…');
+		return shrinkImg(file, max || 1600).then(function (d) { return api('upload', { image: d }); }).catch(function (e) {
+			if (e && e.status === 413) return shrinkImg(file, 1000, 250000).then(function (d) { return api('upload', { image: d }); }).catch(function (e2) { throw e2 && e2.status === 413 ? new Error('Хостинг не принимает файлы даже 250 КБ (HTTP 413). Попросите хостинг увеличить лимит загрузки (client_max_body_size / LimitRequestBody).') : e2; });
+			throw e;
+		});
+	}
 	var RUB = [['news', 'Новости'], ['project', 'О проекте'], ['cyber', 'Кибербезопасность'], ['labour', 'Труд'], ['family', 'Семья'], ['tax', 'Налоги']];
 	S.blog = function (q) {
 		var posts = [], f = q.f || 'all';
@@ -273,17 +300,18 @@
 		function aiDraw() {
 			var c = AI.cfg, box = document.getElementById('ain'), noPh = posts.filter(function (p) { return !p.cover || /^@img\/|\.svg$/i.test(p.cover); }).length;
 			box.innerHTML = '<div class="ainews__h"><span class="ic" style="--tint:#C9973F">' + ic('spark', 20) + '</span><span class="row__main"><span class="row__t">ИИ‑статьи по новостям</span><span class="row__s wrap2">' + (AI.ready ? (c.on ? 'Включено · каждый день в ' + c.hour + ':05 · ' + c.per_day + ' статей' + (AI.today ? ' · сегодня готово ' + AI.today : '') + (AI.next ? ' · следующий запуск ' + esc(AI.next) : '') : 'Выключено — статьи пишутся только по кнопке') : 'Нет ключа ИИ — впишите его в разделе «ИИ»') + '</span></span>' + sw('ai-on', !!c.on) + '</div>' +
-				'<p class="hint">Alash.ai читает ленты новостей, выбирает новости о законах и правах людей и пишет по каждой свою статью на двух языках: что произошло, что говорит закон (со ссылками на adilet), что делать. Внизу — ссылка на первоисточник. Обложка — настоящее фото с Wikimedia Commons (свободная лицензия, автор подписан). Статьи от ИИ стоит прочитать перед публикацией.</p>' +
+				'<p class="hint">Alash.ai читает ленты новостей, выбирает новости о законах и правах людей и пишет по каждой свою статью на двух языках: что произошло, что говорит закон (со ссылками на adilet), что делать. Внизу — ссылка на первоисточник. Обложка — настоящее фото из фотобанков интернета со свободной лицензией (Openverse: Flickr, Wikimedia и др.; Pexels — если указан ключ), с подписью автора. Статьи от ИИ стоит прочитать перед публикацией.</p>' +
 				'<div class="grid2"><label class="field"><span>Статей в день</span><input type="number" min="1" max="10" id="ai-n" value="' + c.per_day + '"></label><label class="field"><span>Час запуска (время сайта)</span><input type="number" min="0" max="23" id="ai-h" value="' + c.hour + '"></label></div>' +
 				'<label class="field"><span>Автор статей</span><input id="ai-a" value="' + esc(c.author) + '"></label>' +
 				'<label class="field"><span>Ленты новостей (RSS), по одной в строке</span><textarea id="ai-f" style="min-height:84px">' + esc(c.feeds) + '</textarea></label>' +
 				'<div class="field field--row"><span>Публиковать сразу (иначе — черновик на проверку)</span>' + sw('ai-p', !!c.publish) + '</div>' +
+				'<label class="field"><span>Ключ Pexels — больше фото (необязательно, бесплатно на pexels.com/api)' + (AI.pexels ? ' · сохранён, «-» — удалить' : '') + '</span><input id="ai-px" autocomplete="off" placeholder="' + (AI.pexels ? '••••••••' : 'не указан') + '"></label>' +
 				(AI.error ? '<p class="hint" style="color:var(--bad)">Ленты: ' + esc(AI.error) + '</p>' : '') +
 				'<div class="btns"><button class="btn btn--line btn--sm" id="ai-save">Сохранить</button><button class="btn btn--sm" id="ai-go"' + (AI.ready ? '' : ' disabled') + '>' + ic('spark', 16) + 'Сгенерировать сейчас</button><button class="btn btn--line btn--sm" id="ai-ph"' + (AI.ready && noPh ? '' : ' disabled') + '>' + ic('img', 16) + 'Реальные фото' + (noPh ? ' (' + noPh + ' без фото)' : '') + '</button></div><div class="ain-log" id="ai-log" hidden><div class="ai-scan__bar"><i style="width:0"></i></div><div class="ai-scan__log"></div></div>';
 		}
 		function aiLoad() { api('blog/ai').then(function (j) { AI = j; aiDraw(); }).catch(function (x) { document.getElementById('ain-s').textContent = x.message; }); }
 		aiLoad();
-		function aiCfg() { return { on: v.querySelector('#ai-on').checked ? 1 : 0, publish: v.querySelector('#ai-p').checked ? 1 : 0, per_day: +v.querySelector('#ai-n').value || 5, hour: +v.querySelector('#ai-h').value || 0, author: v.querySelector('#ai-a').value, feeds: v.querySelector('#ai-f').value }; }
+		function aiCfg() { return { on: v.querySelector('#ai-on').checked ? 1 : 0, publish: v.querySelector('#ai-p').checked ? 1 : 0, per_day: +v.querySelector('#ai-n').value || 5, hour: +v.querySelector('#ai-h').value || 0, author: v.querySelector('#ai-a').value, feeds: v.querySelector('#ai-f').value, pexels: (v.querySelector('#ai-px') || {}).value || '' }; }
 		function log(t, pct) { var l = v.querySelector('#ai-log'); l.hidden = false; if (pct != null) l.querySelector('i').style.width = pct + '%'; if (t) { var d = document.createElement('div'); d.textContent = t; l.querySelector('.ai-scan__log').prepend(d); } }
 		v.querySelector('#ain').addEventListener('click', function (e) {
 			var b = e.target.closest('button'); if (!b || busy) return;
@@ -311,7 +339,7 @@
 		function edit(p) {
 			var fl = function (k, label, ta, h) { return '<label class="field"><span>' + label + '</span>' + (ta ? '<textarea data-k="' + k + '" style="min-height:' + (h || 160) + 'px">' + esc(p[k] || '') + '</textarea>' : '<input data-k="' + k + '" value="' + esc(p[k] || '') + '">') + '</label>'; };
 			sheet(p.id ? 'Редактировать запись' : 'Новая запись',
-				'<div class="cover" id="cv">' + (p.cover ? '<img src="' + esc(asset(p.cover)) + '" alt="">' : '<span>' + ic('img', 32) + 'Обложка — своя картинка</span>') + '</div><div class="btns"><label class="btn btn--line btn--sm">' + ic('img', 16) + 'Загрузить обложку<input type="file" accept="image/*" id="cf" hidden></label><button class="btn btn--line btn--sm" id="cr"' + (p.cover ? '' : ' hidden') + '>' + ic('trash', 16) + 'Убрать</button>' + (p.id ? '<button class="btn btn--line btn--sm" id="cw">' + ic('spark', 16) + 'Реальное фото (ИИ подберёт)</button>' : '') + '</div>' +
+				'<div class="cover" id="cv">' + (p.cover ? '<img src="' + esc(asset(p.cover)) + '" alt="">' : '<span>' + ic('img', 32) + 'Обложка — своя картинка</span>') + '</div><div class="btns"><label class="btn btn--line btn--sm">' + ic('img', 16) + 'Загрузить обложку<input type="file" accept="image/*" id="cf" hidden></label><button class="btn btn--line btn--sm" id="cr"' + (p.cover ? '' : ' hidden') + '>' + ic('trash', 16) + 'Убрать</button>' + (p.id ? '<button class="btn btn--line btn--sm" id="cw">' + ic('spark', 16) + (p.cover && !/^@img\//.test(p.cover) ? 'Другое фото (ИИ подберёт)' : 'Реальное фото (ИИ подберёт)') + '</button>' : '') + '</div>' +
 				'<label class="field" style="margin-top:12px"><span>Подпись к фото обложки (автор, лицензия)</span><input data-k="credit" value="' + esc(p.credit || '') + '"></label><div class="card form"><label class="field"><span>Автор</span><input data-k="author" value="' + esc(p.author || 'Муратбаев Нуржан') + '"></label><div class="grid2"><label class="field"><span>Рубрика</span><select data-k="tag">' + RUB.map(function (o) { return '<option value="' + o[0] + '"' + (p.tag === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label><label class="field"><span>Дата (своя)</span><input type="date" data-k="date" value="' + esc(p.date || '') + '"></label></div>' +
 				fl('title_kz', 'Заголовок · қазақша') + fl('title_ru', 'Заголовок · по‑русски') + fl('excerpt_kz', 'Кратко · қазақша', 1, 60) + fl('excerpt_ru', 'Кратко · по‑русски', 1, 60) + fl('body_kz', 'Текст · қазақша (## подзаголовок, - список, **жирный**)', 1, 220) + fl('body_ru', 'Текст · по‑русски', 1, 220) +
 				'<div class="btns"><label class="btn btn--line btn--sm">' + ic('img', 16) + 'Вставить фото в текст<input type="file" accept="image/*" id="bf" hidden></label></div><div class="field field--row"><span>Опубликовано (иначе — черновик)</span>' + sw('pub', p.status !== 'draft') + '</div></div>' +
@@ -320,7 +348,7 @@
 				function setCover(u) { cover = u; box.querySelector('#cv').innerHTML = u ? '<img src="' + esc(asset(u)) + '" alt="">' : '<span>' + ic('img', 32) + 'Обложка — своя картинка</span>'; box.querySelector('#cr').hidden = !u; }
 				box.querySelector('#cf').addEventListener('change', function (e) { var file = e.target.files[0]; if (!file) return; upload(file).then(function (j) { setCover(j.url); toast('Обложка загружена'); }).catch(function (x) { toast(x.message); }); });
 				box.querySelector('#cr').addEventListener('click', function () { setCover(''); });
-				var cw = box.querySelector('#cw'); if (cw) cw.addEventListener('click', function () { cw.disabled = true; toast('Ищу фото на Wikimedia Commons…'); api('blog/ai', { act: 'photo', id: p.id }).then(function (j) { cw.disabled = false; posts = j.posts; draw(); setCover(j.photo.url); box.querySelector('[data-k="credit"]').value = j.photo.credit; toast('Фото подобрано'); }).catch(function (x) { cw.disabled = false; toast(x.message); }); });
+				var cw = box.querySelector('#cw'); if (cw) cw.addEventListener('click', function () { cw.disabled = true; toast(cover ? 'Ищу другое фото в интернете…' : 'Ищу фото в интернете…'); api('blog/ai', { act: 'photo', id: p.id }).then(function (j) { cw.disabled = false; posts = j.posts; draw(); setCover(j.photo.url); box.querySelector('[data-k="credit"]').value = j.photo.credit; cw.lastChild.textContent = 'Другое фото (ИИ подберёт)'; toast('Фото подобрано — не подходит? Нажмите ещё раз, прошлое больше не появится'); }).catch(function (x) { cw.disabled = false; toast(x.message); }); });
 				var lastTa = box.querySelector('[data-k="body_ru"]'); box.querySelectorAll('textarea[data-k^="body"]').forEach(function (ta) { ta.addEventListener('focus', function () { lastTa = ta; }); });
 				box.querySelector('#bf').addEventListener('change', function (e) { var file = e.target.files[0]; if (!file) return; upload(file).then(function (j) { var ta = lastTa, pos = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, pos) + '\n\n![](' + j.url + ')\n\n' + ta.value.slice(pos); toast('Фото вставлено в текст'); e.target.value = ''; }).catch(function (x) { toast(x.message); }); });
 				box.querySelector('#ps').addEventListener('click', function () {
