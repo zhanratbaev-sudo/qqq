@@ -114,6 +114,9 @@ class ALS_Auth {
 		if ( ! is_email( $email ) ) {
 			return ALS_Account::err( 'Email дұрыс емес', 'Неверный email', 400 );
 		}
+		if ( ! get_user_by( 'email', $email ) && ! ALS_Account::mail_exists( $email ) ) {
+			return ALS_Account::err( 'Мұндай пошта жоқ — адресті тексеріңіз', 'Такой почты не существует — проверьте адрес', 400 );
+		}
 		$code = self::new_code( 'email', $email );
 		if ( is_wp_error( $code ) ) {
 			return $code;
@@ -154,7 +157,7 @@ class ALS_Auth {
 		}
 		return preg_match( '/^7[67]\d{9}$/', $d ) ? $d : '';
 	}
-	private static function send_sms( $phone, $text ) {
+	public static function send_sms( $phone, $text ) {
 		$s = self::get();
 		if ( 'mobizon' === $s['sms_provider'] ) {
 			$r = wp_remote_post( 'https://api.mobizon.kz/service/message/sendsmsmessage?output=json&api=v1&apiKey=' . rawurlencode( $s['sms_key'] ), array( 'timeout' => 15, 'body' => array( 'recipient' => $phone, 'text' => $text, 'from' => $s['sms_sender'] ) ) );

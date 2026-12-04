@@ -946,3 +946,6 @@ body{ min-height:100vh; min-height:100lvh; }
 	html .al-rail{ box-shadow:inset -1px 0 0 var(--line-2); scrollbar-width:none; }
 	html .al-rail::-webkit-scrollbar{ display:none; }
 }
+/* 4.4: «Забыли пароль?» в окне входа */
+.au-forgot{ display:block; margin:14px auto 0; text-align:center; font-size:14px; font-weight:600; color:var(--accent, #B07F2C); text-decoration:none; }
+.au-forgot:hover{ text-decoration:underline; }

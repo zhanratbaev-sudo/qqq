@@ -37,6 +37,12 @@ class ALAD_Rest {
 		self::r( '/team/invite', 'POST', 'team_invite', 'alash_users' );
 		self::r( '/users', 'GET', 'users', 'alash_users' );
 		self::r( '/users/role', 'POST', 'user_role', 'alash_users' );
+		self::r( '/users/delete', 'POST', 'user_delete', 'alash_users' );
+		self::r( '/users/ban', 'POST', 'user_ban', 'alash_users' );
+		self::r( '/users/edit', 'POST', 'user_edit', 'alash_users' );
+		self::r( '/users/password', 'POST', 'user_password', 'alash_reset' );
+		self::r( '/resets', 'GET', 'resets', 'alash_reset' );
+		self::r( '/resets/do', 'POST', 'resets_do', 'alash_reset' );
 		self::r( '/ai', 'GET,POST', 'ai', 'alash_ai' );
 		self::r( '/ai/test', 'POST', 'ai_test', 'alash_ai' );
 		self::r( '/ai/probe', 'POST', 'ai_probe', 'alash_ai' );
@@ -59,7 +65,7 @@ class ALAD_Rest {
 		global $wpdb;
 		$u     = wp_get_current_user();
 		$caps  = array();
-		foreach ( array( 'stats', 'moderate', 'content', 'ai', 'users', 'site' ) as $c ) {
+		foreach ( array( 'stats', 'moderate', 'content', 'ai', 'users', 'site', 'reset' ) as $c ) {
 			$caps[ $c ] = current_user_can( 'alash_' . $c );
 		}
 		$cat   = ALS_Data::catalog();
@@ -71,6 +77,7 @@ class ALAD_Rest {
 			'wpAi'  => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php?page=alashlaw-ai' ) : '',
 			'wpSite' => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php?page=alashlaw-site' ) : '',
 			'logo'  => ALS_Data::ui()['logo'],
+			'resets' => class_exists( 'ALS_Reset' ) && current_user_can( 'alash_reset' ) ? ALS_Reset::count() : 0,
 			'ai'    => self::ai_on(),
 			'laws'  => array( 'acts' => count( $cat['laws'] ), 'articles' => array_sum( array_map( function ( $l ) { return count( $l['articles'] ); }, $cat['laws'] ) ), 'imported' => (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . ALS_Data::t_art() ) ), // phpcs:ignore WordPress.DB
 			'blog'  => count( ALS_Blog::all( false ) ),
@@ -297,8 +304,36 @@ class ALAD_Rest {
 	}
 
 	/* ---------- сайт: блоки, логотип, слайды ---------- */
+	/** Вход и регистрация: включение способов (ключи SMS/Google — только в консоли WordPress) */
+	private static function auth_state() {
+		if ( ! class_exists( 'ALS_Auth' ) ) {
+			return null;
+		}
+		$a = ALS_Auth::get();
+		return array(
+			'registration' => ! empty( ALS_Data::settings()['registration'] ),
+			'password' => ! empty( $a['password'] ), 'email' => ! empty( $a['email'] ), 'phone' => ! empty( $a['phone'] ), 'google' => ! empty( $a['google'] ),
+			'smsKeys' => 'mobizon' === $a['sms_provider'] ? (bool) $a['sms_key'] : ( $a['sms_login'] && $a['sms_password'] ),
+			'googleKeys' => $a['g_client_id'] && $a['g_client_secret'],
+			'egov' => class_exists( 'ALS_Egov' ) && ALS_Egov::ready(),
+			'smsError' => (string) get_option( 'alashlaw_sms_last_error', '' ),
+		);
+	}
 	public static function site( WP_REST_Request $r ) {
-		if ( 'POST' === $r->get_method() ) {
+		$au = $r->get_param( 'auth' );
+		if ( 'POST' === $r->get_method() && is_array( $au ) && class_exists( 'ALS_Auth' ) ) {
+			$a = ALS_Auth::get();
+			foreach ( array( 'password', 'email', 'phone', 'google' ) as $k ) {
+				$a[ $k ] = empty( $au[ $k ] ) ? 0 : 1;
+			}
+			if ( ! $a['password'] && ! $a['email'] && ! $a['phone'] && ! $a['google'] && ! ( class_exists( 'ALS_Egov' ) && ALS_Egov::ready() ) ) {
+				return new WP_Error( 'alad', 'Оставьте хотя бы один способ входа', array( 'status' => 400 ) );
+			}
+			update_option( ALS_Auth::OPT, $a, false );
+			ALS_Data::save_settings( array( 'registration' => empty( $au['registration'] ) ? 0 : 1 ) );
+			self::act( 'site.auth', array_intersect_key( $a, array_flip( array( 'password', 'email', 'phone', 'google' ) ) ) );
+		}
+		if ( 'POST' === $r->get_method() && null !== $r->get_param( 'ui' ) ) {
 			$in  = (array) $r->get_param( 'ui' );
 			$ui  = array( 'blocks' => array(), 'logo' => isset( $in['logo'] ) ? esc_url_raw( (string) $in['logo'] ) : '', 'slides' => array(), 'contacts' => ALS_Data::contacts( isset( $in['contacts'] ) ? $in['contacts'] : array() ) );
 			foreach ( ALS_Data::blocks() as $k ) {
@@ -321,7 +356,7 @@ class ALAD_Rest {
 			}
 			self::act( 'site.ui', array( 'blocks' => array_keys( array_filter( $ui['blocks'] ) ), 'slides' => count( $ui['slides'] ) ) );
 		}
-		return array( 'ui' => ALS_Data::ui(), 'base' => ALS_URL . 'web/assets/' );
+		return array( 'ui' => ALS_Data::ui(), 'base' => ALS_URL . 'web/assets/', 'auth' => self::auth_state() );
 	}
 
 	/* ---------- команда ---------- */
@@ -364,7 +399,7 @@ class ALAD_Rest {
 					$via[] = $lbl;
 				}
 			}
-			$rows[] = array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => preg_match( '/\.invalid$/', $u->user_email ) ? '' : $u->user_email, 'registered' => $u->user_registered, 'role' => $role, 'roleName' => ALAD_Roles::names()[ $role ], 'via' => $via );
+			$rows[] = array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => preg_match( '/\.invalid$/', $u->user_email ) ? '' : $u->user_email, 'registered' => $u->user_registered, 'role' => $role, 'roleName' => ALAD_Roles::names()[ $role ], 'via' => $via, 'login' => $u->user_login, 'banned' => (bool) get_user_meta( $u->ID, 'alash_banned', true ), 'phone' => (string) get_user_meta( $u->ID, 'alash_phone_mask', true ) );
 		}
 		return array( 'rows' => $rows, 'total' => (int) $uq->get_total(), 'roles' => ALAD_Roles::names() );
 	}
@@ -380,6 +415,100 @@ class ALAD_Rest {
 		$u->set_role( $role );
 		self::act( 'user.role', array( 'user' => $u->ID, 'role' => $role ) );
 		return array( 'ok' => true );
+	}
+
+	/* ---------- управление человеком: пароль, блокировка, имя, удаление ---------- */
+	/** Кого текущий сотрудник может трогать: не себя, не владельца; сотрудников команды — только администратор (alash_users). */
+	private static function target( WP_REST_Request $r ) {
+		$u = get_user_by( 'id', (int) $r->get_param( 'id' ) );
+		if ( ! $u ) {
+			return new WP_Error( 'alad', 'Пользователь не найден', array( 'status' => 404 ) );
+		}
+		if ( $u->ID === get_current_user_id() ) {
+			return new WP_Error( 'alad', 'С собой это сделать нельзя — используйте Аккаунт на сайте', array( 'status' => 400 ) );
+		}
+		if ( in_array( 'administrator', (array) $u->roles, true ) ) {
+			return new WP_Error( 'alad', 'Владелец сайта меняется только в WordPress', array( 'status' => 403 ) );
+		}
+		if ( user_can( $u, 'alash_panel' ) && ! current_user_can( 'alash_users' ) ) {
+			return new WP_Error( 'alad', 'Сотрудников команды может менять только администратор', array( 'status' => 403 ) );
+		}
+		return $u;
+	}
+	public static function user_password( WP_REST_Request $r ) {
+		$u = self::target( $r );
+		if ( is_wp_error( $u ) ) {
+			return $u;
+		}
+		if ( ! class_exists( 'ALS_Reset' ) ) {
+			return new WP_Error( 'alad', 'Нужен плагин ALASHLAW — Сайт', array( 'status' => 400 ) );
+		}
+		return ALS_Reset::reset_user( $u->ID );
+	}
+	public static function user_ban( WP_REST_Request $r ) {
+		$u = self::target( $r );
+		if ( is_wp_error( $u ) ) {
+			return $u;
+		}
+		$on = (bool) $r->get_param( 'on' );
+		if ( $on ) {
+			update_user_meta( $u->ID, 'alash_banned', 1 );
+		} else {
+			delete_user_meta( $u->ID, 'alash_banned' );
+		}
+		self::act( 'user.ban', array( 'user' => $u->ID, 'on' => $on ) );
+		return array( 'ok' => true, 'banned' => $on );
+	}
+	public static function user_edit( WP_REST_Request $r ) {
+		$u = self::target( $r );
+		if ( is_wp_error( $u ) ) {
+			return $u;
+		}
+		$name = sanitize_text_field( mb_substr( (string) $r->get_param( 'name' ), 0, 60 ) );
+		if ( mb_strlen( $name ) < 2 ) {
+			return new WP_Error( 'alad', 'Укажите имя', array( 'status' => 400 ) );
+		}
+		wp_update_user( array( 'ID' => $u->ID, 'display_name' => $name, 'first_name' => $name ) );
+		self::act( 'user.edit', array( 'user' => $u->ID ) );
+		return array( 'ok' => true, 'name' => $name );
+	}
+	public static function user_delete( WP_REST_Request $r ) {
+		$u = self::target( $r );
+		if ( is_wp_error( $u ) ) {
+			return $u;
+		}
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		$id = $u->ID;
+		/* записи, подписки и сообщения человека в сообществе убираются по хуку delete_user (ALC_Rest::purge_user) */
+		if ( ! wp_delete_user( $id ) ) {
+			return new WP_Error( 'alad', 'Не удалось удалить', array( 'status' => 500 ) );
+		}
+		self::act( 'user.delete', array( 'user' => $id, 'name' => $u->display_name ) );
+		return array( 'ok' => true );
+	}
+
+	/* ---------- запросы на восстановление пароля ---------- */
+	public static function resets() {
+		return array( 'rows' => class_exists( 'ALS_Reset' ) ? ALS_Reset::pending() : array() );
+	}
+	public static function resets_do( WP_REST_Request $r ) {
+		if ( ! class_exists( 'ALS_Reset' ) ) {
+			return new WP_Error( 'alad', 'Нужен плагин ALASHLAW — Сайт', array( 'status' => 400 ) );
+		}
+		$id  = sanitize_text_field( (string) $r->get_param( 'id' ) );
+		$act = 'reset' === $r->get_param( 'action' ) ? 'reset' : 'reject';
+		if ( 'reset' === $act ) {
+			foreach ( ALS_Reset::pending() as $x ) {
+				if ( $x['id'] === $id ) {
+					$r->set_param( 'id', $x['user'] );
+					$t = self::target( $r );
+					if ( is_wp_error( $t ) ) {
+						return $t;
+					}
+				}
+			}
+		}
+		return ALS_Reset::handle( $id, $act );
 	}
 
 	/* ---------- ИИ ---------- */

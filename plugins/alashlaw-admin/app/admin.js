@@ -43,7 +43,7 @@
 	/* ---------- каркас ---------- */
 	function nav() {
 		var c = B.caps;
-		return [['', 'Обзор', 'house', true], ['blog', 'Блог и новости', 'news', c.content], ['dialogs', 'Диалоги ИИ', 'chat', c.moderate && B.ai], ['community', 'Сообщество', 'chat', c.moderate && B.community], ['laws', 'Законы', 'book', c.content], ['site', 'Сайт', 'globe', c.site], ['team', 'Команда', 'team', c.users], ['users', 'Пользователи', 'user', c.users], ['train', 'Обучение ИИ', 'book', c.ai && B.ai], ['ai', 'ИИ', 'sparkle', c.ai && B.ai], ['audit', 'Журнал', 'list', c.users]].filter(function (x) { return x[3]; });
+		return [['', 'Обзор', 'house', true], ['blog', 'Блог и новости', 'news', c.content], ['dialogs', 'Диалоги ИИ', 'chat', c.moderate && B.ai], ['community', 'Сообщество', 'chat', c.moderate && B.community], ['laws', 'Законы', 'book', c.content], ['site', 'Сайт', 'globe', c.site], ['team', 'Команда', 'team', c.users], ['users', 'Пользователи', 'user', c.users], ['resets', 'Пароли', 'key', c.reset], ['train', 'Обучение ИИ', 'book', c.ai && B.ai], ['ai', 'ИИ', 'sparkle', c.ai && B.ai], ['audit', 'Журнал', 'list', c.users]].filter(function (x) { return x[3]; });
 	}
 	function shell(cur, title, sub, body, act) {
 		var n = nav(), tabs = n.slice(0, 3).concat([['more', 'Ещё', 'menu']]);
@@ -81,7 +81,7 @@
 			'<div class="kpi">' + ic('user') + '<b>' + B.users.total + '</b><span>пользователей · +' + B.users.week + ' за неделю</span></div><div class="kpi">' + ic('book') + '<b>' + B.laws.acts + '</b><span>актов · ' + B.laws.articles + ' статей</span></div></div>' +
 			(B.caps.stats && B.ai ? '<div class="sec"><h2>Вопросы ИИ за 30 дней</h2><div class="card"><div class="chart" id="ch"></div></div></div>' : '') +
 			'<div class="sec"><h2>Требует внимания</h2><div class="group">' +
-			(B.ai && B.caps.moderate ? row('#/dialogs?f=todo', 'Плохие оценки без проверки', 'Ответы, которые пользователи отметили как неудачные', '<span class="badge ' + (d.todo ? 'bad' : '') + '">' + (d.todo || 0) + '</span>', 'alert') : '') +
+			(B.caps.reset ? row('#/resets', 'Запросы на новый пароль', 'Люди, которые забыли пароль', '<span class="badge ' + (B.resets ? 'bad' : '') + '">' + (B.resets || 0) + '</span>', 'key') : '') + (B.ai && B.caps.moderate ? row('#/dialogs?f=todo', 'Плохие оценки без проверки', 'Ответы, которые пользователи отметили как неудачные', '<span class="badge ' + (d.todo ? 'bad' : '') + '">' + (d.todo || 0) + '</span>', 'alert') : '') +
 			(B.ai && B.caps.ai ? row('#/ai', 'ИИ', a.lastError ? 'Есть ошибка — откройте и нажмите «Проверить ИИ»' : (a.hasKey ? 'Работает' + (a.model ? ' · ' + a.model : '') : 'Нет API‑ключа'), a.lastError ? '<span class="badge warn">ошибка</span>' : (a.hasKey ? '<span class="badge ok">вкл</span>' : '<span class="badge warn">нет ключа</span>'), 'sparkle') : '') +
 			(B.caps.content ? row('#/blog', 'Блог и новости', B.blog + ' записей', null, 'news') : '') +
 			(B.caps.content ? row('#/laws', 'Ссылки на adilet.zan.kz', B.links ? 'Проверено ' + date(B.links.ts) : 'Ещё не проверялись', B.links ? '<span class="badge ' + (B.links.bad ? 'warn' : 'ok') + '">' + (B.links.total - B.links.bad) + '/' + B.links.total + '</span>' : '', 'book') : '') +
@@ -219,9 +219,9 @@
 	S.site = function () {
 		var v = shell('site', 'Сайт', 'Блоки главной, контакты, логотип и слайды', '<div class="empty">Загрузка…</div>', '<button class="btn" id="ss">Сохранить</button>');
 		var NAMES = { slides: ['Слайды наверху', 'Картинки с текстом и поиском'], groups: ['Отрасли права', '7 групп законов'], news: ['Последние новости', 'Записи блога с рубрикой «Новости»'], popular: ['Часто ищут', 'Популярные статьи законов'], cyber: ['Цифровая безопасность', 'Проверка сообщения через Alash.ai'], help: ['Помощь гражданам', 'eGov, e-Otinish, 102'], about: ['О проекте', 'Цель проекта'] };
-		var ui;
+		var ui, AU = null;
 		api('site').then(function (j) {
-			ui = j.ui; C.siteAssets = j.base;
+			ui = j.ui; C.siteAssets = j.base; AU = j.auth;
 			draw();
 		}).catch(function (x) { v.innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
 		function draw() {
@@ -230,7 +230,14 @@
 				'<div class="sec"><h2>Контакты в подвале сайта</h2><p class="hint">Показываются внизу каждой страницы. Пустое поле — не показывается.</p><div class="card form">' +
 				[['phone', 'Телефон', '+7 7XX XXX XX XX', 'tel'], ['email', 'Почта', 'info@alash-law.kz', 'email'], ['instagram', 'Instagram (ссылка или @имя)', '@alashlaw', 'text'], ['address', 'Адрес (необязательно)', 'Астана, …', 'text']].map(function (f) { return '<label class="field"><span>' + f[1] + '</span><input data-ct="' + f[0] + '" type="' + f[3] + '" placeholder="' + esc(f[2]) + '" value="' + esc((ui.contacts || {})[f[0]] || '') + '"></label>'; }).join('') + '</div></div>' +
 				'<div class="sec"><h2>Слайды наверху главной</h2><p class="hint">Нажмите «Картинка», чтобы поставить своё фото (лучше горизонтальное, от 1600 px). Текст меняется в полях рядом. Поиск остаётся под слайдами.</p><div id="sl">' + ui.slides.map(slideHTML).join('') + '</div><div class="btns"><button class="btn btn--line" id="sa">' + ic('plus', 16) + 'Добавить слайд</button></div></div>' +
-				(B.wpSite ? '<div class="sec"><div class="group">' + row(B.wpSite, 'Вход, регистрация, eGov, Google, SMS', 'Настройки в консоли WordPress', null, 'ext') + '</div></div>' : '');
+				(AU ? '<div class="sec"><h2>Вход и регистрация</h2><div class="group">' + [
+					['registration', 'Регистрация новых людей', 'Если выключить — войти смогут только те, у кого уже есть аккаунт', true],
+					['password', 'Логин и пароль', 'Обычный вход. Забытый пароль восстанавливает команда (раздел «Пароли»)', true],
+					['email', 'Код на почту', 'Вход без пароля — 6 цифр в письме. Нужна рабочая почта на хостинге', true],
+					['phone', 'Код по SMS', AU.smsKeys ? 'SMS‑сервис подключён' + (AU.smsError ? ' · последняя ошибка: ' + AU.smsError : '') : 'Сначала впишите логин SMS‑сервиса в консоли WordPress', AU.smsKeys],
+					['google', 'Через Google', AU.googleKeys ? 'Ключи Google подключены' : 'Сначала впишите ключи Google в консоли WordPress', AU.googleKeys]
+				].map(function (f) { return '<div class="row"><span class="row__main"><span class="row__t">' + esc(f[1]) + '</span><span class="row__s wrap2">' + esc(f[2]) + '</span></span>' + (f[3] ? sw('au-' + f[0], AU[f[0]]) : '<span class="badge">нет ключей</span>') + '</div>'; }).join('') + '<div class="row"><span class="row__main"><span class="row__t">eGov</span><span class="row__s">' + (AU.egov ? 'Подключён' : 'Не подключён') + '</span></span></div></div><p class="hint">Секретные ключи (SMS, Google, eGov) вписываются только в консоли WordPress — так безопаснее.</p></div>' : '') +
+				(B.wpSite ? '<div class="sec"><div class="group">' + row(B.wpSite, 'Ключи SMS, Google, eGov', 'Настройки в консоли WordPress', null, 'ext') + '</div></div>' : '');
 		}
 		function slideHTML(s, i) { return '<div class="card slide-edit" data-s="' + i + '"><div class="slide-edit__img">' + (s.img ? '<img src="' + esc(asset(s.img)) + '" alt="">' : ic('img', 28)) + '<label class="btn btn--line btn--sm">' + ic('img', 16) + 'Картинка<input type="file" accept="image/*" data-si hidden></label></div><div class="form"><label class="field"><span>Надпись сверху (необязательно)</span><input data-sk="kicker" value="' + esc(s.kicker || '') + '"></label><label class="field"><span>Подпись к фото (автор, лицензия)</span><input data-sk="credit" value="' + esc(s.credit || '') + '"></label><div class="grid2"><label class="field"><span>Заголовок · қазақша</span><input data-sk="title_kz" value="' + esc(s.title_kz) + '"></label><label class="field"><span>Заголовок · по‑русски</span><input data-sk="title_ru" value="' + esc(s.title_ru) + '"></label><label class="field"><span>Текст · қазақша</span><input data-sk="text_kz" value="' + esc(s.text_kz) + '"></label><label class="field"><span>Текст · по‑русски</span><input data-sk="text_ru" value="' + esc(s.text_ru) + '"></label></div><div class="btns" style="margin:0"><button class="btn btn--danger btn--sm" data-sx>' + ic('trash', 16) + 'Удалить слайд</button></div></div></div>'; }
 		function collect() {
@@ -248,7 +255,7 @@
 			if (b.id === 'sa') { collect(); ui.slides.push({ img: '@img/slide-astana.svg', title_kz: '', title_ru: '', text_kz: '', text_ru: '' }); draw(); }
 			if (b.hasAttribute('data-sx')) { collect(); ui.slides.splice(+b.closest('[data-s]').getAttribute('data-s'), 1); draw(); }
 		});
-		app.querySelector('#ss').addEventListener('click', function () { collect(); api('site', { ui: ui }).then(function (j) { ui = j.ui; B.logo = ui.logo; draw(); toast('Сохранено — сайт обновлён'); }).catch(function (x) { toast(x.message); }); });
+		app.querySelector('#ss').addEventListener('click', function () { collect(); var au = null; if (AU) { au = {}; ['registration', 'password', 'email', 'phone', 'google'].forEach(function (k) { var x = v.querySelector('#au-' + k); au[k] = x ? x.checked : !!AU[k]; }); } api('site', { ui: ui, auth: au }).then(function (j) { ui = j.ui; AU = j.auth; B.logo = ui.logo; draw(); toast('Сохранено — сайт обновлён'); }).catch(function (x) { toast(x.message); }); });
 	};
 
 	/* ---------- команда ---------- */
@@ -307,12 +314,7 @@
 		document.getElementById('uq').addEventListener('input', function (e) { clearTimeout(tq); tq = setTimeout(function () { q = e.target.value.trim(); load(true); }, 300); });
 		v.addEventListener('click', function (e) {
 			if (e.target.closest('#um button')) { page++; load(); return; }
-			var b = e.target.closest('[data-ui]'); if (!b) return; var u = rows[+b.getAttribute('data-ui')];
-			if (u.role === 'administrator') { toast('Роль владельца меняется в WordPress'); return; }
-			if (B.me && u.id === B.me.id) { toast('Свою роль менять нельзя'); return; }
-			sheet(u.name, '<div class="group">' + [['alash_admin', 'Администратор'], ['alash_manager', 'Менеджер'], ['subscriber', 'Обычный пользователь']].map(function (r) { return '<button class="row" data-r="' + r[0] + '"><span class="row__main"><span class="row__t">' + r[1] + '</span></span>' + (u.role === r[0] ? '<span class="chk">' + ic('check', 18) + '</span>' : '') + '</button>'; }).join('') + '</div><p class="hint">Администратор и менеджер увидят «Админку» в боковом меню сайта и войдут тем же способом, что и на сайт (пароль, Google, телефон или eGov).</p>', function (box, close) {
-				box.addEventListener('click', function (ev) { var r = ev.target.closest('[data-r]'); if (r) api('users/role', { id: u.id, role: r.getAttribute('data-r') }).then(function () { toast('Сохранено'); close(); load(true); }).catch(function (x) { toast(x.message); }); });
-			});
+			var b = e.target.closest('[data-ui]'); if (!b) return; userSheet(rows[+b.getAttribute('data-ui')], function () { load(true); });
 		});
 		load(true);
 	};
@@ -404,9 +406,67 @@
 		load();
 	};
 
+	/* ---------- новый пароль: показать, скопировать, сказать куда отправлен ---------- */
+	function copyText(t) {
+		try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; }); } catch (e) {}
+		var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return Promise.resolve(ok);
+	}
+	function showPass(name, j) {
+		var txt = 'ALASH LAW\nЛогин: ' + j.login + '\nНовый пароль: ' + j.password;
+		copyText(txt).then(function (ok) {
+			sheet('Новый пароль — ' + name, '<div class="card pw"><div class="pw__l">Логин</div><div class="pw__v">' + esc(j.login) + '</div><div class="pw__l">Пароль</div><div class="pw__v pw__v--big">' + esc(j.password) + '</div></div>' +
+				'<p class="hint">' + (ok ? 'Логин и пароль уже скопированы. ' : '') + (j.sent === 'email' ? 'Отправлено на почту ' + esc(j.to) + '.' : j.sent === 'sms' ? 'Отправлено по SMS на ' + esc(j.to) + '.' : '<b style="color:var(--bad)">Автоматически отправить не удалось</b> (у аккаунта нет почты или почта/SMS на сайте не настроены) — передайте пароль человеку сами.') + ' Все прежние входы человека завершены — пусть войдёт с новым паролем и сменит его в Аккаунте.</p>' +
+				'<div class="btns"><button class="btn" data-cp>' + ic('doc', 18) + 'Скопировать</button></div>', function (box) {
+				box.querySelector('[data-cp]').addEventListener('click', function () { copyText(txt).then(function (k) { toast(k ? 'Скопировано' : 'Не удалось скопировать'); }); });
+			});
+		});
+	}
+	function confirmSheet(title, text, btn, fn) {
+		sheet(title, '<p class="hint" style="font-size:15px">' + text + '</p><div class="btns"><button class="btn btn--line" data-c>Отмена</button><button class="btn btn--bad" data-ok>' + esc(btn) + '</button></div>', function (box, close) {
+			box.querySelector('[data-ok]').addEventListener('click', function () { close(); fn(); });
+		});
+	}
+	/* карточка человека: имя, пароль, роль, блокировка, удаление */
+	function userSheet(u, done) {
+		var c = B.caps, owner = u.role === 'administrator', me = B.me && +u.id === +B.me.id;
+		var info = [u.login ? 'Логин: ' + u.login : '', u.email ? 'Email: ' + u.email : '', u.phone ? 'Телефон: ' + u.phone : '', (u.via || []).length ? 'Вход: ' + u.via.join(', ') : '', u.registered ? 'С ' + date(u.registered) : ''].filter(Boolean);
+		var act = function (k, t, icn, tint, bad) { return '<button class="row" data-a="' + k + '"><span class="ic" style="--tint:' + tint + '">' + ic(icn, 18) + '</span><span class="row__main"><span class="row__t"' + (bad ? ' style="color:var(--bad)"' : '') + '>' + t + '</span></span>' + ic('chev', 16) + '</button>'; };
+		var body = '<div class="group"><div class="row"><span class="ava">' + initials(u.name) + '</span><span class="row__main"><span class="row__t">' + esc(u.name) + (u.banned ? ' <span class="badge bad">Заблокирован</span>' : '') + '</span><span class="row__s wrap2">' + esc(info.join(' · ')) + '</span></span><span class="badge">' + esc(u.roleName) + '</span></div></div>';
+		if (owner || me) body += '<p class="hint">' + (me ? 'Это вы — свои данные меняются в Аккаунте на сайте.' : 'Владелец сайта меняется только в WordPress.') + '</p>';
+		else body += '<div class="group" style="margin-top:12px">' + act('name', 'Изменить имя', 'pen', '#1D5BD8') + (c.reset ? act('pass', 'Создать новый пароль', 'key', '#D97706') : '') + act('role', 'Роль: ' + esc(u.roleName), 'team', '#7C3AED') + act('ban', u.banned ? 'Разблокировать (снова может писать)' : 'Заблокировать (не сможет писать в блоге и чате)', 'lock', '#6B7280') + act('del', 'Удалить аккаунт', 'trash', '#DC2626', true) + '</div>';
+		sheet(u.name, body, function (box, close) {
+			box.addEventListener('click', function (e) {
+				var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a');
+				if (a === 'pass') { close(); confirmSheet('Новый пароль', 'Создать новый пароль для «' + esc(u.name) + '»? Старый пароль перестанет работать, все входы человека завершатся.', 'Создать', function () { api('users/password', { id: u.id }).then(function (j) { showPass(u.name, j); }).catch(function (x) { toast(x.message); }); }); }
+				if (a === 'del') { close(); confirmSheet('Удалить аккаунт', 'Удалить «' + esc(u.name) + '» навсегда? Вместе с ним удалятся его записи в блоге, лайки, подписки и личные сообщения. Отменить нельзя.', 'Удалить', function () { api('users/delete', { id: u.id }).then(function () { toast('Удалено'); done && done(); }).catch(function (x) { toast(x.message); }); }); }
+				if (a === 'ban') api('users/ban', { id: u.id, on: !u.banned }).then(function (j) { u.banned = j.banned; toast(j.banned ? 'Заблокирован' : 'Разблокирован'); close(); done && done(); }).catch(function (x) { toast(x.message); });
+				if (a === 'name') { close(); sheet('Имя', '<div class="card form"><label class="field"><span>Имя и фамилия</span><input id="un" value="' + esc(u.name) + '" autocomplete="off"></label></div><div class="btns"><button class="btn" data-sv>Сохранить</button></div>', function (bx, cl) { bx.querySelector('[data-sv]').addEventListener('click', function () { api('users/edit', { id: u.id, name: bx.querySelector('#un').value }).then(function () { toast('Сохранено'); cl(); done && done(); }).catch(function (x) { toast(x.message); }); }); }); }
+				if (a === 'role') { close(); sheet('Роль — ' + u.name, '<div class="group">' + [['alash_admin', 'Администратор'], ['alash_manager', 'Менеджер'], ['subscriber', 'Обычный пользователь']].map(function (r) { return '<button class="row" data-r="' + r[0] + '"><span class="row__main"><span class="row__t">' + r[1] + '</span></span>' + (u.role === r[0] ? '<span class="chk">' + ic('check', 18) + '</span>' : '') + '</button>'; }).join('') + '</div><p class="hint">Администратор и менеджер увидят «Админку» в боковом меню сайта и войдут тем же способом, что и на сайт.</p>', function (bx, cl) { bx.addEventListener('click', function (ev) { var r = ev.target.closest('[data-r]'); if (r) api('users/role', { id: u.id, role: r.getAttribute('data-r') }).then(function () { toast('Сохранено'); cl(); done && done(); }).catch(function (x) { toast(x.message); }); }); }); }
+			});
+		});
+	}
+
+	/* ---------- запросы «Забыли пароль» ---------- */
+	S.resets = function () {
+		var v = shell('resets', 'Пароли', 'Запросы людей, которые забыли пароль', '<div class="group" id="rl"><div class="empty">…</div></div><p class="hint">Человек на сайте нажимает «Забыли пароль?» и указывает email, логин или телефон. Нажмите «Новый пароль» — пароль скопируется и уйдёт ему на почту аккаунта или по SMS.</p>');
+		var R = [];
+		function load() {
+			api('resets').then(function (j) {
+				R = j.rows || []; B.resets = R.length;
+				document.getElementById('rl').innerHTML = R.length ? R.map(function (x, i) { return '<div class="row rq"><span class="ava">' + initials(x.name) + '</span><span class="row__main"><span class="row__t">' + esc(x.name) + ' <small class="muted">@' + esc(x.login) + '</small></span><span class="row__s wrap2">' + esc([x.phone ? 'SMS: ' + x.phone : '', x.email ? 'Почта: ' + x.email : '', !x.phone && !x.email ? 'Нет почты и телефона — передайте пароль сами' : '', date(x.ts)].filter(Boolean).join(' · ')) + '</span>' + (x.note ? '<span class="row__s rq__note">«' + esc(x.note) + '»</span>' : '') + '<span class="rq__btns"><button class="btn btn--sm" data-rs="' + i + '">' + ic('key', 16) + 'Новый пароль</button><button class="btn btn--line btn--sm" data-rj="' + i + '">Отклонить</button></span></span></div>'; }).join('') : '<div class="empty">Запросов нет</div>';
+			}).catch(function (x) { document.getElementById('rl').innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
+		}
+		v.addEventListener('click', function (e) {
+			var b = e.target.closest('[data-rs],[data-rj]'); if (!b) return; var x = R[+(b.getAttribute('data-rs') || b.getAttribute('data-rj'))], reset = b.hasAttribute('data-rs');
+			b.disabled = true;
+			api('resets/do', { id: x.id, action: reset ? 'reset' : 'reject' }).then(function (j) { if (reset) showPass(x.name, j); else toast('Отклонено'); load(); }).catch(function (er) { b.disabled = false; toast(er.message); });
+		});
+		load();
+	};
+
 	S.audit = function () {
 		var v = shell('audit', 'Журнал', 'Кто и что менял в приложении', '<div class="group" id="al"><div class="empty">…</div></div>');
-		var names = { dialog_review: 'Проверка диалога', laws_import: 'Импорт закона', laws_delete: 'Удаление текста закона', laws_check_links: 'Проверка ссылок', news_save: 'Новости', user_role: 'Смена роли', ai_settings: 'Настройки ИИ', user_register: 'Регистрация на сайте', blog_save: 'Запись блога', blog_delete: 'Удаление записи', site_ui: 'Настройки сайта', team_invite: 'Добавлен в команду' };
+		var names = { dialog_review: 'Проверка диалога', laws_import: 'Импорт закона', laws_delete: 'Удаление текста закона', laws_check_links: 'Проверка ссылок', news_save: 'Новости', user_role: 'Смена роли', ai_settings: 'Настройки ИИ', user_register: 'Регистрация на сайте', blog_save: 'Запись блога', blog_delete: 'Удаление записи', site_ui: 'Настройки сайта', team_invite: 'Добавлен в команду', user_delete: 'Удаление аккаунта', user_ban: 'Блокировка', site_auth: 'Способы входа', user_edit: 'Изменение имени', pw_request: 'Запрос нового пароля', pw_reset: 'Новый пароль выдан', pw_reject: 'Запрос пароля отклонён' };
 		api('audit').then(function (j) { document.getElementById('al').innerHTML = j.rows.length ? j.rows.map(function (r) { return '<div class="row"><span class="row__main"><span class="row__t">' + esc(names[r.action] || r.action) + '</span><span class="row__s">' + esc((r.name || '—') + ' · ' + date(r.ts) + ' · ' + (r.detail || '')) + '</span></span></div>'; }).join('') : '<div class="empty">Пусто</div>'; });
 	};
 

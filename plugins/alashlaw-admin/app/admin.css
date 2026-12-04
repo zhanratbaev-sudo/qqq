@@ -220,3 +220,13 @@ a.row:hover,button.row:hover{ background:color-mix(in srgb,var(--fill) 45%,trans
 .chart i{ background:var(--gold); }
 .ava{ background:linear-gradient(150deg,#243552,#0E1828); color:#E9C27A; }
 .sw input:checked + i{ background:#34C759; }
+/* 4.4: пароли, удаление */
+.btn--bad{ background:var(--bad); color:#fff; }
+.pw{ display:grid; gap:2px; padding:16px 18px; }
+.pw__l{ font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-top:6px; }
+.pw__v{ font:600 17px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; user-select:all; -webkit-user-select:all; word-break:break-all; }
+.pw__v--big{ font-size:26px; letter-spacing:.06em; color:var(--brand); }
+.rq{ align-items:flex-start; }
+.rq__note{ font-style:italic; }
+.rq__btns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.rq__btns .btn{ display:inline-flex; align-items:center; gap:6px; }

@@ -11,12 +11,12 @@ defined( 'ABSPATH' ) || exit;
 
 class ALAD_Roles {
 
-	const DBV = '2';
+	const DBV = '3';
 
 	public static function caps() {
 		return array(
-			'alash_admin'     => array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content', 'alash_ai', 'alash_users', 'alash_site' ),
-			'alash_manager'   => array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content' ),
+			'alash_admin'     => array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content', 'alash_ai', 'alash_users', 'alash_site', 'alash_reset' ),
+			'alash_manager'   => array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content', 'alash_reset' ),
 			'alash_moderator' => array( 'alash_panel', 'alash_moderate' ),
 			'alash_content'   => array( 'alash_panel', 'alash_content' ),
 			'alash_analyst'   => array( 'alash_panel', 'alash_stats' ),
@@ -29,7 +29,7 @@ class ALAD_Roles {
 	public static function about() {
 		return array(
 			'alash_admin'   => 'Всё в приложении: сайт, блог, законы, диалоги, ИИ, команда (может назначать администраторов и менеджеров), журнал. Без доступа к консоли WordPress.',
-			'alash_manager' => 'Блог и новости, база законов, диалоги с ИИ (проверка ответов), статистика.',
+			'alash_manager' => 'Блог и новости, база законов, диалоги с ИИ (проверка ответов), сообщество, восстановление паролей, статистика.',
 		);
 	}
 
@@ -41,7 +41,7 @@ class ALAD_Roles {
 		}
 		$admin = get_role( 'administrator' );
 		if ( $admin ) {
-			foreach ( array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content', 'alash_ai', 'alash_users', 'alash_site' ) as $c ) {
+			foreach ( array( 'alash_panel', 'alash_stats', 'alash_moderate', 'alash_content', 'alash_ai', 'alash_users', 'alash_site', 'alash_reset' ) as $c ) {
 				$admin->add_cap( $c );
 			}
 		}

@@ -113,7 +113,7 @@
 	function nameLine(p) {
 		var a = p.author;
 		return (a.id ? '<a class="th__name" href="#/u/' + a.id + '">' + esc(a.name) + '</a>' : '<span class="th__name">' + esc(tx('anon_name')) + '</span>') +
-			(a.staff ? '<span class="th__badge" title="ALASH LAW">' + ic('check', 12) + '</span>' : '') +
+			(a.staff && !a.anon ? '<span class="th__staff" title="' + esc(A.lang() === 'ru' ? 'Команда ALASH LAW' : 'ALASH LAW командасы') + '">' + ic('check', 11) + 'ALASH LAW</span>' : '') +
 			(p.topic && topicName(p.topic) ? '<span class="th__topic">' + ic('chev', 12) + esc(topicName(p.topic)) + '</span>' : '');
 	}
 	function item(p, o) {
@@ -121,8 +121,9 @@
 		var by = o.op && p.author.id && p.author.id === o.op ? ' · ' + esc(tx('author')) : '';
 		var content = (p.status === 'pending' ? '<p class="th__pending">' + esc(tx('pending')) + '</p>' : '') +
 			(p.body ? '<div class="th__body"' + (o.big || o.reply ? '' : ' data-open') + '>' + linkify(p.body) + '</div>' : '') + pics(p.images) + docs(p.files) + acts(p, o);
-		if (o.big) return '<article class="th th--big" data-id="' + p.id + '"><div class="th__top">' + ava(p.author) + '<div class="th__who"><div class="th__head">' + nameLine(p) + '</div><span class="th__time">' + esc(ago(p.created)) + '</span></div>' + (p.mine ? '' : folBtn(p.author)) + '<button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</article>';
-		return '<article class="th' + (o.reply ? ' th--reply' : '') + '" data-id="' + p.id + '"><div class="th__rail">' + ava(p.author) + '</div>' +
+		var st = p.author && p.author.staff && !p.author.anon ? ' th--staff' : '';
+		if (o.big) return '<article class="th th--big' + st + '" data-id="' + p.id + '"><div class="th__top">' + ava(p.author) + '<div class="th__who"><div class="th__head">' + nameLine(p) + '</div><span class="th__time">' + esc(ago(p.created)) + '</span></div>' + (p.mine ? '' : folBtn(p.author)) + '<button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</article>';
+		return '<article class="th' + (o.reply ? ' th--reply' : '') + st + '" data-id="' + p.id + '"><div class="th__rail">' + ava(p.author) + '</div>' +
 			'<div class="th__main"><div class="th__head">' + nameLine(p) + (o.toName ? '<span class="th__to">' + ico('replyto', 13) + esc(o.toName) + '</span>' : '') + '<span class="th__time">' + esc(ago(p.created)) + by + '</span><button type="button" class="th__more" data-more aria-label="…">' + ic('more', 20) + '</button></div>' + content + '</div></article>';
 	}
 
@@ -390,7 +391,7 @@
 		var id = p[1], post = null, replies = [], imgs = [], docsL = [], busy = 0, replyTo = null, pend = [], sending = false;
 		var root = $('#th-one'), main = $('.th-page--one'), bar = $('#th-rbar'), ta = $('#rb-ta');
 		document.body.classList.add('th-one-open');
-		function sorted() { var l = replies.filter(visible).slice(); return RS === 'new' ? l.sort(function (a, b) { return b.id - a.id; }) : l.sort(function (a, b) { return (b.likes - a.likes) || (a.id - b.id); }); }
+		function sorted() { var l = replies.filter(visible).slice(); return RS === 'new' ? l.sort(function (a, b) { return b.id - a.id; }) : l.sort(function (a, b) { var sa = a.author && a.author.staff && !a.author.anon ? 1 : 0, sb = b.author && b.author.staff && !b.author.anon ? 1 : 0; return (sb - sa) || (b.likes - a.likes) || (a.id - b.id); }); } /* «Үздік»: ответы команды ALASH LAW — первыми */
 		function draw() {
 			if (!root || !document.body.contains(root)) return;
 			var l = sorted();

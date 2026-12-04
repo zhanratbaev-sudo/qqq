@@ -19,6 +19,7 @@ class ALC_Rest {
 
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+		add_action( 'delete_user', array( __CLASS__, 'purge_user' ) );
 		add_filter( 'rest_post_dispatch', function ( $res, $server, $req ) {
 			if ( 0 === strpos( $req->get_route(), '/' . self::NS ) && $res instanceof WP_HTTP_Response ) {
 				$res->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
@@ -339,6 +340,23 @@ class ALC_Rest {
 		}
 		self::remove( $row );
 		return array( 'ok' => true );
+	}
+	/** Человека удалили (из админки или из WordPress) — убираем его записи, лайки, подписки и личные сообщения */
+	public static function purge_user( $uid ) {
+		global $wpdb;
+		$uid = (int) $uid;
+		$t   = ALC_DB::t( 'threads' );
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE user_id = %d", $uid ), ARRAY_A ) as $row ) { // phpcs:ignore WordPress.DB
+			self::remove( $row );
+		}
+		$lt = ALC_DB::t( 'thread_likes' );
+		$wpdb->query( $wpdb->prepare( "UPDATE $t SET likes = CASE WHEN likes > 0 THEN likes - 1 ELSE 0 END WHERE id IN ( SELECT thread_id FROM $lt WHERE user_id = %d )", $uid ) ); // phpcs:ignore WordPress.DB
+		$wpdb->delete( ALC_DB::t( 'thread_likes' ), array( 'user_id' => $uid ) ); // phpcs:ignore WordPress.DB
+		$wpdb->delete( ALC_DB::t( 'thread_reports' ), array( 'user_id' => $uid ) ); // phpcs:ignore WordPress.DB
+		$wpdb->delete( ALC_DB::t( 'follows' ), array( 'user_id' => $uid ) ); // phpcs:ignore WordPress.DB
+		$wpdb->delete( ALC_DB::t( 'follows' ), array( 'follower_id' => $uid ) ); // phpcs:ignore WordPress.DB
+		$wpdb->delete( ALC_DB::t( 'dm' ), array( 'from_id' => $uid ) ); // phpcs:ignore WordPress.DB
+		$wpdb->delete( ALC_DB::t( 'dm' ), array( 'to_id' => $uid ) ); // phpcs:ignore WordPress.DB
 	}
 	private static function remove( $row ) {
 		global $wpdb;

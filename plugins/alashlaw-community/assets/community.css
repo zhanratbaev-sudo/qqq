@@ -614,3 +614,12 @@
 .wa-fr a.wa-c .wa-c__m{ display:flex; flex-direction:column; flex:1; min-width:0; }
 .wa-fr__go{ flex:none; color:var(--mut); display:grid; place-items:center; }
 .wa-fr__go .ali{ width:18px; height:18px; }
+/* 4.4: ответы команды ALASH LAW — выделены золотом */
+.th__staff{ display:inline-flex; align-items:center; gap:3px; height:18px; padding:0 7px 0 5px; border-radius:999px; font-size:10.5px; font-weight:750; letter-spacing:.04em; color:#14213A; background:linear-gradient(135deg,#E9C27A,#C9973F); white-space:nowrap; }
+.th__staff .ali{ width:11px; height:11px; stroke-width:3; }
+.th--staff .th__main{ position:relative; }
+.th--staff:not(.th--big) .th__main{ background:rgba(201,151,63,.08); box-shadow:inset 3px 0 0 #C9973F; border-radius:4px 14px 14px 4px; padding:8px 12px 4px; margin:2px 0 6px; }
+.th--staff.th--big{ background:linear-gradient(180deg,rgba(201,151,63,.10),transparent 70%); box-shadow:inset 0 3px 0 #C9973F; }
+.th--staff .th-ava{ box-shadow:0 0 0 2px var(--card),0 0 0 4px #C9973F; }
+html[data-theme="dark"] .th--staff:not(.th--big) .th__main{ background:rgba(233,194,122,.09); }
+html[data-theme="dark"] .th__staff{ color:#0E1116; }

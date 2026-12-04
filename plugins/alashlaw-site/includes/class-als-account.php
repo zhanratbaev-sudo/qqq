@@ -175,6 +175,9 @@ class ALS_Account {
 		if ( ! $r->get_param( 'consent' ) ) {
 			return self::err( 'Дербес деректерді өңдеуге келісім қажет', 'Нужно согласие на обработку персональных данных' );
 		}
+		if ( ! self::mail_exists( $email ) ) {
+			return self::err( 'Мұндай пошта жоқ — адресті тексеріңіз', 'Такой почты не существует — проверьте адрес' );
+		}
 		if ( $email && email_exists( $email ) ) {
 			return self::err( 'Бұл email тіркелген — кіріңіз', 'Этот email уже зарегистрирован — войдите', 409 );
 		}
@@ -228,16 +231,34 @@ class ALS_Account {
 	}
 
 	/** «Забыли пароль»: письмо со ссылкой (стандартный механизм WordPress). Ответ всегда одинаковый — не раскрываем, есть ли email. */
+	/** «Забыли пароль?» — запрос команде сайта (см. ALS_Reset) */
 	public static function forgot( WP_REST_Request $r ) {
-		if ( self::throttle( 'forgot', 5 ) ) {
-			return self::err( 'Тым көп әрекет', 'Слишком много попыток', 429 );
+		return ALS_Reset::request( $r );
+	}
+
+	/**
+	 * Существует ли почтовый домен: у него должны быть MX‑записи (или хотя бы A‑запись).
+	 * Опечатки вроде gmial.com, mail.kzz и выдуманные домены не проходят.
+	 */
+	public static function mail_exists( $email ) {
+		$d = strtolower( (string) substr( strrchr( (string) $email, '@' ), 1 ) );
+		if ( ! $d || ! preg_match( '/^[a-z0-9.-]+\.[a-z]{2,}$/', $d ) || preg_match( '/(^|\.)(invalid|test|example|localhost)$/', $d ) ) {
+			return false;
 		}
-		$email = sanitize_email( (string) $r->get_param( 'email' ) );
-		$user  = $email ? get_user_by( 'email', $email ) : null;
-		if ( $user ) {
-			retrieve_password( $user->user_login );
+		$known = array( 'gmail.com', 'mail.ru', 'mail.kz', 'yandex.ru', 'yandex.kz', 'ya.ru', 'inbox.ru', 'list.ru', 'bk.ru', 'icloud.com', 'outlook.com', 'hotmail.com', 'yahoo.com', 'rambler.ru', 'proton.me', 'protonmail.com' );
+		if ( in_array( $d, $known, true ) ) {
+			return true;
 		}
-		return array( 'ok' => true );
+		$c = get_transient( 'als_mx_' . md5( $d ) );
+		if ( false !== $c ) {
+			return '1' === $c;
+		}
+		if ( ! function_exists( 'checkdnsrr' ) ) {
+			return true; // проверить нечем — не мешаем регистрации
+		}
+		$ok = checkdnsrr( $d, 'MX' ) || checkdnsrr( $d, 'A' );
+		set_transient( 'als_mx_' . md5( $d ), $ok ? '1' : '0', DAY_IN_SECONDS );
+		return $ok;
 	}
 
 	public static function profile( WP_REST_Request $r ) {
