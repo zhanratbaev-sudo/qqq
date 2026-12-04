@@ -548,68 +548,103 @@
 	function dayLabel(iso) { var d = new Date(iso), n = new Date(), y = new Date(Date.now() - 864e5); if (d.toDateString() === n.toDateString()) return DT('today'); if (d.toDateString() === y.toDateString()) return DT('yday'); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
 	function shortTime(iso) { var d = new Date(iso); return d.toDateString() === new Date().toDateString() ? hm(iso) : dayLabel(iso); }
 
+	/* Переписка в стиле WhatsApp (только личные чаты, без групп):
+	   ПК — две колонки (слева чаты и поиск, справа переписка); телефон — список, а чат открывается на весь экран */
+	var WA = { list: null, f: 'all', q: '' };
+	var TICK1 = '<svg class="wa-tk" viewBox="0 0 16 11" width="16" height="11"><path d="M11.1.6 4.5 7.6 1.9 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	var TICK2 = '<svg class="wa-tk" viewBox="0 0 18 11" width="18" height="11"><path d="M11.1.6 4.5 7.6 1.9 5M16.4.6 9.8 7.6l-1-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	function waT(k) { var ru = A.lang() === 'ru'; return ({ title: ru ? 'Сообщения' : 'Хабарламалар', search: ru ? 'Поиск' : 'Іздеу', all: ru ? 'Все' : 'Барлығы', unread: ru ? 'Непрочитанные' : 'Оқылмаған', friends: ru ? 'Друзья' : 'Достар', pick: ru ? 'Сообщения ALASH LAW' : 'ALASH LAW хабарламалары', pick_p: ru ? 'Выберите друга слева и напишите ему. Сообщения видите только вы и ваш друг.' : 'Сол жақтан досыңызды таңдап, жазыңыз. Хабарламаларды тек сіз және досыңыз көресіз.', nores: ru ? 'Ничего не найдено' : 'Ештеңе табылмады', friend: ru ? 'друг' : 'дос' })[k]; }
+
 	A.page('dm', function (p) {
-		if (p[1]) return '<div class="wrap wrap--narrow page th-page dm-page dm-page--one">' + topBar('', '') + '<div class="dm-msgs" id="dm-msgs"><div class="dm-wait"><span class="spin"></span></div></div></div>' +
-			'<div class="th-rbar dm-bar" id="dm-bar" data-kb-keep><div class="th-rbar__st" role="status" hidden></div><div class="th-rbar__att" id="dm-att"></div><div class="th-rbar__box">' +
-			'<button type="button" class="th-rbar__i th-rbar__plus" data-dm-plus aria-label="+">' + ico('plus', 22) + '</button><input type="file" id="dm-file" accept="image/*" multiple hidden>' +
-			'<div class="th-rbar__in"><textarea id="dm-ta" rows="1" maxlength="2000" placeholder="' + esc(DT('ph')) + '"></textarea></div>' +
-			'<button type="button" class="th-rbar__send" data-dm-send aria-label="↑" disabled>' + ico('up', 20) + '</button></div></div>';
-		return '<div class="wrap wrap--narrow page th-page dm-page">' + topBar(DT('friends'), '') + '<div id="dm-list"><div class="th-skel"></div><div class="th-skel"></div></div></div>';
+		var id = p[1] ? +p[1] : 0;
+		return '<div class="wa' + (id ? ' is-chat' : '') + '" id="wa">' +
+			'<aside class="wa-side"><header class="wa-sh"><h1>' + esc(waT('title')) + '</h1></header>' +
+			'<label class="wa-search">' + ic('search', 18) + '<input type="search" id="wa-q" autocomplete="off" placeholder="' + esc(waT('search')) + '" value="' + esc(WA.q) + '"></label>' +
+			'<div class="wa-chips"><button type="button" data-wf="all" class="' + (WA.f === 'all' ? 'is-on' : '') + '">' + esc(waT('all')) + '</button><button type="button" data-wf="unread" class="' + (WA.f === 'unread' ? 'is-on' : '') + '">' + esc(waT('unread')) + '<span id="wa-un"></span></button></div>' +
+			'<div class="wa-list" id="wa-list">' + (WA.list ? '' : '<div class="wa-sk"></div><div class="wa-sk"></div><div class="wa-sk"></div>') + '</div></aside>' +
+			'<section class="wa-main" id="wa-main">' + (id ?
+				'<header class="wa-ch"><button type="button" class="wa-ib wa-back" data-wa-back aria-label="←">' + ic('back', 22) + '</button><a class="wa-who" id="wa-who" href="#/u/' + id + '"><span class="th-ava"></span><span><b>…</b><small></small></span></a></header>' +
+				'<div class="wa-msgs" id="wa-msgs"><div class="wa-wait"><span class="spin"></span></div></div>' +
+				'<footer class="wa-comp" id="wa-comp" data-kb-keep><div class="th-rbar__st" role="status" hidden></div><div class="th-rbar__att" id="wa-att"></div><div class="wa-row">' +
+				'<button type="button" class="wa-ib" data-wa-plus aria-label="+">' + ico('plus', 24) + '</button><input type="file" id="wa-file" accept="image/*" multiple hidden>' +
+				'<div class="wa-in"><textarea id="wa-ta" rows="1" maxlength="2000" placeholder="' + esc(DT('ph')) + '"></textarea></div>' +
+				'<button type="button" class="wa-send" data-wa-send aria-label="↑" disabled>' + ico('send', 21) + '</button></div></footer>'
+				: '<div class="wa-empty"><span class="al-spark wa-empty__logo"><span data-icon="alash"></span></span><b>' + esc(waT('pick')) + '</b><p>' + esc(waT('pick_p')) + '</p><small>' + ic('lock', 14) + esc(A.lang() === 'ru' ? 'Только для друзей' : 'Тек достарға') + '</small></div>') +
+			'</section></div>';
 	}, function (p) {
-		var main = $('.dm-page');
-		main.addEventListener('click', function (e) { if (e.target.closest('[data-back]')) goBack(); });
-		if (!A.user()) { var r0 = $('#dm-list') || $('#dm-msgs'); r0.innerHTML = '<div class="dm-empty"><p>' + esc(tx('login_need')) + '</p></div>'; var b0 = $('#dm-bar'); if (b0) b0.hidden = true; A.openAuth(); return; }
-		if (p[1]) return chat(+p[1]);
-		/* список: переписки сверху, ниже все друзья */
-		var root = $('#dm-list');
-		function draw(j) {
-			var chats = j.chats || [], fr = j.friends || [];
-			if (A.social) A.social({ fr: fr.length, unread: j.unread || 0 });
-			if (!chats.length && !fr.length) { root.innerHTML = '<div class="dm-empty"><span class="dm-empty__ic">' + ic('team', 34) + '</span><b>' + esc(DT('none')) + '</b><p>' + esc(DT('none_p')) + '</p><a class="btn" href="#/blog">' + esc(DT('to_blog')) + '</a></div>'; window.ALI && ALI.fill(root); return; }
-			root.innerHTML = (fr.length ? '<div class="dm-fr">' + fr.map(function (u) { return '<a class="dm-fr__i" href="#/dm/' + u.id + '">' + ava({ id: 0, name: u.name, avatar: u.avatar }, true) + '<span>' + esc(u.name.split(' ')[0]) + '</span></a>'; }).join('') + '</div>' : '') +
-				(chats.length ? '<p class="dm-h">' + esc(DT('chats')) + '</p><div class="dm-chats">' + chats.map(function (c) {
-					var l = c.last, txt = (l.mine ? DT('you') : '') + (l.body || DT('photo'));
-					return '<a class="dm-c' + (c.unread ? ' is-new' : '') + '" href="#/dm/' + c.user.id + '">' + ava({ id: 0, name: c.user.name, avatar: c.user.avatar }) + '<span class="dm-c__m"><b>' + esc(c.user.name) + '</b><small>' + esc(txt) + '</small></span><span class="dm-c__r"><time>' + esc(shortTime(l.created)) + '</time>' + (c.unread ? '<em>' + c.unread + '</em>' : '') + '</span></a>';
-				}).join('') + '</div>' : '') +
-				(fr.length ? '<p class="dm-h">' + esc(DT('all_friends')) + '</p><div class="dm-chats">' + fr.map(function (u) { return '<div class="dm-c">' + ava(u) + '<span class="dm-c__m"><b>' + esc(u.name) + '</b>' + (u.nick ? '<small>@' + esc(u.nick) + '</small>' : '') + '</span><a class="btn btn--sm" href="#/dm/' + u.id + '">' + esc(DT('write')) + '</a></div>'; }).join('') + '</div>' : '');
-			window.ALI && ALI.fill(root);
+		var id = p[1] ? +p[1] : 0, wa = $('#wa'), listEl = $('#wa-list'), q = $('#wa-q');
+		document.body.classList.add('dm-open'); document.body.classList.toggle('dm-chat', !!id);
+		function off() { if (!/^#\/dm(\/|$)/.test(location.hash)) { document.body.classList.remove('dm-open', 'dm-chat'); window.removeEventListener('hashchange', off); } }
+		window.addEventListener('hashchange', off);
+		if (!A.user()) { listEl.innerHTML = '<div class="dm-empty"><p>' + esc(tx('login_need')) + '</p></div>'; var cm = $('#wa-comp'); if (cm) cm.hidden = true; A.openAuth(); return; }
+		A.bindField(q, {});
+		/* ---- список чатов ---- */
+		function rows() {
+			var d = WA.list || { chats: [], friends: [] }, seen = {}, out = [];
+			(d.chats || []).forEach(function (c) { seen[c.user.id] = 1; out.push(c); });
+			(d.friends || []).forEach(function (u) { if (!seen[u.id]) out.push({ user: u, last: null, unread: 0 }); });
+			return out;
 		}
-		function load() { req('dm').then(function (j) { if (document.body.contains(root)) draw(j); }).catch(function (x) { root.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; }); }
-		load();
-		var lt = setInterval(function () { if (!document.body.contains(root)) { clearInterval(lt); document.removeEventListener('alc:dm', onDm); return; } if (!document.hidden) load(); }, 15000);
-		function onDm() { if (document.body.contains(root)) load(); }
+		function drawList() {
+			if (!document.body.contains(listEl)) return;
+			var all = rows(), s = WA.q.trim().toLowerCase(), un = all.filter(function (c) { return c.unread; }).length;
+			var l = all.filter(function (c) { return (WA.f !== 'unread' || c.unread) && (!s || (c.user.name + ' ' + (c.user.nick || '')).toLowerCase().indexOf(s) > -1); });
+			var u = $('#wa-un'); if (u) u.textContent = un ? ' ' + un : '';
+			if (!all.length && WA.list) { listEl.innerHTML = '<div class="dm-empty"><span class="dm-empty__ic">' + ic('team', 34) + '</span><b>' + esc(DT('none')) + '</b><p>' + esc(DT('none_p')) + '</p><a class="btn" href="#/blog">' + esc(DT('to_blog')) + '</a></div>'; window.ALI && ALI.fill(listEl); return; }
+			listEl.innerHTML = l.length ? l.map(function (c) {
+				var x = c.last, txt = x ? (x.body || ('📷 ' + DT('photo'))) : '@' + (c.user.nick || waT('friend'));
+				var tk = x && x.mine ? (x.seen ? TICK2.replace('wa-tk', 'wa-tk is-read') : TICK2) : '';
+				return '<a class="wa-c' + (c.user.id === id ? ' is-on' : '') + (c.unread ? ' is-new' : '') + '" href="#/dm/' + c.user.id + '">' + ava({ id: 0, name: c.user.name, avatar: c.user.avatar }) +
+					'<span class="wa-c__m"><span class="wa-c__l1"><b>' + esc(c.user.name) + '</b>' + (x ? '<time>' + esc(shortTime(x.created)) + '</time>' : '') + '</span><span class="wa-c__l2"><small>' + tk + esc(txt) + '</small>' + (c.unread ? '<em>' + c.unread + '</em>' : '') + '</span></span></a>';
+			}).join('') : '<p class="wa-nores">' + esc(waT('nores')) + '</p>';
+			window.ALI && ALI.fill(listEl);
+		}
+		function loadList() { return req('dm').then(function (j) { WA.list = j; if (A.social) A.social({ fr: (j.friends || []).length, unread: j.unread || 0 }); drawList(); }).catch(function (x) { if (!WA.list) listEl.innerHTML = '<p class="wa-nores">' + esc(msg(x)) + '</p>'; }); }
+		drawList(); loadList();
+		q.addEventListener('input', function () { WA.q = q.value; drawList(); });
+		wa.addEventListener('click', function (e) {
+			var f = e.target.closest('[data-wf]'); if (f) { WA.f = f.getAttribute('data-wf'); $$('[data-wf]', wa).forEach(function (b) { b.classList.toggle('is-on', b === f); }); drawList(); return; }
+			if (e.target.closest('[data-wa-back]')) { if (A._thNav) history.back(); else A.go('#/dm'); }
+		});
+		var lt = setInterval(function () { if (!document.body.contains(listEl)) { clearInterval(lt); document.removeEventListener('alc:dm', onDm); return; } if (!document.hidden) loadList(); }, 15000);
+		function onDm() { if (document.body.contains(listEl)) loadList(); }
 		document.addEventListener('alc:dm', onDm);
+		if (id) chat(id, function () { loadList(); });
 	}, { nav: 'dm', crumbs: function () { return [[A.t('home'), '#/'], [DT('friends')]]; } });
 
-	function chat(uid) {
-		var box = $('#dm-msgs'), bar = $('#dm-bar'), ta = $('#dm-ta'), items = [], last = 0, read = 0, user = null, imgs = [], pend = [], busy = 0, sending = false, alive = true;
-		document.body.classList.add('dm-open');
+	function chat(uid, onChange) {
+		var box = $('#wa-msgs'), bar = $('#wa-comp'), ta = $('#wa-ta'), items = [], last = 0, read = 0, user = null, imgs = [], pend = [], busy = 0, sending = false, alive = true;
 		A.bindField(ta, { enter: '↵' });
 		function val() { return (ta.value || '').trim(); }
 		function upd() {
 			grow(ta);
-			$('[data-dm-send]', bar).disabled = (!val() && !imgs.length) || busy > 0 || sending;
+			$('[data-wa-send]', bar).disabled = (!val() && !imgs.length) || busy > 0 || sending;
 			bar.classList.toggle('has-text', !!val() || imgs.length > 0);
 			var st = $('.th-rbar__st', bar); st.hidden = !(sending || busy); st.innerHTML = sending || busy ? '<span class="spin"></span>' + esc(tx(sending ? 'sending' : 'uploading')) : '';
 		}
-		function drawAtt() { $('#dm-att', bar).innerHTML = imgs.map(function (u, i) { return '<span class="thc__pic"><img src="' + esc(u) + '" alt=""><button type="button" data-dm-rm="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + pend.map(function (u) { return '<span class="thc__pic thc__pic--wait">' + (u ? '<img src="' + esc(u) + '" alt="">' : '') + '<span class="spin"></span></span>'; }).join(''); window.ALI && ALI.fill(bar); upd(); }
+		function drawAtt() { $('#wa-att', bar).innerHTML = imgs.map(function (u, i) { return '<span class="thc__pic"><img src="' + esc(u) + '" alt=""><button type="button" data-wa-rm="' + i + '" aria-label="×">' + ic('close', 14) + '</button></span>'; }).join('') + pend.map(function (u) { return '<span class="thc__pic thc__pic--wait">' + (u ? '<img src="' + esc(u) + '" alt="">' : '') + '<span class="spin"></span></span>'; }).join(''); window.ALI && ALI.fill(bar); upd(); }
 		function bubble(m, prev) {
-			var day = !prev || dayLabel(prev.created) !== dayLabel(m.created), tight = prev && !day && prev.mine === m.mine && (new Date(m.created) - new Date(prev.created)) < 120000;
-			return (day ? '<p class="dm-day"><span>' + esc(dayLabel(m.created)) + '</span></p>' : '') +
-				'<div class="dm-m' + (m.mine ? ' dm-m--me' : '') + (tight ? ' is-tight' : '') + '" data-mid="' + m.id + '"><div class="dm-m__b">' + ((m.images || []).length ? '<div class="dm-m__pics">' + m.images.map(function (u, i) { return '<button type="button" data-dpic="' + i + '"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async"></button>'; }).join('') + '</div>' : '') + (m.body ? '<span class="dm-m__t">' + linkify(m.body) + '</span>' : '') + '<time>' + esc(hm(m.created)) + '</time></div></div>';
+			var day = !prev || dayLabel(prev.created) !== dayLabel(m.created), tight = prev && !day && prev.mine === m.mine;
+			var tk = m.mine ? (m.id <= read ? TICK2.replace('wa-tk', 'wa-tk is-read') : TICK1) : '';
+			return (day ? '<p class="wa-day"><span>' + esc(dayLabel(m.created)) + '</span></p>' : '') +
+				'<div class="wa-m' + (m.mine ? ' wa-m--me' : '') + (tight ? ' is-tight' : '') + '" data-mid="' + m.id + '"><div class="wa-b">' +
+				((m.images || []).length ? '<div class="wa-pics">' + m.images.map(function (u, i) { return '<button type="button" data-dpic="' + i + '"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async"></button>'; }).join('') + '</div>' : '') +
+				(m.body ? '<span class="wa-t">' + linkify(m.body) + '</span>' : '') + '<span class="wa-meta"><time>' + esc(hm(m.created)) + '</time>' + tk + '</span></div></div>';
 		}
-		function draw(stick) {
-			var near = stick || (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 140);
-			if (!items.length) { box.innerHTML = '<div class="dm-start">' + (user ? ava(user, true) + '<b>' + esc(user.name) + '</b>' : '') + '<p>' + esc(user && !user.friend ? DT('not_friend') : DT('start')) + '</p></div>'; window.ALI && ALI.fill(box); return; }
-			box.innerHTML = items.map(function (m, i) { return bubble(m, items[i - 1]); }).join('') + (function () { var lm = null; for (var i = items.length - 1; i >= 0; i--) { if (items[i].mine) { lm = items[i]; break; } } return lm && read >= lm.id && items[items.length - 1] === lm ? '<p class="dm-read">' + esc(DT('read')) + '</p>' : ''; })();
+		function atBottom() { return box.scrollHeight - box.scrollTop - box.clientHeight < 120; }
+		function toBottom(smooth) { requestAnimationFrame(function () { box.scrollTo({ top: box.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); }); }
+		function draw(mode) {
+			var near = mode || atBottom();
+			if (!items.length) { box.innerHTML = '<div class="wa-hello"><p>' + ic('lock', 14) + esc(user && !user.friend ? DT('not_friend') : DT('start')) + '</p></div>'; window.ALI && ALI.fill(box); return; }
+			box.innerHTML = '<div class="wa-pad"></div>' + items.map(function (m, i) { return bubble(m, items[i - 1]); }).join('');
 			window.ALI && ALI.fill(box);
-			if (near) requestAnimationFrame(function () { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: stick === 'jump' ? 'auto' : 'smooth' }); });
+			if (near) toBottom(mode === 'smooth');
 		}
 		function head() {
-			var t = $('.th-bar__t', $('.dm-page'));
-			if (t && user) t.innerHTML = '<a class="dm-who" href="#/u/' + user.id + '">' + ava({ id: 0, name: user.name, avatar: user.avatar }) + '<span><b>' + esc(user.name) + '</b><small>' + esc(user.friend ? DT('online_hint') : '') + '</small></span></a>';
-			window.ALI && ALI.fill(t);
-			bar.hidden = !(user && user.friend);
+			var w = $('#wa-who'); if (!w || !user) return;
+			w.innerHTML = ava({ id: 0, name: user.name, avatar: user.avatar }) + '<span><b>' + esc(user.name) + '</b><small>' + esc(user.friend ? (user.nick ? '@' + user.nick : waT('friend')) : DT('not_friend')) + '</small></span>';
+			window.ALI && ALI.fill(w);
+			bar.hidden = !user.friend;
 		}
 		function load(first) {
 			return req('dm/' + uid + (last ? '?after=' + last : '')).then(function (j) {
@@ -619,18 +654,15 @@
 				var add = (j.items || []).filter(function (m) { return !have[m.id]; });
 				if (add.length) { items = items.concat(add); last = items[items.length - 1].id; }
 				if (first) head();
-				if (first || add.length || rd) draw(first ? 'jump' : false);
-				if (add.length && !first) NP.poll();
+				if (first || add.length || rd) draw(first ? 'jump' : (add.length ? 'smooth' : false));
+				if ((first || add.length) && onChange) onChange();
 			});
 		}
-		load(true).catch(function (x) { box.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; bar.hidden = true; });
+		load(true).catch(function (x) { box.innerHTML = '<p class="wa-nores">' + esc(msg(x)) + '</p>'; bar.hidden = true; });
 		var lt = setInterval(function () { if (!document.body.contains(box)) { stop(); return; } if (!document.hidden && !sending) load(false).catch(function () {}); }, 4000);
 		function onDm(e) { if (String(e.detail) === String(uid)) load(false).catch(function () {}); }
 		document.addEventListener('alc:dm', onDm);
-		function stop() { alive = false; clearInterval(lt); document.removeEventListener('alc:dm', onDm); document.body.classList.remove('dm-open'); window.removeEventListener('hashchange', onHash); }
-		function onHash() { if (location.hash !== '#/dm/' + uid) stop(); }
-		window.addEventListener('hashchange', onHash);
-
+		function stop() { alive = false; clearInterval(lt); document.removeEventListener('alc:dm', onDm); }
 		function send() {
 			if (sending || busy || (!val() && !imgs.length)) return;
 			sending = true; bar.classList.add('is-sending'); upd();
@@ -638,23 +670,24 @@
 				sending = false; bar.classList.remove('is-sending');
 				A.setField(ta, ''); imgs = []; drawAtt();
 				if (j.item && !items.some(function (m) { return m.id === j.item.id; })) { items.push(j.item); last = Math.max(last, j.item.id); }
-				draw(true);
+				draw('smooth'); if (onChange) onChange();
 			}).catch(function (x) { sending = false; bar.classList.remove('is-sending'); A.toast(msg(x)); upd(); });
 		}
 		ta.addEventListener('input', upd);
 		/* компьютер: Enter — отправить, Shift+Enter — новая строка */
 		ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } });
 		bar.addEventListener('click', function (e) {
-			if (e.target.closest('[data-dm-send]')) { send(); return; }
-			if (e.target.closest('[data-dm-plus]')) { $('#dm-file', bar).click(); return; }
-			var rm = e.target.closest('[data-dm-rm]'); if (rm) { imgs.splice(+rm.getAttribute('data-dm-rm'), 1); drawAtt(); }
+			if (e.target.closest('[data-wa-send]')) { send(); return; }
+			if (e.target.closest('[data-wa-plus]')) { $('#wa-file', bar).click(); return; }
+			var rm = e.target.closest('[data-wa-rm]'); if (rm) { imgs.splice(+rm.getAttribute('data-wa-rm'), 1); drawAtt(); }
 		});
 		function takeImgs(list) {
 			list.slice(0, 4 - imgs.length).forEach(function (f) { var pv = ''; try { pv = URL.createObjectURL(f); } catch (er) {} busy++; pend.push(pv); drawAtt(); toBlob(f, 1600).then(function (b) { return upload(b, 'photo.jpg'); }).then(function (j) { imgs.push(j.url); }).catch(function (x) { A.toast(msg(x)); }).then(function () { busy--; pend.splice(pend.indexOf(pv), 1); drawAtt(); }); });
 		}
-		$('#dm-file', bar).addEventListener('change', function (e) { var fl = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; takeImgs(fl.filter(function (f) { return /^image\//.test(f.type); })); });
+		$('#wa-file', bar).addEventListener('change', function (e) { var fl = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; takeImgs(fl.filter(function (f) { return /^image\//.test(f.type); })); });
 		ta.addEventListener('paste', function (e) { var it = e.clipboardData && e.clipboardData.files; if (it && it.length) { e.preventDefault(); takeImgs(Array.prototype.slice.call(it).filter(function (f) { return /^image\//.test(f.type); })); } });
 		box.addEventListener('click', function (e) { var b = e.target.closest('[data-dpic]'); if (!b) return; var m = items.filter(function (x) { return String(x.id) === b.closest('[data-mid]').getAttribute('data-mid'); })[0]; if (m) viewer(m.images, +b.getAttribute('data-dpic')); });
+		if (matchMedia('(pointer: fine)').matches) setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 100);
 		upd();
 	}
 
