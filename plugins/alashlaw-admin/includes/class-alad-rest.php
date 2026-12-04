@@ -331,40 +331,23 @@ class ALAD_Rest {
 			$role   = ALAD_Roles::role_of( $u );
 			$rows[] = array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'role' => $role, 'roleName' => ALAD_Roles::names()[ $role ], 'me' => $u->ID === get_current_user_id() );
 		}
-		return array( 'rows' => $rows, 'about' => ALAD_Roles::about(), 'canAdmin' => current_user_can( 'manage_options' ) );
+		return array( 'rows' => $rows, 'about' => ALAD_Roles::about(), 'canAdmin' => current_user_can( 'alash_users' ) );
 	}
+	/** Добавить в команду можно только того, кто уже зарегистрирован на сайте — пароль у него свой, его никто не вводит и не видит. */
 	public static function team_invite( WP_REST_Request $r ) {
+		$id    = (int) $r->get_param( 'id' );
 		$email = sanitize_email( (string) $r->get_param( 'email' ) );
-		$name  = sanitize_text_field( mb_substr( (string) $r->get_param( 'name' ), 0, 60 ) );
 		$role  = sanitize_key( (string) $r->get_param( 'role' ) );
-		if ( ! is_email( $email ) || ! in_array( $role, array( 'alash_admin', 'alash_manager' ), true ) ) {
-			return new WP_Error( 'alad', 'Проверьте email и роль', array( 'status' => 400 ) );
+		$u     = $id ? get_user_by( 'id', $id ) : ( is_email( $email ) ? get_user_by( 'email', $email ) : false );
+		if ( ! in_array( $role, array( 'alash_admin', 'alash_manager' ), true ) ) {
+			return new WP_Error( 'alad', 'Выберите роль', array( 'status' => 400 ) );
 		}
-		if ( 'alash_admin' === $role && ! current_user_can( 'manage_options' ) ) {
-			return new WP_Error( 'alad', 'Администратора может добавить только владелец сайта', array( 'status' => 403 ) );
+		if ( ! $u ) {
+			return new WP_Error( 'alad', 'Такой пользователь не зарегистрирован. Пусть сначала зарегистрируется на сайте — потом найдите его здесь.', array( 'status' => 404 ) );
 		}
-		$u = get_user_by( 'email', $email );
-		if ( $u ) {
-			if ( in_array( 'administrator', (array) $u->roles, true ) ) {
-				return new WP_Error( 'alad', 'Это владелец сайта', array( 'status' => 400 ) );
-			}
-			$u->set_role( $role );
-			$id = $u->ID;
-		} else {
-			$base  = sanitize_user( strstr( $email, '@', true ), true );
-			$login = $base ? $base : 'staff';
-			$i     = 1;
-			while ( username_exists( $login ) ) {
-				$login = $base . ( ++$i );
-			}
-			$id = wp_insert_user( array( 'user_login' => $login, 'user_email' => $email, 'display_name' => $name ? $name : $login, 'user_pass' => wp_generate_password( 24, true, true ), 'role' => $role ) );
-			if ( is_wp_error( $id ) ) {
-				return $id;
-			}
-			wp_new_user_notification( $id, null, 'user' ); // письмо со ссылкой «задать пароль»
-		}
-		self::act( 'team.invite', array( 'user' => $id, 'role' => $role ) );
-		return self::team();
+		$r->set_param( 'id', $u->ID );
+		$res = self::user_role( $r );
+		return is_wp_error( $res ) ? $res : self::team();
 	}
 
 	/* ---------- пользователи ---------- */
@@ -390,11 +373,12 @@ class ALAD_Rest {
 		$id   = (int) $r->get_param( 'id' );
 		$role = sanitize_key( (string) $r->get_param( 'role' ) );
 		$u    = get_user_by( 'id', $id );
-		if ( ! $u || $id === get_current_user_id() || in_array( 'administrator', (array) $u->roles, true ) || ! in_array( $role, array( 'subscriber', 'alash_admin', 'alash_manager' ), true ) || ( ! current_user_can( 'manage_options' ) && ( 'alash_admin' === $role || in_array( 'alash_admin', (array) $u->roles, true ) ) ) ) {
+		/* администратор (alash_users) может назначать и снимать администраторов и менеджеров; владельца и себя — нельзя */
+		if ( ! $u || $id === get_current_user_id() || in_array( 'administrator', (array) $u->roles, true ) || ! in_array( $role, array( 'subscriber', 'alash_admin', 'alash_manager' ), true ) ) {
 			return new WP_Error( 'alad', 'Нельзя изменить эту роль', array( 'status' => 400 ) );
 		}
 		$u->set_role( $role );
-		self::act( 'user.role', array( 'user' => $id, 'role' => $role ) );
+		self::act( 'user.role', array( 'user' => $u->ID, 'role' => $role ) );
 		return array( 'ok' => true );
 	}
 

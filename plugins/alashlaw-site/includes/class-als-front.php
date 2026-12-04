@@ -164,6 +164,7 @@ class ALS_Front {
 			'egov'    => class_exists( 'ALS_Egov' ) ? array( 'enabled' => ALS_Egov::ready(), 'only' => ALS_Egov::only(), 'url' => ALS_Egov::start_url() ) : null,
 			'auth'    => class_exists( 'ALS_Auth' ) ? ALS_Auth::methods() : null,
 			'ui'      => ALS_Data::ui(),
+			'admin'   => class_exists( 'ALAD_App' ) ? esc_url_raw( ALAD_App::url() ) : '',
 		);
 		if ( get_option( 'permalink_structure' ) ) {
 			$cfg['swScope'] = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
