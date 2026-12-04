@@ -117,6 +117,11 @@
 			(p.topic && topicName(p.topic) ? '<span class="th__topic">' + ic('chev', 12) + esc(topicName(p.topic)) + '</span>' : '') +
 			(p.ai && p.ai.v !== 'error' ? '<span class="th__ai th__ai--' + p.ai.v + '" title="' + esc(p.ai.why || '') + ' · ' + esc(A.lang() === 'ru' ? 'видят только админы' : 'тек әкімшілер көреді') + '">' + ic('check', 11) + esc(p.ai.v === 'answered' ? (A.lang() === 'ru' ? 'ИИ ответил' : 'ИИ жауап берді') : (A.lang() === 'ru' ? 'Проверено ИИ' : 'ИИ тексерді')) + '</span>' : '');
 	}
+	function newsCard(n) {
+		var ru = A.lang() === 'ru', tl = (ru ? n.title_ru : n.title_kz) || n.title_ru || n.title_kz, ex = (ru ? n.excerpt_ru : n.excerpt_kz) || n.excerpt_ru || '';
+		return '<a class="th-news" href="#/blog/' + esc(n.slug) + '" data-news="' + esc(n.slug) + '">' + (n.cover ? '<span class="th-news__img"><img src="' + esc(n.cover) + '" alt="" loading="lazy"></span>' : '') + '<span class="th-news__b"><span class="th-news__k">' + ic('globe', 13) + esc(ru ? 'Новости' : 'Жаңалық') + ' · ' + esc(A.fmtDate(n.date)) + '</span><b>' + esc(tl) + '</b>' + (ex ? '<small>' + esc(ex) + '</small>' : '') + '<span class="th-news__by">' + esc(n.author || 'ALASH LAW') + '</span></span></a>';
+	}
+	document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-news]'); if (!a) return; var l = ls('alc_news_seen', []); if (l.indexOf(a.getAttribute('data-news')) < 0) { l.unshift(a.getAttribute('data-news')); try { localStorage.setItem('alc_news_seen', JSON.stringify(l.slice(0, 100))); } catch (x) {} } }, true);
 	function item(p, o) {
 		o = o || {};
 		var by = o.op && p.author.id && p.author.id === o.op ? ' · ' + esc(tx('author')) : '';
@@ -332,7 +337,14 @@
 		}
 		var el = $('#th-list');
 		bind(el, function () { return list; }, { onDel: function (p) { list = list.filter(function (x) { return x !== p; }); } });
-		function draw() { var e2 = $('#th-list'); if (!e2) return; var vl = list.filter(visible); e2.innerHTML = vl.length ? vl.map(function (x) { return item(x); }).join('') : '<p class="empty">' + esc(tx('empty')) + '</p>'; window.ALI && ALI.fill(e2); }
+		function draw() { var e2 = $('#th-list'); if (!e2) return; var vl = list.filter(visible); e2.innerHTML = vl.length ? vl.map(function (x) { return x._news ? newsCard(x._news) : item(x); }).join('') : '<p class="empty">' + esc(tx('empty')) + '</p>'; window.ALI && ALI.fill(e2); }
+		/* «Ұсынылған»: новости блога, подобранные под интересы человека, — между записями, с меткой «Жаңалық» */
+		function withNews(posts, news) {
+			if (S.sort !== 'top' || !news || !news.length) return posts;
+			var seen = ls('alc_news_seen', []), out = posts.slice(), at = [2, 8, 14];
+			news.filter(function (n) { return seen.indexOf(n.slug) < 0; }).forEach(function (n, i) { var x = { id: 'n-' + n.slug, _news: n }; if (out.length >= at[i]) out.splice(at[i], 0, x); else out.push(x); });
+			return out;
+		}
 		/* живая лента: каждые 30 секунд новые записи появляются сверху, счётчики лайков и ответов обновляются */
 		function liveTick() {
 			/* только своя лента: после перерисовки страницы старый таймер не должен добавлять записи в новую (иначе дубль) */
@@ -340,7 +352,7 @@
 			if (document.hidden || !list.length && page > 1) return;
 			req('feed?sort=new&page=1').then(function (j) {
 				if (!document.body.contains(e2)) return;
-				var have = {}, max = 0; list.forEach(function (x) { have[x.id] = x; if (x.id > max) max = x.id; });
+				var have = {}, max = 0; list.forEach(function (x) { have[x.id] = x; if (!x._news && x.id > max) max = x.id; });
 				(j.posts || []).forEach(function (np) {
 					var old = have[np.id]; if (!old || (old.likes === np.likes && old.replies === np.replies)) return;
 					old.likes = np.likes; old.replies = np.replies; var a = $('.th[data-id="' + np.id + '"] .th__acts', e2);
@@ -365,7 +377,7 @@
 		function onVis() { if (!document.hidden) liveTick(); }
 		var liveT = setInterval(liveTick, 30000);
 		document.addEventListener('visibilitychange', onVis);
-		function load() { req('feed?sort=' + S.sort + '&page=' + page).then(function (j) { list = page === 1 ? j.posts : list.concat(j.posts); draw(); var m = $('#th-more'); if (m) m.innerHTML = j.more ? '<button type="button" class="btn btn--plain btn--sm">' + esc(tx('more')) + '</button>' : ''; }).catch(function (x) { var e2 = $('#th-list'); if (e2) e2.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; }); }
+		function load() { req('feed?sort=' + S.sort + '&page=' + page).then(function (j) { var pl = withNews(j.posts || [], j.news); list = page === 1 ? pl : list.concat(pl); draw(); var m = $('#th-more'); if (m) m.innerHTML = j.more ? '<button type="button" class="btn btn--plain btn--sm">' + esc(tx('more')) + '</button>' : ''; }).catch(function (x) { var e2 = $('#th-list'); if (e2) e2.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; }); }
 		load();
 	}
 	A.page('blog', feedPage, feedAfter, { nav: 'blog', crumbs: function () { return [[A.t('home'), '#/'], [A.t('blog')]]; } });
@@ -502,8 +514,58 @@
 		function onRep(e) { if (e.type === 'visibilitychange' ? !document.hidden : (!e.detail || String(e.detail) === String(id))) liveTick(); }
 		var liveT = setInterval(liveTick, 10000);
 		document.addEventListener('alc:reply', onRep); document.addEventListener('visibilitychange', onRep);
-		req('post/' + encodeURIComponent(id)).then(function (j) { post = j.post; replies = j.replies; draw(); }).catch(function (x) { root.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; bar.hidden = true; });
+		req('post/' + encodeURIComponent(id)).then(function (j) { if (j.article) { history.replaceState(null, '', '#/blog/' + j.article); A.rerender ? A.rerender() : A.go('#/blog/' + j.article); return; } post = j.post; replies = j.replies; draw(); }).catch(function (x) { root.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; bar.hidden = true; });
 	}, { nav: 'blog', crumbs: function () { return [[tx('thread')]]; } });
+
+	/* ---------- комментарии под статьёй блога ----------
+	   Лайк, ответ человеку, подписка на автора и переход в профиль — как в ленте. */
+	document.addEventListener('alash:article', function (ev) {
+		var el = ev.detail && ev.detail.el, slug = ev.detail && ev.detail.slug; if (!el || !slug) return;
+		var ru = A.lang() === 'ru', anchor = 0, list = [], replyTo = null, sending = false, srt = 'top';
+		function head() { return '<div class="art-cm__h"><h2>' + esc(ru ? 'Комментарии' : 'Пікірлер') + (list.length ? ' <small>' + list.length + '</small>' : '') + '</h2><div class="th-sort art-cm__sort">' + [['top', tx('top')], ['new', tx('fresh')]].map(function (x) { return '<button type="button" class="' + (srt === x[0] ? 'is-on' : '') + '" data-csort="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>'; }
+		function box() {
+			var u = A.user();
+			return '<div class="art-cm__new">' + (u ? ava({ id: 0, name: u.name, avatar: u.avatar }) : '<span class="th-ava">' + ic('user', 18) + '</span>') + '<div class="art-cm__in">' + (replyTo ? '<p class="art-cm__to">' + ico('replyto', 13) + esc(replyTo.author.id ? replyTo.author.name : tx('anon_name')) + '<button type="button" data-cx aria-label="×">' + ic('close', 13) + '</button></p>' : '') +
+				'<textarea id="art-cm-ta" rows="1" maxlength="3000" placeholder="' + esc(u ? (ru ? 'Написать комментарий…' : 'Пікір жазу…') : (ru ? 'Войдите, чтобы комментировать' : 'Пікір жазу үшін кіріңіз')) + '"' + (u ? '' : ' readonly data-clogin') + '></textarea></div><button type="button" class="th-rbar__send" data-csend aria-label="' + esc(tx('reply')) + '" disabled>' + ico('up', 20) + '</button></div>';
+		}
+		function sorted() { var l = list.filter(visible).slice(); return srt === 'new' ? l.sort(function (a, b) { return b.id - a.id; }) : l.sort(function (a, b) { return (b.likes - a.likes) || (a.id - b.id); }); }
+		function body() {
+			var by = {}; list.forEach(function (r) { by[r.id] = r; });
+			function top(r) { var x = r, n = 0; while (x.to && by[x.to] && n++ < 30) x = by[x.to]; return x.id; }
+			var kids = {}; list.filter(visible).forEach(function (r) { var tp = top(r); if (tp !== r.id) (kids[tp] = kids[tp] || []).push(r); });
+			var l = sorted().filter(function (r) { return top(r) === r.id; });
+			return l.length ? l.map(function (r) { var k = (kids[r.id] || []).sort(function (a, b) { return a.id - b.id; }); return '<div class="th-br' + (k.length ? ' has-kids' : '') + '">' + item(r, { reply: true }) + (k.length ? '<div class="th-kids">' + k.map(function (c) { return item(c, { reply: true, toName: by[c.to] ? (by[c.to].author.id ? by[c.to].author.name : tx('anon_name')) : '' }); }).join('') + '</div>' : '') + '</div>'; }).join('') : '<div class="th-noreply">' + ic('chat', 28) + '<p>' + esc(ru ? 'Комментариев пока нет — будьте первым' : 'Әзірге пікір жоқ — бірінші болыңыз') + '</p></div>';
+		}
+		function draw() {
+			if (!document.body.contains(el)) return;
+			el.innerHTML = head() + box() + '<div class="th-list th-list--r" id="art-cm-l">' + body() + '</div>';
+			window.ALI && ALI.fill(el);
+			var ta = $('#art-cm-ta', el); if (!ta || ta.readOnly) return;
+			A.bindField(ta, { enter: '↵' });
+			ta.addEventListener('input', function () { grow(ta); $('[data-csend]', el).disabled = sending || (ta.value || '').trim().length < 2; });
+		}
+		function drawList() { var l = $('#art-cm-l', el); if (l) { l.innerHTML = body(); window.ALI && ALI.fill(l); } var h = $('.art-cm__h', el); if (h) { h.outerHTML = head(); } }
+		bind(el, function () { return list; }, {
+			onReplyTo: function (r) { if (needLogin()) return; var v = ($('#art-cm-ta', el) || {}).value || ''; replyTo = r; draw(); var ta = $('#art-cm-ta', el); if (ta && v) A.setField(ta, v); ta && ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (ta && ta._vf && A.kb()) A.kb().show(ta._vf); else if (ta) ta.focus(); },
+			onDel: function (x) { list = list.filter(function (r) { return r !== x; }); drawList(); }, onHide: function () { drawList(); }
+		});
+		el.addEventListener('click', function (e) {
+			if (e.target.closest('[data-clogin]')) { needLogin(); return; }
+			var cs = e.target.closest('[data-csort]'); if (cs) { srt = cs.getAttribute('data-csort'); drawList(); return; }
+			if (e.target.closest('[data-cx]')) { replyTo = null; draw(); return; }
+			var sb = e.target.closest('[data-csend]'); if (!sb || sb.disabled || sending) return;
+			var ta = $('#art-cm-ta', el); sending = true; sb.disabled = true;
+			req('post', { body: ta.value, parent: anchor, to: replyTo ? replyTo.id : 0 }).then(function (j) {
+				sending = false; if (!j.post || !j.post.id) throw new Error(tx('not_saved'));
+				if (!list.some(function (r) { return r.id === j.post.id; })) list.push(j.post);
+				replyTo = null; srt = j.post.to ? srt : 'new'; draw(); if (A.kb()) A.kb().hide();
+				var n = $('.th[data-id="' + j.post.id + '"]', el); if (n) { n.classList.add('th--new'); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+				A.toast(tx('posted'));
+			}).catch(function (x) { sending = false; sb.disabled = false; A.toast(msg(x)); });
+		});
+		el.innerHTML = '<div class="th-skel"></div>';
+		req('article/' + encodeURIComponent(slug)).then(function (j) { anchor = j.id; list = j.replies || []; draw(); }).catch(function () { el.innerHTML = ''; });
+	});
 
 	/* ---------- #/u/<id>: профиль ---------- */
 	var UT = 'posts';

@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — AI
  * Plugin URI:        https://alashlaw.com/
  * Description:       ИИ‑помощник «Алаш»: режимы «Право» (законы РК) и «Кибер» (цифровая безопасность) на Google Gemini: полноэкранный чат с голосовым вводом, сияющая кнопка ИИ в плавающем меню, несколько API‑ключей, RAG по базе законов, источники, анализ PDF/DOCX, история в кабинете, журнал и оценки. Работает вместе с плагином «ALASHLAW — Сайт».
- * Version:           4.7.0
+ * Version:           4.8.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALA_VERSION', '4.7.0' );
+define( 'ALA_VERSION', '4.8.0' );
 define( 'ALA_FILE', __FILE__ );
 define( 'ALA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALA_URL', plugin_dir_url( __FILE__ ) );
@@ -31,8 +31,12 @@ add_action( 'plugins_loaded', function () {
 	}
 	require_once ALA_DIR . 'includes/class-ala-ai.php';
 	require_once ALA_DIR . 'includes/class-ala-rest.php';
+	require_once ALA_DIR . 'includes/class-ala-news.php';
 	ALA_Settings::maybe_upgrade();
 	ALA_Rest::init();
+	if ( class_exists( 'ALS_Blog' ) ) {
+		ALA_News::init();
+	}
 
 	// Сайт показывает кнопку ИИ (центр нижнего меню / справа внизу) только когда этот плагин включён.
 	add_filter( 'alashlaw_ai_active', '__return_true' );

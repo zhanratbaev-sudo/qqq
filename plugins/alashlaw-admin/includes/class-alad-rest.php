@@ -30,6 +30,8 @@ class ALAD_Rest {
 		self::r( '/adilet', 'POST', 'adilet', 'alash_content' );
 		self::r( '/blog', 'GET,POST', 'blog', 'alash_content' );
 		self::r( '/blog/delete', 'POST', 'blog_delete', 'alash_content' );
+		self::r( '/blog/ai', 'GET,POST', 'blog_ai', 'alash_content' );
+		self::r( '/me', 'GET,POST', 'me', 'alash_panel' );
 		self::r( '/upload', 'POST', 'upload', 'alash_panel' );
 		self::r( '/news', 'GET,POST', 'news', 'alash_content' );
 		self::r( '/site', 'GET,POST', 'site', 'alash_site' );
@@ -105,7 +107,7 @@ class ALAD_Rest {
 		}
 		$cat   = ALS_Data::catalog();
 		$out   = array(
-			'me'    => array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'role' => ALAD_Roles::role_of( $u ), 'roleName' => ALAD_Roles::names()[ ALAD_Roles::role_of( $u ) ] ),
+			'me'    => array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'avatar' => (string) get_user_meta( $u->ID, 'alash_avatar', true ), 'role' => ALAD_Roles::role_of( $u ), 'roleName' => ALAD_Roles::names()[ ALAD_Roles::role_of( $u ) ] ),
 			'caps'  => $caps,
 			'site'  => ALS_Front::site_url(),
 			'community' => class_exists( 'ALC_Rest' ) ? esc_url_raw( rest_url( ALC_Rest::NS . '/' ) ) : '',
@@ -302,9 +304,118 @@ class ALAD_Rest {
 		}
 		return array( 'posts' => ALS_Blog::all( false, true ) );
 	}
+	/**
+	 * Профиль сотрудника: имя, ник, фото (то же, что в ленте сайта), смена пароля, выход на других устройствах,
+	 * своя статистика за 30 дней.
+	 */
+	public static function me( WP_REST_Request $r ) {
+		$u = wp_get_current_user();
+		if ( 'POST' === $r->get_method() ) {
+			$act = (string) $r->get_param( 'act' );
+			if ( 'profile' === $act ) {
+				$name = sanitize_text_field( mb_substr( (string) $r->get_param( 'name' ), 0, 60 ) );
+				if ( mb_strlen( $name ) < 2 ) {
+					return new WP_Error( 'alad', 'Имя слишком короткое', array( 'status' => 400 ) );
+				}
+				wp_update_user( array( 'ID' => $u->ID, 'display_name' => $name ) );
+				update_user_meta( $u->ID, 'nickname', sanitize_text_field( mb_substr( (string) $r->get_param( 'nick' ), 0, 40 ) ) );
+				update_user_meta( $u->ID, 'alash_bio', sanitize_textarea_field( mb_substr( (string) $r->get_param( 'bio' ), 0, 300 ) ) );
+				$av = esc_url_raw( (string) $r->get_param( 'avatar' ) );
+				$up = wp_upload_dir();
+				if ( '' === $av || 0 === strpos( $av, $up['baseurl'] ) ) {
+					update_user_meta( $u->ID, 'alash_avatar', $av );
+				}
+				self::act( 'me.profile', array() );
+			} elseif ( 'password' === $act ) {
+				$old = (string) $r->get_param( 'old' );
+				$new = (string) $r->get_param( 'new' );
+				if ( ! wp_check_password( $old, $u->user_pass, $u->ID ) ) {
+					return new WP_Error( 'alad', 'Текущий пароль неверный', array( 'status' => 400 ) );
+				}
+				if ( strlen( $new ) < 8 || ! preg_match( '/\d/', $new ) || ! preg_match( '/\p{L}/u', $new ) ) {
+					return new WP_Error( 'alad', 'Новый пароль: от 8 символов, буквы и цифры', array( 'status' => 400 ) );
+				}
+				wp_set_password( $new, $u->ID ); // сбрасывает все сессии — входим заново в этой
+				wp_set_auth_cookie( $u->ID, true, is_ssl() );
+				wp_set_current_user( $u->ID );
+				self::act( 'me.password', array() );
+				return array( 'ok' => true, 'nonce' => wp_create_nonce( 'wp_rest' ) );
+			} elseif ( 'logout_others' === $act ) {
+				wp_destroy_other_sessions();
+				self::act( 'me.sessions', array() );
+			}
+			$u = get_user_by( 'id', $u->ID );
+		}
+		$sess = class_exists( 'WP_Session_Tokens' ) ? count( WP_Session_Tokens::get_instance( $u->ID )->get_all() ) : 1;
+		global $wpdb;
+		$acts = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . ALAD_Roles::t_audit() . ' WHERE user_id = %d AND ts >= %s', $u->ID, gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - 30 * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
+		$cm = array( 'posts' => 0, 'replies' => 0, 'likes' => 0, 'followers' => 0 );
+		if ( class_exists( 'ALC_DB' ) ) {
+			$t  = ALC_DB::t( 'threads' );
+			$cm = array(
+				'posts'     => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE user_id = %d AND parent_id = 0 AND status = 'publish'", $u->ID ) ), // phpcs:ignore WordPress.DB
+				'replies'   => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE user_id = %d AND parent_id > 0 AND status = 'publish'", $u->ID ) ), // phpcs:ignore WordPress.DB
+				'likes'     => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(likes),0) FROM $t WHERE user_id = %d AND status = 'publish'", $u->ID ) ), // phpcs:ignore WordPress.DB
+				'followers' => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . ALC_DB::t( 'follows' ) . ' WHERE user_id = %d', $u->ID ) ), // phpcs:ignore WordPress.DB
+			);
+		}
+		return array(
+			'id' => $u->ID, 'name' => $u->display_name, 'nick' => (string) get_user_meta( $u->ID, 'nickname', true ), 'email' => $u->user_email,
+			'bio' => (string) get_user_meta( $u->ID, 'alash_bio', true ), 'avatar' => (string) get_user_meta( $u->ID, 'alash_avatar', true ),
+			'role' => ALAD_Roles::names()[ ALAD_Roles::role_of( $u ) ], 'since' => substr( $u->user_registered, 0, 10 ),
+			'sessions' => $sess, 'acts' => $acts, 'cm' => $cm,
+		);
+	}
+
+	/**
+	 * ИИ‑статьи по новостям (плагин ALASHLAW — AI).
+	 * GET — настройки и состояние; POST act: save | pick (список новостей) | write (одна статья) | photo (реальное фото к статье id).
+	 */
+	public static function blog_ai( WP_REST_Request $r ) {
+		if ( ! class_exists( 'ALA_News' ) ) {
+			return new WP_Error( 'alad', 'Включите плагин ALASHLAW — AI', array( 'status' => 400 ) );
+		}
+		$ready = (bool) ALA_Settings::keys();
+		if ( 'POST' === $r->get_method() ) {
+			if ( function_exists( 'set_time_limit' ) ) {
+				@set_time_limit( 240 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			}
+			$act = (string) $r->get_param( 'act' );
+			if ( 'save' === $act ) {
+				ALA_News::save( (array) $r->get_param( 'cfg' ) );
+				self::act( 'blog.ai.settings', array() );
+			} elseif ( ! $ready ) {
+				return new WP_Error( 'alad', 'Нет ключа ИИ — впишите его в разделе «ИИ»', array( 'status' => 400 ) );
+			} elseif ( 'pick' === $act ) {
+				$items = ALA_News::pick( max( 1, min( 10, (int) $r->get_param( 'n' ) ) ) );
+				return array( 'items' => $items, 'error' => get_option( 'alashlaw_ai_news_err', '' ) );
+			} elseif ( 'write' === $act ) {
+				$it = (array) $r->get_param( 'item' );
+				$it = array( 'title' => sanitize_text_field( isset( $it['title'] ) ? $it['title'] : '' ), 'desc' => sanitize_textarea_field( isset( $it['desc'] ) ? $it['desc'] : '' ), 'link' => esc_url_raw( isset( $it['link'] ) ? $it['link'] : '' ), 'source' => sanitize_text_field( isset( $it['source'] ) ? $it['source'] : '' ) );
+				if ( ! $it['link'] || ! $it['title'] ) {
+					return new WP_Error( 'alad', 'Нет новости', array( 'status' => 400 ) );
+				}
+				$id = ALA_News::write( $it );
+				if ( is_wp_error( $id ) ) {
+					return $id;
+				}
+				return array( 'id' => $id, 'posts' => ALS_Blog::all( false, true ) );
+			} elseif ( 'photo' === $act ) {
+				$ph = ALA_News::photo_for( (int) $r->get_param( 'id' ) );
+				if ( is_wp_error( $ph ) ) {
+					return $ph;
+				}
+				self::act( 'blog.photo', array( 'id' => (int) $r->get_param( 'id' ) ) );
+				return array( 'photo' => $ph, 'posts' => ALS_Blog::all( false, true ) );
+			}
+		}
+		$day = (array) get_option( 'alashlaw_ai_news_day', array() );
+		$nx  = wp_next_scheduled( ALA_News::HOOK );
+		return array( 'cfg' => ALA_News::get(), 'ready' => $ready, 'today' => isset( $day['d'] ) && wp_date( 'Y-m-d' ) === $day['d'] ? (int) $day['n'] : 0, 'next' => $nx ? wp_date( 'd.m H:i', $nx ) : '', 'error' => get_option( 'alashlaw_ai_news_err', '' ) );
+	}
 	/** Обложка статьи: картинка уже сжата в браузере (до 1600 px). */
 	public static function upload( WP_REST_Request $r ) {
-		if ( ! current_user_can( 'alash_content' ) && ! current_user_can( 'alash_site' ) ) {
+		if ( ! current_user_can( 'alash_content' ) && ! current_user_can( 'alash_site' ) && ! $r->get_param( 'avatar' ) ) {
 			return new WP_Error( 'alad', 'Нет прав', array( 'status' => 403 ) );
 		}
 		$d = (string) $r->get_param( 'image' );

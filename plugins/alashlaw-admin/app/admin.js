@@ -59,8 +59,8 @@
 			'<div class="side__brand"><img class="brand-img" src="' + esc(B.logo || (C.siteAssets + 'img/logo.png')) + '" alt="ALASH LAW"><span>Admin</span></div>' +
 			'<a class="side__back" href="' + esc(B.site) + '" target="_blank" rel="noopener">' + ic('back', 18) + 'На сайт</a>' +
 			'<nav class="side__nav">' + n.map(function (x) { return '<a href="#/' + x[0] + '" class="' + (x[0] === cur ? 'on' : '') + '">' + ic(x[2]) + '<span>' + esc(x[1]) + '</span></a>'; }).join('') + '</nav>' +
-			'<div class="side__foot"><button class="acc" type="button" data-acc><span class="ava">' + initials(me.name) + '</span><span class="acc__t"><b>' + esc(me.name) + '</b><small>' + esc(me.roleName) + '</small></span></button>' +
-			'<div class="acc__pop"><b>' + esc(me.name) + '</b><span>' + esc(me.email) + '</span><span class="badge">' + esc(me.roleName) + '</span><button type="button" class="btn btn--line btn--sm" data-out>' + ic('out', 16) + 'Выйти</button></div></div></aside>' +
+			'<div class="side__foot"><a class="acc" href="#/me" data-acc>' + meAva(me, 'ava') + '<span class="acc__t"><b>' + esc(me.name) + '</b><small>' + esc(me.roleName) + '</small></span></a>' +
+			'<div class="acc__pop"><b>' + esc(me.name) + '</b><span>' + esc(me.email) + '</span><span class="badge">' + esc(me.roleName) + '</span><a class="btn btn--line btn--sm" href="#/me" style="margin-bottom:6px">' + ic('user', 16) + 'Мой профиль</a><button type="button" class="btn btn--line btn--sm" data-out>' + ic('out', 16) + 'Выйти</button></div></div></aside>' +
 			'<main class="main"><header class="top"><div><h1>' + esc(title) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + (act ? '<div class="top__act">' + act + '</div>' : '') + '</header><div class="wrap" id="v">' + body + '</div></main>' +
 			'<nav class="tabbar">' + tabs.map(function (x) { var on = x[0] === cur || (x[0] === 'more' && n.slice(3).some(function (y) { return y[0] === cur; })); return '<a href="#/' + x[0] + '" class="' + (on ? 'on' : '') + '">' + ic(x[2], 24) + '<span>' + esc(x[1]) + '</span></a>'; }).join('') + '</nav></div>';
 		app.querySelectorAll('[data-out]').forEach(function (o) { o.addEventListener('click', function (e) { e.preventDefault(); logout(); }); });
@@ -78,6 +78,18 @@
 	function row(href, t, s, v, icn) { return '<a class="row" href="' + href + '"' + (/^http/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + (icn ? '<span class="ic" style="--tint:' + (TINT[icn] || '#1D5BD8') + '">' + ic(icn, 18) + '</span>' : '') + '<span class="row__main"><span class="row__t">' + esc(t) + '</span>' + (s ? '<span class="row__s">' + esc(s) + '</span>' : '') + '</span>' + (v != null ? '<span class="row__v">' + v + '</span>' : '') + '<span class="chev">' + ic('chev', 18) + '</span></a>'; }
 	function sw(id, on) { return '<label class="sw"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><i></i></label>'; }
 	function seg(list, cur, attr) { return '<div class="seg">' + list.map(function (x) { return '<button type="button" ' + attr + '="' + x[0] + '" class="' + (x[0] === cur ? 'on' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
+
+	function meAva(m, cls) { return '<span class="' + cls + '">' + (m.avatar ? '<img src="' + esc(m.avatar) + '" alt="">' : initials(m.name)) + '</span>'; }
+	/* Личные настройки приложения (на этом устройстве): тема, цвет, анимации, плотность, стартовый экран */
+	var PREF_DEF = { theme: 'auto', accent: '#1D5BD8', motion: 'on', dense: 0, start: '' };
+	function prefs(v) { var p; try { p = JSON.parse(localStorage.getItem('al_aprefs') || '{}'); } catch (e) { p = {}; } p = Object.assign({}, PREF_DEF, p); if (v) { p = Object.assign(p, v); try { localStorage.setItem('al_aprefs', JSON.stringify(p)); } catch (e) {} applyPrefs(p); } return p; }
+	function applyPrefs(p) {
+		var r = document.documentElement, dark = p.theme === 'dark' || (p.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+		r.setAttribute('data-theme', dark ? 'dark' : 'light'); r.style.setProperty('--accent', p.accent); r.style.setProperty('--link', p.accent);
+		r.classList.toggle('no-motion', p.motion === 'off'); r.classList.toggle('acc-custom', p.accent !== PREF_DEF.accent); r.classList.toggle('dense', !!p.dense);
+	}
+	applyPrefs(prefs());
+	if (window.matchMedia) try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { applyPrefs(prefs()); }); } catch (e) {}
 
 	/* ---------- экраны ---------- */
 	var S = {};
@@ -107,8 +119,49 @@
 		return '<svg class="ppl__ch" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Рост пользователей за 30 дней"><line x1="' + P + '" x2="' + (W - P) + '" y1="' + (H - P) + '" y2="' + (H - P) + '" class="ax"/><g class="br">' + bars + '</g><path d="' + line + ' L' + sx(n - 1).toFixed(1) + ' ' + (H - P) + ' L' + P + ' ' + (H - P) + ' Z" class="ar"/><path d="' + line + '" class="ln"/><circle cx="' + sx(n - 1).toFixed(1) + '" cy="' + sy(last.c).toFixed(1) + '" r="4.5" class="dt"/>' +
 			'<text x="' + P + '" y="' + (H - 6) + '" class="tx">' + days[0].d.slice(5).split('-').reverse().join('.') + '</text><text x="' + (W - P) + '" y="' + (H - 6) + '" class="tx" text-anchor="end">' + last.d.slice(5).split('-').reverse().join('.') + '</text><text x="' + (sx(n - 1) - 8).toFixed(1) + '" y="' + (sy(last.c) - 10).toFixed(1) + '" class="tv" text-anchor="end">' + last.c + '</text></svg>';
 	}
+	/* ---------- мой профиль ---------- */
+	S.me = function () {
+		var v = shell('me', 'Мой профиль', 'Личные данные, безопасность и вид приложения', '<div class="empty">Загрузка…</div>');
+		var M = null, P = prefs();
+		var ACC = [['#1D5BD8', 'Синий'], ['#0A2A66', 'Тёмно‑синий'], ['#C9973F', 'Золото'], ['#16A34A', 'Зелёный'], ['#7C3AED', 'Фиолетовый'], ['#E5484D', 'Красный'], ['#0EA5E9', 'Голубой']];
+		function stat(n, l) { return '<div class="me-st"><b data-count="' + n + '">0</b><span>' + esc(l) + '</span></div>'; }
+		function draw() {
+			v.innerHTML = '<section class="me-hero"><div class="me-hero__bg"></div><label class="me-ava" title="Сменить фото">' + (M.avatar ? '<img src="' + esc(M.avatar) + '" alt="">' : '<span>' + initials(M.name) + '</span>') + '<i>' + ic('img', 16) + '</i><input type="file" accept="image/*" id="me-f" hidden></label>' +
+				'<div class="me-hero__t"><h2>' + esc(M.name) + '</h2><p>' + (M.nick ? '@' + esc(M.nick) + ' · ' : '') + esc(M.role) + '</p><p class="me-hero__s">' + esc(M.email) + ' · в команде с ' + esc(date(M.since)) + '</p></div></section>' +
+				'<div class="me-stats">' + stat(M.acts, 'действий за 30 дней') + stat(M.cm.posts, 'записей в ленте') + stat(M.cm.replies, 'ответов') + stat(M.cm.likes, 'лайков получено') + stat(M.cm.followers, 'подписчиков') + '</div>' +
+				'<div class="me-grid"><div class="sec"><h2>Личные данные</h2><div class="card form"><label class="field"><span>Имя (видно на сайте)</span><input id="me-n" value="' + esc(M.name) + '"></label><label class="field"><span>Ник</span><input id="me-k" value="' + esc(M.nick) + '" placeholder="alashlaw"></label><label class="field"><span>О себе (до 300 знаков)</span><textarea id="me-b" maxlength="300" style="min-height:80px">' + esc(M.bio) + '</textarea></label><div class="btns" style="margin:0"><button class="btn" id="me-s">Сохранить</button>' + (M.avatar ? '<button class="btn btn--line" id="me-ar">Убрать фото</button>' : '') + '</div></div></div>' +
+				'<div class="sec"><h2>Безопасность</h2><div class="card form"><label class="field"><span>Текущий пароль</span><input type="password" id="me-o" autocomplete="current-password"></label><label class="field"><span>Новый пароль</span><input type="password" id="me-p" autocomplete="new-password" placeholder="от 8 символов, буквы и цифры"></label><div class="me-pw"><i id="me-pw"></i></div><div class="btns" style="margin:0"><button class="btn btn--line" id="me-pc">Сменить пароль</button></div></div>' +
+				'<div class="group" style="margin-top:12px"><div class="row"><span class="ic" style="--tint:#0EA5E9">' + ic('globe', 18) + '</span><span class="row__main"><span class="row__t">Активные входы</span><span class="row__s">' + M.sessions + ' ' + (M.sessions === 1 ? 'устройство' : 'устройства') + '</span></span><button class="btn btn--line btn--sm" id="me-lo"' + (M.sessions > 1 ? '' : ' disabled') + '>Выйти на других</button></div></div></div></div>' +
+				'<div class="sec"><h2>Вид приложения</h2><p class="hint">Сохраняется на этом устройстве.</p><div class="card form"><div class="field"><span>Тема</span>' + seg([['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']], P.theme, 'data-th') + '</div>' +
+				'<div class="field"><span>Цвет акцента</span><div class="me-acc">' + ACC.map(function (a) { return '<button type="button" data-ac="' + a[0] + '" title="' + a[1] + '" class="' + (P.accent === a[0] ? 'on' : '') + '" style="--c:' + a[0] + '"></button>'; }).join('') + '</div></div>' +
+				'<div class="field field--row"><span>Анимации</span>' + sw('me-mo', P.motion !== 'off') + '</div><div class="field field--row"><span>Компактные списки</span>' + sw('me-de', !!P.dense) + '</div>' +
+				'<label class="field"><span>Открывать при запуске</span><select id="me-st">' + [['', 'Обзор']].concat(nav().filter(function (x) { return x[0] && x[0] !== 'more'; }).map(function (x) { return [x[0], x[1]]; })).map(function (o) { return '<option value="' + o[0] + '"' + (P.start === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label></div></div>';
+			v.querySelectorAll('[data-count]').forEach(function (b, i) { var n = +b.getAttribute('data-count'); if (P.motion === 'off' || !n) { b.textContent = n; return; } var t0 = 0; function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / (700 + i * 120)); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); } requestAnimationFrame(step); });
+		}
+		api('me').then(function (j) { M = j; draw(); }).catch(function (x) { v.innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
+		function save(extra) { return api('me', Object.assign({ act: 'profile', name: v.querySelector('#me-n').value, nick: v.querySelector('#me-k').value, bio: v.querySelector('#me-b').value, avatar: M.avatar }, extra || {})).then(function (j) { M = j; B.me.name = j.name; B.me.avatar = j.avatar; S.me(); toast('Сохранено'); }).catch(function (x) { toast(x.message); }); }
+		v.addEventListener('change', function (e) {
+			if (e.target.id === 'me-f' && e.target.files[0]) { toast('Загрузка…'); shrinkImg(e.target.files[0], 512).then(function (d) { return api('upload', { image: d, avatar: 1 }); }).then(function (j) { return save({ avatar: j.url }); }).catch(function (x) { toast(x.message); }); }
+			if (e.target.id === 'me-mo') { P = prefs({ motion: e.target.checked ? 'on' : 'off' }); }
+			if (e.target.id === 'me-de') { P = prefs({ dense: e.target.checked ? 1 : 0 }); }
+			if (e.target.id === 'me-st') { P = prefs({ start: e.target.value }); toast('Сохранено'); }
+		});
+		v.addEventListener('input', function (e) {
+			if (e.target.id !== 'me-p') return; var p = e.target.value, sc = (p.length >= 8 ? 1 : 0) + (p.length >= 12 ? 1 : 0) + (/\d/.test(p) && /\D/.test(p) ? 1 : 0) + (/[^0-9A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/.test(p) ? 1 : 0);
+			var bar = v.querySelector('#me-pw'); bar.style.width = (p ? 16 + sc * 21 : 0) + '%'; bar.className = p ? 'w' + Math.max(1, sc) : '';
+		});
+		v.addEventListener('click', function (e) {
+			var b = e.target.closest('button'); if (!b) return;
+			if (b.id === 'me-s') save();
+			if (b.id === 'me-ar') save({ avatar: '' });
+			if (b.id === 'me-pc') { b.disabled = true; api('me', { act: 'password', old: v.querySelector('#me-o').value, 'new': v.querySelector('#me-p').value }).then(function (j) { if (j.nonce) NONCE = j.nonce; b.disabled = false; v.querySelector('#me-o').value = v.querySelector('#me-p').value = ''; toast('Пароль изменён. На других устройствах нужно войти заново'); api('me').then(function (m) { M = m; draw(); }); }).catch(function (x) { b.disabled = false; toast(x.message); }); }
+			if (b.id === 'me-lo') { if (!confirm('Выйти из аккаунта на всех других устройствах?')) return; api('me', { act: 'logout_others' }).then(function (j) { M = j; draw(); toast('Готово — вход остался только здесь'); }).catch(function (x) { toast(x.message); }); }
+			var th = b.getAttribute('data-th'); if (th) { P = prefs({ theme: th }); v.querySelectorAll('[data-th]').forEach(function (x) { x.classList.toggle('on', x === b); }); }
+			var ac = b.getAttribute('data-ac'); if (ac) { P = prefs({ accent: ac }); v.querySelectorAll('[data-ac]').forEach(function (x) { x.classList.toggle('on', x === b); }); }
+		});
+	};
 	S.more = function () {
-		shell('more', 'Ещё', '', '<div class="sec"><div class="group">' + nav().slice(3).map(function (x) { return row('#/' + x[0], x[1], '', null, x[2]); }).join('') + row(B.site, 'Открыть сайт', B.site, null, 'ext') + '</div></div><div class="sec"><div class="group"><div class="row"><span class="ava">' + initials(B.me.name) + '</span><span class="row__main"><span class="row__t">' + esc(B.me.name) + '</span><span class="row__s">' + esc(B.me.email + ' · ' + B.me.roleName) + '</span></span></div><button class="row" data-out2><span class="ic" style="--tint:#DC2626">' + ic('out', 18) + '</span><span class="row__main"><span class="row__t" style="color:var(--bad)">Выйти</span></span></button></div></div>');
+		shell('more', 'Ещё', '', '<div class="sec"><div class="group">' + nav().slice(3).map(function (x) { return row('#/' + x[0], x[1], '', null, x[2]); }).join('') + row(B.site, 'Открыть сайт', B.site, null, 'ext') + '</div></div><div class="sec"><div class="group"><a class="row" href="#/me">' + meAva(B.me, 'ava') + '<span class="row__main"><span class="row__t">' + esc(B.me.name) + '</span><span class="row__s">' + esc(B.me.email + ' · ' + B.me.roleName) + '</span></span><span class="chev">' + ic('chev', 18) + '</span></a><button class="row" data-out2><span class="ic" style="--tint:#DC2626">' + ic('out', 18) + '</span><span class="row__main"><span class="row__t" style="color:var(--bad)">Выйти</span></span></button></div></div>');
 		app.querySelector('[data-out2]').addEventListener('click', logout);
 	};
 
@@ -199,19 +252,56 @@
 	var RUB = [['news', 'Новости'], ['project', 'О проекте'], ['cyber', 'Кибербезопасность'], ['labour', 'Труд'], ['family', 'Семья'], ['tax', 'Налоги']];
 	S.blog = function (q) {
 		var posts = [], f = q.f || 'all';
-		var v = shell('blog', 'Блог и новости', 'Записи с рубрикой «Новости» показываются на главной в блоке «Последние новости»', '<div class="toolbar">' + seg([['all', 'Все'], ['news', 'Новости'], ['posts', 'Статьи'], ['draft', 'Черновики']], f, 'data-f') + '</div><div class="cards" id="bl"><div class="empty">Загрузка…</div></div>', '<button class="btn" id="bn">' + ic('plus', 18) + 'Новая запись</button>');
+		var v = shell('blog', 'Блог и новости', 'Записи с рубрикой «Новости» показываются на главной в блоке «Последние новости»', '<div class="card ainews" id="ain"><div class="ainews__h"><span class="ic" style="--tint:#C9973F">' + ic('spark', 20) + '</span><span class="row__main"><span class="row__t">ИИ‑статьи по новостям</span><span class="row__s wrap2" id="ain-s">Загрузка…</span></span></div></div>' + '<div class="toolbar">' + seg([['all', 'Все'], ['news', 'Новости'], ['posts', 'Статьи'], ['draft', 'Черновики']], f, 'data-f') + '</div><div class="cards" id="bl"><div class="empty">Загрузка…</div></div>', '<button class="btn" id="bn">' + ic('plus', 18) + 'Новая запись</button>');
 		function draw() {
 			var list = posts.filter(function (p) { return f === 'all' || (f === 'news' && p.tag === 'news') || (f === 'posts' && p.tag !== 'news') || (f === 'draft' && p.status === 'draft'); });
 			document.getElementById('bl').innerHTML = list.length ? list.map(function (p) { var i = posts.indexOf(p); return '<button class="pcard" data-p="' + i + '"><span class="pcard__img">' + (p.cover ? '<img src="' + esc(asset(p.cover)) + '" alt="" loading="lazy">' : ic('img', 28)) + '</span><span class="pcard__b"><span class="pcard__m"><b>' + esc((RUB.filter(function (r) { return r[0] === p.tag; })[0] || ['', 'Статья'])[1]) + '</b>' + esc(date(p.date)) + (p.status === 'draft' ? ' · <em>черновик</em>' : '') + '</span><span class="pcard__t">' + esc(p.title_ru || p.title_kz) + '</span></span></button>'; }).join('') : '<div class="empty">Нет записей</div>';
 		}
 		api('blog').then(function (j) { posts = j.posts; draw(); });
+		/* ИИ‑статьи: настройки, «Сгенерировать сейчас», реальные фото к статьям без фото */
+		var AI = null, busy = false;
+		function aiDraw() {
+			var c = AI.cfg, box = document.getElementById('ain'), noPh = posts.filter(function (p) { return !p.cover || /^@img\/|\.svg$/i.test(p.cover); }).length;
+			box.innerHTML = '<div class="ainews__h"><span class="ic" style="--tint:#C9973F">' + ic('spark', 20) + '</span><span class="row__main"><span class="row__t">ИИ‑статьи по новостям</span><span class="row__s wrap2">' + (AI.ready ? (c.on ? 'Включено · каждый день в ' + c.hour + ':05 · ' + c.per_day + ' статей' + (AI.today ? ' · сегодня готово ' + AI.today : '') + (AI.next ? ' · следующий запуск ' + esc(AI.next) : '') : 'Выключено — статьи пишутся только по кнопке') : 'Нет ключа ИИ — впишите его в разделе «ИИ»') + '</span></span>' + sw('ai-on', !!c.on) + '</div>' +
+				'<p class="hint">Alash.ai читает ленты новостей, выбирает новости о законах и правах людей и пишет по каждой свою статью на двух языках: что произошло, что говорит закон (со ссылками на adilet), что делать. Внизу — ссылка на первоисточник. Обложка — настоящее фото с Wikimedia Commons (свободная лицензия, автор подписан). Статьи от ИИ стоит прочитать перед публикацией.</p>' +
+				'<div class="grid2"><label class="field"><span>Статей в день</span><input type="number" min="1" max="10" id="ai-n" value="' + c.per_day + '"></label><label class="field"><span>Час запуска (время сайта)</span><input type="number" min="0" max="23" id="ai-h" value="' + c.hour + '"></label></div>' +
+				'<label class="field"><span>Автор статей</span><input id="ai-a" value="' + esc(c.author) + '"></label>' +
+				'<label class="field"><span>Ленты новостей (RSS), по одной в строке</span><textarea id="ai-f" style="min-height:84px">' + esc(c.feeds) + '</textarea></label>' +
+				'<div class="field field--row"><span>Публиковать сразу (иначе — черновик на проверку)</span>' + sw('ai-p', !!c.publish) + '</div>' +
+				(AI.error ? '<p class="hint" style="color:var(--bad)">Ленты: ' + esc(AI.error) + '</p>' : '') +
+				'<div class="btns"><button class="btn btn--line btn--sm" id="ai-save">Сохранить</button><button class="btn btn--sm" id="ai-go"' + (AI.ready ? '' : ' disabled') + '>' + ic('spark', 16) + 'Сгенерировать сейчас</button><button class="btn btn--line btn--sm" id="ai-ph"' + (AI.ready && noPh ? '' : ' disabled') + '>' + ic('img', 16) + 'Реальные фото' + (noPh ? ' (' + noPh + ' без фото)' : '') + '</button></div><div class="ain-log" id="ai-log" hidden><div class="ai-scan__bar"><i style="width:0"></i></div><div class="ai-scan__log"></div></div>';
+		}
+		function aiLoad() { api('blog/ai').then(function (j) { AI = j; aiDraw(); }).catch(function (x) { document.getElementById('ain-s').textContent = x.message; }); }
+		aiLoad();
+		function aiCfg() { return { on: v.querySelector('#ai-on').checked ? 1 : 0, publish: v.querySelector('#ai-p').checked ? 1 : 0, per_day: +v.querySelector('#ai-n').value || 5, hour: +v.querySelector('#ai-h').value || 0, author: v.querySelector('#ai-a').value, feeds: v.querySelector('#ai-f').value }; }
+		function log(t, pct) { var l = v.querySelector('#ai-log'); l.hidden = false; if (pct != null) l.querySelector('i').style.width = pct + '%'; if (t) { var d = document.createElement('div'); d.textContent = t; l.querySelector('.ai-scan__log').prepend(d); } }
+		v.querySelector('#ain').addEventListener('click', function (e) {
+			var b = e.target.closest('button'); if (!b || busy) return;
+			if (b.id === 'ai-save') { api('blog/ai', { act: 'save', cfg: aiCfg() }).then(function (j) { AI = j; aiDraw(); toast('Сохранено'); }).catch(function (x) { toast(x.message); }); }
+			if (b.id === 'ai-go') {
+				busy = true; b.disabled = true; var n = aiCfg().per_day, made = 0;
+				api('blog/ai', { act: 'save', cfg: aiCfg() }).then(function () { log('Читаю ленты новостей и выбираю новости о праве…', 5); return api('blog/ai', { act: 'pick', n: n }); }).then(function (j) {
+					var items = j.items || [];
+					if (!items.length) { log(j.error ? 'Ленты недоступны: ' + j.error : 'Новых новостей о праве пока нет', 100); return; }
+					log('Выбрано: ' + items.length + '. Пишу статьи (до минуты на каждую)…', 10);
+					return items.reduce(function (pr, it, i) { return pr.then(function () { log('✍ ' + it.title); return api('blog/ai', { act: 'write', item: it }).then(function (r) { made++; posts = r.posts; draw(); log('✓ Готово: ' + it.title, 10 + 90 * (i + 1) / items.length); }).catch(function (x) { log('✕ ' + it.title + ' — ' + x.message, 10 + 90 * (i + 1) / items.length); }); }); }, Promise.resolve());
+				}).then(function () { busy = false; toast(made ? 'Готово статей: ' + made + (aiCfg().publish ? '' : ' — они в «Черновиках»') : 'Статьи не созданы'); aiLoad(); }).catch(function (x) { busy = false; b.disabled = false; toast(x.message); });
+			}
+			if (b.id === 'ai-ph') {
+				var list = posts.filter(function (p) { return !p.cover || /^@img\/|\.svg$/i.test(p.cover); });
+				if (!confirm('Подобрать настоящие фото (Wikimedia Commons) для ' + list.length + ' статей без фото?')) return;
+				busy = true; b.disabled = true; var ok = 0;
+				list.reduce(function (pr, p, i) { return pr.then(function () { return api('blog/ai', { act: 'photo', id: p.id }).then(function (r) { ok++; posts = r.posts; draw(); log('✓ ' + (p.title_ru || p.title_kz), 100 * (i + 1) / list.length); }).catch(function (x) { log('✕ ' + (p.title_ru || p.title_kz) + ' — ' + x.message, 100 * (i + 1) / list.length); }); }); }, Promise.resolve())
+					.then(function () { busy = false; toast('Фото поставлено: ' + ok); aiDraw(); });
+			}
+		});
 		v.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; f = b.getAttribute('data-f'); v.querySelectorAll('.seg button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); });
 		app.querySelector('#bn').addEventListener('click', function () { edit({ date: new Date().toISOString().slice(0, 10), status: 'publish', tag: 'news' }); });
 		v.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (b) edit(posts[+b.getAttribute('data-p')]); });
 		function edit(p) {
 			var fl = function (k, label, ta, h) { return '<label class="field"><span>' + label + '</span>' + (ta ? '<textarea data-k="' + k + '" style="min-height:' + (h || 160) + 'px">' + esc(p[k] || '') + '</textarea>' : '<input data-k="' + k + '" value="' + esc(p[k] || '') + '">') + '</label>'; };
 			sheet(p.id ? 'Редактировать запись' : 'Новая запись',
-				'<div class="cover" id="cv">' + (p.cover ? '<img src="' + esc(asset(p.cover)) + '" alt="">' : '<span>' + ic('img', 32) + 'Обложка — своя картинка</span>') + '</div><div class="btns"><label class="btn btn--line btn--sm">' + ic('img', 16) + 'Загрузить обложку<input type="file" accept="image/*" id="cf" hidden></label><button class="btn btn--line btn--sm" id="cr"' + (p.cover ? '' : ' hidden') + '>' + ic('trash', 16) + 'Убрать</button></div>' +
+				'<div class="cover" id="cv">' + (p.cover ? '<img src="' + esc(asset(p.cover)) + '" alt="">' : '<span>' + ic('img', 32) + 'Обложка — своя картинка</span>') + '</div><div class="btns"><label class="btn btn--line btn--sm">' + ic('img', 16) + 'Загрузить обложку<input type="file" accept="image/*" id="cf" hidden></label><button class="btn btn--line btn--sm" id="cr"' + (p.cover ? '' : ' hidden') + '>' + ic('trash', 16) + 'Убрать</button>' + (p.id ? '<button class="btn btn--line btn--sm" id="cw">' + ic('spark', 16) + 'Реальное фото (ИИ подберёт)</button>' : '') + '</div>' +
 				'<label class="field" style="margin-top:12px"><span>Подпись к фото обложки (автор, лицензия)</span><input data-k="credit" value="' + esc(p.credit || '') + '"></label><div class="card form"><label class="field"><span>Автор</span><input data-k="author" value="' + esc(p.author || 'Муратбаев Нуржан') + '"></label><div class="grid2"><label class="field"><span>Рубрика</span><select data-k="tag">' + RUB.map(function (o) { return '<option value="' + o[0] + '"' + (p.tag === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label><label class="field"><span>Дата (своя)</span><input type="date" data-k="date" value="' + esc(p.date || '') + '"></label></div>' +
 				fl('title_kz', 'Заголовок · қазақша') + fl('title_ru', 'Заголовок · по‑русски') + fl('excerpt_kz', 'Кратко · қазақша', 1, 60) + fl('excerpt_ru', 'Кратко · по‑русски', 1, 60) + fl('body_kz', 'Текст · қазақша (## подзаголовок, - список, **жирный**)', 1, 220) + fl('body_ru', 'Текст · по‑русски', 1, 220) +
 				'<div class="btns"><label class="btn btn--line btn--sm">' + ic('img', 16) + 'Вставить фото в текст<input type="file" accept="image/*" id="bf" hidden></label></div><div class="field field--row"><span>Опубликовано (иначе — черновик)</span>' + sw('pub', p.status !== 'draft') + '</div></div>' +
@@ -220,6 +310,7 @@
 				function setCover(u) { cover = u; box.querySelector('#cv').innerHTML = u ? '<img src="' + esc(asset(u)) + '" alt="">' : '<span>' + ic('img', 32) + 'Обложка — своя картинка</span>'; box.querySelector('#cr').hidden = !u; }
 				box.querySelector('#cf').addEventListener('change', function (e) { var file = e.target.files[0]; if (!file) return; upload(file).then(function (j) { setCover(j.url); toast('Обложка загружена'); }).catch(function (x) { toast(x.message); }); });
 				box.querySelector('#cr').addEventListener('click', function () { setCover(''); });
+				var cw = box.querySelector('#cw'); if (cw) cw.addEventListener('click', function () { cw.disabled = true; toast('Ищу фото на Wikimedia Commons…'); api('blog/ai', { act: 'photo', id: p.id }).then(function (j) { cw.disabled = false; posts = j.posts; draw(); setCover(j.photo.url); box.querySelector('[data-k="credit"]').value = j.photo.credit; toast('Фото подобрано'); }).catch(function (x) { cw.disabled = false; toast(x.message); }); });
 				var lastTa = box.querySelector('[data-k="body_ru"]'); box.querySelectorAll('textarea[data-k^="body"]').forEach(function (ta) { ta.addEventListener('focus', function () { lastTa = ta; }); });
 				box.querySelector('#bf').addEventListener('change', function (e) { var file = e.target.files[0]; if (!file) return; upload(file).then(function (j) { var ta = lastTa, pos = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, pos) + '\n\n![](' + j.url + ')\n\n' + ta.value.slice(pos); toast('Фото вставлено в текст'); e.target.value = ''; }).catch(function (x) { toast(x.message); }); });
 				box.querySelector('#ps').addEventListener('click', function () {
@@ -567,7 +658,7 @@
 	window.addEventListener('hashchange', route);
 	function start() {
 		api('bootstrap').then(function (j) {
-			B = j; route();
+			B = j; var st = prefs().start; if (st && !location.hash.replace(/^#\/?/, '') && S[st]) location.replace('#/' + st); route();
 			/* продлить вход (cookie на год) и получить ключ устройства, если его ещё нет */
 			req(C.siteApi, 'account/me?_=' + Date.now()).then(function (m) { if (m.nonce) NONCE = m.nonce; }).catch(function () {});
 			if (!dev()) req(C.siteApi, 'account/device', {}).then(function (d) { dev(d.device); }).catch(function () {});

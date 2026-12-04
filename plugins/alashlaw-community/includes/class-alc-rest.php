@@ -39,6 +39,7 @@ class ALC_Rest {
 		$mod  = function () { return current_user_can( 'alash_moderate' ) || current_user_can( 'manage_options' ); };
 		self::r( '/feed', 'GET', 'feed', $all );
 		self::r( '/post/(?P<id>\d+)', 'GET', 'post', $all );
+		self::r( '/article/(?P<slug>[a-z0-9\-%]+)', 'GET', 'article', $all );
 		self::r( '/post', 'POST', 'create', $user );
 		self::r( '/like', 'POST', 'like', $user );
 		self::r( '/upload', 'POST', 'upload', $user );
@@ -162,26 +163,176 @@ class ALC_Rest {
 		if ( ! $rows ) {
 			$rows = $wpdb->get_results( "SELECT * FROM $t WHERE $where ORDER BY id DESC LIMIT 60", ARRAY_A ); // phpcs:ignore WordPress.DB
 		}
-		$now = current_time( 'timestamp' );
-		usort( $rows, function ( $a, $b ) use ( $now ) {
-			$sc = function ( $r ) use ( $now ) { $h = max( 0, ( $now - strtotime( $r['created'] ) ) / 3600 ); return ( 1 + (int) $r['likes'] * 2 + (int) $r['replies'] * 3 ) / pow( $h + 2, 1.2 ); };
-			return $sc( $b ) <=> $sc( $a );
-		} );
+		$now  = current_time( 'timestamp' );
+		$me   = get_current_user_id();
+		$pref = self::prefs( $me );
+		$sc   = array();
+		foreach ( $rows as $x ) {
+			$h    = max( 0, ( $now - strtotime( $x['created'] ) ) / 3600 );
+			$base = ( 1 + (int) $x['likes'] * 2 + (int) $x['replies'] * 3 ) / pow( $h + 2, 1.2 );
+			$au   = (int) $x['anon'] ? 0 : (int) $x['user_id'];
+			$boost = 1 + ( $au && isset( $pref['au'][ $au ] ) ? $pref['au'][ $au ] : 0 ) + ( $x['topic'] && isset( $pref['topic'][ $x['topic'] ] ) ? $pref['topic'][ $x['topic'] ] : 0 );
+			/* у каждого своя лента: небольшой личный разброс (одинаковый для человека и записи) */
+			$jit = $me ? 0.85 + ( hexdec( substr( md5( $me . '|' . $x['id'] ), 0, 6 ) ) / 0xFFFFFF ) * 0.3 : 1;
+			$sc[ $x['id'] ] = $base * $boost * $jit;
+		}
+		usort( $rows, function ( $a, $b ) use ( $sc ) { return $sc[ $b['id'] ] <=> $sc[ $a['id'] ]; } );
+		/* автор, которого человек лайкнул последним, — первым: его свежая запись, которую человек ещё не лайкал */
+		if ( $me && 1 === $page && ! empty( $pref['last'] ) ) {
+			$mine_likes = array_flip( self::liked( wp_list_pluck( $rows, 'id' ) ) );
+			foreach ( $pref['last'] as $au ) {
+				foreach ( $rows as $i => $x ) {
+					if ( (int) $x['user_id'] === $au && ! (int) $x['anon'] && ! isset( $mine_likes[ (int) $x['id'] ] ) ) {
+						array_splice( $rows, $i, 1 );
+						array_unshift( $rows, $x );
+						break 2;
+					}
+				}
+			}
+		}
 		$rows  = array_slice( $rows, ( $page - 1 ) * 20, 20 );
 		$lk    = self::liked( wp_list_pluck( $rows, 'id' ) );
 		$posts = array_map( function ( $r ) use ( $lk ) { return ALC_Rest::shape( $r, $lk ); }, $rows );
-		return array( 'posts' => $posts, 'more' => count( $posts ) === 20 );
+		$out   = array( 'posts' => $posts, 'more' => count( $posts ) === 20 );
+		if ( $page <= 2 && ! $topic ) {
+			$out['news'] = self::news_for( $me, $pref, 2 === $page ? 3 : 0 );
+		}
+		return $out;
+	}
+
+	/**
+	 * Интересы человека для «Ұсынылған»: авторы, которых он лайкал (последние — сильнее), на кого подписан,
+	 * кому отвечал; темы записей, которые лайкал. Слова из этих записей — для подбора новостей.
+	 */
+	private static function prefs( $me ) {
+		$p = array( 'au' => array(), 'topic' => array(), 'last' => array(), 'words' => array() );
+		if ( ! $me ) {
+			return $p;
+		}
+		$c = wp_cache_get( 'alc_pref_' . $me, 'alashlaw' );
+		if ( is_array( $c ) ) {
+			return $c;
+		}
+		global $wpdb;
+		$t    = ALC_DB::t( 'threads' );
+		$last = array_map( 'intval', (array) get_user_meta( $me, 'alc_liked_au', true ) );
+		$p['last'] = array_slice( $last, 0, 3 );
+		foreach ( $last as $i => $au ) {
+			$p['au'][ $au ] = ( isset( $p['au'][ $au ] ) ? $p['au'][ $au ] : 0 ) + max( 0.4, 3 - $i * 0.25 );
+		}
+		$liked = (array) $wpdb->get_results( $wpdb->prepare( "SELECT t.user_id, t.anon, t.topic, t.body FROM " . ALC_DB::t( 'thread_likes' ) . " l JOIN $t t ON t.id = l.thread_id WHERE l.user_id = %d ORDER BY l.thread_id DESC LIMIT 200", $me ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		$text  = '';
+		foreach ( $liked as $i => $x ) {
+			if ( ! (int) $x['anon'] && (int) $x['user_id'] !== $me ) {
+				$p['au'][ (int) $x['user_id'] ] = ( isset( $p['au'][ (int) $x['user_id'] ] ) ? $p['au'][ (int) $x['user_id'] ] : 0 ) + 0.5;
+			}
+			if ( $x['topic'] ) {
+				$p['topic'][ $x['topic'] ] = min( 1.5, ( isset( $p['topic'][ $x['topic'] ] ) ? $p['topic'][ $x['topic'] ] : 0 ) + 0.2 );
+			}
+			if ( $i < 40 ) {
+				$text .= ' ' . $x['body'];
+			}
+		}
+		foreach ( array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM ' . ALC_DB::t( 'follows' ) . ' WHERE follower_id = %d', $me ) ) ) as $au ) { // phpcs:ignore WordPress.DB
+			$p['au'][ $au ] = ( isset( $p['au'][ $au ] ) ? $p['au'][ $au ] : 0 ) + 1.5;
+		}
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT p.user_id, COUNT(*) AS n FROM $t r JOIN $t p ON p.id = r.parent_id WHERE r.user_id = %d AND p.user_id <> %d AND p.anon = 0 GROUP BY p.user_id ORDER BY n DESC LIMIT 20", $me, $me ), ARRAY_A ) as $x ) { // phpcs:ignore WordPress.DB
+			$p['au'][ (int) $x['user_id'] ] = ( isset( $p['au'][ (int) $x['user_id'] ] ) ? $p['au'][ (int) $x['user_id'] ] : 0 ) + min( 1.5, 0.3 * (int) $x['n'] );
+		}
+		foreach ( $p['au'] as $k => $v ) {
+			$p['au'][ $k ] = min( 6, $v );
+		}
+		$text .= ' ' . implode( ' ', (array) $wpdb->get_col( $wpdb->prepare( "SELECT body FROM $t WHERE user_id = %d ORDER BY id DESC LIMIT 20", $me ) ) ); // phpcs:ignore WordPress.DB
+		$p['words'] = self::words( $text );
+		wp_cache_set( 'alc_pref_' . $me, $p, 'alashlaw', 120 );
+		return $p;
+	}
+	private static function words( $text ) {
+		preg_match_all( '/[\p{L}]{5,}/u', mb_strtolower( (string) $text ), $m );
+		$stop = array_flip( array( 'которые', 'который', 'потому', 'сейчас', 'просто', 'спасибо', 'только', 'можно', 'нужно', 'будет', 'очень', 'когда', 'тоже', 'деген', 'болады', 'бойынша', 'туралы', 'керек', 'қазір', 'рахмет', 'немесе', 'сондай', 'сіздің', 'біздің' ) );
+		$w    = array();
+		foreach ( $m[0] as $x ) {
+			$x = mb_substr( $x, 0, 6 ); // грубая основа слова: «налогов», «налоги» → «налого»
+			if ( ! isset( $stop[ $x ] ) ) {
+				$w[ $x ] = ( isset( $w[ $x ] ) ? $w[ $x ] : 0 ) + 1;
+			}
+		}
+		arsort( $w );
+		return array_slice( $w, 0, 60, true );
+	}
+	/** Новости блога в «Ұсынылған»: только те, что похожи на интересы человека (или самые свежие для новичка) */
+	private static function news_for( $me, $pref, $skip ) {
+		if ( ! class_exists( 'ALS_Blog' ) ) {
+			return array();
+		}
+		$all = array_values( array_filter( ALS_Blog::all( true ), function ( $x ) { return 'news' === $x['tag'] && strtotime( $x['date'] ) > time() - 21 * DAY_IN_SECONDS; } ) );
+		if ( ! $all ) {
+			return array();
+		}
+		$now = time();
+		foreach ( $all as $i => $n ) {
+			$age = max( 0, ( $now - strtotime( $n['date'] ) ) / DAY_IN_SECONDS );
+			$hit = 0;
+			foreach ( self::words( $n['title_ru'] . ' ' . $n['title_kz'] . ' ' . $n['excerpt_ru'] . ' ' . $n['excerpt_kz'] ) as $w => $c ) {
+				if ( isset( $pref['words'][ $w ] ) ) {
+					$hit += min( 3, $pref['words'][ $w ] );
+				}
+			}
+			$jit             = 0.9 + ( hexdec( substr( md5( $me . '|n|' . $n['id'] ), 0, 6 ) ) / 0xFFFFFF ) * 0.2;
+			$all[ $i ]['_s'] = ( 1 + $hit ) / pow( $age + 1, 0.6 ) * $jit;
+			$all[ $i ]['_h'] = $hit;
+		}
+		usort( $all, function ( $a, $b ) { return $b['_s'] <=> $a['_s']; } );
+		/* у кого есть интересы — показываем только совпавшие новости; у новичка — 3 свежие */
+		if ( ! empty( $pref['words'] ) ) {
+			$fit = array_values( array_filter( $all, function ( $x ) { return $x['_h'] > 0; } ) );
+			$all = $fit ? $fit : array_slice( $all, 0, 1 );
+		}
+		$out = array();
+		foreach ( array_slice( $all, $skip, 3 ) as $n ) {
+			$out[] = array( 'slug' => $n['slug'], 'date' => $n['date'], 'title_kz' => $n['title_kz'], 'title_ru' => $n['title_ru'], 'excerpt_kz' => $n['excerpt_kz'], 'excerpt_ru' => $n['excerpt_ru'], 'cover' => $n['cover'], 'author' => $n['author'] );
+		}
+		return $out;
 	}
 	public static function post( WP_REST_Request $r ) {
 		global $wpdb;
 		$t  = ALC_DB::t( 'threads' );
 		$id = (int) $r['id'];
+		$art = $wpdb->get_var( $wpdb->prepare( "SELECT body FROM $t WHERE id = %d AND parent_id = 0 AND status = 'article'", $id ) ); // phpcs:ignore WordPress.DB
+		if ( $art ) {
+			return array( 'article' => $art ); // комментарии к статье блога — приложение откроет статью
+		}
 		$p  = self::rows( $wpdb->prepare( "SELECT * FROM $t WHERE id = %d AND parent_id = 0 AND (status = 'publish' OR user_id = %d)", $id, get_current_user_id() ) ); // phpcs:ignore WordPress.DB
 		if ( ! $p ) {
 			return self::err( 'Жазба табылмады', 'Пост не найден', 404 );
 		}
 		$replies = self::rows( $wpdb->prepare( "SELECT * FROM $t WHERE parent_id = %d AND (status = 'publish' OR user_id = %d) ORDER BY id ASC LIMIT 300", $id, get_current_user_id() ) ); // phpcs:ignore WordPress.DB
 		return array( 'post' => $p[0], 'replies' => $replies );
+	}
+	/**
+	 * Комментарии под статьёй блога. Для каждой статьи — скрытая «опорная» запись (status = article, body = slug),
+	 * комментарии — обычные ответы к ней: лайки, ответы друг другу, подписка и профиль работают как в ленте.
+	 */
+	public static function article_anchor( $slug, $create ) {
+		global $wpdb;
+		$t    = ALC_DB::t( 'threads' );
+		$slug = sanitize_title( $slug );
+		$id   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE parent_id = 0 AND status = 'article' AND body = %s LIMIT 1", $slug ) ); // phpcs:ignore WordPress.DB
+		if ( ! $id && $create && class_exists( 'ALS_Blog' ) && ALS_Blog::by_slug( $slug ) ) {
+			$wpdb->insert( $t, array( 'user_id' => 0, 'parent_id' => 0, 'reply_to' => 0, 'body' => $slug, 'topic' => 'article', 'anon' => 0, 'status' => 'article', 'images' => '', 'files' => '', 'created' => current_time( 'mysql' ) ) ); // phpcs:ignore WordPress.DB
+			$id = (int) $wpdb->insert_id;
+		}
+		return $id;
+	}
+	public static function article( WP_REST_Request $r ) {
+		global $wpdb;
+		$t  = ALC_DB::t( 'threads' );
+		$id = self::article_anchor( rawurldecode( (string) $r['slug'] ), true );
+		if ( ! $id ) {
+			return self::err( 'Мақала табылмады', 'Статья не найдена', 404 );
+		}
+		$replies = self::rows( $wpdb->prepare( "SELECT * FROM $t WHERE parent_id = %d AND (status = 'publish' OR user_id = %d) ORDER BY id ASC LIMIT 300", $id, get_current_user_id() ) ); // phpcs:ignore WordPress.DB
+		return array( 'id' => $id, 'replies' => $replies );
 	}
 	public static function create( WP_REST_Request $r ) {
 		global $wpdb;
@@ -235,7 +386,7 @@ class ALC_Rest {
 			}
 		}
 		$parent = (int) $r->get_param( 'parent' );
-		if ( $parent && ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . ALC_DB::t( 'threads' ) . " WHERE id = %d AND parent_id = 0 AND status = 'publish'", $parent ) ) ) { // phpcs:ignore WordPress.DB
+		if ( $parent && ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . ALC_DB::t( 'threads' ) . " WHERE id = %d AND parent_id = 0 AND status IN ('publish','article')", $parent ) ) ) { // phpcs:ignore WordPress.DB
 			return self::err( 'Жазба табылмады', 'Пост не найден', 404 );
 		}
 		/* ответ конкретному человеку внутри ветки (как в Threads) */
@@ -324,6 +475,13 @@ class ALC_Rest {
 			$wpdb->insert( $lt, array( 'thread_id' => $id, 'user_id' => $me ) ); // phpcs:ignore WordPress.DB
 			$wpdb->query( $wpdb->prepare( "UPDATE $t SET likes = likes + 1 WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB
 			$on = true;
+			/* рекомендации: автор, которого лайкнули последним, выходит первым в «Ұсынылған» */
+			$au = (int) $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM $t WHERE id = %d AND anon = 0", $id ) ); // phpcs:ignore WordPress.DB
+			if ( $au && $au !== $me ) {
+				$last = array_values( array_diff( array_map( 'intval', (array) get_user_meta( $me, 'alc_liked_au', true ) ), array( $au ) ) );
+				array_unshift( $last, $au );
+				update_user_meta( $me, 'alc_liked_au', array_slice( $last, 0, 20 ) );
+			}
 		}
 		return array( 'liked' => $on, 'likes' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT likes FROM $t WHERE id = %d", $id ) ) ); // phpcs:ignore WordPress.DB
 	}
