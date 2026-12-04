@@ -1037,7 +1037,7 @@
 .chrome .left img+.sep{margin-left:.4em}
 /* gold halo behind the hand */
 .glow{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(233,194,122,.55) 0,rgba(201,151,63,.28) 38%,rgba(201,151,63,0) 70%);z-index:0;pointer-events:none}
-.hand-vid{position:absolute;right:3vw;bottom:0;height:100vh;width:83.334vh;object-fit:cover;z-index:1;pointer-events:none;background:transparent}
+.hand-vid{position:absolute;right:4vw;bottom:0;height:100vh;width:66.667vh;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 50% 64% at 50% 46%,#000 80%,transparent 100%);mask-image:radial-gradient(ellipse 50% 64% at 50% 46%,#000 80%,transparent 100%);z-index:1;pointer-events:none;background:transparent}
 .slide .frame,.slide .chrome,.slide .foot{position:relative;z-index:2}
 /* pills */
 .pills{display:flex;gap:1vw;margin-top:4.5vh;flex-wrap:wrap}
@@ -1111,6 +1111,14 @@
 .sb-c figcaption b{font-family:var(--mono);font-size:min(.95vw,1.7vh);color:var(--accent-ink);padding-top:.3vh}
 .sb-c figcaption span{font-size:max(min(15px,2vh),min(.98vw,1.75vh));line-height:1.4;color:var(--text-secondary)}
 .sb-c figcaption strong{display:block;font-family:var(--serif-zh);font-size:min(1.25vw,2.2vh);color:var(--text-primary);margin-bottom:.3vh}
+
+/* photo slides: real hand photo, dark backdrop matching the photo */
+#deck > .slide.solid.photo::before{background:radial-gradient(ellipse 60% 80% at 22% 40%,#121a2c 0%,#07080c 70%)!important}
+.slide.photo .steps li{color:rgba(var(--paper-rgb),.7)}
+.slide.photo .steps li.done{color:var(--paper)}
+.slide.photo .steps li.on{background:var(--accent);color:var(--ink)}
+.slide.photo .steps li.on b{color:var(--ink)}
+.slide.photo .steps li b{color:var(--accent-ink-inverse)}
 </style>
 </head>
 <body>
@@ -1157,10 +1165,9 @@
      ============================================================ -->
 
 <!-- 01 · COVER -->
-<section class="slide light hero solid" data-slide-id="cover" data-theme="light">
-  <div class="glow" style="right:4vw;top:8vh;width:84vh;height:84vh"></div>
-  <video class="hand-vid" data-hand="cover" muted playsinline loop preload="auto" poster="media/cover.jpg"></video>
-  <div class="chrome"><div class="left"><img src="media/logo-full.png" alt="ALASH LAW" class="logo"><span class="sep"></span><span>alash-law.kz</span></div></div>
+<section class="slide dark hero solid photo" data-slide-id="cover" data-theme="dark">
+  <video class="hand-vid" data-hand="cover" muted playsinline loop preload="auto" poster="media/phone-cover.jpg"></video>
+  <div class="chrome"><div class="left"><img src="media/logo-light.png" alt="ALASH LAW" class="logo"><span class="sep"></span><span>alash-law.kz</span></div></div>
   <div class="frame" style="justify-content:center;max-width:50vw">
     <p class="kicker" data-anim>Цифрлық құқықтық платформа</p>
     <h1 class="h-hero" data-anim style="font-size:min(9.2vw,16.4vh)">ALASH<br><span class="acc">LAW</span></h1>
@@ -1256,21 +1263,20 @@
 </section>
 
 <!-- 07 · SHOWCASE (hand) -->
-<section class="slide light solid" data-slide-id="showcase" data-theme="light">
-  <div class="glow" style="right:4vw;top:8vh;width:84vh;height:84vh"></div>
-  <video class="hand-vid" data-hand="showcase" muted playsinline loop preload="auto" poster="media/showcase.jpg"></video>
+<section class="slide dark solid photo" data-slide-id="showcase" data-theme="dark">
+  <video class="hand-vid" data-hand="showcase" muted playsinline loop preload="auto" poster="media/phone-showcase.jpg"></video>
   <div class="chrome"><div class="left"><span>06 · Сайттың көрінісі</span></div><div class="right"></div></div>
   <div class="frame" style="justify-content:center;max-width:46vw">
     <p class="kicker" data-anim>Тірі демонстрация · alash-law.kz</p>
     <h2 class="h-xl" data-anim style="font-size:min(4.6vw,8.2vh)">Сайт қалай <span class="acc">жұмыс істейді</span></h2>
     <ol class="steps" data-anim>
-      <li data-t="1.6"><b>01</b>Басты бет — заң салалары</li>
-      <li data-t="6.6"><b>02</b>Заңдар бөлімі — 61 нормативтік акт</li>
-      <li data-t="8.8"><b>03</b>Конституцияны ашу</li>
-      <li data-t="13.4"><b>04</b>13-бап: Сот арқылы қорғалу</li>
-      <li data-t="18.8"><b>05</b>Alash.ai көмекшісін ашу</li>
-      <li data-t="21.1"><b>06</b>Сұрақ: «Жұмыстан заңсыз шығарды»</li>
-      <li data-t="24.1"><b>07</b>Жауап: заң, құжаттар, дереккөз</li>
+      <li data-t="0.0"><b>01</b>Басты бет — заң салалары</li>
+      <li data-t="5.0"><b>02</b>Заңдар бөлімі — 61 нормативтік акт</li>
+      <li data-t="7.2"><b>03</b>Конституцияны ашу</li>
+      <li data-t="11.8"><b>04</b>13-бап: Сот арқылы қорғалу</li>
+      <li data-t="17.2"><b>05</b>Alash.ai көмекшісін ашу</li>
+      <li data-t="19.5"><b>06</b>Сұрақ: «Жұмыстан заңсыз шығарды»</li>
+      <li data-t="22.5"><b>07</b>Жауап: заң, құжаттар, дереккөз</li>
     </ol>
   </div>
   <div class="foot"><span class="title">ALASH LAW</span><span>07 / 14</span></div>
@@ -1384,9 +1390,8 @@
 </section>
 
 <!-- 13 · FINAL (hand) -->
-<section class="slide light hero solid" data-slide-id="final" data-theme="light">
-  <div class="glow" style="right:4vw;top:8vh;width:84vh;height:84vh"></div>
-  <video class="hand-vid" data-hand="final" muted playsinline loop preload="auto" poster="media/final.jpg"></video>
+<section class="slide dark hero solid photo" data-slide-id="final" data-theme="dark">
+  <video class="hand-vid" data-hand="final" muted playsinline loop preload="auto" poster="media/phone-final.jpg"></video>
   <div class="chrome"><div class="left"><span>12 · Қорытынды</span></div><div class="right"></div></div>
   <div class="frame" style="justify-content:center;max-width:50vw">
     <p class="lead" data-anim>ALASH LAW — заң мен азамат арасындағы байланысты жеңілдететін заманауи цифрлық жоба.</p>
@@ -2531,7 +2536,7 @@ if(motion){
   slides.forEach(function(s){
     s.querySelectorAll('video.hand-vid').forEach(function(v){
       var k = v.dataset.hand;
-      v.src = noAlpha ? 'media/hand-' + k + '.mp4' : 'media/hand.webm';
+      v.src = 'media/phone.mp4';
     });
   });
   if (STILL) { document.querySelectorAll('.steps li').forEach(function(li){ li.classList.add('done'); }); document.querySelectorAll('video').forEach(function(v){ v.removeAttribute('src'); v.load && v.load(); }); return; }

@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       ALASHLAW — Презентация
  * Plugin URI:        https://alashlaw.com/
- * Description:       Веб‑презентация проекта ALASH LAW (14 слайдов: 3D‑рука держит iPhone, сайт на экране листается сам, пошаговые экраны). Открывается из админки и по публичной ссылке /presentation/ на любом устройстве без входа в админку. В админке — ссылка, предпросмотр и скачивание PDF.
- * Version:           1.1.0
+ * Description:       Веб‑презентация проекта ALASH LAW (14 слайдов: рука с iPhone на фото, сайт на экране листается сам, пошаговые экраны). Открывается из админки и по публичной ссылке /presentation/ на любом устройстве без входа в админку. В админке — ссылка, предпросмотр и скачивание PDF.
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALPRES_VERSION', '1.1.0' );
+define( 'ALPRES_VERSION', '1.2.0' );
 define( 'ALPRES_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALPRES_URL', plugin_dir_url( __FILE__ ) );
 
