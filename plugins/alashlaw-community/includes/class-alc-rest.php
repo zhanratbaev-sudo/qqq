@@ -1,0 +1,388 @@
+<?php
+/**
+ * REST ленты: /wp-json/alashlaw-community/v1/…
+ *   GET  feed?sort=new|top&page=N        — посты
+ *   GET  post/<id>                        — пост и ответы
+ *   POST post {body, parent?, anon?, topic?} — написать (только вошедшим; проверка мата)
+ *   POST like {id} · POST report {id, reason} · POST delete {id}
+ *   GET  user/<id>                        — профиль и посты пользователя
+ *   Модерация (право alash_moderate): GET mod?f=pending|reported|hidden|all · POST mod/act {id, act} · GET/POST mod/settings
+ */
+defined( 'ABSPATH' ) || exit;
+
+class ALC_Rest {
+
+	const NS = 'alashlaw-community/v1';
+
+	public static function init() {
+		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+		add_filter( 'rest_post_dispatch', function ( $res, $server, $req ) {
+			if ( 0 === strpos( $req->get_route(), '/' . self::NS ) && $res instanceof WP_HTTP_Response ) {
+				$res->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+				$res->header( 'X-LiteSpeed-Cache-Control', 'no-cache' );
+				$res->header( 'CDN-Cache-Control', 'no-store' );
+				do_action( 'litespeed_control_set_nocache', 'alashlaw community' );
+			}
+			return $res;
+		}, 10, 3 );
+	}
+	private static function r( $path, $m, $cb, $perm ) {
+		register_rest_route( self::NS, $path, array( 'methods' => $m, 'callback' => array( __CLASS__, $cb ), 'permission_callback' => $perm ) );
+	}
+	public static function routes() {
+		$all  = '__return_true';
+		$user = function () { return is_user_logged_in(); };
+		$mod  = function () { return current_user_can( 'alash_moderate' ) || current_user_can( 'manage_options' ); };
+		self::r( '/feed', 'GET', 'feed', $all );
+		self::r( '/post/(?P<id>\d+)', 'GET', 'post', $all );
+		self::r( '/post', 'POST', 'create', $user );
+		self::r( '/like', 'POST', 'like', $user );
+		self::r( '/upload', 'POST', 'upload', $user );
+		self::r( '/report', 'POST', 'report', $user );
+		self::r( '/delete', 'POST', 'delete', $user );
+		self::r( '/user/(?P<id>\d+)', 'GET', 'user', $all );
+		self::r( '/mod', 'GET', 'mod_list', $mod );
+		self::r( '/mod/act', 'POST', 'mod_act', $mod );
+		self::r( '/mod/settings', 'GET,POST', 'mod_settings', $mod );
+		self::r( '/mod/status', 'GET,POST', 'mod_status', $mod );
+	}
+	private static function err( $kz, $ru, $code = 400 ) {
+		return new WP_Error( 'alc', $kz . ' / ' . $ru, array( 'status' => $code ) );
+	}
+
+	/* ---------- представление ---------- */
+	public static function author( $uid, $anon = false ) {
+		if ( $anon ) {
+			return array( 'id' => 0, 'name' => 'Аноним', 'nick' => '', 'avatar' => '', 'anon' => true );
+		}
+		$u = get_user_by( 'id', $uid );
+		if ( ! $u ) {
+			return array( 'id' => 0, 'name' => '—', 'nick' => '', 'avatar' => '' );
+		}
+		return array(
+			'id' => (int) $u->ID, 'name' => $u->display_name, 'nick' => (string) get_user_meta( $u->ID, 'nickname', true ),
+			'avatar' => (string) get_user_meta( $u->ID, 'alash_avatar', true ), 'staff' => user_can( $u, 'alash_panel' ),
+			'egov' => (bool) get_user_meta( $u->ID, 'alash_egov', true ),
+		);
+	}
+	private static function shape( $r, $liked = array() ) {
+		$me = get_current_user_id();
+		return array(
+			'id' => (int) $r['id'], 'parent' => (int) $r['parent_id'], 'body' => $r['body'], 'topic' => $r['topic'],
+			'likes' => (int) $r['likes'], 'replies' => (int) $r['replies'], 'created' => mysql_to_rfc3339( $r['created'] ),
+			'status' => $r['status'], 'author' => self::author( (int) $r['user_id'], (bool) $r['anon'] ), 'images' => ! empty( $r['images'] ) ? (array) json_decode( $r['images'], true ) : array(), 'files' => ! empty( $r['files'] ) ? (array) json_decode( $r['files'], true ) : array(),
+			'liked' => in_array( (int) $r['id'], $liked, true ), 'mine' => $me && (int) $r['user_id'] === $me,
+		);
+	}
+	private static function liked( $ids ) {
+		global $wpdb;
+		$me = get_current_user_id();
+		if ( ! $me || ! $ids ) {
+			return array();
+		}
+		$in = implode( ',', array_map( 'intval', $ids ) );
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT thread_id FROM ' . ALC_DB::t( 'thread_likes' ) . " WHERE user_id = %d AND thread_id IN ($in)", $me ) ) ); // phpcs:ignore WordPress.DB
+	}
+	private static function rows( $sql ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB
+		$lk   = self::liked( wp_list_pluck( $rows, 'id' ) );
+		return array_map( function ( $r ) use ( $lk ) { return ALC_Rest::shape( $r, $lk ); }, $rows );
+	}
+
+	/* ---------- лента ---------- */
+	public static function feed( WP_REST_Request $r ) {
+		global $wpdb;
+		$t     = ALC_DB::t( 'threads' );
+		$page  = max( 1, (int) $r->get_param( 'page' ) );
+		$top   = 'top' === $r->get_param( 'sort' );
+		$topic = sanitize_key( (string) $r->get_param( 'topic' ) );
+		$where = "parent_id = 0 AND status = 'publish'" . ( $topic ? $wpdb->prepare( ' AND topic = %s', $topic ) : '' );
+		if ( ! $top ) {
+			$posts = self::rows( $wpdb->prepare( "SELECT * FROM $t WHERE $where ORDER BY id DESC LIMIT 20 OFFSET %d", ( $page - 1 ) * 20 ) ); // phpcs:ignore WordPress.DB
+			return array( 'posts' => $posts, 'more' => count( $posts ) === 20 );
+		}
+		/* «Ұсынылған / Рекомендации»: лайки и ответы, свежие выше (считается в PHP — одинаково на MySQL и SQLite) */
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE $where AND created >= %s ORDER BY id DESC LIMIT 300", gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - 30 * DAY_IN_SECONDS ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		if ( ! $rows ) {
+			$rows = $wpdb->get_results( "SELECT * FROM $t WHERE $where ORDER BY id DESC LIMIT 60", ARRAY_A ); // phpcs:ignore WordPress.DB
+		}
+		$now = current_time( 'timestamp' );
+		usort( $rows, function ( $a, $b ) use ( $now ) {
+			$sc = function ( $r ) use ( $now ) { $h = max( 0, ( $now - strtotime( $r['created'] ) ) / 3600 ); return ( 1 + (int) $r['likes'] * 2 + (int) $r['replies'] * 3 ) / pow( $h + 2, 1.2 ); };
+			return $sc( $b ) <=> $sc( $a );
+		} );
+		$rows  = array_slice( $rows, ( $page - 1 ) * 20, 20 );
+		$lk    = self::liked( wp_list_pluck( $rows, 'id' ) );
+		$posts = array_map( function ( $r ) use ( $lk ) { return ALC_Rest::shape( $r, $lk ); }, $rows );
+		return array( 'posts' => $posts, 'more' => count( $posts ) === 20 );
+	}
+	public static function post( WP_REST_Request $r ) {
+		global $wpdb;
+		$t  = ALC_DB::t( 'threads' );
+		$id = (int) $r['id'];
+		$p  = self::rows( $wpdb->prepare( "SELECT * FROM $t WHERE id = %d AND parent_id = 0 AND (status = 'publish' OR user_id = %d)", $id, get_current_user_id() ) ); // phpcs:ignore WordPress.DB
+		if ( ! $p ) {
+			return self::err( 'Жазба табылмады', 'Пост не найден', 404 );
+		}
+		$replies = self::rows( $wpdb->prepare( "SELECT * FROM $t WHERE parent_id = %d AND (status = 'publish' OR user_id = %d) ORDER BY id ASC LIMIT 300", $id, get_current_user_id() ) ); // phpcs:ignore WordPress.DB
+		return array( 'post' => $p[0], 'replies' => $replies );
+	}
+	public static function create( WP_REST_Request $r ) {
+		global $wpdb;
+		$s   = ALC_DB::settings();
+		$me  = get_current_user_id();
+		if ( get_user_meta( $me, 'alash_banned', true ) ) {
+			return self::err( 'Сізге жазуға тыйым салынған', 'Вам запрещено писать в ленту', 403 );
+		}
+		$body = trim( preg_replace( "/\n{3,}/", "\n\n", str_replace( "\r", '', sanitize_textarea_field( (string) $r->get_param( 'body' ) ) ) ) );
+		if ( mb_strlen( $body ) < 3 && ! $r->get_param( 'images' ) && ! $r->get_param( 'files' ) ) {
+			return self::err( 'Мәтін тым қысқа', 'Слишком короткий текст' );
+		}
+		if ( mb_strlen( $body ) > 3000 ) {
+			return self::err( 'Мәтін 3000 таңбадан аспауы керек', 'Не больше 3000 символов' );
+		}
+		if ( ALC_Filter::check( $body ) ) {
+			return self::err( 'Мәтінде әдепсіз сөздер бар. Түзетіп, қайта жіберіңіз', 'В тексте есть нецензурные слова. Исправьте и отправьте снова', 422 );
+		}
+		if ( preg_match_all( '#https?://#i', $body ) > 2 ) {
+			return self::err( 'Сілтемелер тым көп', 'Слишком много ссылок' );
+		}
+		/* записи — не чаще раза в 20 секунд, ответы — раз в 5 секунд; всего не больше 30 в сутки (ответы — 100) */
+		$is_reply = (int) $r->get_param( 'parent' ) > 0;
+		$k        = 'alc_rl_' . ( $is_reply ? 'r' : '' ) . $me;
+		if ( get_transient( $k ) ) {
+			return self::err( 'Сәл күтіңіз', 'Подождите немного', 429 );
+		}
+		$day = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . ALC_DB::t( 'threads' ) . ' WHERE user_id = %d AND created >= %s', $me, gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
+		if ( $day >= ( $is_reply ? 100 : 30 ) ) {
+			return self::err( 'Бүгінге лимит бітті', 'Лимит записей на сегодня исчерпан', 429 );
+		}
+		/* фото: только загруженные через /upload на этот сайт, до 4 */
+		$imgs = array();
+		$up   = wp_upload_dir();
+		foreach ( array_slice( (array) $r->get_param( 'images' ), 0, 4 ) as $u ) {
+			$u = esc_url_raw( (string) $u );
+			if ( $u && 0 === strpos( $u, $up['baseurl'] . '/alash-community/' ) ) {
+				$imgs[] = $u;
+			}
+		}
+		$files = array();
+		foreach ( array_slice( (array) $r->get_param( 'files' ), 0, 4 ) as $f ) {
+			$fu = esc_url_raw( (string) ( isset( $f['url'] ) ? $f['url'] : '' ) );
+			if ( $fu && 0 === strpos( $fu, $up['baseurl'] . '/alash-community/' ) ) {
+				$files[] = array( 'url' => $fu, 'name' => sanitize_file_name( mb_substr( (string) ( isset( $f['name'] ) ? $f['name'] : basename( $fu ) ), 0, 120 ) ) );
+			}
+		}
+		$parent = (int) $r->get_param( 'parent' );
+		if ( $parent && ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . ALC_DB::t( 'threads' ) . " WHERE id = %d AND parent_id = 0 AND status = 'publish'", $parent ) ) ) { // phpcs:ignore WordPress.DB
+			return self::err( 'Жазба табылмады', 'Пост не найден', 404 );
+		}
+		$status = 'publish'; // публикуется сразу у всех; мат блокирует фильтр, остальное удаляет модератор
+		$row = array( 'user_id' => $me, 'parent_id' => $parent, 'body' => $body, 'topic' => sanitize_key( (string) $r->get_param( 'topic' ) ), 'anon' => $r->get_param( 'anon' ) && ! $parent ? 1 : 0, 'status' => $status, 'images' => $imgs ? wp_json_encode( $imgs ) : '', 'files' => $files ? wp_json_encode( $files ) : '', 'created' => current_time( 'mysql' ) );
+		$ok  = $wpdb->insert( ALC_DB::t( 'threads' ), $row ); // phpcs:ignore WordPress.DB
+		if ( ! $ok ) {
+			/* таблица не та (старая версия, сбой обновления) — чиним и пробуем ещё раз */
+			$first = $wpdb->last_error;
+			ALC_DB::repair();
+			$ok = $wpdb->insert( ALC_DB::t( 'threads' ), $row ); // phpcs:ignore WordPress.DB
+			if ( ! $ok ) {
+				update_option( 'alashlaw_community_last_error', current_time( 'mysql' ) . ' — ' . ( $wpdb->last_error ? $wpdb->last_error : $first ), false );
+				return self::err( 'Жазба сақталмады: ' . ( $wpdb->last_error ? $wpdb->last_error : $first ), 'Запись не сохранилась: ' . ( $wpdb->last_error ? $wpdb->last_error : $first ), 500 );
+			}
+		}
+		$id = (int) $wpdb->insert_id;
+		if ( $parent && 'publish' === $status ) {
+			$wpdb->query( $wpdb->prepare( 'UPDATE ' . ALC_DB::t( 'threads' ) . ' SET replies = replies + 1 WHERE id = %d', $parent ) ); // phpcs:ignore WordPress.DB
+		}
+		set_transient( $k, 1, $is_reply ? 5 : 20 );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . ALC_DB::t( 'threads' ) . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		if ( ! $row ) {
+			return self::err( 'Жазба сақталмады', 'Запись не сохранилась', 500 );
+		}
+		return array( 'post' => self::shape( $row ), 'pending' => false );
+	}
+	/**
+	 * Вложение к записи (FormData, поле «file»): фото (jpg/png/webp/heic, уже уменьшено в браузере)
+	 * или документ (pdf, doc, docx, txt) до 8 МБ. Лимит — 20 файлов в сутки.
+	 */
+	public static function upload( WP_REST_Request $r ) {
+		$me = get_current_user_id();
+		if ( get_user_meta( $me, 'alash_banned', true ) ) {
+			return self::err( 'Сізге жазуға тыйым салынған', 'Вам запрещено писать в ленту', 403 );
+		}
+		$k = 'alc_up_' . $me . gmdate( 'Ymd' );
+		$n = (int) get_transient( $k );
+		if ( $n >= 20 ) {
+			return self::err( 'Бүгінге лимит бітті', 'Лимит файлов на сегодня исчерпан', 429 );
+		}
+		$f = $r->get_file_params();
+		$f = isset( $f['file'] ) ? $f['file'] : null;
+		if ( ! $f || ! empty( $f['error'] ) || ! is_uploaded_file( $f['tmp_name'] ) ) {
+			return self::err( 'Файл жүктелмеді', 'Файл не загрузился (возможно, слишком большой)', 400 );
+		}
+		if ( $f['size'] > 8 * MB_IN_BYTES ) {
+			return self::err( 'Файл 8 МБ-тан аспауы керек', 'Файл не больше 8 МБ', 400 );
+		}
+		$allowed = array( 'jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'pdf' => 'application/pdf', 'doc' => 'application/msword', 'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'txt' => 'text/plain' );
+		$chk = wp_check_filetype_and_ext( $f['tmp_name'], $f['name'], $allowed );
+		if ( empty( $chk['ext'] ) ) {
+			return self::err( 'Бұл файл түріне болмайды (сурет, PDF, DOC, DOCX, TXT)', 'Такой тип файла нельзя (фото, PDF, DOC, DOCX, TXT)', 400 );
+		}
+		$is_img = 0 === strpos( $chk['type'], 'image/' );
+		if ( $is_img && ! @getimagesize( $f['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			return self::err( 'Сурет қате', 'Неверное изображение', 400 );
+		}
+		$dir = function ( $u ) { $u['subdir'] = '/alash-community' . $u['subdir']; $u['path'] = $u['basedir'] . $u['subdir']; $u['url'] = $u['baseurl'] . $u['subdir']; return $u; };
+		add_filter( 'upload_dir', $dir );
+		$res = wp_upload_bits( ( $is_img ? 'photo-' : 'doc-' ) . $me . '-' . wp_generate_password( 10, false ) . '.' . $chk['ext'], null, file_get_contents( $f['tmp_name'] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		remove_filter( 'upload_dir', $dir );
+		if ( ! empty( $res['error'] ) ) {
+			return self::err( 'Сақтау мүмкін болмады', 'Не удалось сохранить: ' . $res['error'], 500 );
+		}
+		set_transient( $k, $n + 1, DAY_IN_SECONDS );
+		return array( 'url' => $res['url'], 'image' => $is_img, 'name' => sanitize_file_name( $f['name'] ), 'size' => (int) $f['size'] );
+	}
+
+	public static function like( WP_REST_Request $r ) {
+		global $wpdb;
+		$id = (int) $r->get_param( 'id' );
+		$me = get_current_user_id();
+		$lt = ALC_DB::t( 'thread_likes' );
+		$t  = ALC_DB::t( 'threads' );
+		if ( $wpdb->get_var( $wpdb->prepare( "SELECT thread_id FROM $lt WHERE thread_id = %d AND user_id = %d", $id, $me ) ) ) { // phpcs:ignore WordPress.DB
+			$wpdb->delete( $lt, array( 'thread_id' => $id, 'user_id' => $me ) ); // phpcs:ignore WordPress.DB
+			$wpdb->query( $wpdb->prepare( "UPDATE $t SET likes = CASE WHEN likes > 0 THEN likes - 1 ELSE 0 END WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB
+			$on = false;
+		} else {
+			$wpdb->insert( $lt, array( 'thread_id' => $id, 'user_id' => $me ) ); // phpcs:ignore WordPress.DB
+			$wpdb->query( $wpdb->prepare( "UPDATE $t SET likes = likes + 1 WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB
+			$on = true;
+		}
+		return array( 'liked' => $on, 'likes' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT likes FROM $t WHERE id = %d", $id ) ) ); // phpcs:ignore WordPress.DB
+	}
+	public static function report( WP_REST_Request $r ) {
+		global $wpdb;
+		$id = (int) $r->get_param( 'id' );
+		$t  = ALC_DB::t( 'threads' );
+		$ok = $wpdb->insert( ALC_DB::t( 'thread_reports' ), array( 'thread_id' => $id, 'user_id' => get_current_user_id(), 'reason' => sanitize_text_field( mb_substr( (string) $r->get_param( 'reason' ), 0, 200 ) ), 'created' => current_time( 'mysql' ) ) ); // phpcs:ignore WordPress.DB
+		if ( $ok ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE $t SET reports = reports + 1 WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB
+			/* много жалоб — скрыть до проверки модератором */
+			$lim = (int) ALC_DB::settings()['reports_hide'];
+			if ( $lim > 0 ) {
+				$wpdb->query( $wpdb->prepare( "UPDATE $t SET status = 'pending' WHERE id = %d AND status = 'publish' AND reports >= %d", $id, $lim ) ); // phpcs:ignore WordPress.DB
+			}
+		}
+		return array( 'ok' => true );
+	}
+	public static function delete( WP_REST_Request $r ) {
+		global $wpdb;
+		$id  = (int) $r->get_param( 'id' );
+		$t   = ALC_DB::t( 'threads' );
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		if ( ! $row || ( (int) $row['user_id'] !== get_current_user_id() && ! current_user_can( 'alash_moderate' ) ) ) {
+			return self::err( 'Рұқсат жоқ', 'Нет доступа', 403 );
+		}
+		self::remove( $row );
+		return array( 'ok' => true );
+	}
+	private static function remove( $row ) {
+		global $wpdb;
+		$t = ALC_DB::t( 'threads' );
+		$wpdb->delete( $t, array( 'id' => (int) $row['id'] ) ); // phpcs:ignore WordPress.DB
+		$wpdb->delete( $t, array( 'parent_id' => (int) $row['id'] ) ); // phpcs:ignore WordPress.DB
+		if ( (int) $row['parent_id'] && 'publish' === $row['status'] ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE $t SET replies = CASE WHEN replies > 0 THEN replies - 1 ELSE 0 END WHERE id = %d", (int) $row['parent_id'] ) ); // phpcs:ignore WordPress.DB
+		}
+	}
+
+	/* ---------- профиль ---------- */
+	public static function user( WP_REST_Request $r ) {
+		global $wpdb;
+		$id = (int) $r['id'];
+		$u  = get_user_by( 'id', $id );
+		if ( ! $u ) {
+			return self::err( 'Пайдаланушы табылмады', 'Пользователь не найден', 404 );
+		}
+		$t    = ALC_DB::t( 'threads' );
+		$self = get_current_user_id() === $id;
+		$an   = $self ? '' : ' AND anon = 0';
+		$posts = self::rows( $wpdb->prepare( "SELECT * FROM $t WHERE user_id = %d AND parent_id = 0 AND status = 'publish'$an ORDER BY id DESC LIMIT 50", $id ) ); // phpcs:ignore WordPress.DB
+		$replies = self::rows( $wpdb->prepare( "SELECT * FROM $t WHERE user_id = %d AND parent_id > 0 AND status = 'publish' ORDER BY id DESC LIMIT 50", $id ) ); // phpcs:ignore WordPress.DB
+		$a = self::author( $id );
+		$a['since'] = substr( $u->user_registered, 0, 10 );
+		$a['count'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t WHERE user_id = %d AND parent_id = 0 AND status = 'publish'$an", $id ) ); // phpcs:ignore WordPress.DB
+		return array( 'user' => $a, 'posts' => $posts, 'replies' => $replies, 'self' => $self );
+	}
+
+	/* ---------- модерация ---------- */
+	public static function mod_list( WP_REST_Request $r ) {
+		global $wpdb;
+		$t = ALC_DB::t( 'threads' );
+		$f = sanitize_key( (string) $r->get_param( 'f' ) );
+		$w = array( 'pending' => "status = 'pending'", 'reported' => 'reports > 0', 'hidden' => "status = 'hidden'" );
+		$where = isset( $w[ $f ] ) ? $w[ $f ] : '1=1';
+		$rows  = $wpdb->get_results( "SELECT * FROM $t WHERE $where ORDER BY id DESC LIMIT 100", ARRAY_A ); // phpcs:ignore WordPress.DB
+		$out   = array();
+		foreach ( $rows as $x ) {
+			$s                = self::shape( $x );
+			$s['real']        = self::author( (int) $x['user_id'] ); // модератор видит автора даже у анонимных
+			$s['reports']     = (int) $x['reports'];
+			$s['banned']      = (bool) get_user_meta( (int) $x['user_id'], 'alash_banned', true );
+			$s['reasons']     = $wpdb->get_col( $wpdb->prepare( 'SELECT reason FROM ' . ALC_DB::t( 'thread_reports' ) . ' WHERE thread_id = %d', (int) $x['id'] ) ); // phpcs:ignore WordPress.DB
+			$out[]            = $s;
+		}
+		$c = function ( $w2 ) use ( $wpdb, $t ) { return (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t WHERE $w2" ); }; // phpcs:ignore WordPress.DB
+		return array( 'rows' => $out, 'counts' => array( 'pending' => $c( $w['pending'] ), 'reported' => $c( $w['reported'] ), 'hidden' => $c( $w['hidden'] ) ) );
+	}
+	public static function mod_act( WP_REST_Request $r ) {
+		global $wpdb;
+		$t   = ALC_DB::t( 'threads' );
+		$id  = (int) $r->get_param( 'id' );
+		$act = sanitize_key( (string) $r->get_param( 'act' ) );
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
+		if ( ! $row ) {
+			return self::err( 'Жоқ', 'Не найдено', 404 );
+		}
+		if ( 'approve' === $act ) {
+			$wpdb->update( $t, array( 'status' => 'publish', 'reports' => 0 ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB
+			$wpdb->delete( ALC_DB::t( 'thread_reports' ), array( 'thread_id' => $id ) ); // phpcs:ignore WordPress.DB
+			if ( 'pending' === $row['status'] && (int) $row['parent_id'] ) {
+				$wpdb->query( $wpdb->prepare( "UPDATE $t SET replies = replies + 1 WHERE id = %d", (int) $row['parent_id'] ) ); // phpcs:ignore WordPress.DB
+			}
+		} elseif ( 'hide' === $act ) {
+			$wpdb->update( $t, array( 'status' => 'hidden' ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB
+		} elseif ( 'delete' === $act ) {
+			self::remove( $row );
+		} elseif ( 'ban' === $act || 'unban' === $act ) {
+			if ( user_can( (int) $row['user_id'], 'manage_options' ) ) {
+				return self::err( 'Болмайды', 'Нельзя заблокировать владельца', 400 );
+			}
+			'ban' === $act ? update_user_meta( (int) $row['user_id'], 'alash_banned', 1 ) : delete_user_meta( (int) $row['user_id'], 'alash_banned' );
+			if ( 'ban' === $act ) {
+				$wpdb->update( $t, array( 'status' => 'hidden' ), array( 'user_id' => (int) $row['user_id'] ) ); // phpcs:ignore WordPress.DB
+			}
+		}
+		do_action( 'alashlaw_audit', 'community.' . $act, array( 'id' => $id ) );
+		return array( 'ok' => true );
+	}
+	public static function mod_status( WP_REST_Request $r ) {
+		$fixed = 'POST' === $r->get_method() ? ALC_DB::repair() : array();
+		if ( 'POST' === $r->get_method() ) {
+			delete_option( 'alashlaw_community_last_error' );
+		}
+		return array_merge( ALC_DB::status(), array( 'fixed' => $fixed ) );
+	}
+	public static function mod_settings( WP_REST_Request $r ) {
+		if ( 'POST' === $r->get_method() ) {
+			update_option( 'alashlaw_community', array(
+				'premod'       => 0,
+				'words'        => sanitize_textarea_field( (string) $r->get_param( 'words' ) ),
+				'reports_hide' => max( 0, (int) $r->get_param( 'reports_hide' ) ),
+				'on'           => 1,
+			), false );
+		}
+		return ALC_DB::settings();
+	}
+}
