@@ -408,19 +408,19 @@
 	/* ============================================================ аккаунт и настройки (как в iPhone) */
 	var ACC = { on: null, user: null, nonce: CFG.nonce || '', data: { saved: [] } }, accTab = 'login';
 	function refreshNonce() { if (!CFG.ajax) return Promise.reject(); return fetch(CFG.ajax + '?action=alashlaw_nonce', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { ACC.nonce = j.nonce; return j; }); }
-	/* Экран загрузки: если страница после перехода грузится дольше 0,45 с — белый экран с кружком по центру.
-	   Считаются только запросы, начатые сразу после перехода (живые обновления ленты его не вызывают). */
-	var LD = document.getElementById('al-load'), ldN = 0, ldT = 0, ldMax = 0, navAt = Date.now();
-	function ldOff() { if (!LD || LD.classList.contains('is-off')) return; LD.classList.add('is-off'); setTimeout(function () { if (LD.classList.contains('is-off')) LD.hidden = true; }, 300); }
-	function ldOn() { if (!LD) return; LD.hidden = false; void LD.offsetWidth; LD.classList.remove('is-off'); clearTimeout(ldMax); ldMax = setTimeout(function () { ldN = 0; ldOff(); }, 15000); }
-	function track(pr) {
-		if (Date.now() - navAt > 700 || !pr || !pr.then) return pr;
-		ldN++; if (!ldT) ldT = setTimeout(function () { ldT = 0; if (ldN > 0) ldOn(); }, 450);
-		var done = function () { if (--ldN <= 0) { ldN = 0; clearTimeout(ldT); ldT = 0; ldOff(); } };
+	/* Экран загрузки: только при переходе на страницу, которой нужны данные. Закрывает страницу сразу,
+	   до первой отрисовки (сначала загрузка → потом страница, без мигания «страница → загрузка → страница»).
+	   Считаются только GET-запросы, начатые при открытии страницы: ответы ИИ, отправка, живые обновления — никогда. */
+	var LD = document.getElementById('al-load'), ldN = 0, ldMax = 0, navAt = Date.now();
+	function ldOff() { if (!LD || LD.classList.contains('is-off')) return; LD.classList.add('is-off'); setTimeout(function () { if (LD.classList.contains('is-off')) LD.hidden = true; }, 220); }
+	function ldOn() { if (!LD) return; LD.hidden = false; LD.classList.remove('is-off'); clearTimeout(ldMax); ldMax = setTimeout(function () { ldN = 0; ldOff(); }, 12000); }
+	function track(pr, post) {
+		if (post || Date.now() - navAt > 250 || !pr || !pr.then) return pr;
+		if (++ldN === 1) ldOn();
+		var done = function () { if (--ldN <= 0) { ldN = 0; ldOff(); } };
 		pr.then(done, done); return pr;
 	}
-	window.addEventListener('hashchange', function () { navAt = Date.now(); });
-	function api(path, body, method, retried) { return retried ? api0(path, body, method, retried) : track(api0(path, body, method)); }
+	function api(path, body, method, retried) { return retried ? api0(path, body, method, retried) : track(api0(path, body, method), !!body || (method && method !== 'GET')); }
 	function api0(path, body, method, retried) {
 		var h = { 'Content-Type': 'application/json' }; if (ACC.nonce) h['X-WP-Nonce'] = ACC.nonce;
 		return fetch(API + (API.indexOf('?') > -1 ? path.replace('?', '&') : path), { method: method || (body ? 'POST' : 'GET'), headers: h, credentials: 'include', body: body ? JSON.stringify(body) : undefined })
@@ -723,7 +723,7 @@
 	function render(keepScroll) {
 		var r = parse(), p = r.path;
 		if (p[0] && routes[p[0]]) { if (!main.firstChild) { main.innerHTML = P.home(); ALI.fill(main); P.home.after(); setCrumbs([[t('home')]]); cur.key = 'home'; } routes[p[0]](p, r.q); return; }
-		fire('leave-overlay');
+		fire('leave-overlay'); navAt = Date.now();
 		var pr = pick(p), key = pr[0], fn = P[key] || P.home, html = fn(p, r.q);
 		var swap = function () {
 			main.innerHTML = html; ALI.fill(main); if (fn.after) fn.after(p, r.q);

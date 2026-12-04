@@ -21,12 +21,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 /* экран загрузки: белый, по центру крутится кружок цвета сайта (до загрузки стилей и при долгой загрузке страницы) */
-#al-load{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#fff;opacity:1;transition:opacity .28s ease}
-#al-load i{width:46px;height:46px;border-radius:50%;border:4px solid rgba(201,151,63,.2);border-top-color:#C9973F;animation:al-ld .75s linear infinite}
+#al-load{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#fff;opacity:1;transition:opacity .2s ease}
+#al-load i{width:40px;height:40px;border-radius:50%;border:3px solid rgba(201,151,63,.2);border-top-color:#C9973F;animation:al-ld .75s linear infinite,al-in .2s .15s both}
 #al-load.is-off{opacity:0;pointer-events:none}
 #al-load[hidden]{display:none}
 html[data-theme="dark"] #al-load{background:#0E1116}
-@keyframes al-ld{to{transform:rotate(360deg)}}
+@keyframes al-ld{to{transform:rotate(360deg)}}@keyframes al-in{from{opacity:0}}
 </style>
 <link rel="stylesheet" href="./assets/css/site.css">
 <!--ALASH:HEAD-->

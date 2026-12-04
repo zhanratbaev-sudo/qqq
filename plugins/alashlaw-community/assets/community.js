@@ -564,7 +564,7 @@
 		req('dm').then(function (j) {
 			var fr = j.friends || []; if (A.social) A.social({ fr: fr.length, unread: j.unread || 0 });
 			if (!fr.length) { root.innerHTML = '<div class="dm-empty"><span class="dm-empty__ic">' + ic('team', 34) + '</span><b>' + esc(DT('none')) + '</b><p>' + esc(DT('none_p')) + '</p><a class="btn" href="#/blog">' + esc(DT('to_blog')) + '</a></div>'; window.ALI && ALI.fill(root); return; }
-			root.innerHTML = '<div class="wa-fr">' + fr.map(function (u) { return '<div class="wa-c">' + ava(u) + '<a class="wa-c__m" href="#/u/' + u.id + '"><span class="wa-c__l1"><b>' + esc(u.name) + '</b></span><span class="wa-c__l2"><small>' + esc(u.nick ? '@' + u.nick : waT('friend')) + '</small></span></a><a class="btn btn--sm wa-fr__b" href="#/dm/' + u.id + '">' + ic('chat', 16) + 'Чат</a></div>'; }).join('') + '</div>';
+			root.innerHTML = '<div class="wa-fr">' + fr.map(function (u) { return '<a class="wa-c" href="#/dm/' + u.id + '">' + ava({ name: u.name, avatar: u.avatar }) + '<span class="wa-c__m"><span class="wa-c__l1"><b>' + esc(u.name) + '</b></span><span class="wa-c__l2"><small>' + esc(u.nick ? '@' + u.nick : waT('friend')) + '</small></span></span><span class="wa-fr__go">' + ic('chev', 18) + '</span></a>'; }).join('') + '</div>';
 			window.ALI && ALI.fill(root);
 		}).catch(function (x) { root.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; });
 	}, { nav: 'friends', crumbs: function () { return [[A.t('home'), '#/'], [DT('friends')]]; } });
