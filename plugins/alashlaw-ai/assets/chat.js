@@ -129,6 +129,7 @@
 	}
 	function accBtn() { var u = A.account.user, b = $('#alc-accb'); if (!b) return; b.innerHTML = u ? (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="">' : '<span>' + esc((u.name || '?').charAt(0).toUpperCase()) + '</span>') : S.user + '<b>' + esc(tx('login')) + '</b>'; b.className = 'alc-accb' + (u ? ' is-in' : ''); b.title = u ? u.name : tx('login'); }
 	function render() {
+		box.classList.toggle('is-empty', !cur.messages.length);
 		accBtn();
 		$('#alc-mode').innerHTML = '<div class="seg">' + ['law', 'cyber'].map(function (k) { return '<button type="button" data-m="' + k + '" class="' + (k === mode ? 'is-on' : '') + '">' + esc(tx(k)) + '</button>'; }).join('') + '<i class="seg__thumb"></i></div>';
 		thumb();
@@ -173,7 +174,7 @@
 		var list = chats.filter(function (c) { return c.messages.length; }), today = new Date().toDateString(), a = [], b = [];
 		list.forEach(function (c) { (new Date(c.ts).toDateString() === today ? a : b).push(c); });
 		var item = function (c) { return '<li><button type="button" data-chat="' + c.id + '" class="' + (cur && c.id === cur.id ? 'is-on' : '') + '">' + esc(c.title || tx('new_chat')) + '<small>' + esc(tx(c.mode)) + ' · ' + new Date(c.ts).toLocaleDateString() + '</small></button></li>'; };
-		hist.innerHTML = '<button type="button" class="alc-hist__new" data-new2>' + S.edit + esc(tx('new_chat')) + '</button>' + (a.length ? '<h4>' + esc(tx('today')) + '</h4><ul>' + a.map(item).join('') + '</ul>' : '') + (b.length ? '<h4>' + esc(tx('earlier')) + '</h4><ul>' + b.map(item).join('') + '</ul>' : '') + (!list.length ? '<p class="alc-hist__empty">' + esc(tx('empty')) + '</p>' : '') + (A.account.user ? '' : '<p class="alc-hist__acc">' + esc(tx('sync')) + ' <a href="#/kabinet">' + esc(tx('sync_a')) + '</a>.</p>');
+		hist.innerHTML = '<div class="alc-hist__brand"><span class="alc-mini">' + S.spark + '</span><b>Alash<i>.ai</i></b></div><button type="button" class="alc-hist__new" data-new2>' + S.edit + esc(tx('new_chat')) + '</button>' + (a.length ? '<h4>' + esc(tx('today')) + '</h4><ul>' + a.map(item).join('') + '</ul>' : '') + (b.length ? '<h4>' + esc(tx('earlier')) + '</h4><ul>' + b.map(item).join('') + '</ul>' : '') + (!list.length ? '<p class="alc-hist__empty">' + esc(tx('empty')) + '</p>' : '') + (A.account.user ? '' : '<p class="alc-hist__acc">' + esc(tx('sync')) + ' <a href="#/kabinet">' + esc(tx('sync_a')) + '</a>.</p>');
 	}
 	hist.addEventListener('click', function (e) {
 		if (e.target.closest('[data-new2]')) { cur = fresh(mode); hist.classList.remove('is-sheet'); render(); return; }

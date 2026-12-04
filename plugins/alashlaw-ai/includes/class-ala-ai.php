@@ -196,7 +196,7 @@ class ALA_AI {
 			unset( $body['tools'] ); // поиск Google недоступен на этом тарифе — отвечаем без него
 		}
 		$keys   = array_merge( array_slice( $keys, $off ), array_slice( $keys, 0, $off ) );
-		$budget = 14;
+		$budget = min( 60, 10 + 4 * $n ); // каждому ключу хватает попыток: не сработал один — отвечает следующий
 		$note   = function ( $k, $m, $t ) use ( &$errs ) {
 			$errs[ $m . '|' . md5( $t ) ] = 'ключ ' . $k . ', ' . $m . ': ' . $t;
 		};

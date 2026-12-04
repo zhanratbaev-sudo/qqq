@@ -199,3 +199,43 @@ body.al-kb-open .alc-bottom{ padding-bottom:8px; }
 /* логотип ИИ — всегда на белом круге (в тёмной теме тоже, без синего) */
 :root[data-theme="dark"] .alc-mini,:root .alc-mini{ background:#fff; box-shadow:inset 0 0 0 1px rgba(201,151,63,.5); }
 :root[data-theme="dark"] .al-spark{ background:#fff; color:#14213A; }
+
+/* ===== 4.0.1: чат по привычной схеме больших ИИ-чатов =====
+   ПК: слева постоянная панель (новый диалог + история), пустой чат — приветствие и поле ввода по центру,
+   подсказки под полем. Везде: вопрос — в сером пузыре справа, ответ — обычным текстом без подписи. */
+.alc-u{ padding:10px 16px; border-radius:22px; color:var(--ink); background:var(--fill); }
+.alc-u small{ opacity:.7; }
+.alc-a__who{ display:none; }
+.alc-col{ gap:22px; }
+.alc-form{ border-radius:28px; box-shadow:inset 0 0 0 1px var(--line),0 4px 18px -8px rgba(15,23,42,.18); }
+.alc-act:not(.is-mic){ color:#fff; background:#14213A; }
+:root[data-theme="dark"] .alc-act:not(.is-mic){ color:#14213A; background:#fff; }
+.alc-hist__brand{ display:none; }
+.alc-top{ border-bottom:0; }
+@media (min-width:1024px){
+	.alc{ display:grid; grid-template-columns:272px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+	.alc-body{ display:contents; }
+	.alc-top{ grid-column:2; grid-row:1; }
+	.alc-hist:not(.is-sheet){ grid-column:1; grid-row:1 / span 2; display:flex; width:auto; padding:14px 12px; border-right:0; background:color-mix(in srgb,var(--fill) 55%,var(--bg)); }
+	.alc-main{ grid-column:2; grid-row:2; min-height:0; }
+	.alc-top [data-alc-hist],.alc-top [data-alc-new]{ display:none !important; }
+	.alc-hist__brand{ display:flex; align-items:center; gap:10px; height:44px; padding:0 8px; margin-bottom:10px; font-size:18px; font-weight:750; letter-spacing:-.01em; }
+	.alc-hist__brand i{ font-style:normal; color:#C9973F; }
+	.alc-hist__brand .alc-mini{ display:grid; place-items:center; width:32px; height:32px; border-radius:50%; }
+	.alc-hist__new{ height:40px; background:none; box-shadow:none; font-weight:500; }
+	.alc-hist__new:hover{ background:var(--fill); }
+	/* пустой чат: всё по центру */
+	.alc.is-empty .alc-main{ justify-content:center; padding-bottom:10vh; }
+	.alc.is-empty .alc-log{ flex:0 0 auto; overflow:visible; }
+	.alc.is-empty .alc-col{ min-height:0; }
+	.alc.is-empty .alc-hello{ flex:none; padding:0 8px 26px; }
+	.alc.is-empty .alc-hello .alc-orn-big{ display:none; }
+	.alc.is-empty .alc-hello h2{ margin-top:0; font-size:30px; }
+	.alc.is-empty .alc-bottom{ display:flex; flex-direction:column; }
+	.alc.is-empty .alc-strip{ order:3; flex-wrap:wrap; justify-content:center; margin:14px 0 0; overflow:visible; }
+	.alc.is-empty .alc-disc{ order:4; }
+	.alc.is-empty .alc-form{ min-height:58px; align-items:center; }
+}
+.alc-form:focus-within{ box-shadow:inset 0 0 0 1px var(--line),0 6px 22px -8px rgba(15,23,42,.22); }
+:root[data-theme="dark"] .alc-form{ background:#262A33; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+:root[data-theme="dark"] .alc-u{ background:#2B2F38; }

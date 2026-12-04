@@ -145,7 +145,7 @@ class ALS_Account {
 		if ( self::throttle( 'reg', 8 ) ) {
 			return self::err( 'Тым көп әрекет. Кейінірек қайталаңыз', 'Слишком много попыток. Попробуйте позже', 429 );
 		}
-		/* Регистрация без почты: логин и пароль придумывает сам человек; email и телефон — по желанию */
+		/* Регистрация: логин, пароль, ФИО и email — обязательно; телефон — по желанию */
 		$login = trim( (string) $r->get_param( 'login' ) );
 		$email = sanitize_email( (string) $r->get_param( 'email' ) );
 		$phone = class_exists( 'ALS_Auth' ) ? ALS_Auth::norm_phone( $r->get_param( 'phone' ) ) : '';
@@ -163,7 +163,10 @@ class ALS_Account {
 		if ( strlen( $pass ) < 8 ) {
 			return self::err( 'Құпиясөз кемінде 8 таңба', 'Пароль не менее 8 символов' );
 		}
-		if ( '' !== (string) $r->get_param( 'email' ) && ! is_email( $email ) ) {
+		if ( mb_strlen( trim( $name ) ) < 3 ) {
+			return self::err( 'Аты-жөніңізді (ТАӘ) жазыңыз', 'Укажите ФИО' );
+		}
+		if ( ! is_email( $email ) ) {
 			return self::err( 'Email дұрыс емес', 'Неверный email' );
 		}
 		if ( '' !== trim( (string) $r->get_param( 'phone' ) ) && ! $phone ) {

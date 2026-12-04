@@ -59,7 +59,7 @@
 .th-fab .ali{ width:26px; height:26px; stroke-width:2; }
 :root[data-theme="dark"] .th-fab{ color:#14213A; background:#E9C27A; }
 .al-kb-open .th-fab,.al-menu-open .th-fab,.alc-open .th-fab{ opacity:0; pointer-events:none; }
-@media (min-width:1024px){ .th-fab{ right:calc((100vw - min(760px,100vw - 200px)) / 2 - 80px); } }
+@media (min-width:1024px){ .th-fab{ right:var(--cx,32px); bottom:calc(12px + (var(--dock) - 58px) / 2); } }
 
 /* окно «Написать» */
 .thc .al-sheet__panel{ max-width:560px; }

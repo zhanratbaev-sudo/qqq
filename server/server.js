@@ -173,7 +173,8 @@ async function api(req, res, p) {
 		const b = await readBody(req), email = String(b.email || '').trim().toLowerCase(), lg = (String(b.login || '').trim() || email.split('@')[0].replace(/[^a-z0-9._-]/gi, '')).toLowerCase(), name = String(b.name || '').trim().slice(0, 60) || lg, pw = String(b.password || '');
 		if (!/^[a-z0-9._-]{3,30}$/.test(lg)) return send(res, 400, { message: 'Логин: 3–30 латын әрпі / Логин: 3–30 латинских букв, цифр' });
 		if (pw.length < 8) return send(res, 400, { message: 'Құпиясөз кемінде 8 таңба / Пароль не менее 8 символов' });
-		if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { message: 'Email дұрыс емес / Неверный email' });
+		if (String(b.name || '').trim().length < 3) return send(res, 400, { message: 'Аты-жөніңізді жазыңыз / Укажите ФИО' });
+		if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { message: 'Email дұрыс емес / Неверный email' });
 		if (!b.consent) return send(res, 400, { message: 'Келісім қажет / Нужно согласие' });
 		const u = users(); if (u[lg]) return send(res, 409, { message: 'Бұл логин бос емес / Этот логин занят' });
 		u[lg] = { name, nick: lg, email, pw: hashPw(pw), created: new Date().toISOString(), data: { saved: [] }, chats: [] }; saveUsers(u);
