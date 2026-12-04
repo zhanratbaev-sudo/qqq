@@ -649,7 +649,7 @@
 		ru: [['search', 'Поиск', 'Ищите закон, статью или любое слово прямо здесь.'], ['zan', 'Законы', 'Конституция, кодексы и законы — полный текст, у каждой статьи своя страница.'], ['ai', 'Alash.ai', 'Опишите ситуацию — Alash.ai скажет, какой закон применим и что делать.'], ['blog', 'Блог', 'Новости и статьи об изменениях в законах.'], ['acc', 'Аккаунт', 'Зарегистрируйтесь: сохраняйте законы, диалоги с Alash.ai — на всех устройствах.'], ['menu', 'Меню и язык', 'Все разделы, переключение қазақша / русский и настройки.']]
 	};
 	function tourTarget(k) {
-		var desk = false, heroS = document.documentElement.classList.contains('al-hero-search') || document.body.classList.contains('al-hero-search');
+		var desk = matchMedia('(min-width:1024px)').matches, heroS = document.documentElement.classList.contains('al-hero-search') || document.body.classList.contains('al-hero-search');
 		var m = { search: heroS && $('#hero-form') ? '#hero-form' : '.al-bar__search', zan: '#al-dock [data-tab="zan"]', ai: '.al-dock__ai', blog: '#al-dock [data-tab="blog"]', acc: desk ? '#al-acc' : '#al-dock [data-tab="kabinet"]', menu: desk ? '.al-lang--bar' : '.al-bar__menu' }[k];
 		var el = m && $(m); return el && el.offsetWidth ? el : null;
 	}
