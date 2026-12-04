@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="kk" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ALASH LAW — Қазақстан заңдары</title>
+<meta name="description" content="ALASHLAW: Қазақстан заңдары түсінікті тілмен, «Алаш» AI көмекшісі, цифрлық қауіпсіздік, блог. KNOW YOUR RIGHTS. PROTECT YOUR FUTURE.">
+<meta name="theme-color" content="#F2F3F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ALASH LAW">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="./assets/css/site.css">
+<!--ALASH:HEAD-->
+<script>
+/* Тема: при первом открытии — всегда светлая (независимо от телефона). Дальше — как выбрано в настройках. */
+(function(){try{var d=document.documentElement,t=JSON.parse(localStorage.getItem('al_theme')||'"light"'),l=JSON.parse(localStorage.getItem('al_lang')||'null');
+if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',t==='dark'?'dark':'light');if(l)d.lang=l==='ru'?'ru':'kk';}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="al" id="al">
+	<header class="al-bar" id="al-bar">
+		<div class="al-bar__in">
+			<a class="al-logo" href="#/" aria-label="ALASH LAW"><img class="al-logo__img" src="./assets/img/logo.png" alt="ALASH LAW" width="125" height="32"><img class="al-logo__img al-logo__img--dark" src="./assets/img/logo-dark.png" alt="" width="125" height="32"></a>
+			<div class="al-bar__r">
+				<div class="al-lang al-lang--bar" role="group" aria-label="Language"><button type="button" data-setlang="kz">ҚАЗ</button><button type="button" data-setlang="ru">РУС</button><i class="al-lang__thumb"></i></div>
+				<a class="al-acc" href="#/kabinet" id="al-acc"><span class="al-acc__ava" id="al-bar-ava" data-icon="user"></span><span class="al-acc__t" id="al-acc-t" data-i="login">Кіру</span></a>
+				<button type="button" class="al-ib al-bar__search" data-search aria-label="Search"><span data-icon="search"></span></button>
+				<button type="button" class="al-ib al-bar__menu" data-menu aria-label="Menu"><span data-icon="menu"></span></button>
+			</div>
+		</div>
+	</header>
+
+	<!-- Ноутбук: меню слева — иконки, при наведении появляется название -->
+	<nav class="al-rail" id="al-rail" aria-label="Main">
+		<a href="#/" data-nav="home"><span data-icon="house"></span><em data-i="home">Басты</em></a>
+		<a href="#/zan" data-nav="zan"><span data-icon="book"></span><em data-i="laws">Заңдар</em></a>
+		<a href="#/blog" data-nav="blog"><span data-icon="news"></span><em data-i="blog">Блог</em></a>
+		<a href="#/cyber" data-nav="cyber"><span data-icon="shieldlock"></span><em data-i="cyber">Цифрлық қауіпсіздік</em></a>
+		<a href="#/help" data-nav="help"><span data-icon="help"></span><em data-i="help">Азаматқа көмек</em></a>
+		<a href="#/about" data-nav="about"><span data-icon="info"></span><em data-i="about">Жоба туралы</em></a>
+		<i class="al-rail__sep"></i>
+		<button type="button" data-search><span data-icon="search"></span><em data-i="search">Іздеу</em></button>
+		<a href="#/kabinet/settings" data-nav="settings"><span data-icon="gear"></span><em data-i="settings">Баптаулар</em></a>
+	</nav>
+
+	<nav class="al-crumbs" id="al-crumbs" aria-label="Breadcrumbs" hidden></nav>
+	<main class="al-main" id="al-main" aria-live="polite"></main>
+
+	<!-- Плавающее меню: Басты · Заңдар · Alash.ai · Блог · Аккаунт -->
+	<nav class="al-dock" id="al-dock" aria-label="Tabs">
+		<a href="#/" data-tab="home" class="al-dock__it"><span class="al-dock__ic" data-icon="house"></span><span data-i="tab_home">Басты</span></a>
+		<a href="#/zan" data-tab="zan" class="al-dock__it"><span class="al-dock__ic" data-icon="book"></span><span data-i="tab_laws">Заңдар</span></a>
+		<button type="button" class="al-dock__ai" data-ai="law" data-ai-only aria-label="Alash.ai"><span class="al-spark"><span data-icon="alash"></span></span><span class="al-dock__ai-t">Alash<b>.ai</b></span></button>
+		<a href="#/blog" data-tab="blog" class="al-dock__it"><span class="al-dock__ic" data-icon="news"></span><span data-i="blog">Блог</span></a>
+		<a href="#/kabinet" data-tab="kabinet" class="al-dock__it"><span class="al-dock__ic al-dock__ava" id="al-dock-ava" data-icon="user"></span><span data-i="tab_acc">Аккаунт</span></a>
+	</nav>
+
+	<!-- Вход / регистрация (eGov · Google · телефон · email) и знакомство при первом открытии -->
+	<div class="al-sheet" id="al-auth" hidden>
+		<div class="al-sheet__panel" role="dialog" aria-modal="true">
+			<button type="button" class="al-ib al-sheet__x" data-auth-x aria-label="×"><span data-icon="close"></span></button>
+			<div class="al-sheet__body" id="al-auth-body"></div>
+		</div>
+	</div>
+
+	<!-- Бургер‑меню (телефон) -->
+	<div class="al-menu" id="al-menu" hidden>
+		<div class="al-menu__panel" role="dialog" aria-modal="true">
+			<div class="al-menu__head"><a class="al-logo" href="#/" aria-label="ALASH LAW"><img class="al-logo__img" src="./assets/img/logo.png" alt="ALASH LAW" width="125" height="32"><img class="al-logo__img al-logo__img--dark" src="./assets/img/logo-dark.png" alt="" width="125" height="32"></a><button type="button" class="al-ib" data-menu-x aria-label="×"><span data-icon="close"></span></button></div>
+			<div class="al-menu__body" id="al-menu-body"></div>
+		</div>
+	</div>
+
+	<!-- Поиск -->
+	<div class="al-search-ov" id="al-search-ov" hidden>
+		<div class="al-search-ov__in">
+			<form class="al-field al-field--search" id="al-sform" role="search">
+				<span class="al-field__ic" data-icon="search"></span>
+				<input type="search" id="al-sq" autocomplete="off" data-ph="search_ph" placeholder="Алимент, 188-бап, демалыс…" enterkeyhint="search">
+				<button type="button" class="al-ib" data-search-x aria-label="×"><span data-icon="close"></span></button>
+			</form>
+			<div class="al-search-ov__res" id="al-sres"></div>
+		</div>
+	</div>
+
+	<div class="al-toast" id="al-toast" role="status" hidden></div>
+</div>
+
+<script src="./assets/js/config.js"></script>
+<script src="./assets/js/icons.js"></script>
+<script src="./assets/js/keyboard.js"></script>
+<script src="./assets/js/site.js"></script>
+<!--ALASH:FOOT-->
+</body>
+</html>
