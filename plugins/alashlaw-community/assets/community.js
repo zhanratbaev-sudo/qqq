@@ -518,7 +518,7 @@
 			root.innerHTML = '<section class="th-prof"><div class="th-prof__t"><h1>' + esc(u.name) + '</h1>' + (u.nick ? '<p class="th-prof__nick">' + esc(u.nick) + '</p>' : '') + '</div>' + ava(u, true) + '</section>' +
 				'<p class="th-prof__meta"><b>' + (u.followers || 0) + '</b> ' + esc(tx('followers')) + ' · <b>' + (u.following || 0) + '</b> ' + esc(tx('following_n')) + (u.friends ? ' · <b>' + u.friends + '</b> ' + esc(tx('friends_n')) : '') + '</p>' +
 				'<p class="th-prof__meta">' + u.count + ' ' + esc(tx('count')) + ' · ' + esc(tx('since')) + ' ' + esc(A.fmtDate(u.since)) + '</p>' +
-				'<div class="th-prof__acts">' + (data.self ? '<a class="btn btn--line" href="#/kabinet">' + esc(tx('edit_prof')) + '</a><a class="btn btn--line" href="#/dm">' + esc(DT('friends')) + '</a>' : (A.user() ? folBtn(u).replace('class="th__fol', 'class="btn th__fol th__fol--big') : '') + (u.friend ? '<a class="btn btn--line" href="#/dm/' + u.id + '">' + esc(DT('write')) + '</a>' : '') + '<button type="button" class="btn btn--line" data-pshare>' + esc(tx('share_prof')) + '</button>') + '</div>' +
+				'<div class="th-prof__acts">' + (data.self ? '<a class="btn btn--line" href="#/kabinet">' + esc(tx('edit_prof')) + '</a><a class="btn btn--line" href="#/friends">' + esc(DT('friends')) + '</a>' : (A.user() ? folBtn(u).replace('class="th__fol', 'class="btn th__fol th__fol--big') : '') + (u.friend ? '<a class="btn btn--line" href="#/dm/' + u.id + '">' + esc(DT('write')) + '</a>' : '') + '<button type="button" class="btn btn--line" data-pshare>' + esc(tx('share_prof')) + '</button>') + '</div>' +
 				'<div class="th-tabs">' + tabs.map(function (x) { return '<button type="button" class="' + (UT === x[0] ? 'is-on' : '') + '" data-ut="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
 				(data.self && UT === 'posts' ? '<div class="th-compose th-compose--flat" data-compose>' + ava({ id: 0, name: u.name, avatar: u.avatar }) + '<span class="th-compose__ph">' + esc(tx('ph')) + '</span><span class="btn btn--sm">' + esc(tx('post')) + '</span></div>' : '') +
 				'<div class="th-list">' + (l.length ? l.map(function (x) { return item(x, { reply: UT === 'replies' }); }).join('') : '<p class="empty">' + esc(UT === 'saved' ? tx('no_saved') : tx('empty')) + '</p>') + '</div>';
@@ -554,6 +554,20 @@
 	var TICK1 = '<svg class="wa-tk" viewBox="0 0 16 11" width="16" height="11"><path d="M11.1.6 4.5 7.6 1.9 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 	var TICK2 = '<svg class="wa-tk" viewBox="0 0 18 11" width="18" height="11"><path d="M11.1.6 4.5 7.6 1.9 5M16.4.6 9.8 7.6l-1-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 	function waT(k) { var ru = A.lang() === 'ru'; return ({ title: ru ? 'Сообщения' : 'Хабарламалар', search: ru ? 'Поиск' : 'Іздеу', all: ru ? 'Все' : 'Барлығы', unread: ru ? 'Непрочитанные' : 'Оқылмаған', friends: ru ? 'Друзья' : 'Достар', pick: ru ? 'Сообщения ALASH LAW' : 'ALASH LAW хабарламалары', pick_p: ru ? 'Выберите друга слева и напишите ему. Сообщения видите только вы и ваш друг.' : 'Сол жақтан досыңызды таңдап, жазыңыз. Хабарламаларды тек сіз және досыңыз көресіз.', nores: ru ? 'Ничего не найдено' : 'Ештеңе табылмады', friend: ru ? 'друг' : 'дос' })[k]; }
+
+	/* ---------- #/friends: друзья (взаимная подписка) — профиль и кнопка «Чат» ---------- */
+	A.page('friends', function () {
+		return '<div class="wrap wrap--narrow page th-page fr-page"><h1>' + esc(DT('friends')) + '</h1><div id="fr-list"><div class="wa-sk"></div><div class="wa-sk"></div></div></div>';
+	}, function () {
+		var root = $('#fr-list');
+		if (!A.user()) { root.innerHTML = '<div class="dm-empty"><p>' + esc(tx('login_need')) + '</p></div>'; A.openAuth(); return; }
+		req('dm').then(function (j) {
+			var fr = j.friends || []; if (A.social) A.social({ fr: fr.length, unread: j.unread || 0 });
+			if (!fr.length) { root.innerHTML = '<div class="dm-empty"><span class="dm-empty__ic">' + ic('team', 34) + '</span><b>' + esc(DT('none')) + '</b><p>' + esc(DT('none_p')) + '</p><a class="btn" href="#/blog">' + esc(DT('to_blog')) + '</a></div>'; window.ALI && ALI.fill(root); return; }
+			root.innerHTML = '<div class="wa-fr">' + fr.map(function (u) { return '<div class="wa-c">' + ava(u) + '<a class="wa-c__m" href="#/u/' + u.id + '"><span class="wa-c__l1"><b>' + esc(u.name) + '</b></span><span class="wa-c__l2"><small>' + esc(u.nick ? '@' + u.nick : waT('friend')) + '</small></span></a><a class="btn btn--sm wa-fr__b" href="#/dm/' + u.id + '">' + ic('chat', 16) + 'Чат</a></div>'; }).join('') + '</div>';
+			window.ALI && ALI.fill(root);
+		}).catch(function (x) { root.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; });
+	}, { nav: 'friends', crumbs: function () { return [[A.t('home'), '#/'], [DT('friends')]]; } });
 
 	A.page('dm', function (p) {
 		var id = p[1] ? +p[1] : 0;
@@ -610,7 +624,7 @@
 		function onDm() { if (document.body.contains(listEl)) loadList(); }
 		document.addEventListener('alc:dm', onDm);
 		if (id) chat(id, function () { loadList(); });
-	}, { nav: 'dm', crumbs: function () { return [[A.t('home'), '#/'], [DT('friends')]]; } });
+	}, { nav: 'dm', crumbs: function () { return [[A.t('home'), '#/'], ['Чат']]; } });
 
 	function chat(uid, onChange) {
 		var box = $('#wa-msgs'), bar = $('#wa-comp'), ta = $('#wa-ta'), items = [], last = 0, read = 0, user = null, imgs = [], pend = [], busy = 0, sending = false, alive = true;

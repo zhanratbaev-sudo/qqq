@@ -573,3 +573,42 @@
 .dm-open .al-crumbs{ display:none; }
 .wa-sh{ padding-left:max(16px,var(--gut)); }
 @media (max-width:1023px){ .wa-search,.wa-chips{ margin-left:var(--gut); margin-right:var(--gut); padding-left:0; padding-right:0; } .wa-chips{ padding:2px 0 8px; } .wa-search{ padding:0 14px; } }
+
+/* ===== 4.3.2: структура WhatsApp, дизайн ALASH LAW (тёмно-синий, золото, цвета сайта) ===== */
+:root,:root[data-theme="light"]{ --wa-bg:var(--bg); --wa-me:#14213A; --wa-me-ink:#fff; --wa-me-mut:rgba(255,255,255,.62); --wa-them:var(--card); --wa-ink:var(--ink); --wa-mut:var(--muted); --wa-side:var(--card); --wa-hd:var(--card); --wa-fld:var(--bg); --wa-hover:var(--fill); --wa-on:color-mix(in srgb,#C9973F 12%,var(--card)); --wa-line:var(--line-2); --wa-tick:#E9C27A; --wa-acc:#14213A; --wa-new:#B07F2C; }
+:root[data-theme="dark"]{ --wa-me:#E9C27A; --wa-me-ink:#14213A; --wa-me-mut:rgba(20,33,58,.6); --wa-tick:#14213A; --wa-acc:#E9C27A; --wa-new:#E9C27A; --wa-on:color-mix(in srgb,#E9C27A 14%,var(--card)); }
+.wa-main::before{ opacity:.03; }
+.wa-search{ background:var(--wa-fld); box-shadow:inset 0 0 0 1px var(--line); }
+.wa-chips button{ background:var(--wa-fld); box-shadow:inset 0 0 0 1px var(--line); }
+.wa-chips button.is-on{ color:#fff; background:#14213A; box-shadow:none; }
+:root[data-theme="dark"] .wa-chips button.is-on{ color:#14213A; background:#E9C27A; }
+.wa-c.is-on{ box-shadow:inset 3px 0 0 #C9973F; }
+.wa-c__l1 b{ font-weight:600; }
+.wa-c.is-new .wa-c__l1 time{ color:var(--wa-new); }
+.wa-c__l2 em{ color:#14213A; background:linear-gradient(150deg,#E9C27A,#C9973F); }
+.wa-ch{ box-shadow:0 1px 0 var(--wa-line); }
+.wa-who b{ font-weight:650; }
+.wa-day span{ font-weight:600; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); }
+.wa-b{ padding:7px 10px 8px 11px; border-radius:16px; box-shadow:inset 0 0 0 1px var(--line); }
+.wa-m--me .wa-b{ color:var(--wa-me-ink); box-shadow:none; }
+.wa-m:not(.is-tight) .wa-b{ border-top-left-radius:4px; }
+.wa-m--me:not(.is-tight) .wa-b{ border-top-left-radius:16px; border-top-right-radius:4px; }
+.wa-m .wa-b::before{ display:none; }
+.wa-m--me .wa-meta,.wa-m--me .wa-tk{ color:var(--wa-me-mut); }
+.wa-m--me .wa-tk.is-read{ color:var(--wa-tick); }
+.wa-m--me .wa-t a{ color:inherit; }
+.wa-hello{ color:var(--muted); background:var(--card); box-shadow:inset 0 0 0 1px var(--line); }
+:root[data-theme="dark"] .wa-hello{ color:var(--muted); background:var(--card); }
+.wa-comp{ background:var(--card); box-shadow:0 -1px 0 var(--wa-line); }
+.wa-in{ background:var(--wa-fld); box-shadow:inset 0 0 0 1px var(--line); }
+.wa-in:focus-within{ box-shadow:inset 0 0 0 1.5px #C9973F; }
+.wa-empty{ background:var(--bg); }
+.wa-empty b{ font-weight:700; font-size:24px; }
+.wa-empty small .ali{ color:#C9973F; }
+/* #/friends — список друзей */
+.fr-page h1{ margin:6px 0 14px; font-size:26px; font-weight:750; }
+.wa-fr{ border-radius:18px; background:var(--card); box-shadow:inset 0 0 0 1px var(--line); overflow:hidden; color:var(--ink); }
+.wa-fr .wa-c{ padding-right:14px; }
+.wa-fr .wa-c__m{ color:var(--ink); }
+.wa-fr__b{ display:inline-flex; align-items:center; gap:6px; flex:none; }
+.wa-fr__b .ali{ width:16px; height:16px; }
