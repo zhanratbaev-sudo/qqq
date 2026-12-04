@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — Қауым (лента)
  * Plugin URI:        https://alashlaw.com/
  * Description:       Лента в стиле Threads на странице «Блог»: люди пишут о своих правовых проблемах и решениях в рамках закона, отвечают друг другу, ставят лайки, смотрят профили. Модерация: фильтр мата (қазақша, русский, English), жалобы, премодерация, блокировка. Работает вместе с плагином «ALASHLAW — Сайт»; модерация — в приложении администратора («Сообщество»).
- * Version:           4.0.1
+ * Version:           4.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,13 +13,14 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALC_VERSION', '4.0.1' );
+define( 'ALC_VERSION', '4.1.0' );
 define( 'ALC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALC_URL', plugin_dir_url( __FILE__ ) );
 
 require_once ALC_DIR . 'includes/class-alc-db.php';
 require_once ALC_DIR . 'includes/class-alc-filter.php';
 require_once ALC_DIR . 'includes/class-alc-rest.php';
+require_once ALC_DIR . 'includes/class-alc-push.php';
 
 register_activation_hook( __FILE__, array( 'ALC_DB', 'install' ) );
 

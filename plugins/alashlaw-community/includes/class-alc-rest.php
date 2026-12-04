@@ -6,6 +6,7 @@
  *   POST post {body, parent?, anon?, topic?} — написать (только вошедшим; проверка мата)
  *   POST like {id} · POST report {id, reason} · POST delete {id}
  *   GET  user/<id>                        — профиль и посты пользователя
+ *   push/key · push/sub · push/unsub · push/pull · notif — уведомления «вам ответили» (см. ALC_Push)
  *   Модерация (право alash_moderate): GET mod?f=pending|reported|hidden|all · POST mod/act {id, act} · GET/POST mod/settings
  */
 defined( 'ABSPATH' ) || exit;
@@ -45,6 +46,7 @@ class ALC_Rest {
 		self::r( '/mod/act', 'POST', 'mod_act', $mod );
 		self::r( '/mod/settings', 'GET,POST', 'mod_settings', $mod );
 		self::r( '/mod/status', 'GET,POST', 'mod_status', $mod );
+		ALC_Push::routes( $all, $user );
 	}
 	private static function err( $kz, $ru, $code = 400 ) {
 		return new WP_Error( 'alc', $kz . ' / ' . $ru, array( 'status' => $code ) );
@@ -194,6 +196,7 @@ class ALC_Rest {
 		$id = (int) $wpdb->insert_id;
 		if ( $parent && 'publish' === $status ) {
 			$wpdb->query( $wpdb->prepare( 'UPDATE ' . ALC_DB::t( 'threads' ) . ' SET replies = replies + 1 WHERE id = %d', $parent ) ); // phpcs:ignore WordPress.DB
+			ALC_Push::on_reply( $id, $parent, $me ); // уведомление автору записи и участникам ветки
 		}
 		set_transient( $k, 1, $is_reply ? 5 : 20 );
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . ALC_DB::t( 'threads' ) . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB

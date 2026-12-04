@@ -19,6 +19,7 @@
 			empty: 'Әзірге жазба жоқ. Бірінші болып жазыңыз!', more: 'Тағы көрсету', pending: 'Жазба модераторға жіберілді — тексерілгеннен кейін шығады.', posted: 'Жарияланды',
 			del: 'Жою', del_q: 'Жазбаны жою керек пе?', report: 'Шағымдану', reported: 'Шағым жіберілді. Рахмет!', share: 'Сілтемені көшіру', copied: 'Сілтеме көшірілді',
 			profile: 'Профиль', posts: 'Жазбалар', since: 'Тіркелген', ask: 'Alash.ai-дан сұрау', back: 'Лента', write: 'Жазу', login_need: 'Жазу үшін кіріңіз',
+			new_n: 'жаңа жазба', np_t: 'Хабарламаларды қосыңыз', np_p: 'Сізге біреу жауап бергенде телефоныңызға немесе компьютеріңізге бірден хабар келеді.', np_on: 'Қосу', np_later: 'Кейін', np_ok: 'Хабарламалар қосылды', np_no: 'Хабарламалар браузер баптауында өшірілген', np_ios: 'iPhone-да хабарлама алу үшін: «Бөлісу» → «Басты экранға қосу», сосын ALASH LAW-ды сол белгіден ашыңыз.', reply_new: 'Жаңа жауап',
 			reasons: ['Мат немесе қорлау', 'Жеке деректер', 'Спам немесе жарнама', 'Заңсыз әрекетке шақыру'], anon_name: 'Аноним', now: 'қазір', m: 'мин', h: 'сағ', d: 'күн', post_t: 'Жазба', count: 'жазба'
 		},
 		ru: {
@@ -29,6 +30,7 @@
 			empty: 'Пока нет записей. Напишите первым!', more: 'Показать ещё', pending: 'Запись отправлена модератору — появится после проверки.', posted: 'Опубликовано',
 			del: 'Удалить', del_q: 'Удалить запись?', report: 'Пожаловаться', reported: 'Жалоба отправлена. Спасибо!', share: 'Скопировать ссылку', copied: 'Ссылка скопирована',
 			profile: 'Профиль', posts: 'Записи', since: 'С нами с', ask: 'Спросить Alash.ai', back: 'Лента', write: 'Написать', login_need: 'Войдите, чтобы писать',
+			new_n: 'новых записей', np_t: 'Включите уведомления', np_p: 'Когда вам кто-то ответит, на телефон или компьютер сразу придёт уведомление.', np_on: 'Включить', np_later: 'Позже', np_ok: 'Уведомления включены', np_no: 'Уведомления запрещены в настройках браузера', np_ios: 'Чтобы получать уведомления на iPhone: «Поделиться» → «На экран „Домой“», затем откройте ALASH LAW с этого значка.', reply_new: 'Новый ответ',
 			reasons: ['Мат или оскорбления', 'Личные данные', 'Спам или реклама', 'Призыв к незаконным действиям'], anon_name: 'Аноним', now: 'сейчас', m: 'мин', h: 'ч', d: 'дн', post_t: 'Запись', count: 'записей'
 		}
 	};
@@ -296,7 +298,7 @@
 			if (e.target.closest('#th-more button')) { page++; load(); }
 		};
 		/* после публикации — перечитать ленту с сервера, свежие сверху */
-		function fresh() { S.sort = 'new'; $$('[data-sort]', main).forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-sort') === 'new'); }); page = 1; list = []; load(); }
+		function fresh() { NP.ask(true); S.sort = 'new'; $$('[data-sort]', main).forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-sort') === 'new'); }); page = 1; list = []; load(); }
 		if (S.tab !== 'feed') {
 			A.posts().then(function (b) { var el = $('#th-posts'); if (!el) return; var l = b.filter(function (x) { return S.tab === 'news' ? x.tag === 'news' : x.tag !== 'news'; }); el.innerHTML = l.map(A.postCard).join('') || '<p class="empty">—</p>'; window.ALI && ALI.fill(el); });
 			return;
@@ -304,6 +306,35 @@
 		var el = $('#th-list');
 		bind(el, function () { return list; }, { onDel: function (p) { list = list.filter(function (x) { return x !== p; }); } });
 		function draw() { var e2 = $('#th-list'); if (!e2) return; var vl = list.filter(visible); e2.innerHTML = vl.length ? vl.map(function (x) { return item(x); }).join('') : '<p class="empty">' + esc(tx('empty')) + '</p>'; window.ALI && ALI.fill(e2); }
+		/* живая лента: каждые 30 секунд новые записи появляются сверху, счётчики лайков и ответов обновляются */
+		function liveTick() {
+			var e2 = $('#th-list'); if (!e2) { clearInterval(liveT); document.removeEventListener('visibilitychange', onVis); return; }
+			if (document.hidden || !list.length && page > 1) return;
+			req('feed?sort=new&page=1').then(function (j) {
+				if (!document.body.contains(e2)) return;
+				var have = {}, max = 0; list.forEach(function (x) { have[x.id] = x; if (x.id > max) max = x.id; });
+				(j.posts || []).forEach(function (np) {
+					var old = have[np.id]; if (!old || (old.likes === np.likes && old.replies === np.replies)) return;
+					old.likes = np.likes; old.replies = np.replies; var a = $('.th[data-id="' + np.id + '"] .th__acts', e2);
+					if (a) { a.outerHTML = acts(old, {}); var a2 = $('.th[data-id="' + np.id + '"] .th__acts', e2); if (a2 && window.ALI) ALI.fill(a2); }
+				});
+				var fresh = (j.posts || []).filter(function (x) { return x.id > max && !have[x.id] && visible(x); });
+				if (!fresh.length) return;
+				list = fresh.concat(list);
+				var emp = $('.empty', e2); if (emp) emp.remove();
+				e2.insertAdjacentHTML('afterbegin', fresh.map(function (x) { return item(x).replace('class="th"', 'class="th th--new"'); }).join(''));
+				window.ALI && ALI.fill(e2);
+				if (window.scrollY > 300) newPill(fresh.length);
+			}).catch(function () {});
+		}
+		function newPill(n) {
+			var pl = $('.th-newpill'); if (!pl) { pl = document.createElement('button'); pl.type = 'button'; pl.className = 'th-newpill'; document.getElementById('al').appendChild(pl); pl.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); pl.remove(); }); }
+			pl._n = (pl._n || 0) + n; pl.innerHTML = ico('up', 16) + '<span>' + pl._n + ' ' + esc(tx('new_n')) + '</span>';
+			clearTimeout(pl._t); pl._t = setTimeout(function () { pl.remove(); }, 12000);
+		}
+		function onVis() { if (!document.hidden) liveTick(); }
+		var liveT = setInterval(liveTick, 30000);
+		document.addEventListener('visibilitychange', onVis);
 		function load() { req('feed?sort=' + S.sort + '&page=' + page).then(function (j) { list = page === 1 ? j.posts : list.concat(j.posts); draw(); var m = $('#th-more'); if (m) m.innerHTML = j.more ? '<button type="button" class="btn btn--plain btn--sm">' + esc(tx('more')) + '</button>' : ''; }).catch(function (x) { var e2 = $('#th-list'); if (e2) e2.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; }); }
 		load();
 	}
@@ -382,9 +413,27 @@
 			btn.disabled = true;
 			req('post', { body: ta.value, parent: post.id, images: imgs }).then(function (j) {
 				if (!j.post || !j.post.id) throw new Error(tx('not_saved'));
-				A.setField(ta, ''); imgs = []; drawAtt(); closeBar(); if (A.kb()) A.kb().hide(); added(j.post); A.toast(tx('posted'));
+				A.setField(ta, ''); imgs = []; drawAtt(); closeBar(); if (A.kb()) A.kb().hide(); added(j.post); A.toast(tx('posted')); NP.ask(true);
 			}).catch(function (x) { A.toast(msg(x)); upd(); });
 		}
+		/* живая ветка: новые ответы появляются сами (каждые 10 секунд и сразу, когда пришло уведомление) */
+		function liveTick() {
+			if (!document.body.contains(root)) { clearInterval(liveT); document.removeEventListener('alc:reply', onRep); document.removeEventListener('visibilitychange', onRep); return; }
+			if (document.hidden || !post) return;
+			req('post/' + encodeURIComponent(id)).then(function (j) {
+				if (!document.body.contains(root) || !j.post) return;
+				var have = {}; replies.forEach(function (r) { have[r.id] = r; });
+				var add = (j.replies || []).filter(function (r) { return !have[r.id]; }), ch = add.length > 0 || j.post.likes !== post.likes || j.post.replies !== post.replies;
+				(j.replies || []).forEach(function (r) { var o = have[r.id]; if (o && o.likes !== r.likes) { o.likes = r.likes; ch = true; } });
+				if (!ch) return;
+				post.likes = j.post.likes; post.replies = j.post.replies; post.liked = j.post.liked; replies = replies.concat(add);
+				var y = window.scrollY; draw(); window.scrollTo(0, y);
+				add.forEach(function (r) { var el = $('.th[data-id="' + r.id + '"]', root); if (el) el.classList.add('th--new'); });
+			}).catch(function () {});
+		}
+		function onRep(e) { if (e.type === 'visibilitychange' ? !document.hidden : (!e.detail || String(e.detail) === String(id))) liveTick(); }
+		var liveT = setInterval(liveTick, 10000);
+		document.addEventListener('alc:reply', onRep); document.addEventListener('visibilitychange', onRep);
 		req('post/' + encodeURIComponent(id)).then(function (j) { post = j.post; replies = j.replies; draw(); }).catch(function (x) { root.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; bar.hidden = true; });
 	}, { nav: 'blog', crumbs: function () { return [[tx('thread')]]; } });
 
@@ -418,4 +467,92 @@
 		});
 		req('user/' + encodeURIComponent(p[1])).then(function (j) { data = j; draw(); }).catch(function (x) { root.innerHTML = '<p class="empty">' + esc(msg(x)) + '</p>'; });
 	}, { nav: 'blog', crumbs: function () { return [[tx('profile')]]; } });
+
+	/* ---------- Уведомления «вам ответили» ----------
+	   Пока сайт открыт — опрос каждые 30 секунд; когда закрыт — web push (service worker забирает текст сам). */
+	var NP = (function () {
+		var hasN = 'Notification' in window, hasP = hasN && 'serviceWorker' in navigator && 'PushManager' in window;
+		var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+		var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+		var who = 0, subbed = false, card = null, timer = 0;
+		function icon() { var l = document.querySelector('link[rel="apple-touch-icon"]') || document.querySelector('link[rel="icon"][sizes="192x192"]') || document.querySelector('link[rel="icon"]'); return l ? l.href : ''; }
+		function saveCfg() { if (!window.caches) return; caches.open('alash-cfg').then(function (c) { return c.put('/__alash/cfg', new Response(JSON.stringify({ api: C.api, icon: icon(), badge: icon(), lang: A.lang() }), { headers: { 'Content-Type': 'application/json' } })); }).catch(function () {}); }
+		function b64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var r = atob(s), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+		function subscribe() {
+			if (!hasP || !A.user() || Notification.permission !== 'granted') return Promise.resolve(false);
+			saveCfg();
+			return navigator.serviceWorker.ready.then(function (reg) {
+				return reg.pushManager.getSubscription().then(function (s) {
+					if (s) return s;
+					return req('push/key').then(function (k) { if (!k.key) throw new Error('nokey'); return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.key) }); });
+				});
+			}).then(function (s) { return req('push/sub', { sub: s.toJSON ? s.toJSON() : { endpoint: s.endpoint } }); }).then(function () { subbed = true; return true; }).catch(function () { return false; });
+		}
+		function unsubscribe() {
+			if (!hasP) return;
+			navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { if (!s) return; req('push/unsub', { endpoint: s.endpoint }).catch(function () {}); return s.unsubscribe(); }).catch(function () {});
+		}
+		function hideCard() { if (card) { card.classList.add('is-out'); var c = card; card = null; setTimeout(function () { c.remove(); }, 250); } }
+		/* просьба включить уведомления: карточка над нижним меню; разрешение браузер спрашивает после нажатия «Қосу» */
+		function ask(force) {
+			if (card || !A.user()) return;
+			if (hasN && Notification.permission !== 'default') return;
+			var later = +ls('alc_np_later', 0); if (!force && Date.now() - later < 3 * 864e5) return;
+			var iosTip = !hasP && ios && !standalone; if (!hasP && !iosTip) return;
+			if (iosTip && Date.now() - later < 14 * 864e5) return;
+			card = document.createElement('div'); card.className = 'th-np'; card.setAttribute('role', 'dialog');
+			card.innerHTML = '<span class="th-np__ic">' + ic('bell', 22) + '</span><div class="th-np__t"><b>' + esc(tx('np_t')) + '</b><p>' + esc(iosTip ? tx('np_ios') : tx('np_p')) + '</p><div class="th-np__b">' + (iosTip ? '' : '<button type="button" class="btn btn--sm" data-np-on>' + esc(tx('np_on')) + '</button>') + '<button type="button" class="btn btn--plain btn--sm" data-np-x>' + esc(iosTip ? 'OK' : tx('np_later')) + '</button></div></div>';
+			document.getElementById('al').appendChild(card); window.ALI && ALI.fill(card);
+			card.addEventListener('click', function (e) {
+				if (e.target.closest('[data-np-x]')) { lsSet('alc_np_later', Date.now()); hideCard(); return; }
+				if (e.target.closest('[data-np-on]')) {
+					hideCard();
+					Notification.requestPermission().then(function (p) {
+						if (p === 'granted') subscribe().then(function () { A.toast(tx('np_ok')); });
+						else { lsSet('alc_np_later', Date.now()); if (p === 'denied') A.toast(tx('np_no')); }
+					});
+				}
+			});
+		}
+		/* уведомление внутри сайта (вкладка открыта) */
+		function inPage(x) {
+			var t = document.createElement('a'); t.className = 'th-nt'; t.href = '#/t/' + x.post;
+			t.innerHTML = ava({ id: 0, name: x.name, avatar: x.avatar }) + '<span><b>' + esc(x.title) + '</b><small>' + esc(x.body) + '</small></span>';
+			document.getElementById('al').appendChild(t); window.ALI && ALI.fill(t);
+			t.addEventListener('click', function () { t.remove(); });
+			setTimeout(function () { t.classList.add('is-out'); setTimeout(function () { t.remove(); }, 300); }, 7000);
+		}
+		function system(x) {
+			if (!hasN || Notification.permission !== 'granted') return false;
+			var o = { body: x.body, icon: x.avatar || icon(), tag: 'alc-' + x.post, data: { url: location.href.split('#')[0] + '#/t/' + x.post } };
+			if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(function (r) { r.showNotification(x.title, o); }).catch(function () {});
+			else { var n = new Notification(x.title, o); n.onclick = function () { window.focus(); A.go('#/t/' + x.post); n.close(); }; }
+			return true;
+		}
+		function poll() {
+			var u = A.user(), id = u ? u.id || u.nick || 1 : 0;
+			if (id !== who) { if (who && !id) unsubscribe(); who = id; subbed = false; lsSet('alc_nlast', 0); }
+			if (!u) return;
+			if (!subbed && hasP && Notification.permission === 'granted') { subbed = true; subscribe(); }
+			if (document.hidden && subbed) return; // вкладка скрыта, а push включён — сообщит service worker
+			req('notif?since=' + (+ls('alc_nlast', 0) || 0)).then(function (j) {
+				lsSet('alc_nlast', j.last || 0);
+				(j.items || []).slice(0, 3).reverse().forEach(function (x) {
+					document.dispatchEvent(new CustomEvent('alc:reply', { detail: x.post }));
+					var here = location.hash === '#/t/' + x.post;
+					if (document.hidden) system(x); else if (!here) inPage(x);
+				});
+			}).catch(function () {});
+		}
+		function start() {
+			clearInterval(timer); timer = setInterval(poll, 30000); setTimeout(poll, 2500);
+			document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+			if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.alcGo) A.go(e.data.alcGo); });
+			/* в блоге — через несколько секунд предложить включить уведомления */
+			window.addEventListener('hashchange', function () { if (/^#\/(blog|t\/)/.test(location.hash)) setTimeout(function () { ask(false); }, 4000); });
+			if (/^#\/(blog|t\/)/.test(location.hash)) setTimeout(function () { ask(false); }, 4000);
+		}
+		start();
+		return { ask: ask, subscribe: subscribe };
+	})();
 })();
