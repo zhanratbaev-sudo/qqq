@@ -114,6 +114,15 @@ class ALS_Data {
 			if ( ! is_array( self::$catalog ) ) {
 				self::$catalog = array( 'laws' => array(), 'branches' => array(), 'news' => array() );
 			}
+			$ok = get_option( 'alashlaw_doc_ok', array() );
+			if ( is_array( $ok ) && $ok ) {
+				foreach ( self::$catalog['laws'] as &$l ) {
+					if ( empty( $l['doc'] ) && ! empty( $ok[ $l['id'] ] ) ) {
+						$l['doc'] = $ok[ $l['id'] ];
+					}
+				}
+				unset( $l );
+			}
 		}
 		return self::$catalog;
 	}
@@ -249,7 +258,7 @@ class ALS_Data {
 		}
 		$text  = str_replace( array( "\r\n", "\r" ), "\n", (string) $text );
 		$n     = 0;
-		if ( ! preg_match_all( '/^[ \t]*(?:(?:Статья|Article)\s+(\d+(?:-\d+)?)|(\d+(?:-\d+)?)\s*-\s*бап)\.?[ \t]*/mu', $text, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
+		if ( ! preg_match_all( '/^[ \t]*(?:(?:Статья|Article)\s+(\d+(?:-\d+)?)|(\d+(?:-\d+)?)\s*-?\s*бап(?!\p{L}))\.?[ \t]*/mu', $text, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
 			return 0;
 		}
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::t_art() . ' WHERE law_id = %s AND lang = %s', $law_id, $lang ) ); // phpcs:ignore WordPress.DB
@@ -289,17 +298,38 @@ class ALS_Data {
 			return new WP_Error( 'als', 'unknown law' );
 		}
 		if ( ! $url ) {
-			if ( empty( $law['doc'] ) ) {
+			$codes = ! empty( $law['doc'] ) ? array( $law['doc'] ) : ( class_exists( 'ALS_Import' ) && ! empty( ALS_Import::guesses()[ $law_id ] ) ? ALS_Import::guesses()[ $law_id ] : array() );
+			if ( ! $codes ) {
 				return new WP_Error( 'als', 'Нет кода документа adilet — укажите ссылку' );
 			}
-			$url = 'https://adilet.zan.kz/' . ( 'kz' === $lang ? 'kaz' : 'rus' ) . '/docs/' . $law['doc'];
+			$err = null;
+			foreach ( $codes as $code ) {
+				$n = self::fetch_adilet( $law_id, $lang, 'https://adilet.zan.kz/' . ( 'kz' === $lang ? 'kaz' : 'rus' ) . '/docs/' . $code );
+				if ( ! is_wp_error( $n ) ) {
+					if ( empty( $law['doc'] ) ) {
+						$ok             = (array) get_option( 'alashlaw_doc_ok', array() );
+						$ok[ $law_id ] = $code; // код подтверждён: ссылки на сайте тоже ведут прямо на документ
+						update_option( 'alashlaw_doc_ok', $ok, false );
+						self::$catalog = null;
+						self::bust();
+					}
+					return $n;
+				}
+				$err = $n;
+			}
+			return $err;
 		}
 		if ( ! preg_match( '#^https://(www\.)?adilet\.zan\.kz/#', $url ) ) {
 			return new WP_Error( 'als', 'Только ссылки adilet.zan.kz' );
 		}
-		$r = wp_remote_get( $url, array( 'timeout' => 45, 'redirection' => 5, 'user-agent' => 'Mozilla/5.0 (compatible; ALASHLAW/3.0; +' . home_url( '/' ) . ')', 'headers' => array( 'Accept-Language' => 'kz' === $lang ? 'kk,ru' : 'ru,kk' ) ) );
+		$args = array( 'timeout' => 90, 'redirection' => 5, 'user-agent' => 'Mozilla/5.0 (compatible; ALASHLAW/3.0; +' . home_url( '/' ) . ')', 'headers' => array( 'Accept-Language' => 'kz' === $lang ? 'kk,ru' : 'ru,kk', 'Accept' => 'text/html,application/xhtml+xml' ) );
+		$r    = wp_remote_get( $url, $args );
+		if ( is_wp_error( $r ) || (int) wp_remote_retrieve_response_code( $r ) >= 500 ) {
+			sleep( 2 );
+			$r = wp_remote_get( $url, $args ); // adilet иногда не отвечает с первого раза
+		}
 		if ( is_wp_error( $r ) ) {
-			return $r;
+			return new WP_Error( 'als', 'adilet не ответил: ' . $r->get_error_message() );
 		}
 		if ( 200 !== (int) wp_remote_retrieve_response_code( $r ) ) {
 			return new WP_Error( 'als', 'adilet: HTTP ' . wp_remote_retrieve_response_code( $r ) );

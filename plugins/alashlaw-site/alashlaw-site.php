@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — Сайт
  * Plugin URI:        https://alashlaw.com/
  * Description:       Сайт ALASHLAW: главная, законы РК (у каждого закона своя страница, полный текст с adilet), блог, личный кабинет с настройками (профиль, аватар, язык, тема, пароль), своя клавиатура ҚАЗ/РУС/ENG на телефоне, PWA. ИИ‑помощник — отдельный плагин «ALASHLAW — AI», приложение администратора — «ALASHLAW — Админ».
- * Version:           4.9.2
+ * Version:           4.9.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALS_VERSION', '4.9.2' );
+define( 'ALS_VERSION', '4.9.3' );
 define( 'ALS_FILE', __FILE__ );
 define( 'ALS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALS_URL', plugin_dir_url( __FILE__ ) );
@@ -32,6 +32,7 @@ require_once ALS_DIR . 'includes/class-als-verify.php';
 require_once ALS_DIR . 'includes/class-als-tg.php';
 require_once ALS_DIR . 'includes/class-als-news.php';
 require_once ALS_DIR . 'includes/class-als-ban.php';
+require_once ALS_DIR . 'includes/class-als-import.php';
 
 register_activation_hook( __FILE__, function () {
 	ALS_Data::install();
@@ -61,6 +62,7 @@ add_action( 'plugins_loaded', function () {
 	ALS_Tg::init();
 	ALS_News::init();
 	ALS_Ban::init();
+	ALS_Import::init();
 	add_action( 'init', array( 'ALS_Blog', 'seed' ), 20 );
 	add_action( 'alashlaw_check_links', array( 'ALS_Data', 'check_links' ) );
 }, 5 );

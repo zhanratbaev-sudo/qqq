@@ -28,6 +28,7 @@ class ALAD_Rest {
 		self::r( '/articles/save', 'POST', 'articles_save', 'alash_content' );
 		self::r( '/links', 'GET,POST', 'links', 'alash_content' );
 		self::r( '/adilet', 'POST', 'adilet', 'alash_content' );
+		self::r( '/adilet/auto', 'GET,POST', 'adilet_auto', 'alash_content' );
 		self::r( '/blog', 'GET,POST', 'blog', 'alash_content' );
 		self::r( '/blog/delete', 'POST', 'blog_delete', 'alash_content' );
 		self::r( '/blog/ai', 'GET,POST', 'blog_ai', 'alash_content' );
@@ -270,6 +271,18 @@ class ALAD_Rest {
 		}
 		$l = get_option( 'alashlaw_links' );
 		return is_array( $l ) ? $l : array( 'ts' => null, 'rows' => array() );
+	}
+
+	/** Фоновая загрузка всех законов: статус (GET) и перезапуск (POST) */
+	public static function adilet_auto( WP_REST_Request $r ) {
+		if ( ! class_exists( 'ALS_Import' ) ) {
+			return array( 'total' => 0 );
+		}
+		if ( 'POST' === $r->get_method() ) {
+			ALS_Import::restart();
+			self::act( 'laws.import', array() );
+		}
+		return ALS_Import::status();
 	}
 
 	/** Загрузка официального текста с adilet.zan.kz сервером сайта (по коду документа или ссылке). */

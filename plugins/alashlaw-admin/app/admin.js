@@ -192,11 +192,20 @@
 
 	S.laws = function () {
 		var v = shell('laws', 'Законы', 'Каталог, официальные тексты для ИИ и проверка ссылок',
-			'<div class="sec"><h2>Официальные тексты с adilet.zan.kz</h2><div class="group"><div class="row"><span class="ic" style="--tint:#0A2A66">' + ic('book', 18) + '</span><span class="row__main"><span class="row__t">Загрузить все законы с adilet</span><span class="row__s wrap2">Сервер сайта скачает действующие тексты (қазақша и по‑русски) и разделит их на статьи. Каждый закон получит полный текст на своей странице.</span><div class="progress" id="ap" hidden><i></i></div><span class="row__s" id="apt"></span></span><button class="btn btn--sm" id="aa">Загрузить</button></div></div></div>' +
+			'<div class="sec"><h2>Официальные тексты с adilet.zan.kz</h2><div class="group"><div class="row"><span class="ic" style="--tint:#0A2A66">' + ic('book', 18) + '</span><span class="row__main"><span class="row__t">Все законы загружаются автоматически</span><span class="row__s wrap2">Сервер сайта сам, в фоне, скачивает действующие тексты (қазақша и по‑русски) и делит их на статьи — по одному документу, пока у каждого закона не будет полного текста. Если adilet не ответил, повторит позже.</span><div class="progress" id="ap"><i></i></div><span class="row__s wrap2" id="apt">…</span></span><button class="btn btn--sm" id="aa">Запустить заново</button></div><div id="apf"></div></div></div>' +
 			'<div class="sec"><h2>Импорт вручную</h2><div class="card form"><label class="field"><span>Закон</span><select id="lw"></select></label><label class="field"><span>Язык текста</span><select id="lg"><option value="ru">Русский</option><option value="kz">Қазақша</option></select></label><label class="field"><span>Ссылка на документ (необязательно)</span><input id="lu" placeholder="https://adilet.zan.kz/rus/docs/…"></label><label class="field"><span>Текст закона (действующая редакция с adilet.zan.kz)</span><textarea id="lt" placeholder="Статья 1. …"></textarea></label></div><p class="hint">Текст делится на статьи по «Статья N.» / «N-бап.». Повторный импорт заменяет прежний.</p><div class="btns"><button class="btn" id="im">Импортировать</button></div></div>' +
 			'<div class="sec"><h2>Ссылки на adilet.zan.kz</h2><div class="group" id="lk"><div class="empty">…</div></div><div class="btns"><button class="btn btn--line" id="ck">Проверить сейчас</button></div><p class="hint">Автоматически — раз в неделю. Ищется отметка «утратил силу».</p></div>' +
 			'<div class="sec"><h2>Каталог</h2><div class="group" id="ll"><div class="empty">…</div></div></div>');
-		var laws = [];
+		var laws = [], autoT = 0;
+		/* ход фоновой загрузки с adilet (обновляется каждые 15 секунд, пока открыт экран) */
+		function auto(j) {
+			var bar = document.getElementById('ap'), txt = document.getElementById('apt'), fl = document.getElementById('apf'); if (!bar) return;
+			bar.firstChild.style.width = (j.total ? Math.round(j.have / j.total * 100) : 0) + '%';
+			txt.textContent = 'Загружено ' + j.have + ' из ' + j.total + ' (закон × язык)' + (j.left ? ' · осталось ' + j.left + (j.running ? ' · идёт загрузка' : ' · ждёт запуска') : '') + (j.done && !j.left ? ' · готово ' + j.done : '');
+			fl.innerHTML = (j.fails || []).length ? '<div class="row"><span class="row__main"><span class="row__t">Не загрузилось: ' + j.fails.length + '</span><span class="row__s wrap2">' + j.fails.slice(0, 12).map(function (f) { return esc(f.key) + ' — ' + esc(f.error) + ' (попыток: ' + f.tries + ')'; }).join('<br>') + '</span></span></div>' : '';
+			clearTimeout(autoT); if (j.left && document.body.contains(bar)) autoT = setTimeout(function () { api('adilet/auto').then(auto).catch(function () {}); }, 15000);
+		}
+		api('adilet/auto').then(auto).catch(function () {});
 		function draw() {
 			api('laws').then(function (j) {
 				laws = j.laws;
@@ -210,7 +219,8 @@
 			if (tg.id === 'im') { var t = document.getElementById('lt').value; if (!t.trim()) { toast('Вставьте текст'); return; } tg.disabled = true; api('import', { law: document.getElementById('lw').value, lang: document.getElementById('lg').value, url: document.getElementById('lu').value, text: t }).then(function (j) { toast(j.n ? 'Импортировано статей: ' + j.n : 'Статьи не найдены — нужен формат «Статья N.»'); if (j.n) document.getElementById('lt').value = ''; draw(); }).finally(function () { tg.disabled = false; }); }
 			if (tg.id === 'ck') { tg.disabled = true; tg.textContent = 'Проверяю…'; api('links', {}).then(function () { toast('Готово'); draw(); }).finally(function () { tg.disabled = false; tg.textContent = 'Проверить сейчас'; }); }
 			if (tg.hasAttribute('data-ad')) { tg.disabled = true; tg.textContent = '…'; api('adilet', { law: tg.getAttribute('data-ad'), lang: tg.getAttribute('data-lg') }).then(function (j) { toast(j.ok ? 'Загружено статей: ' + j.n : j.error); draw(); }).catch(function (x) { toast(x.message); draw(); }); return; }
-			if (tg.id === 'aa') {
+			if (tg.id === 'aa') { tg.disabled = true; api('adilet/auto', {}).then(function (j) { toast('Загрузка запущена на сервере'); auto(j); }).catch(function (x) { toast(x.message); }).then(function () { tg.disabled = false; }); return; }
+			if (tg.id === 'aa-old') {
 				var jobs = []; laws.forEach(function (l) { if (l.doc) { jobs.push([l.id, 'ru']); jobs.push([l.id, 'kz']); } });
 				var bar = document.getElementById('ap'), txt = document.getElementById('apt'), i = 0, ok = 0, fail = 0; bar.hidden = false; tg.disabled = true;
 				(function next() { if (i >= jobs.length) { txt.textContent = 'Готово: ' + ok + ' загружено, ' + fail + ' с ошибкой'; tg.disabled = false; draw(); return; } var jb = jobs[i++]; txt.textContent = i + ' / ' + jobs.length + ' · ' + jb[0] + ' · ' + jb[1]; bar.firstChild.style.width = Math.round(i / jobs.length * 100) + '%'; api('adilet', { law: jb[0], lang: jb[1] }).then(function (j) { if (j.ok) ok++; else fail++; }).catch(function () { fail++; }).then(next); })();
