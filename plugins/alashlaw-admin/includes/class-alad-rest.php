@@ -35,6 +35,7 @@ class ALAD_Rest {
 		self::r( '/site', 'GET,POST', 'site', 'alash_site' );
 		self::r( '/team', 'GET', 'team', 'alash_users' );
 		self::r( '/team/invite', 'POST', 'team_invite', 'alash_users' );
+		self::r( '/team/group', 'POST', 'team_group', 'alash_users' );
 		self::r( '/users', 'GET', 'users', 'alash_users' );
 		self::r( '/users/role', 'POST', 'user_role', 'alash_users' );
 		self::r( '/ai', 'GET,POST', 'ai', 'alash_ai' );
@@ -329,9 +330,9 @@ class ALAD_Rest {
 		$rows = array();
 		foreach ( get_users( array( 'role__in' => array( 'administrator', 'alash_admin', 'alash_manager', 'alash_moderator', 'alash_content', 'alash_analyst' ), 'number' => 200 ) ) as $u ) {
 			$role   = ALAD_Roles::role_of( $u );
-			$rows[] = array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'role' => $role, 'roleName' => ALAD_Roles::names()[ $role ], 'me' => $u->ID === get_current_user_id() );
+			$rows[] = array( 'id' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'role' => $role, 'roleName' => ALAD_Roles::names()[ $role ], 'me' => $u->ID === get_current_user_id(), 'group' => (string) get_user_meta( $u->ID, 'alash_team', true ) );
 		}
-		return array( 'rows' => $rows, 'about' => ALAD_Roles::about(), 'canAdmin' => current_user_can( 'alash_users' ) );
+		return array( 'rows' => $rows, 'about' => ALAD_Roles::about(), 'canAdmin' => current_user_can( 'alash_users' ), 'groups' => ALAD_Roles::groups() );
 	}
 	/** Добавить в команду можно только того, кто уже зарегистрирован на сайте — пароль у него свой, его никто не вводит и не видит. */
 	public static function team_invite( WP_REST_Request $r ) {
@@ -347,7 +348,29 @@ class ALAD_Rest {
 		}
 		$r->set_param( 'id', $u->ID );
 		$res = self::user_role( $r );
-		return is_wp_error( $res ) ? $res : self::team();
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		$g = sanitize_key( (string) $r->get_param( 'group' ) );
+		if ( isset( ALAD_Roles::groups()[ $g ] ) ) {
+			update_user_meta( $u->ID, 'alash_team', $g );
+		}
+		return self::team();
+	}
+	/** Направление в команде: разработчики сайта, видеомейкеры, дебат */
+	public static function team_group( WP_REST_Request $r ) {
+		$u = get_user_by( 'id', (int) $r->get_param( 'id' ) );
+		$g = sanitize_key( (string) $r->get_param( 'group' ) );
+		if ( ! $u || ( '' !== $g && ! isset( ALAD_Roles::groups()[ $g ] ) ) ) {
+			return new WP_Error( 'alad', 'Неверное направление', array( 'status' => 400 ) );
+		}
+		if ( '' === $g ) {
+			delete_user_meta( $u->ID, 'alash_team' );
+		} else {
+			update_user_meta( $u->ID, 'alash_team', $g );
+		}
+		self::act( 'team.group', array( 'user' => $u->ID, 'group' => $g ) );
+		return self::team();
 	}
 
 	/* ---------- пользователи ---------- */

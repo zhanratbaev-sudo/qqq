@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — SEO
  * Plugin URI:        https://alashlaw.com/
  * Description:       Базовая настройка для поисковиков (Google, Яндекс, Bing): заголовок и описание сайта, название сайта для выдачи, превью ссылок в соцсетях и мессенджерах, robots.txt и карта сайта sitemap.xml, коды подтверждения Google Search Console и Яндекс Вебмастера. Скрывает от гостей список пользователей WordPress. Работает вместе с плагином «ALASHLAW — Сайт».
- * Version:           4.3.4
+ * Version:           4.3.5
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALSEO_VERSION', '4.3.4' );
+define( 'ALSEO_VERSION', '4.3.5' );
 define( 'ALSEO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALSEO_URL', plugin_dir_url( __FILE__ ) );
 

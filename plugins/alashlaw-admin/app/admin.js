@@ -257,7 +257,13 @@
 		var T = null;
 		function draw(j) {
 			T = j;
-			v.innerHTML = '<div class="sec"><div class="group">' + j.rows.map(function (u, i) { return '<button class="row" data-u="' + i + '"><span class="ava">' + initials(u.name) + '</span><span class="row__main"><span class="row__t">' + esc(u.name) + (u.me ? ' <small class="muted">· вы</small>' : '') + '</span><span class="row__s">' + esc(u.email) + '</span></span><span class="badge ' + (u.role === 'administrator' ? 'ok' : '') + '">' + esc(u.roleName) + '</span></button>'; }).join('') + '</div></div>' +
+			var G = j.groups || {}, keys = Object.keys(G).concat(['']);
+			function mem(u) { var i = j.rows.indexOf(u); return '<button class="row" data-u="' + i + '"><span class="ava">' + initials(u.name) + '</span><span class="row__main"><span class="row__t">' + esc(u.name) + (u.me ? ' <small class="muted">· вы</small>' : '') + '</span><span class="row__s">' + esc(u.email) + '</span></span><span class="badge ' + (u.role === 'administrator' ? 'ok' : '') + '">' + esc(u.roleName) + '</span></button>'; }
+			v.innerHTML = keys.map(function (g) {
+				var list = j.rows.filter(function (u) { return (G[u.group] ? u.group : '') === g; });
+				if (!list.length && !g) return '';
+				return '<div class="sec"><h2>' + esc(g ? G[g] : 'Без направления') + ' <small class="muted">' + list.length + '</small></h2><div class="group">' + (list.length ? list.map(mem).join('') : '<div class="empty">Пока никого</div>') + '</div></div>';
+			}).join('') +
 				'<div class="sec"><h2>Роли</h2><div class="group"><div class="row"><span class="ic" style="--tint:#0A2A66">' + ic('logo', 18) + '</span><span class="row__main"><span class="row__t">Владелец</span><span class="row__s wrap2">Администратор WordPress: всё, включая консоль WordPress и API‑ключи ИИ.</span></span></div>' + Object.keys(j.about).map(function (r) { return '<div class="row"><span class="ic" style="--tint:' + (r === 'alash_admin' ? '#7C3AED' : '#0E9F6E') + '">' + ic(r === 'alash_admin' ? 'team' : 'user', 18) + '</span><span class="row__main"><span class="row__t">' + (r === 'alash_admin' ? 'Администратор' : 'Менеджер') + '</span><span class="row__s wrap2">' + esc(j.about[r]) + '</span></span></div>'; }).join('') + '</div></div>';
 		}
 		api('team').then(draw).catch(function (x) { v.innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
@@ -267,8 +273,14 @@
 			sheet('Добавить в команду', '<div class="search">' + ic('search', 18) + '<input id="tq" placeholder="Имя или email пользователя сайта" autocomplete="off"></div><div class="group" id="tl"><div class="empty">Начните вводить имя или email</div></div><p class="hint">Человек должен сначала зарегистрироваться на сайте (любым способом). Пароль здесь не нужен: человек входит на сайт как обычно, а в боковом меню у него появится «Админка».</p>', function (box, close) {
 				var q = box.querySelector('#tq'), l = box.querySelector('#tl'), tm = 0, found = [];
 				function pick(u) {
-					l.innerHTML = '<div class="row"><span class="ava">' + initials(u.name) + '</span><span class="row__main"><span class="row__t">' + esc(u.name) + '</span><span class="row__s">' + esc(u.email || '') + '</span></span></div>' + roles().map(function (r) { return '<button class="row" data-pr="' + r[0] + '"><span class="row__main"><span class="row__t">Назначить: ' + r[1] + '</span></span>' + ic('chev', 16) + '</button>'; }).join('');
-					l.onclick = function (ev) { var b = ev.target.closest('[data-pr]'); if (!b) return; b.disabled = true; api('team/invite', { id: u.id, role: b.getAttribute('data-pr') }).then(function (j) { draw(j); toast('Добавлено'); close(); }).catch(function (x) { b.disabled = false; toast(x.message); }); };
+					var G = (T && T.groups) || {}, grp = Object.keys(G)[0] || '';
+					l.innerHTML = '<div class="row"><span class="ava">' + initials(u.name) + '</span><span class="row__main"><span class="row__t">' + esc(u.name) + '</span><span class="row__s">' + esc(u.email || '') + '</span></span></div>' +
+						'<div class="row"><span class="row__main"><span class="row__t">Направление</span></span></div><div class="chips" id="tgp">' + Object.keys(G).map(function (g) { return '<button type="button" class="chip' + (g === grp ? ' is-on' : '') + '" data-g="' + g + '">' + esc(G[g]) + '</button>'; }).join('') + '</div>' +
+						roles().map(function (r) { return '<button class="row" data-pr="' + r[0] + '"><span class="row__main"><span class="row__t">Назначить: ' + r[1] + '</span></span>' + ic('chev', 16) + '</button>'; }).join('');
+					l.onclick = function (ev) {
+						var c = ev.target.closest('[data-g]'); if (c) { grp = c.getAttribute('data-g'); l.querySelectorAll('[data-g]').forEach(function (x) { x.classList.toggle('is-on', x === c); }); return; }
+						var b = ev.target.closest('[data-pr]'); if (!b) return; b.disabled = true; api('team/invite', { id: u.id, role: b.getAttribute('data-pr'), group: grp }).then(function (j) { draw(j); toast('Добавлено'); close(); }).catch(function (x) { b.disabled = false; toast(x.message); });
+					};
 				}
 				q.addEventListener('input', function () {
 					clearTimeout(tm); var s = q.value.trim(); if (s.length < 2) { l.innerHTML = '<div class="empty">Начните вводить имя или email</div>'; return; }
@@ -284,9 +296,12 @@
 		v.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-u]'); if (!b || !T) return;
 			var u = T.rows[+b.getAttribute('data-u')];
-			if (u.role === 'administrator' || u.me) { toast(u.me ? 'Свою роль менять нельзя' : 'Роль владельца меняется в WordPress'); return; }
-			sheet(u.name, '<div class="group">' + roles().concat([['subscriber', 'Убрать из команды']]).map(function (r) { return '<button class="row" data-r="' + r[0] + '"><span class="row__main"><span class="row__t"' + (r[0] === 'subscriber' ? ' style="color:var(--bad)"' : '') + '>' + r[1] + '</span></span>' + (u.role === r[0] ? '<span class="chk">' + ic('check', 18) + '</span>' : '') + '</button>'; }).join('') + '</div>', function (box, close) {
-				box.addEventListener('click', function (ev) { var r = ev.target.closest('[data-r]'); if (r) api('users/role', { id: u.id, role: r.getAttribute('data-r') }).then(function () { toast('Сохранено'); close(); api('team').then(draw); }).catch(function (x) { toast(x.message); }); });
+			var G = T.groups || {}, fixed = u.role === 'administrator' || u.me;
+			sheet(u.name, '<h3 class="sh-h">Направление</h3><div class="group">' + Object.keys(G).concat(['']).map(function (g) { return '<button class="row" data-gr="' + g + '"><span class="row__main"><span class="row__t">' + esc(g ? G[g] : 'Без направления') + '</span></span>' + ((G[u.group] ? u.group : '') === g ? '<span class="chk">' + ic('check', 18) + '</span>' : '') + '</button>'; }).join('') + '</div>' + (fixed ? '<p class="hint">' + (u.me ? 'Свою роль менять нельзя.' : 'Роль владельца меняется в WordPress.') + '</p>' : '<h3 class="sh-h">Роль</h3><div class="group">' + roles().concat([['subscriber', 'Убрать из команды']]).map(function (r) { return '<button class="row" data-r="' + r[0] + '"><span class="row__main"><span class="row__t"' + (r[0] === 'subscriber' ? ' style="color:var(--bad)"' : '') + '>' + r[1] + '</span></span>' + (u.role === r[0] ? '<span class="chk">' + ic('check', 18) + '</span>' : '') + '</button>'; }).join('') + '</div>'), function (box, close) {
+				box.addEventListener('click', function (ev) {
+					var g = ev.target.closest('[data-gr]'); if (g) { api('team/group', { id: u.id, group: g.getAttribute('data-gr') }).then(function (j) { toast('Сохранено'); close(); draw(j); }).catch(function (x) { toast(x.message); }); return; }
+					var r = ev.target.closest('[data-r]'); if (r) api('users/role', { id: u.id, role: r.getAttribute('data-r') }).then(function () { toast('Сохранено'); close(); api('team').then(draw); }).catch(function (x) { toast(x.message); });
+				});
 			});
 		});
 	};
@@ -406,7 +421,7 @@
 
 	S.audit = function () {
 		var v = shell('audit', 'Журнал', 'Кто и что менял в приложении', '<div class="group" id="al"><div class="empty">…</div></div>');
-		var names = { dialog_review: 'Проверка диалога', laws_import: 'Импорт закона', laws_delete: 'Удаление текста закона', laws_check_links: 'Проверка ссылок', news_save: 'Новости', user_role: 'Смена роли', ai_settings: 'Настройки ИИ', user_register: 'Регистрация на сайте', blog_save: 'Запись блога', blog_delete: 'Удаление записи', site_ui: 'Настройки сайта', team_invite: 'Добавлен в команду' };
+		var names = { dialog_review: 'Проверка диалога', laws_import: 'Импорт закона', laws_delete: 'Удаление текста закона', laws_check_links: 'Проверка ссылок', news_save: 'Новости', user_role: 'Смена роли', ai_settings: 'Настройки ИИ', user_register: 'Регистрация на сайте', blog_save: 'Запись блога', blog_delete: 'Удаление записи', site_ui: 'Настройки сайта', team_invite: 'Добавлен в команду', team_group: 'Направление в команде' };
 		api('audit').then(function (j) { document.getElementById('al').innerHTML = j.rows.length ? j.rows.map(function (r) { return '<div class="row"><span class="row__main"><span class="row__t">' + esc(names[r.action] || r.action) + '</span><span class="row__s">' + esc((r.name || '—') + ' · ' + date(r.ts) + ' · ' + (r.detail || '')) + '</span></span></div>'; }).join('') : '<div class="empty">Пусто</div>'; });
 	};
 

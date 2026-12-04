@@ -25,6 +25,10 @@ class ALAD_Roles {
 	public static function names() {
 		return array( 'administrator' => 'Владелец', 'alash_admin' => 'Администратор', 'alash_manager' => 'Менеджер', 'alash_moderator' => 'Модератор', 'alash_content' => 'Контент‑менеджер', 'alash_analyst' => 'Аналитик', 'subscriber' => 'Пользователь' );
 	}
+	/** Направления команды (отделы) */
+	public static function groups() {
+		return array( 'dev' => 'Разработчики сайта', 'video' => 'Видеомейкеры', 'debate' => 'Дебат' );
+	}
 	/** Что может каждая роль — показывается в разделе «Команда». */
 	public static function about() {
 		return array(
