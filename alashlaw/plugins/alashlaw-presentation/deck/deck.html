@@ -1102,6 +1102,15 @@
 .step-desc{font-size:max(min(16px,2.2vh),min(1.05vw,1.87vh))}
 .foot .title{font-family:var(--sans-zh);font-size:max(min(14px,1.944vh),.78vw)}
 #hint{font-size:11px}
+/* storyboard: real screens step by step (clear in PDF / PPTX) */
+.sb{display:grid;grid-template-columns:repeat(6,1fr);gap:1.4vw;margin-top:4vh}
+.sb-c{margin:0;display:flex;flex-direction:column;gap:2vh}
+.sb-ph{aspect-ratio:390/844;max-height:52vh;border-radius:2.6vh;padding:.7vh;background:linear-gradient(150deg,#e9eaee,#b9bcc4);box-shadow:0 2.4vh 4vh rgba(20,33,58,.18),inset 0 0 0 1px rgba(255,255,255,.6);margin:0 auto}
+.sb-ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:2.1vh;display:block;border:.35vh solid #0b0d12}
+.sb-c figcaption{display:flex;gap:.7vw;align-items:flex-start}
+.sb-c figcaption b{font-family:var(--mono);font-size:min(.95vw,1.7vh);color:var(--accent-ink);padding-top:.3vh}
+.sb-c figcaption span{font-size:max(min(15px,2vh),min(.98vw,1.75vh));line-height:1.4;color:var(--text-secondary)}
+.sb-c figcaption strong{display:block;font-family:var(--serif-zh);font-size:min(1.25vw,2.2vh);color:var(--text-primary);margin-bottom:.3vh}
 </style>
 </head>
 <body>
@@ -1159,7 +1168,7 @@
     <p class="lead" data-anim style="margin-top:2vh;max-width:40vw">Заңды білу, құқықты қорғау, саналы қоғам қалыптастыру.</p>
     <div class="pills" data-anim><span class="pill solid"><i data-lucide="globe"></i>alash-law.kz</span><span class="pill"><i data-lucide="sparkles"></i>Alash.ai көмекшісі</span></div>
   </div>
-  <div class="foot"><span class="title">Жобаның тұжырымдамасы, мақсаты және мүмкіндіктері</span><span>01 / 13</span></div>
+  <div class="foot"><span class="title">Жобаның тұжырымдамасы, мақсаты және мүмкіндіктері</span><span>01 / 14</span></div>
 </section>
 
 <!-- 02 · ABOUT -->
@@ -1174,7 +1183,7 @@
       <div class="stat-card" data-anim><span class="stat-label">Басты нәтиже</span><p class="stat-note">Азаматтардың құқықтық сауаттылығын арттыру.</p></div>
     </div>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>02 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>02 / 14</span></div>
 </section>
 
 <!-- 03 · PROBLEM -->
@@ -1190,7 +1199,7 @@
     </div>
     <p class="callout" data-anim style="margin-top:4vh;max-width:62vw">ALASH LAW — осы мәселелерді шешуге бағытталған цифрлық жоба.</p>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>03 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>03 / 14</span></div>
 </section>
 
 <!-- 04 · GOALS -->
@@ -1209,7 +1218,7 @@
       <div class="rowline"><span class="k">05</span><span class="v">Цифрлық технологияларды құқық саласында қолдану</span><i data-lucide="cpu" class="ico-md"></i></div>
     </div>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>04 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>04 / 14</span></div>
 </section>
 
 <!-- 05 · CONCEPT -->
@@ -1224,7 +1233,7 @@
       <div class="pillar" data-anim><i data-lucide="smartphone" class="ico-lg"></i><div class="t">Цифрландыру</div><div class="d">Заңды іздеу мен ақпарат алу заманауи технологиямен жеңілдейді.</div></div>
     </div>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>05 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>05 / 14</span></div>
 </section>
 
 <!-- 06 · FEATURES -->
@@ -1243,7 +1252,7 @@
       <div class="feat" data-anim><i data-lucide="monitor-smartphone"></i><b>Барлық құрылғыда</b><span>Телефон мен компьютерде бірдей</span></div>
     </div>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>06 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>06 / 14</span></div>
 </section>
 
 <!-- 07 · SHOWCASE (hand) -->
@@ -1255,19 +1264,36 @@
     <p class="kicker" data-anim>Тірі демонстрация · alash-law.kz</p>
     <h2 class="h-xl" data-anim style="font-size:min(4.6vw,8.2vh)">Сайт қалай <span class="acc">жұмыс істейді</span></h2>
     <ol class="steps" data-anim>
-      <li data-t="0"><b>01</b>Басты бет — заң салалары</li>
-      <li data-t="5.0"><b>02</b>Заңдар бөлімі — 61 нормативтік акт</li>
-      <li data-t="7.2"><b>03</b>Конституцияны ашу</li>
-      <li data-t="11.8"><b>04</b>13-бап: Сот арқылы қорғалу</li>
-      <li data-t="17.2"><b>05</b>Alash.ai көмекшісін ашу</li>
-      <li data-t="19.5"><b>06</b>Сұрақ: «Жұмыстан заңсыз шығарды»</li>
-      <li data-t="22.5"><b>07</b>Жауап: заң, құжаттар, дереккөз</li>
+      <li data-t="1.6"><b>01</b>Басты бет — заң салалары</li>
+      <li data-t="6.6"><b>02</b>Заңдар бөлімі — 61 нормативтік акт</li>
+      <li data-t="8.8"><b>03</b>Конституцияны ашу</li>
+      <li data-t="13.4"><b>04</b>13-бап: Сот арқылы қорғалу</li>
+      <li data-t="18.8"><b>05</b>Alash.ai көмекшісін ашу</li>
+      <li data-t="21.1"><b>06</b>Сұрақ: «Жұмыстан заңсыз шығарды»</li>
+      <li data-t="24.1"><b>07</b>Жауап: заң, құжаттар, дереккөз</li>
     </ol>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>07 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>07 / 14</span></div>
 </section>
 
 <!-- 08 · AUDIENCE -->
+<section class="slide light" data-slide-id="storyboard" data-theme="light">
+  <div class="chrome"><div class="left"><span>06 · Қадам-қадаммен</span></div><div class="right"><span>ALASH LAW</span></div></div>
+  <div class="frame" style="display:flex;flex-direction:column;justify-content:center;height:100%">
+    <div class="kicker">Сайттың шынайы экрандары · alash-law.kz</div>
+    <h2 class="h-xl" style="font-size:min(3.4vw,6vh)">Пайдаланушы <span class="acc">6 қадамда</span> жауап алады</h2>
+    <div class="sb">
+      <figure class="sb-c"><div class="sb-ph"><img src="media/sb1.jpg" alt="Басты бет"></div><figcaption><b>01</b><span><strong>Басты бет</strong>Құқық салалары, іздеу, жаңалықтар</span></figcaption></figure>
+      <figure class="sb-c"><div class="sb-ph"><img src="media/sb2.jpg" alt="Заңдар бөлімі"></div><figcaption><b>02</b><span><strong>Заңдар бөлімі</strong>61 нормативтік акт бір жерде</span></figcaption></figure>
+      <figure class="sb-c"><div class="sb-ph"><img src="media/sb3.jpg" alt="Конституция"></div><figcaption><b>03</b><span><strong>Конституция</strong>Баптар тізімі, жылдам іздеу</span></figcaption></figure>
+      <figure class="sb-c"><div class="sb-ph"><img src="media/sb4.jpg" alt="13-бап"></div><figcaption><b>04</b><span><strong>13-бап</strong>Бап мәтіні және қарапайым түсіндірме</span></figcaption></figure>
+      <figure class="sb-c"><div class="sb-ph"><img src="media/sb5.jpg" alt="Alash.ai"></div><figcaption><b>05</b><span><strong>Alash.ai</strong>Жағдайды жазып, сұрақ қою</span></figcaption></figure>
+      <figure class="sb-c"><div class="sb-ph"><img src="media/sb6.jpg" alt="Жауап"></div><figcaption><b>06</b><span><strong>Жауап</strong>Заң бабы, не істеу керек, дереккөз</span></figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span class="title">Экрандар — телефондағы сайттың нақты жазбасынан</span><span>08 / 14</span></div>
+</section>
+
 <section class="slide dark" data-slide-id="audience" data-theme="dark">
   <div class="chrome"><div class="left"><span>07 · Мақсатты аудитория</span></div><div class="right"><span>ALASH LAW</span></div></div>
   <div class="frame">
@@ -1281,7 +1307,7 @@
     </div>
     <p class="lead" data-anim style="margin-top:6vh;max-width:64vw">Жоба заң ақпаратын тек мамандарға емес, <span class="acc">бүкіл қоғамға</span> қолжетімді етуге бағытталған.</p>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>08 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>09 / 14</span></div>
 </section>
 
 <!-- 09 · STUDENTS -->
@@ -1301,7 +1327,7 @@
       <div class="phone"><div class="island"></div><video class="phone-scr" data-start="17" muted playsinline loop preload="auto" poster="media/ai-screen.jpg" src="media/screen.mp4"></video></div>
     </div>
   </div>
-  <div class="foot"><span class="title">Alash.ai ақпараттық мақсатта жауап береді, ресми заң кеңесінің орнын баспайды</span><span>09 / 13</span></div>
+  <div class="foot"><span class="title">Alash.ai ақпараттық мақсатта жауап береді, ресми заң кеңесінің орнын баспайды</span><span>10 / 14</span></div>
 </section>
 
 <!-- 10 · ADVANTAGES -->
@@ -1320,7 +1346,7 @@
       <div><i data-lucide="check"></i>Жасанды интеллект көмекшісі</div>
     </div>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>10 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>11 / 14</span></div>
 </section>
 
 <!-- 11 · SOCIAL -->
@@ -1335,7 +1361,7 @@
     </h2>
     <p class="lead" data-anim style="margin-top:5vh;max-width:60vw">ALASH LAW азаматтардың заңға қызығушылығын арттырып, өз құқығын білуге және заңды құрметтеуге ықпал етеді.</p>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>11 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>12 / 14</span></div>
 </section>
 
 <!-- 12 · FUTURE -->
@@ -1354,7 +1380,7 @@
     </div>
     <p class="callout" data-anim style="margin-top:7vh;max-width:66vw">Мақсат — ALASH LAW-ды әр азаматтың <b>күнделікті құқықтық көмекшісіне</b> айналдыру.</p>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>12 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>13 / 14</span></div>
 </section>
 
 <!-- 13 · FINAL (hand) -->
@@ -1367,7 +1393,7 @@
     <h2 class="h-xl" data-anim style="margin-top:3vh;font-size:min(4.4vw,7.8vh)">Заңды білу,<br><span class="acc">құқықты қорғау,</span><br>саналы қоғам қалыптастыру!</h2>
     <div class="pills" data-anim><span class="pill solid">Назарларыңызға рахмет!</span><span class="pill"><i data-lucide="globe"></i>alash-law.kz</span></div>
   </div>
-  <div class="foot"><span class="title">ALASH LAW</span><span>13 / 13</span></div>
+  <div class="foot"><span class="title">ALASH LAW</span><span>14 / 14</span></div>
 </section>
 
 
@@ -1385,6 +1411,7 @@ const SPEAKER_NOTES = [
   {id:'concept',title:'Тұжырымдама',section:'Шешім',minutes:1,purpose:'Басты ұстаным',talk:['Қолжетімділік, қарапайымдылық, цифрландыру']},
   {id:'features',title:'Мүмкіндіктер',section:'Шешім',minutes:1,purpose:'Сайт бөлімдері',talk:['Әр бөлімге бір сөйлем']},
   {id:'showcase',title:'Сайт қалай жұмыс істейді',section:'Демо',minutes:2,purpose:'Тірі демонстрация',talk:['Видео сайттың шын жазбасы','Қадамдар экранмен бірге жанады']},
+  {id:'storyboard',title:'Қадам-қадаммен',section:'Демо',minutes:1,purpose:'Экрандарды түсіндіру',talk:['Басты беттен жауапқа дейін 6 қадам','Әр экран — сайттың нақты көрінісі']},
   {id:'audience',title:'Аудитория',section:'Пайда',minutes:1,purpose:'Кімге арналған',talk:['Студенттерден кәсіпкерлерге дейін']},
   {id:'students',title:'Студенттерге',section:'Пайда',minutes:1,purpose:'Студенттерге пайдасы',talk:['Іздеу, түсіндірме, Alash.ai, блог']},
   {id:'advantages',title:'Артықшылықтар',section:'Пайда',minutes:1,purpose:'Ерекшелігі',talk:['Бәрі бір платформада']},
@@ -2507,7 +2534,7 @@ if(motion){
       v.src = noAlpha ? 'media/hand-' + k + '.mp4' : 'media/hand.webm';
     });
   });
-  if (STILL) { document.querySelectorAll('video').forEach(function(v){ v.removeAttribute('src'); v.load && v.load(); }); return; }
+  if (STILL) { document.querySelectorAll('.steps li').forEach(function(li){ li.classList.add('done'); }); document.querySelectorAll('video').forEach(function(v){ v.removeAttribute('src'); v.load && v.load(); }); return; }
   var cur = -1;
   function syncSteps(slide, v){
     var list = slide.querySelectorAll('.steps li'); if (!list.length) return;
