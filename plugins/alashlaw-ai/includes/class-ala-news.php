@@ -218,7 +218,7 @@ class ALA_News {
 			'systemInstruction' => array( 'parts' => array( array( 'text' => 'Ты редактор правового сайта ALASH LAW (Казахстан). Из списка новостей выбери самые полезные для обычных людей с правовой точки зрения: новые и изменённые законы, права граждан, штрафы, налоги, пособия, труд, семья, жильё, суды, защита прав потребителей, мошенничество и цифровая безопасность, госуслуги. Не выбирай происшествия без правового смысла, спорт, шоу-бизнес, политические заявления без последствий для людей. Не выбирай две новости об одном и том же. Ответь JSON: {"pick": [номера по убыванию важности]}' ) ) ),
 			'contents'          => array( array( 'role' => 'user', 'parts' => array( array( 'text' => "Нужно не больше $n.\n\n" . $list ) ) ) ),
 			'generationConfig'  => array( 'temperature' => 0.1, 'maxOutputTokens' => 200, 'responseMimeType' => 'application/json' ),
-		), ALA_Settings::keys() );
+		), ALA_Settings::keys(), 'check' );
 		if ( is_wp_error( $res ) ) {
 			return array();
 		}
@@ -273,7 +273,7 @@ class ALA_News {
 			'systemInstruction' => array( 'parts' => array( array( 'text' => $sys ) ) ),
 			'contents'          => array( array( 'role' => 'user', 'parts' => array( array( 'text' => 'НОВОСТЬ: ' . $item['title'] . "\nИСТОЧНИК: " . $item['source'] . ' — ' . $item['link'] . "\n\nТЕКСТ ПЕРВОИСТОЧНИКА (материал для пересказа):\n" . $src . "\n\nЗАКОНЫ ИЗ БАЗЫ ALASHLAW:\n" . ( $laws ? $laws : '(нет совпадений — используй общие знания и ссылку https://adilet.zan.kz)' ) ) ) ) ),
 			'generationConfig'  => array( 'temperature' => 0.4, 'maxOutputTokens' => 8192, 'responseMimeType' => 'application/json' ),
-		), ALA_Settings::keys() );
+		), ALA_Settings::keys(), 'write' );
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
@@ -352,7 +352,7 @@ class ALA_News {
 		$res   = ALA_AI::request( array(
 			'contents'         => array( array( 'role' => 'user', 'parts' => array( array( 'text' => 'Дай 2–4 английских слова для поиска реальной фотографии на Wikimedia Commons к статье «' . $title . '». Только слова, без кавычек.' ) ) ) ),
 			'generationConfig' => array( 'temperature' => 0.2, 'maxOutputTokens' => 30 ),
-		), ALA_Settings::keys() );
+		), ALA_Settings::keys(), 'check' );
 		if ( ! is_wp_error( $res ) ) {
 			$q = trim( preg_replace( '/[^\p{L}\p{N} \-]/u', '', (string) $res['text'] ) );
 		}

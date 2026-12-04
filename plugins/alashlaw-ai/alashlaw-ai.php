@@ -3,7 +3,7 @@
  * Plugin Name:       ALASHLAW — AI
  * Plugin URI:        https://alashlaw.com/
  * Description:       ИИ‑помощник «Алаш»: режимы «Право» (законы РК) и «Кибер» (цифровая безопасность) на Google Gemini: полноэкранный чат с голосовым вводом, сияющая кнопка ИИ в плавающем меню, несколько API‑ключей, RAG по базе законов, источники, анализ PDF/DOCX, история в кабинете, журнал и оценки. Работает вместе с плагином «ALASHLAW — Сайт».
- * Version:           4.9.1
+ * Version:           4.9.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ALASHLAW
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ALA_VERSION', '4.9.1' );
+define( 'ALA_VERSION', '4.9.2' );
 define( 'ALA_FILE', __FILE__ );
 define( 'ALA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ALA_URL', plugin_dir_url( __FILE__ ) );
@@ -56,7 +56,7 @@ add_action( 'admin_menu', function () {
 		if ( isset( $_POST['ala_save'] ) && check_admin_referer( 'ala_save' ) ) {
 			$p    = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			$keys = array_filter( array_map( 'sanitize_text_field', array_map( 'trim', (array) ( isset( $p['keys'] ) ? $p['keys'] : array() ) ) ) );
-			ALA_Settings::save( array( 'keys' => implode( "\n", array_unique( $keys ) ), 'model' => sanitize_text_field( $p['model'] ), 'grounding' => empty( $p['grounding'] ) ? 0 : 1, 'guest_daily' => (int) $p['guest_daily'] ) );
+			ALA_Settings::save( array( 'keys' => implode( "\n", array_unique( $keys ) ), 'model' => sanitize_text_field( $p['model'] ), 'model_check' => sanitize_text_field( isset( $p['model_check'] ) ? $p['model_check'] : '' ), 'model_answer' => sanitize_text_field( isset( $p['model_answer'] ) ? $p['model_answer'] : '' ), 'model_write' => sanitize_text_field( isset( $p['model_write'] ) ? $p['model_write'] : '' ), 'grounding' => empty( $p['grounding'] ) ? 0 : 1, 'guest_daily' => (int) $p['guest_daily'] ) );
 				foreach ( $keys as $k ) { delete_transient( 'alashlaw_models_' . md5( $k ) ); }
 				delete_transient( 'alashlaw_ai_nosearch' );
 			echo '<div class="notice notice-success"><p>Сохранено</p></div>';
@@ -83,6 +83,9 @@ add_action( 'admin_menu', function () {
 					<p class="description">Ключей можно добавить сколько угодно (Google AI Studio → Get API key). Запросы делятся между ключами по кругу; если ключ упёрся в лимит — берётся следующий. <b>Важно:</b> лимиты Google считаются на проект — ключи из одного проекта делят одну квоту, поэтому создавайте ключи в разных проектах. Хранятся только на сервере. Также можно <code>define('ALASHLAW_GEMINI_KEY','…')</code> в wp-config.php.</p>
 				</td></tr>
 				<tr><th>Модель</th><td><input name="model" value="<?php echo esc_attr( $s['model'] ); ?>" class="regular-text code" placeholder="авто (рекомендуется)"> <span class="description">Оставьте пустым — плагин сам выберет модель, доступную вашему ключу (сейчас для новых ключей это gemini-3.5-flash-lite). Последняя рабочая: <code><?php echo esc_html( get_option( 'alashlaw_ai_model_ok', '—' ) ); ?></code></span></td></tr>
+				<?php $okr = ALA_AI::role_models(); foreach ( array( 'check' => array( 'Модель: проверка', 'записи сообщества, выбор новостей, фото, голос — по умолчанию flash‑lite' ), 'answer' => array( 'Модель: ответы', 'чат Alash.ai и ответы в комментариях — по умолчанию flash' ), 'write' => array( 'Модель: статьи', 'ИИ‑новости — по умолчанию flash' ) ) as $rk => $rl ) : ?>
+				<tr><th><?php echo esc_html( $rl[0] ); ?></th><td><input name="model_<?php echo esc_attr( $rk ); ?>" value="<?php echo esc_attr( $s[ 'model_' . $rk ] ); ?>" class="regular-text code" placeholder="авто"> <span class="description"><?php echo esc_html( $rl[1] ); ?>. Сейчас работает: <code><?php echo esc_html( $okr[ $rk ] ? $okr[ $rk ] : '—' ); ?></code></span></td></tr>
+				<?php endforeach; ?>
 				<tr><th>Гости</th><td><input name="guest_daily" type="number" min="0" value="<?php echo esc_attr( $s['guest_daily'] ); ?>" class="small-text"> вопросов в день без входа (0 — без ограничения). Дальше Алаш предложит войти.</td></tr>
 				<tr><th>Поиск Google</th><td><label><input type="checkbox" name="grounding" value="1" <?php checked( $s['grounding'] ); ?>> Проверять ответ поиском и показывать источники</label></td></tr>
 			</table>

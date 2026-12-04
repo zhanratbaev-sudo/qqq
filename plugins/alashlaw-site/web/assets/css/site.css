@@ -1046,3 +1046,4 @@ body{ min-height:100vh; min-height:100lvh; }
 .st-go:active{ transform:scale(.96); }
 .st-go .ali{ width:18px; height:18px; }
 @media (prefers-reduced-motion:reduce){ .st-bg,.st-body,.st-c{ animation:none; } }
+.byline small.byline__role{ color:#B8862F; font-weight:650; font-size:12.5px; letter-spacing:.01em; } html[data-theme="dark"] .byline small.byline__role{ color:#E9C27A; }

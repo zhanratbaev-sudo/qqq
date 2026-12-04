@@ -713,6 +713,11 @@ class ALAD_Rest {
 			$s   = ALA_Settings::get();
 			/* API‑ключи меняются только в консоли WordPress (Настройки → ALASHLAW — AI) */
 			$new = array( 'model' => (string) $r->get_param( 'model' ), 'grounding' => (bool) $r->get_param( 'grounding' ), 'per_ip' => (int) $r->get_param( 'per_ip' ), 'daily' => (int) $r->get_param( 'daily' ), 'keep_days' => (int) $r->get_param( 'keep_days' ), 'guest_daily' => (int) $r->get_param( 'guest_daily' ) );
+			foreach ( array( 'check', 'answer', 'write' ) as $ro ) {
+				if ( null !== $r->get_param( 'model_' . $ro ) ) {
+					$new[ 'model_' . $ro ] = (string) $r->get_param( 'model_' . $ro );
+				}
+			}
 			ALA_Settings::save( array_merge( $s, $new ) );
 			self::act( 'ai.settings', array( 'model' => $new['model'] ) );
 		}
@@ -720,7 +725,9 @@ class ALAD_Rest {
 		return array(
 			'keys'      => array_map( function ( $k ) { return substr( $k, 0, 4 ) . '…' . substr( $k, -4 ); }, array_values( array_filter( preg_split( '/[\s,]+/', (string) ALA_Settings::get()['keys'] ) ) ) ),
 			'constKey'  => defined( 'ALASHLAW_GEMINI_KEY' ),
-			'model'     => $s['model'], 'modelOk' => get_option( 'alashlaw_ai_model_ok', '' ), 'grounding' => (bool) $s['grounding'],
+			'model'     => $s['model'], 'modelOk' => get_option( 'alashlaw_ai_model_ok', '' ),
+			'roles'     => array( 'check' => $s['model_check'], 'answer' => $s['model_answer'], 'write' => $s['model_write'] ), 'rolesOk' => method_exists( 'ALA_AI', 'role_models' ) ? ALA_AI::role_models() : array(),
+			'grounding' => (bool) $s['grounding'],
 			'per_ip'    => (int) $s['per_ip'], 'daily' => (int) $s['daily'], 'keep_days' => (int) $s['keep_days'], 'guest_daily' => (int) $s['guest_daily'],
 			'lastError' => (string) get_option( 'alashlaw_ai_last_error', '' ),
 			'tests'     => self::tests(),
@@ -800,7 +807,7 @@ class ALAD_Rest {
 					array( 'text' => 'Перепиши полный текст этого документа без сокращений и без своих комментариев. Сохрани нумерацию статей и пунктов. Только текст документа.' ),
 				) ) ),
 				'generationConfig' => array( 'temperature' => 0, 'maxOutputTokens' => 16384 ),
-			), ALA_Settings::keys() );
+			), ALA_Settings::keys(), 'check' );
 			if ( is_wp_error( $res ) ) {
 				return new WP_Error( 'alad', 'ИИ не смог прочитать PDF: ' . $res->get_error_message(), array( 'status' => 502 ) );
 			}

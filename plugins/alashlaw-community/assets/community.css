@@ -672,3 +672,4 @@ html[data-theme="dark"] .th__staff{ color:#0E1116; }
 .th--big .th__top{ min-width:0; }
 .th--big .th__top .th__more{ flex:none; }
 @media (max-width:420px){ .th__staff{ font-size:0; gap:0; padding:0 4px; } .th__staff .ali{ margin:0; } }
+@media (max-width:420px){ .th__staff.th__staff--owner{ font-size:10px; gap:3px; padding:0 7px 0 5px; } }

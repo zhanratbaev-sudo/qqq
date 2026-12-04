@@ -188,7 +188,7 @@ class ALC_AI {
 				. 'Ответь строго JSON: {"violation": true|false, "reason": "до 80 знаков по-русски", "need": true|false, "mode": "law"|"cyber", "lang": "kz"|"ru", "why": "до 80 знаков по-русски"}' ) ) ),
 			'contents'          => array( array( 'role' => 'user', 'parts' => array( array( 'text' => $ctx . "СООБЩЕНИЕ:\n" . mb_substr( $body, 0, 4000 ) . ( $row['images'] ? "\n(к сообщению приложены фото)" : '' ) ) ) ) ),
 			'generationConfig'  => array( 'temperature' => 0, 'maxOutputTokens' => 300, 'responseMimeType' => 'application/json' ),
-		), ALA_Settings::keys() );
+		), ALA_Settings::keys(), 'check' );
 		if ( is_wp_error( $tri ) ) {
 			return array( 'v' => 'error', 'why' => 'ИИ недоступен', 'ts' => $now );
 		}

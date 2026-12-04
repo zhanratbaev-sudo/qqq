@@ -71,7 +71,7 @@ class ALC_Rest {
 		return array(
 			'fol' => $rel[0], 'friend' => $rel[0] && $rel[1],
 			'id' => (int) $u->ID, 'name' => $u->display_name, 'nick' => (string) get_user_meta( $u->ID, 'nickname', true ),
-			'avatar' => (string) get_user_meta( $u->ID, 'alash_avatar', true ), 'staff' => user_can( $u, 'alash_panel' ),
+			'avatar' => (string) get_user_meta( $u->ID, 'alash_avatar', true ), 'staff' => user_can( $u, 'alash_panel' ), 'owner' => user_can( $u, 'manage_options' ),
 			'egov' => (bool) get_user_meta( $u->ID, 'alash_egov', true ),
 		);
 	}

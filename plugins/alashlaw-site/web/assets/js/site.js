@@ -112,6 +112,8 @@
 	var DB = { laws: [], branches: [], news: [], groups: [] }, CY = null, BLOG = null, byId = {}, brById = {}, grById = {};
 	function load(p) { return fetch(/^https?:|^\//.test(p) ? p : BASE + p, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
 	function adilet(law, l) { l = l || lang; return law.doc ? 'https://adilet.zan.kz/' + (l === 'ru' ? 'rus' : 'kaz') + '/docs/' + law.doc : 'https://www.google.com/search?q=' + encodeURIComponent('site:adilet.zan.kz ' + (l === 'ru' ? law.ru : law.kz)); }
+	/* автор‑основатель: подпись «Негізін қалаушы · Alash Team» (WordPress присылает founder, в статичных данных — по имени) */
+	function isFounder(p) { return p.founder != null ? !!p.founder : p.author === 'Муратбаев Нуржан'; }
 	function loadBlog() { if (BLOG) return Promise.resolve(BLOG); return load(CFG.blogUrl || 'data/blog.json').then(function (j) { BLOG = (j.posts || j).map(function (p, i) { p.slug = p.slug || ('p' + i); return p; }); return BLOG; }).catch(function () { BLOG = []; return BLOG; }); }
 
 	/* ============================================================ поиск */
@@ -234,7 +236,7 @@
 		var list = [intro];
 		posts.slice(0, 12).forEach(function (p) {
 			var img = p.cover && !/\.svg$/i.test(p.cover) ? asset(p.cover) : '';
-			list.push({ id: 'p-' + p.slug, ring: img || logo, name: (L(p, 'title') || '').split(' ').slice(0, 2).join(' '), frames: [{ bg: img, kick: (p.tag === 'news' ? t('tag_news') : t('tag_blog')) + ' · ' + fmtDate(p.date), title: L(p, 'title'), text: L(p, 'excerpt'), by: p.author, go: '#/blog/' + p.slug, btn: ru ? 'Читать' : 'Оқу' }] });
+			list.push({ id: 'p-' + p.slug, ring: img || logo, name: (L(p, 'title') || '').split(' ').slice(0, 2).join(' '), frames: [{ bg: img, kick: (p.tag === 'news' ? t('tag_news') : t('tag_blog')) + ' · ' + fmtDate(p.date), title: L(p, 'title'), text: L(p, 'excerpt'), by: p.author + (isFounder(p) ? ' · ' + (ru ? 'Основатель · Alash Team' : 'Негізін қалаушы · Alash Team') : ''), go: '#/blog/' + p.slug, btn: ru ? 'Читать' : 'Оқу' }] });
 		});
 		return list;
 	}
@@ -450,7 +452,7 @@
 			var post = b.filter(function (x) { return x.slug === p[1]; })[0], box = $('#post-box'); if (!box) return;
 			if (!post) { box.innerHTML = '<p class="empty">' + esc(t('none')) + '</p>'; return; }
 			var full = post.body_kz || post.body_ru ? Promise.resolve(post) : load(CFG.blogUrl ? CFG.blogUrl + '/' + post.slug : 'data/blog.json').catch(function () { return post; });
-			full.then(function (fp) { var tg = postTag(fp); box.className += ' ' + tg[0]; box.innerHTML = '<article class="article"><p class="byline"><span class="byline__ava">' + esc((fp.author || 'A').charAt(0)) + '</span><span><b>' + esc(fp.author || 'ALASH LAW') + '</b><small>' + esc(t(fp.tag === 'news' ? 'tag_news' : 'tag_blog')) + ' · ' + esc(fmtDate(fp.date)) + (fp.time && fp.time !== '10:00' && fp.time !== '00:00' ? ' · ' + esc(fp.time) : '') + '</small></span></p><h1 class="lt" style="margin-top:6px">' + esc(L(fp, 'title')) + '</h1><div class="post__cover">' + (fp.cover ? '<img src="' + esc(asset(fp.cover)) + '" alt="">' : ic(tg[1])) + '</div>' + (fp.credit ? '<p class="fine cover-cr">' + esc(fp.credit) + '</p>' : '') + '<div class="prose">' + md(L(fp, 'body')) + '</div><div class="actions"><button type="button" class="btn" data-ai="law" data-ai-only>' + ic('chat') + esc(t('ask')) + '</button></div></article><section class="art-cm" id="art-cm"></section>' + foot(); ALI.fill(box); setCrumbs([[t('home'), '#/'], [t('blog'), '#/blog'], [L(fp, 'title')]]); /* комментарии (плагин «Сообщество») */ document.dispatchEvent(new CustomEvent('alash:article', { detail: { slug: fp.slug, el: $('#art-cm'), post: fp } })); });
+			full.then(function (fp) { var tg = postTag(fp); box.className += ' ' + tg[0]; box.innerHTML = '<article class="article"><p class="byline"><span class="byline__ava">' + esc((fp.author || 'A').charAt(0)) + '</span><span><b>' + esc(fp.author || 'ALASH LAW') + '</b>' + (isFounder(fp) ? '<small class="byline__role">' + esc(lang === 'ru' ? 'Основатель · Alash Team' : 'Негізін қалаушы · Alash Team') + '</small>' : '') + '<small>' + esc(t(fp.tag === 'news' ? 'tag_news' : 'tag_blog')) + ' · ' + esc(fmtDate(fp.date)) + (fp.time && fp.time !== '10:00' && fp.time !== '00:00' ? ' · ' + esc(fp.time) : '') + '</small></span></p><h1 class="lt" style="margin-top:6px">' + esc(L(fp, 'title')) + '</h1><div class="post__cover">' + (fp.cover ? '<img src="' + esc(asset(fp.cover)) + '" alt="">' : ic(tg[1])) + '</div>' + (fp.credit ? '<p class="fine cover-cr">' + esc(fp.credit) + '</p>' : '') + '<div class="prose">' + md(L(fp, 'body')) + '</div><div class="actions"><button type="button" class="btn" data-ai="law" data-ai-only>' + ic('chat') + esc(t('ask')) + '</button></div></article><section class="art-cm" id="art-cm"></section>' + foot(); ALI.fill(box); setCrumbs([[t('home'), '#/'], [t('blog'), '#/blog'], [L(fp, 'title')]]); /* комментарии (плагин «Сообщество») */ document.dispatchEvent(new CustomEvent('alash:article', { detail: { slug: fp.slug, el: $('#art-cm'), post: fp } })); });
 		});
 	};
 

@@ -107,11 +107,39 @@ class ALA_AI {
 		return $out;
 	}
 
-	private static function models( $key = '' ) {
-		$s = ALA_Settings::get();
-		$m = preg_replace( '/[^a-z0-9.\-_]/i', '', (string) $s['model'] );
-		$l = array_merge( array( $m, get_option( 'alashlaw_ai_model_ok' ) ), $key ? self::discover( $key ) : array(), array( 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest' ) );
+	/**
+	 * Роли моделей — чтобы одна модель не несла всю нагрузку (у Google лимиты считаются отдельно на каждую модель):
+	 *   check  — проверка записей, выбор новостей, подбор фото, расшифровка голоса: лёгкая модель (flash-lite);
+	 *   answer — ответы в чате Alash.ai и в комментариях: модель flash;
+	 *   write  — статьи ИИ‑новостей: модель flash.
+	 * Если у роли модель недоступна или без квоты — берётся следующая, в конце любая рабочая.
+	 */
+	const ROLES = array( 'check', 'answer', 'write' );
+	public static function role( $r ) {
+		return in_array( $r, self::ROLES, true ) ? $r : 'answer';
+	}
+	private static function models( $key = '', $role = 'answer' ) {
+		$s    = ALA_Settings::get();
+		$role = self::role( $role );
+		$own  = preg_replace( '/[^a-z0-9.\-_]/i', '', (string) ( isset( $s[ 'model_' . $role ] ) ? $s[ 'model_' . $role ] : '' ) );
+		$m    = preg_replace( '/[^a-z0-9.\-_]/i', '', (string) $s['model'] );
+		$av   = $key ? self::discover( $key ) : array();
+		$lite = array_values( array_filter( $av, function ( $n ) { return false !== strpos( $n, 'lite' ); } ) );
+		$full = array_values( array_diff( $av, $lite ) );
+		if ( 'check' === $role ) {
+			$l = array_merge( array( $own, get_option( 'alashlaw_ai_model_ok_check' ) ), $lite, array( 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest' ), array( $m ), $full, array( 'gemini-3.5-flash', 'gemini-flash-latest' ) );
+		} else {
+			$l = array_merge( array( $own, $m, get_option( 'alashlaw_ai_model_ok_' . $role ) ), $full, array( 'gemini-3.5-flash', 'gemini-flash-latest' ), $lite, array( 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest' ) );
+		}
 		return array_values( array_unique( array_filter( $l ) ) );
+	}
+	/** Какая модель сейчас работает у каждой роли (для админки) */
+	public static function role_models() {
+		$o = array();
+		foreach ( self::ROLES as $r ) {
+			$o[ $r ] = (string) get_option( 'alashlaw_ai_model_ok_' . $r, '' );
+		}
+		return $o;
 	}
 
 	/** Язык вопроса: казахские буквы → kz; кириллица без них → ru; иначе — язык страницы. */
@@ -178,20 +206,30 @@ class ALA_AI {
 		if ( ! empty( ALA_Settings::get()['grounding'] ) ) {
 			$body['tools'] = array( array( 'google_search' => new stdClass() ) );
 		}
-		$res = self::request( $body, $keys );
+		$res = self::request( $body, $keys, 'answer' );
 		if ( is_wp_error( $res ) ) {
 			return $res;
 		}
 		return array( 'reply' => trim( self::clean( $res['text'] ) ), 'sources' => self::sources( $res['json'], $hits, $lang ), 'model' => $res['model'], 'mode' => $mode, 'lang' => $lang, 'q' => $q );
 	}
 
-	public static function request( $body, $keys ) {
+	public static function request( $body, $keys, $role = 'answer' ) {
+		$role = self::role( $role );
 		$errs = array();
+		$keys = array_values( $keys );
 		$n    = count( $keys );
-		$off  = $n > 1 ? ( (int) get_transient( 'alashlaw_ai_rr' ) ) % $n : 0;
+		/* Несколько ключей: проверка берёт сначала вторую половину ключей, ответы и статьи — первую.
+		   Так проверка записей не съедает квоту ответов. Закончились «свои» ключи — берутся остальные. */
 		if ( $n > 1 ) {
-			set_transient( 'alashlaw_ai_rr', $off + 1, DAY_IN_SECONDS );
+			$h    = (int) floor( $n / 2 );
+			$mine = 'check' === $role ? array_slice( $keys, $h ) : array_slice( $keys, 0, $h );
+			$rest = 'check' === $role ? array_slice( $keys, 0, $h ) : array_slice( $keys, $h );
+			$c    = count( $mine );
+			$o    = ( (int) get_transient( 'alashlaw_ai_rr_' . $role ) ) % $c;
+			set_transient( 'alashlaw_ai_rr_' . $role, $o + 1, DAY_IN_SECONDS );
+			$keys = array_merge( array_slice( $mine, $o ), array_slice( $mine, 0, $o ), $rest );
 		}
+		$off = 0;
 		if ( isset( $body['tools'] ) && get_transient( 'alashlaw_ai_nosearch' ) ) {
 			unset( $body['tools'] ); // поиск Google недоступен на этом тарифе — отвечаем без него
 		}
@@ -201,7 +239,7 @@ class ALA_AI {
 			$errs[ $m . '|' . md5( $t ) ] = 'ключ ' . $k . ', ' . $m . ': ' . $t;
 		};
 		foreach ( $keys as $ki => $key ) {
-			$queue = self::models( $key );
+			$queue = self::models( $key, $role );
 			$done  = array();
 			while ( $queue ) {
 				$m = array_shift( $queue );
@@ -238,7 +276,10 @@ class ALA_AI {
 							}
 						}
 						if ( '' !== trim( $text ) ) {
-							if ( get_option( 'alashlaw_ai_model_ok' ) !== $m ) {
+							if ( get_option( 'alashlaw_ai_model_ok_' . $role ) !== $m ) {
+								update_option( 'alashlaw_ai_model_ok_' . $role, $m, false );
+							}
+							if ( 'answer' === $role && get_option( 'alashlaw_ai_model_ok' ) !== $m ) {
 								update_option( 'alashlaw_ai_model_ok', $m, false );
 							}
 							delete_option( 'alashlaw_ai_last_error' );
@@ -299,6 +340,10 @@ class ALA_AI {
 			$out[] = array( 'key' => substr( $k, 0, 4 ) . '…' . substr( $k, -4 ), 'ok' => ! is_wp_error( $r ), 'text' => is_wp_error( $r ) ? (string) get_option( 'alashlaw_ai_last_error', $r->get_error_message() ) : 'Работает · модель ' . $r['model'] . ' · ' . round( microtime( true ) - $t0, 1 ) . ' с' );
 			$t0    = microtime( true );
 		}
+		foreach ( array( 'check' => 'проверка', 'write' => 'статьи' ) as $ro => $rn ) {
+			$r     = self::request( $body, $keys, $ro );
+			$out[] = array( 'key' => $rn, 'ok' => ! is_wp_error( $r ), 'text' => is_wp_error( $r ) ? $r->get_error_message() : 'Модель для задачи «' . $rn . '»: ' . $r['model'] );
+		}
 		$av = self::discover( $keys[0] );
 		$out[] = array( 'key' => 'модели', 'ok' => (bool) $av, 'text' => $av ? 'Доступны этому ключу: ' . implode( ', ', $av ) : 'Google не вернул список моделей для ключа — проверьте, что ключ создан в Google AI Studio и Generative Language API включён.' );
 		if ( count( $keys ) > 1 ) {
@@ -324,7 +369,7 @@ class ALA_AI {
 			) ) ),
 			'generationConfig' => array( 'temperature' => 0, 'maxOutputTokens' => 1024 ),
 		);
-		$res = self::request( $body, $keys );
+		$res = self::request( $body, $keys, 'check' );
 		return is_wp_error( $res ) ? $res : trim( $res['text'] );
 	}
 

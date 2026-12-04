@@ -113,7 +113,7 @@
 	function nameLine(p) {
 		var a = p.author;
 		return (a.id ? '<a class="th__name" href="#/u/' + a.id + '">' + esc(a.name) + '</a>' : '<span class="th__name">' + esc(tx('anon_name')) + '</span>') +
-			(a.staff && !a.anon ? '<span class="th__staff" title="' + esc(A.lang() === 'ru' ? 'Команда Alash Team' : 'Alash Team командасы') + '">' + ic('check', 11) + 'Alash Team</span>' : '') +
+			(a.staff && !a.anon ? '<span class="th__staff' + (a.owner ? ' th__staff--owner' : '') + '" title="' + esc(A.lang() === 'ru' ? (a.owner ? 'Основатель · Alash Team' : 'Команда Alash Team') : (a.owner ? 'Негізін қалаушы · Alash Team' : 'Alash Team командасы')) + '">' + ic('check', 11) + (a.owner ? esc(A.lang() === 'ru' ? 'Основатель · Alash Team' : 'Негізін қалаушы · Alash Team') : 'Alash Team') + '</span>' : '') +
 			(p.topic && topicName(p.topic) ? '<span class="th__topic">' + ic('chev', 12) + esc(topicName(p.topic)) + '</span>' : '') +
 			(p.ai && p.ai.v !== 'error' ? '<span class="th__ai th__ai--' + p.ai.v + '" title="' + esc(p.ai.why || '') + ' · ' + esc(A.lang() === 'ru' ? 'видят только админы' : 'тек әкімшілер көреді') + '">' + ic('check', 11) + esc(p.ai.v === 'answered' ? (A.lang() === 'ru' ? 'ИИ ответил' : 'ИИ жауап берді') : (A.lang() === 'ru' ? 'Проверено ИИ' : 'ИИ тексерді')) + '</span>' : '');
 	}

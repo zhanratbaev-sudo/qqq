@@ -10,7 +10,7 @@ class ALA_Settings {
 	const DBV = '2';
 
 	public static function defaults() {
-		return array( 'keys' => '', 'model' => '', 'grounding' => 1, 'guest_daily' => 5, 'per_ip' => 20, 'daily' => 3000, 'keep_days' => 180 );
+		return array( 'keys' => '', 'model' => '', 'model_check' => '', 'model_answer' => '', 'model_write' => '', 'grounding' => 1, 'guest_daily' => 5, 'per_ip' => 20, 'daily' => 3000, 'keep_days' => 180 );
 	}
 	public static function get() {
 		return wp_parse_args( (array) get_option( self::OPT, array() ), self::defaults() );
@@ -18,6 +18,10 @@ class ALA_Settings {
 	public static function save( $s ) {
 		$s = wp_parse_args( $s, self::get() );
 		$s['model']     = preg_replace( '/[^a-z0-9.\-_]/i', '', (string) $s['model'] );
+		foreach ( array( 'check', 'answer', 'write' ) as $r ) {
+			$s[ 'model_' . $r ] = preg_replace( '/[^a-z0-9.\-_]/i', '', (string) $s[ 'model_' . $r ] );
+			delete_option( 'alashlaw_ai_model_ok_' . $r );
+		}
 		$s['per_ip']    = max( 1, (int) $s['per_ip'] );
 		$s['daily']     = max( 0, (int) $s['daily'] );
 		$s['keep_days'] = max( 7, (int) $s['keep_days'] );
