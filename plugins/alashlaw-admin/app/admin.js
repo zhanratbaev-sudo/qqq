@@ -1,0 +1,400 @@
+/*!
+ * ALASHLAW Admin — приложение администратора (PWA), в стиле сайта.
+ * Ноутбук: меню слева (логотип, «На сайт», разделы; внизу — аккаунт, при наведении — имя и роль).
+ * Телефон: заголовок сверху и вкладки снизу.
+ * Разделы: Обзор · Блог и новости · Диалоги ИИ · Законы · Сайт · Команда · Пользователи · ИИ · Журнал.
+ * Что видит человек — зависит от роли (права приходят с сервера в bootstrap.caps).
+ */
+(function () {
+	'use strict';
+	var C = window.ALAD || {}, API = C.api || '/wp-json/alashlaw-admin/v1/', NONCE = C.nonce || '';
+	var app = document.getElementById('app'), B = null;
+	function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+	function req(base, path, body, method, retried) {
+		var url = base + (base.indexOf('?') > -1 ? path.replace('?', '&') : path);
+		return fetch(url, { method: method || (body ? 'POST' : 'GET'), credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': NONCE }, body: body ? JSON.stringify(body) : undefined })
+			.then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+				if (r.status === 403 && j.code === 'rest_cookie_invalid_nonce' && !retried && C.ajax) return fetch(C.ajax + '?action=alashlaw_nonce', { credentials: 'same-origin', cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (n) { NONCE = n.nonce; return req(base, path, body, method, true); });
+				if (!r.ok) { var e = new Error(j.message || ('HTTP ' + r.status)); e.status = r.status; e.code = j.code; throw e; } return j; }); });
+	}
+	function api(p, b, m) { return req(API, p, b, m); }
+	var tT = 0;
+	function toast(m) { var t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = m; t.hidden = false; t.style.animation = 'none'; void t.offsetWidth; t.style.animation = ''; clearTimeout(tT); tT = setTimeout(function () { t.hidden = true; }, 2400); }
+	function date(s) { if (!s) return ''; var d = new Date(String(s).replace(' ', 'T')); return isNaN(d) ? s : d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' }) + (String(s).length > 10 ? ' ' + d.toTimeString().slice(0, 5) : ''); }
+	function ic(n, s) { return window.ALI ? ALI.svg(n, { size: s || 20 }) : ''; }
+	function asset(u) { return /^@img\//.test(u || '') ? (C.siteAssets || '') + u.slice(1) : (u || ''); }
+	function initials(n) { return esc(String(n || '?').trim().charAt(0).toUpperCase()); }
+
+	/* ---------- вход ---------- */
+	function login(msg) {
+		app.innerHTML = '<div class="login"><form class="login__in" id="lf"><img class="login__logo" src="' + esc((C.siteAssets || '') + 'img/logo.png') + '" alt="ALASH LAW"><h1><span>Admin</span></h1><p>Приложение администратора ALASHLAW</p><div class="card form"><label class="field"><span>Email или логин</span><input name="e" autocomplete="username" required></label><label class="field"><span>Пароль</span><input name="p" type="password" autocomplete="current-password" required></label></div><button class="btn btn--block">Войти</button><p class="err" id="le">' + esc(msg || '') + '</p></form></div>';
+		document.getElementById('lf').addEventListener('submit', function (e) {
+			e.preventDefault(); var f = e.target;
+			req(C.siteApi, 'account/login', { email: f.e.value.trim(), password: f.p.value }).then(function (j) { NONCE = j.nonce; if (!j.user || !j.user.staff) { login('У этого аккаунта нет доступа к приложению.'); return; } start(); })
+				.catch(function (x) { document.getElementById('le').textContent = x.message; });
+		});
+	}
+
+	/* ---------- каркас ---------- */
+	function nav() {
+		var c = B.caps;
+		return [['', 'Обзор', 'house', true], ['blog', 'Блог и новости', 'news', c.content], ['dialogs', 'Диалоги ИИ', 'chat', c.moderate && B.ai], ['community', 'Сообщество', 'chat', c.moderate && B.community], ['laws', 'Законы', 'book', c.content], ['site', 'Сайт', 'globe', c.site], ['team', 'Команда', 'team', c.users], ['users', 'Пользователи', 'user', c.users], ['train', 'Обучение ИИ', 'book', c.ai && B.ai], ['ai', 'ИИ', 'sparkle', c.ai && B.ai], ['audit', 'Журнал', 'list', c.users]].filter(function (x) { return x[3]; });
+	}
+	function shell(cur, title, sub, body, act) {
+		var n = nav(), tabs = n.slice(0, 3).concat([['more', 'Ещё', 'menu']]);
+		var me = B.me;
+		app.innerHTML = '<div class="layout"><aside class="side">' +
+			'<div class="side__brand"><img class="brand-img" src="' + esc(B.logo || (C.siteAssets + 'img/logo.png')) + '" alt="ALASH LAW"><span>Admin</span></div>' +
+			'<a class="side__back" href="' + esc(B.site) + '" target="_blank" rel="noopener">' + ic('back', 18) + 'На сайт</a>' +
+			'<nav class="side__nav">' + n.map(function (x) { return '<a href="#/' + x[0] + '" class="' + (x[0] === cur ? 'on' : '') + '">' + ic(x[2]) + '<span>' + esc(x[1]) + '</span></a>'; }).join('') + '</nav>' +
+			'<div class="side__foot"><button class="acc" type="button" data-acc><span class="ava">' + initials(me.name) + '</span><span class="acc__t"><b>' + esc(me.name) + '</b><small>' + esc(me.roleName) + '</small></span></button>' +
+			'<div class="acc__pop"><b>' + esc(me.name) + '</b><span>' + esc(me.email) + '</span><span class="badge">' + esc(me.roleName) + '</span><button type="button" class="btn btn--line btn--sm" data-out>' + ic('out', 16) + 'Выйти</button></div></div></aside>' +
+			'<main class="main"><header class="top"><div><h1>' + esc(title) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + (act ? '<div class="top__act">' + act + '</div>' : '') + '</header><div class="wrap" id="v">' + body + '</div></main>' +
+			'<nav class="tabbar">' + tabs.map(function (x) { var on = x[0] === cur || (x[0] === 'more' && n.slice(3).some(function (y) { return y[0] === cur; })); return '<a href="#/' + x[0] + '" class="' + (on ? 'on' : '') + '">' + ic(x[2], 24) + '<span>' + esc(x[1]) + '</span></a>'; }).join('') + '</nav></div>';
+		app.querySelectorAll('[data-out]').forEach(function (o) { o.addEventListener('click', function (e) { e.preventDefault(); logout(); }); });
+		return document.getElementById('v');
+	}
+	function logout() { req(C.siteApi, 'account/logout', {}).then(function (j) { NONCE = j.nonce; login(); }).catch(function () { location.reload(); }); }
+	var TINT = { house: '#1D5BD8', chat: '#16A34A', book: '#0A2A66', news: '#E5484D', team: '#7C3AED', user: '#5856D6', sparkle: '#4F46E5', list: '#6B7280', ext: '#0EA5E9', globe: '#0E9F6E', alert: '#D97706', img: '#D97706', chart: '#1D5BD8', check: '#16A34A' };
+	function row(href, t, s, v, icn) { return '<a class="row" href="' + href + '"' + (/^http/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + (icn ? '<span class="ic" style="--tint:' + (TINT[icn] || '#1D5BD8') + '">' + ic(icn, 18) + '</span>' : '') + '<span class="row__main"><span class="row__t">' + esc(t) + '</span>' + (s ? '<span class="row__s">' + esc(s) + '</span>' : '') + '</span>' + (v != null ? '<span class="row__v">' + v + '</span>' : '') + '<span class="chev">' + ic('chev', 18) + '</span></a>'; }
+	function sw(id, on) { return '<label class="sw"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><i></i></label>'; }
+	function seg(list, cur, attr) { return '<div class="seg">' + list.map(function (x) { return '<button type="button" ' + attr + '="' + x[0] + '" class="' + (x[0] === cur ? 'on' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
+
+	/* ---------- экраны ---------- */
+	var S = {};
+	S[''] = function () {
+		var d = B.dialogs || {}, a = B.aiStatus || {};
+		var v = shell('', 'Обзор', 'Здравствуйте, ' + B.me.name.split(' ')[0] + ' · ' + B.me.roleName, '<div class="kpis">' +
+			(B.ai ? '<div class="kpi">' + ic('chat') + '<b>' + (d.today || 0) + '</b><span>вопросов ИИ сегодня</span></div><div class="kpi">' + ic('chart') + '<b>' + (d.week || 0) + '</b><span>за 7 дней</span></div>' : '') +
+			'<div class="kpi">' + ic('user') + '<b>' + B.users.total + '</b><span>пользователей · +' + B.users.week + ' за неделю</span></div><div class="kpi">' + ic('book') + '<b>' + B.laws.acts + '</b><span>актов · ' + B.laws.articles + ' статей</span></div></div>' +
+			(B.caps.stats && B.ai ? '<div class="sec"><h2>Вопросы ИИ за 30 дней</h2><div class="card"><div class="chart" id="ch"></div></div></div>' : '') +
+			'<div class="sec"><h2>Требует внимания</h2><div class="group">' +
+			(B.ai && B.caps.moderate ? row('#/dialogs?f=todo', 'Плохие оценки без проверки', 'Ответы, которые пользователи отметили как неудачные', '<span class="badge ' + (d.todo ? 'bad' : '') + '">' + (d.todo || 0) + '</span>', 'alert') : '') +
+			(B.ai && B.caps.ai ? row('#/ai', 'ИИ', a.lastError ? 'Есть ошибка — откройте и нажмите «Проверить ИИ»' : (a.hasKey ? 'Работает' + (a.model ? ' · ' + a.model : '') : 'Нет API‑ключа'), a.lastError ? '<span class="badge warn">ошибка</span>' : (a.hasKey ? '<span class="badge ok">вкл</span>' : '<span class="badge warn">нет ключа</span>'), 'sparkle') : '') +
+			(B.caps.content ? row('#/blog', 'Блог и новости', B.blog + ' записей', null, 'news') : '') +
+			(B.caps.content ? row('#/laws', 'Ссылки на adilet.zan.kz', B.links ? 'Проверено ' + date(B.links.ts) : 'Ещё не проверялись', B.links ? '<span class="badge ' + (B.links.bad ? 'warn' : 'ok') + '">' + (B.links.total - B.links.bad) + '/' + B.links.total + '</span>' : '', 'book') : '') +
+			'</div></div>' + (B.ai && B.caps.moderate ? '<div class="sec"><h2>Качество ответов</h2><div class="group">' + row('#/dialogs?f=bad', 'Оценки пользователей', 'Полезно · бесполезно · отмечено ошибок', '<span class="badge ok">' + (d.up || 0) + '</span> <span class="badge bad">' + (d.down || 0) + '</span> <span class="badge warn">' + (d.errors || 0) + '</span>', 'check') + '</div></div>' : ''));
+		if (B.caps.stats && B.ai) api('stats?days=30').then(function (j) { var mx = Math.max.apply(null, j.days.map(function (x) { return x.n; }).concat([1])); document.getElementById('ch').innerHTML = j.days.map(function (x) { return '<i style="height:' + Math.max(2, x.n / mx * 100) + '%" title="' + x.d.slice(5) + ': ' + x.n + '"></i>'; }).join(''); });
+	};
+	S.more = function () {
+		shell('more', 'Ещё', '', '<div class="sec"><div class="group">' + nav().slice(3).map(function (x) { return row('#/' + x[0], x[1], '', null, x[2]); }).join('') + row(B.site, 'Открыть сайт', B.site, null, 'ext') + '</div></div><div class="sec"><div class="group"><div class="row"><span class="ava">' + initials(B.me.name) + '</span><span class="row__main"><span class="row__t">' + esc(B.me.name) + '</span><span class="row__s">' + esc(B.me.email + ' · ' + B.me.roleName) + '</span></span></div><button class="row" data-out2><span class="ic" style="--tint:#DC2626">' + ic('out', 18) + '</span><span class="row__main"><span class="row__t" style="color:var(--bad)">Выйти</span></span></button></div></div>');
+		app.querySelector('[data-out2]').addEventListener('click', logout);
+	};
+
+	S.dialogs = function (q) {
+		var f = q.f || 'all', page = 1, rows = [];
+		var v = shell('dialogs', 'Диалоги ИИ', 'Вопросы посетителей и ответы. Отмечайте «Верно / Ошибка» — так ошибки регистрируются и исправляются.', seg([['all', 'Все'], ['todo', 'Не проверены'], ['bad', 'Плохие оценки'], ['ok', 'Верно'], ['test', 'Тесты']], f, 'data-f') + '<div class="sec"><div class="group" id="dl"><div class="empty">Загрузка…</div></div><div class="more" id="dm"></div></div>');
+		v.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (b) location.hash = '#/dialogs?f=' + b.getAttribute('data-f'); });
+		function mark(r) { return (r.rating > 0 ? '<span class="badge ok">' + ic('check', 13) + '</span>' : r.rating < 0 ? '<span class="badge bad">' + ic('alert', 13) + '</span>' : '') + (r.review === 'ok' ? ' <span class="badge ok">верно</span>' : r.review === 'error' ? ' <span class="badge bad">ошибка</span>' : ''); }
+		function load() {
+			api('dialogs?f=' + f + '&page=' + page).then(function (j) {
+				rows = rows.concat(j.rows);
+				document.getElementById('dl').innerHTML = rows.length ? rows.map(function (r, i) { return '<button class="row" data-i="' + i + '"><span class="ic" style="--tint:' + (r.mode === 'cyber' ? '#6E4BD8' : '#1D5BD8') + '">' + ic(r.mode === 'cyber' ? 'shieldlock' : 'scale', 18) + '</span><span class="row__main"><span class="row__t">' + esc(r.q) + '</span><span class="row__s">' + esc(date(r.ts) + ' · ' + (r.mode === 'cyber' ? 'Кибер' : 'Право') + ' · ' + r.lang) + '</span></span><span class="row__v">' + mark(r) + '</span><span class="chev">' + ic('chev', 18) + '</span></button>'; }).join('') : '<div class="empty">Пусто</div>';
+				document.getElementById('dm').innerHTML = rows.length < j.total ? '<button class="btn btn--line btn--sm">Показать ещё</button>' : '';
+			}).catch(function (x) { document.getElementById('dl').innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
+		}
+		v.addEventListener('click', function (e) {
+			if (e.target.closest('#dm button')) { page++; load(); return; }
+			var b = e.target.closest('[data-i]'); if (!b) return;
+			var r = rows[+b.getAttribute('data-i')];
+			sheet('Диалог', '<div class="group"><div class="qa"><b>Вопрос</b><div class="pre">' + esc(r.q) + '</div></div><div class="qa"><b>Ответ · ' + esc(r.model) + '</b><div class="pre">' + esc(r.reply) + '</div>' + ((r.sources || []).length ? '<div class="btns">' + r.sources.map(function (s) { return '<a class="btn btn--line btn--sm" target="_blank" rel="noopener" href="' + esc(s.url) + '">' + ic('ext', 14) + esc((s.title || s.url).slice(0, 40)) + '</a>'; }).join('') + '</div>' : '') + '</div></div>' +
+				'<div class="sec"><h2>Проверка</h2><div class="card form"><label class="field"><span>Оценка</span><select id="rv"><option value="">Не проверено</option><option value="ok"' + (r.review === 'ok' ? ' selected' : '') + '>Верно</option><option value="error"' + (r.review === 'error' ? ' selected' : '') + '>Ошибка</option></select></label><label class="field"><span>Исправление / комментарий</span><textarea id="nt" placeholder="Что не так и как правильно (со ссылкой на статью)">' + esc(r.note || '') + '</textarea></label></div><div class="btns"><button class="btn" id="sv">Сохранить</button>' + (B.caps.ai ? '<button class="btn btn--line" id="teach">' + ic('book', 16) + 'Научить ИИ</button>' : '') + '</div><p class="hint">«Научить ИИ» сохранит вопрос и ответ как образец: если вы написали исправление выше — оно станет правильным ответом, иначе — текущий ответ ИИ.</p></div>', function (box, close) {
+				var tb = box.querySelector('#teach'); if (tb) tb.addEventListener('click', function () { var nt = box.querySelector('#nt').value.trim(); tb.disabled = true; kbAdd({ type: 'qa', title: r.q.slice(0, 80), q: r.q, text: nt || r.reply, mode: r.mode === 'cyber' ? 'cyber' : 'law', on: true }).then(function () { toast('Добавлено в «Обучение ИИ»'); tb.textContent = 'Добавлено'; }).catch(function (x) { tb.disabled = false; toast(x.message); }); });
+				box.querySelector('#sv').addEventListener('click', function () { var rv = box.querySelector('#rv').value, nt = box.querySelector('#nt').value; api('review', { id: r.id, review: rv, note: nt }).then(function () { toast('Сохранено'); close(); rows = []; page = 1; load(); }); });
+			});
+		});
+		load();
+	};
+
+	S.laws = function () {
+		var v = shell('laws', 'Законы', 'Каталог, официальные тексты для ИИ и проверка ссылок',
+			'<div class="sec"><h2>Официальные тексты с adilet.zan.kz</h2><div class="group"><div class="row"><span class="ic" style="--tint:#0A2A66">' + ic('book', 18) + '</span><span class="row__main"><span class="row__t">Загрузить все законы с adilet</span><span class="row__s wrap2">Сервер сайта скачает действующие тексты (қазақша и по‑русски) и разделит их на статьи. Каждый закон получит полный текст на своей странице.</span><div class="progress" id="ap" hidden><i></i></div><span class="row__s" id="apt"></span></span><button class="btn btn--sm" id="aa">Загрузить</button></div></div></div>' +
+			'<div class="sec"><h2>Импорт вручную</h2><div class="card form"><label class="field"><span>Закон</span><select id="lw"></select></label><label class="field"><span>Язык текста</span><select id="lg"><option value="ru">Русский</option><option value="kz">Қазақша</option></select></label><label class="field"><span>Ссылка на документ (необязательно)</span><input id="lu" placeholder="https://adilet.zan.kz/rus/docs/…"></label><label class="field"><span>Текст закона (действующая редакция с adilet.zan.kz)</span><textarea id="lt" placeholder="Статья 1. …"></textarea></label></div><p class="hint">Текст делится на статьи по «Статья N.» / «N-бап.». Повторный импорт заменяет прежний.</p><div class="btns"><button class="btn" id="im">Импортировать</button></div></div>' +
+			'<div class="sec"><h2>Ссылки на adilet.zan.kz</h2><div class="group" id="lk"><div class="empty">…</div></div><div class="btns"><button class="btn btn--line" id="ck">Проверить сейчас</button></div><p class="hint">Автоматически — раз в неделю. Ищется отметка «утратил силу».</p></div>' +
+			'<div class="sec"><h2>Каталог</h2><div class="group" id="ll"><div class="empty">…</div></div></div>');
+		var laws = [];
+		function draw() {
+			api('laws').then(function (j) {
+				laws = j.laws;
+				document.getElementById('lw').innerHTML = laws.map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.ru.slice(0, 90)) + '</option>'; }).join('');
+				document.getElementById('ll').innerHTML = laws.map(function (l) { var im = l.imported || {}, tags = Object.keys(im).map(function (k) { return '<span class="badge ok">' + k + ' ' + im[k].n + '</span>'; }).join(' ') + (l.doc ? ' <button class="btn btn--line btn--sm" data-ad="' + esc(l.id) + '" data-lg="kz">adilet қаз</button><button class="btn btn--line btn--sm" data-ad="' + esc(l.id) + '" data-lg="ru">adilet рус</button>' : ''); return '<div class="row"><span class="row__main"><span class="row__t">' + esc(l.ru) + '</span><span class="row__s">' + esc(l.kz) + '</span></span><span class="row__v">' + l.articles + ' ст. ' + tags + ' <button class="btn btn--sm" data-ed="' + esc(l.id) + '">' + ic('pen', 14) + 'Тексты</button> ' + (Object.keys(im).length ? '<button class="btn btn--danger btn--sm" data-del="' + esc(l.id) + '" data-lg="' + Object.keys(im)[0] + '">Удалить ' + Object.keys(im)[0] + '</button>' : '') + ' <a class="lnk" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + ic('ext', 16) + '</a></span></div>'; }).join('');
+			});
+			api('links').then(function (j) { document.getElementById('lk').innerHTML = j.rows && j.rows.length ? '<div class="row"><span class="row__main"><span class="row__t">Последняя проверка</span><span class="row__s">' + esc(date(j.ts)) + '</span></span></div>' + j.rows.map(function (r) { return '<a class="row" href="' + esc(r.url) + '" target="_blank" rel="noopener"><span class="row__main"><span class="row__t">' + esc(r.id) + '</span><span class="row__s">' + esc(r.url) + '</span></span><span class="badge ' + (r.status === 'ok' ? 'ok' : 'warn') + '">' + esc(r.status) + ' ' + (r.code || '') + '</span></a>'; }).join('') : '<div class="empty">Ещё не проверялись</div>'; });
+		}
+		v.addEventListener('click', function (e) {
+			var tg = e.target.closest('button'); if (!tg) return;
+			if (tg.id === 'im') { var t = document.getElementById('lt').value; if (!t.trim()) { toast('Вставьте текст'); return; } tg.disabled = true; api('import', { law: document.getElementById('lw').value, lang: document.getElementById('lg').value, url: document.getElementById('lu').value, text: t }).then(function (j) { toast(j.n ? 'Импортировано статей: ' + j.n : 'Статьи не найдены — нужен формат «Статья N.»'); if (j.n) document.getElementById('lt').value = ''; draw(); }).finally(function () { tg.disabled = false; }); }
+			if (tg.id === 'ck') { tg.disabled = true; tg.textContent = 'Проверяю…'; api('links', {}).then(function () { toast('Готово'); draw(); }).finally(function () { tg.disabled = false; tg.textContent = 'Проверить сейчас'; }); }
+			if (tg.hasAttribute('data-ad')) { tg.disabled = true; tg.textContent = '…'; api('adilet', { law: tg.getAttribute('data-ad'), lang: tg.getAttribute('data-lg') }).then(function (j) { toast(j.ok ? 'Загружено статей: ' + j.n : j.error); draw(); }).catch(function (x) { toast(x.message); draw(); }); return; }
+			if (tg.id === 'aa') {
+				var jobs = []; laws.forEach(function (l) { if (l.doc) { jobs.push([l.id, 'ru']); jobs.push([l.id, 'kz']); } });
+				var bar = document.getElementById('ap'), txt = document.getElementById('apt'), i = 0, ok = 0, fail = 0; bar.hidden = false; tg.disabled = true;
+				(function next() { if (i >= jobs.length) { txt.textContent = 'Готово: ' + ok + ' загружено, ' + fail + ' с ошибкой'; tg.disabled = false; draw(); return; } var jb = jobs[i++]; txt.textContent = i + ' / ' + jobs.length + ' · ' + jb[0] + ' · ' + jb[1]; bar.firstChild.style.width = Math.round(i / jobs.length * 100) + '%'; api('adilet', { law: jb[0], lang: jb[1] }).then(function (j) { if (j.ok) ok++; else fail++; }).catch(function () { fail++; }).then(next); })();
+				return;
+			}
+			if (tg.hasAttribute('data-ed')) { editTexts(laws.filter(function (l) { return l.id === tg.getAttribute('data-ed'); })[0]); return; }
+			if (tg.hasAttribute('data-del') && confirm('Удалить импортированный текст?')) api('articles/delete', { law: tg.getAttribute('data-del'), lang: tg.getAttribute('data-lg') }).then(function () { toast('Удалено'); draw(); });
+		});
+		draw();
+		/* полный текст закона хранится у нас: здесь его можно поправить, добавить или удалить статью */
+		function editTexts(l) {
+			var lg = 'kz';
+			sheet(l.ru, '<p class="hint">Эти тексты показываются на странице закона на сайте и используются ИИ. Правки сохраняются только у нас.</p><div class="toolbar">' + seg([['kz', 'Қазақша'], ['ru', 'Русский']], lg, 'data-lg2') + '</div><div id="arts-ed"><div class="empty">Загрузка…</div></div><div class="btns"><button class="btn btn--line" id="art-add">' + ic('plus', 16) + 'Добавить статью</button>' + (l.doc ? '<button class="btn btn--line" id="art-adilet">Загрузить заново с adilet</button>' : '') + '</div>', function (box) {
+				function load() {
+					var el = box.querySelector('#arts-ed'); el.innerHTML = '<div class="empty">Загрузка…</div>';
+					api('articles?law=' + encodeURIComponent(l.id) + '&lang=' + lg).then(function (j) { el.innerHTML = j.rows.length ? j.rows.map(form).join('') : '<div class="empty">Текста на этом языке ещё нет. Нажмите «Загрузить заново с adilet» или добавьте статью вручную.</div>'; });
+				}
+				function form(a) { a = a || { id: 0, num: '', title: '', body: '' }; return '<div class="card form art-ed" data-aid="' + a.id + '" style="margin-bottom:10px"><div class="grid2"><label class="field"><span>Номер статьи</span><input data-f="num" value="' + esc(a.num) + '"></label><label class="field"><span>Заголовок</span><input data-f="title" value="' + esc(a.title) + '"></label></div><label class="field"><span>Текст</span><textarea data-f="body" style="min-height:140px">' + esc(a.body) + '</textarea></label><div class="btns" style="margin:0"><button class="btn btn--sm" data-as>Сохранить</button>' + (a.id ? '<button class="btn btn--danger btn--sm" data-ad2>' + ic('trash', 14) + 'Удалить</button>' : '') + '</div></div>'; }
+				function val(c, f) { return c.querySelector('[data-f="' + f + '"]').value; }
+				box.addEventListener('click', function (e) {
+					var b = e.target.closest('button'); if (!b) return;
+					if (b.hasAttribute('data-lg2')) { lg = b.getAttribute('data-lg2'); box.querySelectorAll('[data-lg2]').forEach(function (x) { x.classList.toggle('on', x === b); }); load(); }
+					if (b.id === 'art-add') { var el = box.querySelector('#arts-ed'); if (el.querySelector('.empty')) el.innerHTML = ''; el.insertAdjacentHTML('afterbegin', form()); }
+					if (b.id === 'art-adilet') { b.disabled = true; b.textContent = 'Загружаю…'; api('adilet', { law: l.id, lang: lg }).then(function (j) { toast(j.ok ? 'Загружено статей: ' + j.n : j.error); load(); }).catch(function (x) { toast(x.message); }).then(function () { b.disabled = false; b.textContent = 'Загрузить заново с adilet'; }); }
+					var c = b.closest('.art-ed'); if (!c) return;
+					if (b.hasAttribute('data-as')) api('articles/save', { id: +c.getAttribute('data-aid'), law: l.id, lang: lg, num: val(c, 'num'), title: val(c, 'title'), body: val(c, 'body') }).then(function (j) { c.setAttribute('data-aid', j.id); toast('Сохранено'); }).catch(function (x) { toast(x.message); });
+					if (b.hasAttribute('data-ad2') && confirm('Удалить статью?')) api('articles/save', { id: +c.getAttribute('data-aid'), law: l.id, lang: lg, num: val(c, 'num') || '-', title: '', body: val(c, 'body') || '-', delete: true }).then(function () { c.remove(); toast('Удалено'); });
+				});
+				load();
+			});
+		}
+	};
+
+	/* ---------- блог и новости ---------- */
+	function shrinkImg(file, max) {
+		return new Promise(function (ok, no) { var img = new Image(), u = URL.createObjectURL(file); img.onload = function () { var k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL(/png/.test(file.type) ? 'image/png' : 'image/jpeg', .86)); }; img.onerror = no; img.src = u; });
+	}
+	function upload(file, max) { toast('Загрузка…'); return shrinkImg(file, max || 1600).then(function (d) { return api('upload', { image: d }); }); }
+	var RUB = [['news', 'Новости'], ['project', 'О проекте'], ['cyber', 'Кибербезопасность'], ['labour', 'Труд'], ['family', 'Семья'], ['tax', 'Налоги']];
+	S.blog = function (q) {
+		var posts = [], f = q.f || 'all';
+		var v = shell('blog', 'Блог и новости', 'Записи с рубрикой «Новости» показываются на главной в блоке «Последние новости»', '<div class="toolbar">' + seg([['all', 'Все'], ['news', 'Новости'], ['posts', 'Статьи'], ['draft', 'Черновики']], f, 'data-f') + '</div><div class="cards" id="bl"><div class="empty">Загрузка…</div></div>', '<button class="btn" id="bn">' + ic('plus', 18) + 'Новая запись</button>');
+		function draw() {
+			var list = posts.filter(function (p) { return f === 'all' || (f === 'news' && p.tag === 'news') || (f === 'posts' && p.tag !== 'news') || (f === 'draft' && p.status === 'draft'); });
+			document.getElementById('bl').innerHTML = list.length ? list.map(function (p) { var i = posts.indexOf(p); return '<button class="pcard" data-p="' + i + '"><span class="pcard__img">' + (p.cover ? '<img src="' + esc(asset(p.cover)) + '" alt="" loading="lazy">' : ic('img', 28)) + '</span><span class="pcard__b"><span class="pcard__m"><b>' + esc((RUB.filter(function (r) { return r[0] === p.tag; })[0] || ['', 'Статья'])[1]) + '</b>' + esc(date(p.date)) + (p.status === 'draft' ? ' · <em>черновик</em>' : '') + '</span><span class="pcard__t">' + esc(p.title_ru || p.title_kz) + '</span></span></button>'; }).join('') : '<div class="empty">Нет записей</div>';
+		}
+		api('blog').then(function (j) { posts = j.posts; draw(); });
+		v.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; f = b.getAttribute('data-f'); v.querySelectorAll('.seg button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); });
+		app.querySelector('#bn').addEventListener('click', function () { edit({ date: new Date().toISOString().slice(0, 10), status: 'publish', tag: 'news' }); });
+		v.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (b) edit(posts[+b.getAttribute('data-p')]); });
+		function edit(p) {
+			var fl = function (k, label, ta, h) { return '<label class="field"><span>' + label + '</span>' + (ta ? '<textarea data-k="' + k + '" style="min-height:' + (h || 160) + 'px">' + esc(p[k] || '') + '</textarea>' : '<input data-k="' + k + '" value="' + esc(p[k] || '') + '">') + '</label>'; };
+			sheet(p.id ? 'Редактировать запись' : 'Новая запись',
+				'<div class="cover" id="cv">' + (p.cover ? '<img src="' + esc(asset(p.cover)) + '" alt="">' : '<span>' + ic('img', 32) + 'Обложка — своя картинка</span>') + '</div><div class="btns"><label class="btn btn--line btn--sm">' + ic('img', 16) + 'Загрузить обложку<input type="file" accept="image/*" id="cf" hidden></label><button class="btn btn--line btn--sm" id="cr"' + (p.cover ? '' : ' hidden') + '>' + ic('trash', 16) + 'Убрать</button></div>' +
+				'<label class="field" style="margin-top:12px"><span>Подпись к фото обложки (автор, лицензия)</span><input data-k="credit" value="' + esc(p.credit || '') + '"></label><div class="card form"><label class="field"><span>Автор</span><input data-k="author" value="' + esc(p.author || 'Муратбаев Нуржан') + '"></label><div class="grid2"><label class="field"><span>Рубрика</span><select data-k="tag">' + RUB.map(function (o) { return '<option value="' + o[0] + '"' + (p.tag === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label><label class="field"><span>Дата (своя)</span><input type="date" data-k="date" value="' + esc(p.date || '') + '"></label></div>' +
+				fl('title_kz', 'Заголовок · қазақша') + fl('title_ru', 'Заголовок · по‑русски') + fl('excerpt_kz', 'Кратко · қазақша', 1, 60) + fl('excerpt_ru', 'Кратко · по‑русски', 1, 60) + fl('body_kz', 'Текст · қазақша (## подзаголовок, - список, **жирный**)', 1, 220) + fl('body_ru', 'Текст · по‑русски', 1, 220) +
+				'<div class="btns"><label class="btn btn--line btn--sm">' + ic('img', 16) + 'Вставить фото в текст<input type="file" accept="image/*" id="bf" hidden></label></div><div class="field field--row"><span>Опубликовано (иначе — черновик)</span>' + sw('pub', p.status !== 'draft') + '</div></div>' +
+				'<div class="btns"><button class="btn" id="ps">Сохранить</button>' + (p.id ? '<button class="btn btn--danger" id="pd">' + ic('trash', 16) + 'Удалить</button>' : '') + (p.id && p.status !== 'draft' ? '<a class="btn btn--line" target="_blank" rel="noopener" href="' + esc(B.site) + '#/blog/' + esc(p.slug) + '">' + ic('ext', 16) + 'На сайте</a>' : '') + '</div>', function (box, close) {
+				var cover = p.cover || '';
+				function setCover(u) { cover = u; box.querySelector('#cv').innerHTML = u ? '<img src="' + esc(asset(u)) + '" alt="">' : '<span>' + ic('img', 32) + 'Обложка — своя картинка</span>'; box.querySelector('#cr').hidden = !u; }
+				box.querySelector('#cf').addEventListener('change', function (e) { var file = e.target.files[0]; if (!file) return; upload(file).then(function (j) { setCover(j.url); toast('Обложка загружена'); }).catch(function (x) { toast(x.message); }); });
+				box.querySelector('#cr').addEventListener('click', function () { setCover(''); });
+				var lastTa = box.querySelector('[data-k="body_ru"]'); box.querySelectorAll('textarea[data-k^="body"]').forEach(function (ta) { ta.addEventListener('focus', function () { lastTa = ta; }); });
+				box.querySelector('#bf').addEventListener('change', function (e) { var file = e.target.files[0]; if (!file) return; upload(file).then(function (j) { var ta = lastTa, pos = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, pos) + '\n\n![](' + j.url + ')\n\n' + ta.value.slice(pos); toast('Фото вставлено в текст'); e.target.value = ''; }).catch(function (x) { toast(x.message); }); });
+				box.querySelector('#ps').addEventListener('click', function () {
+					var d = { id: p.id || 0, slug: p.slug || '', cover: cover, status: box.querySelector('#pub').checked ? 'publish' : 'draft' };
+					box.querySelectorAll('[data-k]').forEach(function (el) { d[el.getAttribute('data-k')] = el.value; });
+					if (!d.title_kz && !d.title_ru) { toast('Нужен заголовок'); return; }
+					if (!d.title_kz) d.title_kz = d.title_ru; if (!d.body_kz) d.body_kz = d.body_ru;
+					api('blog', { post: d }).then(function (j) { posts = j.posts; draw(); toast('Сохранено'); close(); }).catch(function (x) { toast(x.message); });
+				});
+				var pd = box.querySelector('#pd'); if (pd) pd.addEventListener('click', function () { if (confirm('Удалить запись с сайта?')) api('blog/delete', { id: p.id }).then(function (j) { posts = j.posts; draw(); toast('Удалено'); close(); }); });
+			});
+		}
+	};
+
+	/* ---------- сайт: блоки главной, логотип, слайды ---------- */
+	S.site = function () {
+		var v = shell('site', 'Сайт', 'Что показывать на главной, логотип и слайды наверху', '<div class="empty">Загрузка…</div>', '<button class="btn" id="ss">Сохранить</button>');
+		var NAMES = { slides: ['Слайды наверху', 'Картинки с текстом и поиском'], groups: ['Отрасли права', '7 групп законов'], news: ['Последние новости', 'Записи блога с рубрикой «Новости»'], popular: ['Часто ищут', 'Популярные статьи законов'], cyber: ['Цифровая безопасность', 'Проверка сообщения через Alash.ai'], help: ['Помощь гражданам', 'eGov, e-Otinish, 102'], about: ['О проекте', 'Цель проекта'] };
+		var ui;
+		api('site').then(function (j) {
+			ui = j.ui; C.siteAssets = j.base;
+			draw();
+		}).catch(function (x) { v.innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
+		function draw() {
+			v.innerHTML = '<div class="sec"><h2>Блоки главной страницы</h2><div class="group">' + Object.keys(NAMES).map(function (k) { return '<div class="row"><span class="row__main"><span class="row__t">' + esc(NAMES[k][0]) + '</span><span class="row__s">' + esc(NAMES[k][1]) + '</span></span>' + sw('b-' + k, ui.blocks[k] !== false) + '</div>'; }).join('') + '</div></div>' +
+				'<div class="sec"><h2>Логотип</h2><div class="card logo-edit"><img class="logo-prev" src="' + esc(ui.logo || (C.siteAssets + 'img/logo.png')) + '" alt=""><div><p class="hint" style="margin:0 0 10px">Горизонтальный логотип (PNG или SVG) с прозрачным фоном, высота от 64 px. Сейчас стоит логотип ALASH LAW.</p><div class="btns" style="margin:0"><label class="btn btn--line btn--sm">' + ic('img', 16) + 'Загрузить логотип<input type="file" accept="image/*" id="lf2" hidden></label>' + (ui.logo ? '<button class="btn btn--line btn--sm" id="lr">Вернуть стандартный</button>' : '') + '</div></div></div></div>' +
+				'<div class="sec"><h2>Слайды наверху главной</h2><p class="hint">Нажмите «Картинка», чтобы поставить своё фото (лучше горизонтальное, от 1600 px). Текст меняется в полях рядом. Поиск остаётся под слайдами.</p><div id="sl">' + ui.slides.map(slideHTML).join('') + '</div><div class="btns"><button class="btn btn--line" id="sa">' + ic('plus', 16) + 'Добавить слайд</button></div></div>' +
+				(B.wpSite ? '<div class="sec"><div class="group">' + row(B.wpSite, 'Вход, регистрация, eGov, Google, SMS', 'Настройки в консоли WordPress', null, 'ext') + '</div></div>' : '');
+		}
+		function slideHTML(s, i) { return '<div class="card slide-edit" data-s="' + i + '"><div class="slide-edit__img">' + (s.img ? '<img src="' + esc(asset(s.img)) + '" alt="">' : ic('img', 28)) + '<label class="btn btn--line btn--sm">' + ic('img', 16) + 'Картинка<input type="file" accept="image/*" data-si hidden></label></div><div class="form"><label class="field"><span>Надпись сверху (необязательно)</span><input data-sk="kicker" value="' + esc(s.kicker || '') + '"></label><label class="field"><span>Подпись к фото (автор, лицензия)</span><input data-sk="credit" value="' + esc(s.credit || '') + '"></label><div class="grid2"><label class="field"><span>Заголовок · қазақша</span><input data-sk="title_kz" value="' + esc(s.title_kz) + '"></label><label class="field"><span>Заголовок · по‑русски</span><input data-sk="title_ru" value="' + esc(s.title_ru) + '"></label><label class="field"><span>Текст · қазақша</span><input data-sk="text_kz" value="' + esc(s.text_kz) + '"></label><label class="field"><span>Текст · по‑русски</span><input data-sk="text_ru" value="' + esc(s.text_ru) + '"></label></div><div class="btns" style="margin:0"><button class="btn btn--danger btn--sm" data-sx>' + ic('trash', 16) + 'Удалить слайд</button></div></div></div>'; }
+		function collect() {
+			Object.keys(NAMES).forEach(function (k) { var x = v.querySelector('#b-' + k); if (x) ui.blocks[k] = x.checked; });
+			v.querySelectorAll('[data-s]').forEach(function (el) { var s = ui.slides[+el.getAttribute('data-s')]; el.querySelectorAll('[data-sk]').forEach(function (inp) { s[inp.getAttribute('data-sk')] = inp.value; }); });
+		}
+		v.addEventListener('change', function (e) {
+			if (e.target.id === 'lf2' && e.target.files[0]) { collect(); upload(e.target.files[0], 512).then(function (j) { ui.logo = j.url; draw(); toast('Логотип загружен — нажмите «Сохранить»'); }).catch(function (x) { toast(x.message); }); }
+			if (e.target.hasAttribute('data-si') && e.target.files[0]) { collect(); var i = +e.target.closest('[data-s]').getAttribute('data-s'); upload(e.target.files[0], 2000).then(function (j) { ui.slides[i].img = j.url; ui.slides[i].credit = ''; draw(); toast('Картинка загружена'); }).catch(function (x) { toast(x.message); }); }
+		});
+		v.addEventListener('click', function (e) {
+			var b = e.target.closest('button'); if (!b) return;
+			if (b.id === 'lr') { collect(); ui.logo = ''; draw(); }
+			if (b.id === 'sa') { collect(); ui.slides.push({ img: '@img/slide-astana.svg', title_kz: '', title_ru: '', text_kz: '', text_ru: '' }); draw(); }
+			if (b.hasAttribute('data-sx')) { collect(); ui.slides.splice(+b.closest('[data-s]').getAttribute('data-s'), 1); draw(); }
+		});
+		app.querySelector('#ss').addEventListener('click', function () { collect(); api('site', { ui: ui }).then(function (j) { ui = j.ui; B.logo = ui.logo; draw(); toast('Сохранено — сайт обновлён'); }).catch(function (x) { toast(x.message); }); });
+	};
+
+	/* ---------- команда ---------- */
+	S.team = function () {
+		var v = shell('team', 'Команда', 'Кто работает в приложении', '<div class="empty">Загрузка…</div>', '<button class="btn" id="ti">' + ic('plus', 18) + 'Добавить</button>');
+		var T = null;
+		function draw(j) {
+			T = j;
+			v.innerHTML = '<div class="sec"><div class="group">' + j.rows.map(function (u, i) { return '<button class="row" data-u="' + i + '"><span class="ava">' + initials(u.name) + '</span><span class="row__main"><span class="row__t">' + esc(u.name) + (u.me ? ' <small class="muted">· вы</small>' : '') + '</span><span class="row__s">' + esc(u.email) + '</span></span><span class="badge ' + (u.role === 'administrator' ? 'ok' : '') + '">' + esc(u.roleName) + '</span></button>'; }).join('') + '</div></div>' +
+				'<div class="sec"><h2>Роли</h2><div class="group"><div class="row"><span class="ic" style="--tint:#0A2A66">' + ic('logo', 18) + '</span><span class="row__main"><span class="row__t">Владелец</span><span class="row__s wrap2">Администратор WordPress: всё, включая консоль WordPress и API‑ключи ИИ.</span></span></div>' + Object.keys(j.about).map(function (r) { return '<div class="row"><span class="ic" style="--tint:' + (r === 'alash_admin' ? '#7C3AED' : '#0E9F6E') + '">' + ic(r === 'alash_admin' ? 'team' : 'user', 18) + '</span><span class="row__main"><span class="row__t">' + (r === 'alash_admin' ? 'Администратор' : 'Менеджер') + '</span><span class="row__s wrap2">' + esc(j.about[r]) + '</span></span></div>'; }).join('') + '</div></div>';
+		}
+		api('team').then(draw).catch(function (x) { v.innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
+		function roles() { return (T && T.canAdmin ? [['alash_admin', 'Администратор']] : []).concat([['alash_manager', 'Менеджер']]); }
+		app.querySelector('#ti').addEventListener('click', function () {
+			sheet('Добавить в команду', '<div class="card form"><label class="field"><span>Имя</span><input id="tn" autocomplete="off"></label><label class="field"><span>Email</span><input id="te" type="email" autocomplete="off"></label><label class="field"><span>Роль</span><select id="tr">' + roles().map(function (r) { return '<option value="' + r[0] + '">' + r[1] + '</option>'; }).join('') + '</select></label></div><p class="hint">Если аккаунта ещё нет — он будет создан, и человеку придёт письмо со ссылкой, чтобы задать пароль. Вход — по адресу этого приложения.</p><div class="btns"><button class="btn" id="tg">Добавить</button></div>', function (box, close) {
+				box.querySelector('#tg').addEventListener('click', function () { api('team/invite', { name: box.querySelector('#tn').value, email: box.querySelector('#te').value, role: box.querySelector('#tr').value }).then(function (j) { draw(j); toast('Добавлено'); close(); }).catch(function (x) { toast(x.message); }); });
+			});
+		});
+		v.addEventListener('click', function (e) {
+			var b = e.target.closest('[data-u]'); if (!b || !T) return;
+			var u = T.rows[+b.getAttribute('data-u')];
+			if (u.role === 'administrator' || u.me) { toast(u.me ? 'Свою роль менять нельзя' : 'Роль владельца меняется в WordPress'); return; }
+			sheet(u.name, '<div class="group">' + roles().concat([['subscriber', 'Убрать из команды']]).map(function (r) { return '<button class="row" data-r="' + r[0] + '"><span class="row__main"><span class="row__t"' + (r[0] === 'subscriber' ? ' style="color:var(--bad)"' : '') + '>' + r[1] + '</span></span>' + (u.role === r[0] ? '<span class="chk">' + ic('check', 18) + '</span>' : '') + '</button>'; }).join('') + '</div>', function (box, close) {
+				box.addEventListener('click', function (ev) { var r = ev.target.closest('[data-r]'); if (r) api('users/role', { id: u.id, role: r.getAttribute('data-r') }).then(function () { toast('Сохранено'); close(); api('team').then(draw); }).catch(function (x) { toast(x.message); }); });
+			});
+		});
+	};
+
+	/* ---------- пользователи сайта ---------- */
+	S.users = function () {
+		var page = 1, q = '', rows = [];
+		var v = shell('users', 'Пользователи', 'Аккаунты посетителей сайта и способ входа', '<div class="search">' + ic('search', 18) + '<input id="uq" placeholder="Поиск по имени или email"></div><div class="sec"><div class="group" id="ul"></div><div class="more" id="um"></div></div>');
+		function load(reset) {
+			if (reset) { rows = []; page = 1; }
+			api('users?page=' + page + '&q=' + encodeURIComponent(q)).then(function (j) {
+				rows = rows.concat(j.rows);
+				document.getElementById('ul').innerHTML = rows.length ? rows.map(function (u) { return '<div class="row"><span class="ava">' + initials(u.name) + '</span><span class="row__main"><span class="row__t">' + esc(u.name) + '</span><span class="row__s">' + esc((u.email || '') + (u.email ? ' · ' : '') + date(u.registered)) + '</span></span><span class="row__v">' + (u.via || []).map(function (x) { return '<span class="badge">' + esc(x) + '</span>'; }).join(' ') + (u.role !== 'subscriber' ? ' <span class="badge ok">' + esc(u.roleName) + '</span>' : '') + '</span></div>'; }).join('') : '<div class="empty">Нет пользователей</div>';
+				document.getElementById('um').innerHTML = rows.length < j.total ? '<button class="btn btn--line btn--sm">Показать ещё</button>' : '';
+			});
+		}
+		var tq = 0;
+		document.getElementById('uq').addEventListener('input', function (e) { clearTimeout(tq); tq = setTimeout(function () { q = e.target.value.trim(); load(true); }, 300); });
+		v.addEventListener('click', function (e) { if (e.target.closest('#um button')) { page++; load(); } });
+		load(true);
+	};
+
+	/* ---------- ИИ ---------- */
+	S.ai = function () {
+		var v = shell('ai', 'ИИ', 'Alash.ai на Google Gemini: состояние, проверка, лимиты и контрольные вопросы', '<div class="empty">Загрузка…</div>', '<button class="btn" id="apr">' + ic('check', 18) + 'Проверить ИИ</button>');
+		api('ai').then(function (s) {
+			v.innerHTML = '<div class="group" id="aprr" hidden></div>' + (s.lastError ? '<div class="note">' + ic('alert', 18) + '<div><b>Последняя ошибка</b><p>' + esc(s.lastError) + '</p></div></div>' : '') +
+				'<div class="sec"><h2>API‑ключи Gemini</h2><div class="group"><div class="row"><span class="ic" style="--tint:#4F46E5">' + ic('key', 18) + '</span><span class="row__main"><span class="row__t">' + (s.keys.length + (s.constKey ? 1 : 0)) + ' ' + (s.keys.length === 1 ? 'ключ' : 'ключа(ей)') + '</span><span class="row__s wrap2">' + (s.keys.length ? esc(s.keys.join(' · ')) + '. ' : '') + 'Ключи добавляются и удаляются только в консоли WordPress: Настройки → ALASHLAW — AI.</span></span></div>' + (B.wpAi ? row(B.wpAi, 'Открыть настройки ключей', 'WordPress → Настройки → ALASHLAW — AI', null, 'ext') : '') + '</div></div>' +
+				'<div class="sec"><div class="group">' + row('#/train', 'Обучение ИИ', 'Сведения и образцы ответов, которые Alash.ai использует', null, 'sparkle') + '</div></div>' +
+				'<div class="sec"><h2>Модель и ответы</h2><div class="card form"><label class="field"><span>Модель — пусто = автовыбор (сейчас работает: ' + esc(s.modelOk || '—') + ')</span><input id="am" value="' + esc(s.model) + '" placeholder="авто"></label><div class="field field--row"><span>Поиск Google и источники в ответах</span>' + sw('ag', s.grounding) + '</div></div></div>' +
+				'<div class="sec"><h2>Лимиты</h2><div class="card form"><div class="grid2"><label class="field"><span>Вопросов в день без входа (0 — без лимита)</span><input type="number" id="agd" value="' + s.guest_daily + '"></label><label class="field"><span>Сообщений за 10 минут с одного устройства</span><input type="number" id="ap" value="' + s.per_ip + '"></label><label class="field"><span>Сообщений в сутки всего (0 — без лимита)</span><input type="number" id="ad" value="' + s.daily + '"></label><label class="field"><span>Хранить журнал, дней</span><input type="number" id="ar" value="' + s.keep_days + '"></label></div></div><div class="btns"><button class="btn" id="as">Сохранить</button></div></div>' +
+				'<div class="sec"><h2>Контрольные вопросы</h2><p class="hint">По каждой отрасли права и кибербезопасности, на двух языках, плюс проверка отказа. Ответы попадают в «Диалоги → Тесты».</p><div class="btns" style="margin:0 0 12px"><button class="btn btn--line" id="ta">Запустить все</button> <span id="tp" class="muted"></span></div><div class="group">' +
+				s.tests.map(function (t, i) { return '<div class="qa" data-t="' + i + '"><div class="qa__h"><b>' + esc(t[2]) + '</b><span class="badge">' + (t[0] === 'cyber' ? 'Кибер' : 'Право') + ' · ' + t[1] + '</span><button class="btn btn--line btn--sm" data-one="' + i + '">Тест</button></div><div class="pre" hidden></div></div>'; }).join('') + '</div></div>';
+			v.querySelector('#as').addEventListener('click', function () { api('ai', { model: v.querySelector('#am').value, grounding: v.querySelector('#ag').checked, per_ip: +v.querySelector('#ap').value, daily: +v.querySelector('#ad').value, keep_days: +v.querySelector('#ar').value, guest_daily: +v.querySelector('#agd').value }).then(function () { toast('Сохранено'); }).catch(function (x) { toast(x.message); }); });
+			function run(i) {
+				var t = s.tests[i], box = v.querySelector('[data-t="' + i + '"] .pre'); box.hidden = false; box.textContent = '…';
+				return api('ai/test', { q: t[2], mode: t[0], lang: t[1] }).then(function (j) { box.textContent = j.ok ? '[' + j.model + ' · источников: ' + (j.sources || []).length + ']\n\n' + j.reply : 'Ошибка: ' + j.error; }).catch(function (x) { box.textContent = x.message; });
+			}
+			v.addEventListener('click', function (e) { var b = e.target.closest('[data-one]'); if (b) run(+b.getAttribute('data-one')); });
+			v.querySelector('#ta').addEventListener('click', function (e) { var i = 0, btn = e.target; btn.disabled = true; (function next() { if (i >= s.tests.length) { btn.disabled = false; v.querySelector('#tp').textContent = 'Готово'; return; } v.querySelector('#tp').textContent = (i + 1) + ' / ' + s.tests.length; run(i++).then(next); })(); });
+		}).catch(function (x) { v.innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
+		app.querySelector('#apr').addEventListener('click', function (e) {
+			var btn = e.currentTarget, box = v.querySelector('#aprr'); if (!box) return; btn.disabled = true; box.hidden = false; box.innerHTML = '<div class="row"><span class="spin"></span><span class="row__main"><span class="row__t">Проверяем каждый ключ…</span></span></div>';
+			api('ai/probe', {}).then(function (j) { box.innerHTML = j.rows.map(function (r) { return '<div class="row"><span class="ic" style="--tint:' + (r.ok ? '#16A34A' : '#DC2626') + '">' + ic(r.ok ? 'check' : 'alert', 18) + '</span><span class="row__main"><span class="row__t">' + esc(r.key) + '</span><span class="row__s wrap2">' + esc(r.text) + '</span></span></div>'; }).join(''); })
+				.catch(function (x) { box.innerHTML = '<div class="row"><span class="row__main"><span class="row__t" style="color:var(--bad)">' + esc(x.message) + '</span></span></div>'; }).then(function () { btn.disabled = false; });
+		});
+	};
+
+	/* ---------- обучение ИИ: сведения и образцы ответов ---------- */
+	function kbAdd(item) { return api('ai/kb').then(function (j) { var l = j.items || []; l.unshift(item); return api('ai/kb', { items: l }); }); }
+	S.train = function (q) {
+		var tab = q.t === 'qa' ? 'qa' : 'fact', KB = [];
+		var v = shell('train', 'Обучение ИИ', 'Сведения — факты, которые Alash.ai должен знать. Образцы ответов — вопрос и правильный ответ: на похожие вопросы ИИ ответит так же.', '<div class="toolbar">' + seg([['fact', 'Сведения'], ['qa', 'Образцы ответов']], tab, 'data-tt') + '</div><div id="kb"><div class="empty">Загрузка…</div></div>', '<button class="btn btn--line" id="kb-add">' + ic('plus', 16) + 'Добавить</button><button class="btn" id="kb-save">Сохранить</button>');
+		var MODES = [['all', 'Везде'], ['law', 'Право'], ['cyber', 'Кибербезопасность']];
+		function item(e, i) {
+			var qa = e.type === 'qa';
+			return '<div class="card form kb-it" data-k="' + i + '" style="margin-bottom:10px"><div class="grid2"><label class="field"><span>' + (qa ? 'Тема (коротко)' : 'Заголовок') + '</span><input data-f="title" value="' + esc(e.title) + '"></label><label class="field"><span>Где использовать</span><select data-f="mode">' + MODES.map(function (o) { return '<option value="' + o[0] + '"' + (e.mode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
+				(qa ? '<label class="field"><span>Вопрос пользователя</span><textarea data-f="q" style="min-height:70px">' + esc(e.q || '') + '</textarea></label>' : '') +
+				'<label class="field"><span>' + (qa ? 'Правильный ответ' : 'Текст') + '</span><textarea data-f="text" style="min-height:' + (qa ? 160 : 110) + 'px">' + esc(e.text) + '</textarea></label><div class="field field--row"><span>Включено</span><label class="sw"><input type="checkbox" data-f="on"' + (e.on !== false ? ' checked' : '') + '><i></i></label></div><div class="btns" style="margin:0"><button class="btn btn--danger btn--sm" data-kx>' + ic('trash', 14) + 'Удалить</button></div></div>';
+		}
+		function draw() { var el = v.querySelector('#kb'), n = 0; el.innerHTML = KB.map(function (e, i) { if ((e.type || 'fact') !== tab) return ''; n++; return item(e, i); }).join('') || '<div class="empty">' + (tab === 'qa' ? 'Образцов пока нет. Добавьте вручную или нажмите «Научить ИИ» в разделе «Диалоги ИИ».' : 'Сведений пока нет. Например: о проекте, контакты, частые вопросы, свежие изменения в законах.') + '</div>'; }
+		function collect() { v.querySelectorAll('.kb-it').forEach(function (c) { var e = KB[+c.getAttribute('data-k')]; ['title', 'mode', 'text', 'q'].forEach(function (f) { var x = c.querySelector('[data-f="' + f + '"]'); if (x) e[f] = x.value; }); e.on = c.querySelector('[data-f="on"]').checked; }); }
+		api('ai/kb').then(function (j) { KB = j.items || []; draw(); });
+		v.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('[data-tt]'); if (!b) return; collect(); tab = b.getAttribute('data-tt'); v.querySelectorAll('[data-tt]').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); });
+		app.querySelector('#kb-add').addEventListener('click', function () { collect(); KB.unshift({ id: '', type: tab, title: '', q: '', text: '', mode: 'all', on: true }); draw(); var f = v.querySelector('.kb-it [data-f="' + (tab === 'qa' ? 'q' : 'title') + '"]'); if (f) f.focus(); });
+		v.querySelector('#kb').addEventListener('click', function (e) { var b = e.target.closest('[data-kx]'); if (!b || !confirm('Удалить запись?')) return; collect(); KB.splice(+b.closest('.kb-it').getAttribute('data-k'), 1); draw(); });
+		app.querySelector('#kb-save').addEventListener('click', function () { collect(); api('ai/kb', { items: KB }).then(function (j) { KB = j.items; draw(); toast('Сохранено — Alash.ai уже учитывает это'); }).catch(function (x) { toast(x.message); }); });
+	};
+
+	/* ---------- сообщество: модерация ленты ---------- */
+	S.community = function (q) {
+		var f = q.f || 'all', CA = B.community;
+		var cr = function (p, b) { return req(CA, p, b); };
+		var v = shell('community', 'Сообщество', 'Лента на странице «Блог». Записи публикуются сразу; мат блокируется автоматически. Здесь — жалобы, удаление и блокировка.', '<div class="toolbar" id="cm-seg"></div><div class="group" id="cm"><div class="empty">Загрузка…</div></div><div class="sec"><h2>Состояние базы</h2><div class="card form" id="cm-db"><div class="empty">Проверка…</div></div></div><div class="sec"><h2>Настройки</h2><div class="card form" id="cm-set"></div></div>');
+		var rows = [];
+		function load() {
+			cr('mod?f=' + f).then(function (j) {
+				rows = j.rows; var c = j.counts;
+				v.querySelector('#cm-seg').innerHTML = seg([['all', 'Все записи'], ['reported', 'Жалобы · ' + c.reported], ['hidden', 'Скрытые · ' + c.hidden]].concat(c.pending ? [['pending', 'На проверке · ' + c.pending]] : []), f, 'data-f');
+				v.querySelector('#cm').innerHTML = rows.length ? rows.map(function (r, i) {
+					var a = r.real || r.author;
+					return '<div class="row" style="align-items:flex-start"><span class="ava">' + initials(a.name) + '</span><span class="row__main"><span class="row__t">' + esc(a.name) + (r.author.anon ? ' <span class="badge">анонимно</span>' : '') + (r.banned ? ' <span class="badge bad">заблокирован</span>' : '') + ' <small class="muted">' + esc(date(r.created.replace('T', ' ').slice(0, 16))) + (r.parent ? ' · ответ' : '') + '</small></span><span class="row__s wrap2" style="white-space:pre-wrap;color:var(--ink)">' + esc(r.body) + '</span>' + ((r.images || []).length ? '<span class="btns" style="margin-top:6px">' + r.images.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px"></a>'; }).join('') + '</span>' : '') + ((r.files || []).length ? '<span class="btns" style="margin-top:6px">' + r.files.map(function (f) { return '<a class="btn btn--line btn--sm" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + ic('doc', 14) + esc(f.name || 'файл') + '</a>'; }).join('') + '</span>' : '') + (r.reports ? '<span class="row__s wrap2" style="color:var(--warn)">Жалобы (' + r.reports + '): ' + esc((r.reasons || []).join(', ')) + '</span>' : '') +
+						'<span class="btns" style="margin-top:8px">' + (r.status !== 'publish' || r.reports ? '<button class="btn btn--sm" data-a="approve" data-i="' + i + '">' + ic('check', 14) + 'Опубликовать</button>' : '') + (r.status !== 'hidden' ? '<button class="btn btn--line btn--sm" data-a="hide" data-i="' + i + '">Скрыть</button>' : '') + '<button class="btn btn--danger btn--sm" data-a="delete" data-i="' + i + '">' + ic('trash', 14) + 'Удалить</button><button class="btn btn--line btn--sm" data-a="' + (r.banned ? 'unban' : 'ban') + '" data-i="' + i + '">' + (r.banned ? 'Разблокировать автора' : 'Заблокировать автора') + '</button></span></span><span class="badge ' + (r.status === 'publish' ? 'ok' : r.status === 'pending' ? 'warn' : 'bad') + '">' + ({ publish: 'опубликовано', pending: 'на проверке', hidden: 'скрыто' }[r.status] || r.status) + '</span></div>';
+				}).join('') : '<div class="empty">Пусто</div>';
+			}).catch(function (x) { v.querySelector('#cm').innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
+		}
+		v.addEventListener('click', function (e) {
+			var s = e.target.closest('[data-f]'); if (s) { location.hash = '#/community?f=' + s.getAttribute('data-f'); return; }
+			var b = e.target.closest('[data-a]'); if (!b) return; var r = rows[+b.getAttribute('data-i')], a = b.getAttribute('data-a');
+			if ((a === 'delete' || a === 'ban') && !confirm(a === 'ban' ? 'Заблокировать автора? Все его записи будут скрыты.' : 'Удалить запись вместе с ответами?')) return;
+			cr('mod/act', { id: r.id, act: a }).then(function () { toast('Готово'); load(); }).catch(function (x) { toast(x.message); });
+		});
+		/* состояние таблицы записей: если что-то сломано — кнопка «Исправить» */
+		function dbs(j) {
+			var el = v.querySelector('#cm-db'), ok = j.table && !(j.missing || []).length;
+			el.innerHTML = '<div class="row"><span class="row__main"><span class="row__t">' + (ok ? 'Таблица записей в порядке' : 'Таблица записей повреждена или не создана') + '</span><span class="row__s">Всего записей: ' + (j.posts || 0) + ' · опубликовано: ' + (j.published || 0) + (j.missing && j.missing.length ? ' · нет столбцов: ' + esc(j.missing.join(', ')) : '') + '</span></span><span class="badge ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'OK' : 'Ошибка') + '</span></div>' +
+				(j.lastError ? '<p class="hint" style="margin:0">Последняя ошибка сохранения: <code>' + esc(j.lastError) + '</code></p>' : '') +
+				'<div class="btns"><button class="btn btn--line btn--sm" id="cm-fix">Проверить и исправить</button></div>';
+			el.querySelector('#cm-fix').addEventListener('click', function () { cr('mod/status', { repair: 1 }).then(function (r) { dbs(r); toast('Готово'); load(); }).catch(function (x) { toast(x.message); }); });
+		}
+		cr('mod/status').then(dbs).catch(function (x) { v.querySelector('#cm-db').innerHTML = '<div class="empty">' + esc(x.message) + '</div>'; });
+		cr('mod/settings').then(function (s) {
+			var el = v.querySelector('#cm-set');
+			el.innerHTML = '<p class="hint" style="margin:0">Записи публикуются сразу у всех. Мат и оскорбления блокирует фильтр; остальное вы удаляете здесь.</p><label class="field"><span>Скрывать запись после стольких жалоб (0 — не скрывать)</span><input type="number" min="0" id="cm-rep" value="' + s.reports_hide + '"></label><label class="field"><span>Свои запрещённые слова (мат на казахском, русском и английском уже блокируется)</span><textarea id="cm-w" style="min-height:80px">' + esc(s.words) + '</textarea></label><div class="btns" style="margin:0"><button class="btn" id="cm-save">Сохранить</button></div>';
+			el.querySelector('#cm-save').addEventListener('click', function () { cr('mod/settings', { premod: false, reports_hide: +el.querySelector('#cm-rep').value, words: el.querySelector('#cm-w').value }).then(function () { toast('Сохранено'); }); });
+		});
+		load();
+	};
+
+	S.audit = function () {
+		var v = shell('audit', 'Журнал', 'Кто и что менял в приложении', '<div class="group" id="al"><div class="empty">…</div></div>');
+		var names = { dialog_review: 'Проверка диалога', laws_import: 'Импорт закона', laws_delete: 'Удаление текста закона', laws_check_links: 'Проверка ссылок', news_save: 'Новости', user_role: 'Смена роли', ai_settings: 'Настройки ИИ', user_register: 'Регистрация на сайте', blog_save: 'Запись блога', blog_delete: 'Удаление записи', site_ui: 'Настройки сайта', team_invite: 'Добавлен в команду' };
+		api('audit').then(function (j) { document.getElementById('al').innerHTML = j.rows.length ? j.rows.map(function (r) { return '<div class="row"><span class="row__main"><span class="row__t">' + esc(names[r.action] || r.action) + '</span><span class="row__s">' + esc((r.name || '—') + ' · ' + date(r.ts) + ' · ' + (r.detail || '')) + '</span></span></div>'; }).join('') : '<div class="empty">Пусто</div>'; });
+	};
+
+	/* окно: справа на ноутбуке, снизу на телефоне */
+	function sheet(title, html, fn) {
+		var s = document.createElement('div'); s.className = 'sheet';
+		s.innerHTML = '<div class="sheet__in"><div class="sheet__h"><h3>' + esc(title) + '</h3><button class="x" data-c aria-label="Закрыть">' + ic('close', 18) + '</button></div><div class="sheet__b">' + html + '</div></div>';
+		document.body.appendChild(s);
+		var close = function () { s.classList.add('is-out'); setTimeout(function () { s.remove(); }, 220); };
+		s.addEventListener('click', function (e) { if (e.target === s || e.target.closest('[data-c]')) close(); });
+		if (fn) fn(s, close);
+	}
+
+	/* ---------- маршруты ---------- */
+	function route() {
+		if (!B) return;
+		var h = location.hash.replace(/^#\/?/, ''), qi = h.indexOf('?'), name = (qi > -1 ? h.slice(0, qi) : h).split('/')[0], q = {};
+		(qi > -1 ? h.slice(qi + 1) : '').split('&').forEach(function (p) { var kv = p.split('='); if (kv[0]) q[kv[0]] = decodeURIComponent(kv[1] || ''); });
+		(S[name] || S[''])(q);
+		window.scrollTo(0, 0);
+	}
+	window.addEventListener('hashchange', route);
+	function start() {
+		api('bootstrap').then(function (j) { B = j; route(); }).catch(function (x) { if (x.status === 401 || x.status === 403) login(x.status === 403 && C.logged ? 'У этого аккаунта нет доступа к приложению.' : ''); else app.innerHTML = '<div class="login"><div class="login__in"><h1>ALASH <span>Admin</span></h1><p class="err">' + esc(x.message) + '</p><p>REST API WordPress недоступен. Проверьте: Настройки → Постоянные ссылки → «Сохранить»; плагины безопасности не должны блокировать /wp-json/.</p></div></div>'; });
+	}
+	if ('serviceWorker' in navigator && C.sw) navigator.serviceWorker.register(C.sw).catch(function () {});
+	if (!C.logged) login(); else start();
+})();
