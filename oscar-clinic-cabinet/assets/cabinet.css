@@ -393,3 +393,51 @@ body::before{display:none}
 .tabbar.glass{position:fixed}
 .tabbar a.on{background:color-mix(in srgb,var(--gold) 16%,white);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent),0 1px 2px rgba(15,23,42,.06)}
 :root[data-theme="dark"] .tabbar a.on{background:rgba(199,175,114,.18);box-shadow:none}
+
+/* ==========================================================================
+   Матовое «жидкое стекло»: плотнее, сильнее размытие, лёгкое зерно,
+   тонкий золотой блик по контуру. Минимализм — меньше линий, больше воздуха.
+   ========================================================================== */
+:root{
+	--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	--frost-a:rgba(255,255,255,.80); --frost-b:rgba(255,255,255,.58);
+	--shadow:0 1px 2px rgba(15,23,42,.04),0 18px 40px -22px rgba(60,48,20,.28);
+}
+.glass,.top__bar,.tabbar,.btn--glass,.sheet__panel{
+	background:var(--grain),linear-gradient(150deg,var(--frost-a),var(--frost-b));background-size:160px 160px,auto;
+	-webkit-backdrop-filter:blur(34px) saturate(140%);backdrop-filter:blur(34px) saturate(140%)}
+.glass{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px rgba(255,255,255,.7),var(--shadow)}
+/* золотой блик по контуру вместо белого — тонко, «дорого» */
+.glass::before{background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(233,221,188,.55) 22%,rgba(255,255,255,0) 50%,rgba(199,175,114,.35) 85%,rgba(255,255,255,.6))}
+/* матовое преломление: искажение мягче, размытие сильнее */
+.lg-on .lg{background:var(--grain),linear-gradient(150deg,rgba(255,255,255,.74),rgba(255,255,255,.5));background-size:160px 160px,auto;
+	-webkit-backdrop-filter:var(--lg-filter) blur(18px) saturate(150%);backdrop-filter:var(--lg-filter) blur(18px) saturate(150%)}
+/* фон: мягче и теплее, чтобы матовое стекло светилось золотом */
+.bg i{opacity:.42;filter:blur(20px)}
+.bg i:nth-child(2){background:radial-gradient(circle,rgba(214,196,150,.5),transparent 65%)}
+
+/* минимализм: без цветных полос и лишних рамок */
+.todo{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),var(--shadow)}
+.todo b{color:var(--ink)}
+.todo .sub{font-size:13px}
+.drop,.item,.ob__step{border-top-color:rgba(15,23,42,.05)}
+.card,.rec,.next{padding:20px}
+.h2{margin-top:28px;font-weight:600}
+.qa{background-clip:padding-box}
+.qa i,.empty__ic,.ob__ic,.perk i{background:linear-gradient(160deg,#FBF7EC,#F1E7CC);color:var(--gold-ink);box-shadow:inset 0 1px 0 #fff,0 4px 10px -6px rgba(168,142,78,.5)}
+.next::after{background:radial-gradient(circle,rgba(199,175,114,.22),transparent 70%)}
+.next__time{color:var(--gold-ink);font-weight:600;letter-spacing:-.01em}
+.next__day{font-weight:700;letter-spacing:-.03em}
+.ref{background:var(--grain),linear-gradient(135deg,#17202F,#0F172A);background-size:160px 160px,auto}
+.ref code{color:var(--gold)}
+/* золотые кнопки: мягкий сатиновый градиент */
+.btn--gold,.send,.dot.on{background:linear-gradient(180deg,#DCC891,#C7AF72 52%,#AD9354);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.06),0 10px 24px -12px rgba(168,142,78,.9)}
+
+/* тёмная тема: то же матовое стекло, но дымчатое */
+:root[data-theme="dark"]{--frost-a:rgba(32,40,55,.82);--frost-b:rgba(20,26,37,.66)}
+:root[data-theme="dark"] .glass,:root[data-theme="dark"] .top__bar,:root[data-theme="dark"] .tabbar,:root[data-theme="dark"] .sheet__panel,:root[data-theme="dark"] .lg-on .lg{background:var(--grain),linear-gradient(150deg,var(--frost-a),var(--frost-b));background-size:160px 160px,auto}
+:root[data-theme="dark"] .glass::before{background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(199,175,114,.18) 25%,rgba(255,255,255,0) 55%,rgba(199,175,114,.14))}
+:root[data-theme="dark"] .qa i,:root[data-theme="dark"] .empty__ic,:root[data-theme="dark"] .ob__ic{background:rgba(199,175,114,.12);box-shadow:none}
+@media (prefers-reduced-transparency:reduce){.glass,.top__bar,.tabbar,.sheet__panel{background:#fff!important}}
+.glass>*,.top__bar>*{position:relative;z-index:2}
+.top__logo img{filter:saturate(1.15) contrast(1.05)}

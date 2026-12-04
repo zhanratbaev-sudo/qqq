@@ -328,9 +328,9 @@
 		var top = opt.title
 			? '<div class="top__row"><button class="back glass" data-lg="circle" data-lg-scale="18" data-act="back" aria-label="' + (L === 'kz' ? 'Артқа' : 'Назад') + '">' + ic('back', 22) + '</button><div class="top__t"><b>' + esc(opt.title) + '</b>' + (opt.sub ? '<small>' + esc(opt.sub) + '</small>' : '') + '</div>' + (opt.right || '') + '</div>'
 			: '<div class="top__row"><a class="top__logo" href="' + esc(B.site) + '" aria-label="OSCAR CLINIC"><img src="' + esc(B.logo) + '" alt="OSCAR CLINIC"></a><span class="top__cab">' + t('cab') + '</span><a class="top__me" href="#/profile" aria-label="' + t('profile') + '">' + ava(D.patient.name, '', 'ava--sm') + '</a></div>';
-		app.innerHTML = '<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div><header class="top"><div class="top__bar glass" data-lg="pill" data-lg-edge="16" data-lg-scale="28">' + top + '</div></header>'
+		app.innerHTML = '<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div><header class="top"><div class="top__bar glass" data-lg="pill" data-lg-edge="16" data-lg-scale="14">' + top + '</div></header>'
 			+ '<main class="main"><div class="wrap view">' + inner + '</div></main>'
-			+ (opt.noTabs ? '' : '<nav class="tabbar glass" data-lg="pill" data-lg-edge="20" data-lg-scale="34" aria-label="' + esc(t('cab')) + '">' + tab('home', 'home', t('home')) + tab('visits', 'cal', t('visits'))
+			+ (opt.noTabs ? '' : '<nav class="tabbar glass" data-lg="pill" data-lg-edge="20" data-lg-scale="18" aria-label="' + esc(t('cab')) + '">' + tab('home', 'home', t('home')) + tab('visits', 'cal', t('visits'))
 				+ (D.ai ? '<a href="#/ai" class="tabbar__ai ' + (r === 'ai' ? 'on' : '') + '"><span class="orb">' + orbIc(22) + '</span><span>' + esc(D.ai_name || t('ai')) + '</span></a>' : '')
 				+ tab('card', 'card', t('card')) + tab('chat', 'chat', t('chats'), u) + '</nav>');
 	}
@@ -688,7 +688,7 @@
 	function vThread(id) {
 		var th = D.threads.filter(function (x) { return x.id === id; })[0] || { id: id, name: id === 'clinic' ? t('clinic_reg') : '' };
 		shell('<div class="chat" id="chat"><div class="boot" style="min-height:30vh"><img src="' + esc(B.mark) + '" width="36" alt=""></div></div>'
-			+ '<form class="composer composer--full" id="f-msg"><div class="wrap"><div class="composer__box glass" data-lg="26" data-lg-edge="16" data-lg-scale="26"><textarea name="body" rows="1" placeholder="' + esc(t('write')) + '"></textarea><button class="send" aria-label="→">' + ic('send', 20) + '</button></div></div></form>',
+			+ '<form class="composer composer--full" id="f-msg"><div class="wrap"><div class="composer__box glass" data-lg="26" data-lg-edge="16" data-lg-scale="14"><textarea name="body" rows="1" placeholder="' + esc(t('write')) + '"></textarea><button class="send" aria-label="→">' + ic('send', 20) + '</button></div></div></form>',
 			{ title: th.name, sub: th.role || '', noTabs: true });
 		var box = $('#chat'), last = 0, f = $('#f-msg');
 		var paint = function (list, replace) {
@@ -721,7 +721,7 @@
 		if (!D.ai) { shell('<section class="glass empty" style="margin-top:20px"><p>' + t('ai_off') + '</p><a class="btn btn--gold" style="margin-top:14px" href="#/chat/clinic">' + t('to_chat') + '</a></section>'); return; }
 		var name = D.ai_name || 'Оскар';
 		shell('<div class="glass ai-head"><span class="orb">' + orbIc(22) + '</span><div><b>' + esc(name) + '</b><div class="sub small">' + t('ai_sub') + '</div></div></div><div class="chat" id="chat"></div>'
-			+ '<form class="composer" id="f-ai"><div class="wrap"><div class="suggest" id="sugg">' + t('ai_q').map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div><div class="composer__box glass" data-lg="26" data-lg-edge="16" data-lg-scale="26"><textarea name="q" rows="1" placeholder="' + esc(t('write')) + '"></textarea><button class="send" aria-label="→">' + ic('send', 20) + '</button></div></div></form>');
+			+ '<form class="composer" id="f-ai"><div class="wrap"><div class="suggest" id="sugg">' + t('ai_q').map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div><div class="composer__box glass" data-lg="26" data-lg-edge="16" data-lg-scale="14"><textarea name="q" rows="1" placeholder="' + esc(t('write')) + '"></textarea><button class="send" aria-label="→">' + ic('send', 20) + '</button></div></div></form>');
 		var box = $('#chat'), f = $('#f-ai');
 		var bubble = function (m) {
 			if (m.role === 'user') return '<div class="msg msg--me">' + esc(m.text) + '</div>';
