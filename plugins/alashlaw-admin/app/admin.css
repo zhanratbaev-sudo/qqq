@@ -220,10 +220,3 @@ a.row:hover,button.row:hover{ background:color-mix(in srgb,var(--fill) 45%,trans
 .chart i{ background:var(--gold); }
 .ava{ background:linear-gradient(150deg,#243552,#0E1828); color:#E9C27A; }
 .sw input:checked + i{ background:#34C759; }
-/* команда: направления */
-.chips{ display:flex; flex-wrap:wrap; gap:8px; padding:4px 14px 14px; }
-.chip{ border:0; border-radius:999px; padding:8px 14px; background:var(--fill); color:var(--ink); font:500 14px/1.2 var(--font); cursor:pointer; }
-.chip.is-on{ background:var(--brand); color:#fff; }
-.sh-h{ margin:14px 4px 8px; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-.sh-h:first-child{ margin-top:0; }
-.sec h2 small{ font-weight:500; margin-left:4px; }
