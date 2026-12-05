@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.9.0
+ * Version: 42.10.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.9.0');
+define('PETGO_VER', '42.10.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -1764,6 +1764,9 @@ function petgo_admin_staff() {
             echo '<div class="pgc-kv"><span>' . esc_html(petgo_t('phone')) . '</span><a href="tel:' . esc_attr(preg_replace('/[^0-9+]/', '', $ph)) . '">' . esc_html($ph) . '</a></div>';
         }
         echo '<div class="pgc-mstat"><div><b>' . (int) $st['done'] . '</b><span>' . esc_html(petgo_t('done_cnt')) . '</span></div><div><b>' . (int) $st['on'] . '</b><span>' . esc_html(petgo_t('ontime_cnt')) . '</span></div><div><b>' . (int) $st['pend'] . '</b><span>' . esc_html(petgo_t('pend_s')) . '</span></div><div><b>' . esc_html($rv[1] ? $rv[0] : '—') . '</b><span>' . esc_html(petgo_t('rv_avg')) . '</span></div></div>';
+        if ($rl === 'nanny' && function_exists('petgo_verify_box')) {
+            echo petgo_verify_box($u);
+        }
         echo '<div class="pgc-btns">';
         if (petgo_is_owner()) {
             echo '<button type="button" class="pgc-btn sec pgc-dm" data-u="' . (int) $u->ID . '">' . petgo_ic('msg') . esc_html(petgo_t('c_write')) . '</button>';

@@ -197,6 +197,8 @@
 		html = html.replace(/<div class="pgc-msg[^"]*" data-flash>[\s\S]*?<\/div>/g, "");
 		/* 42.5: логин и пароль нового сотрудника в памяти телефона не храним */
 		html = html.replace(/<div class="pgc-card pgc-newcred"[\s\S]*?<\/small><\/div>/g, "");
+		/* 42.10: «Добавьте фото и напишите о себе» — только из свежей страницы: заполнили — больше не появляется */
+		html = html.replace(/<div class="pgc-card pgc-spcall"[\s\S]*?<!--\/spcall--><\/div>/g, "");
 		mem[key] = html;
 		if (!hasCaches()) return;
 		caches.open(PC).then(function (c) { return c.put(key, new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "X-PetGo-App": "1" } })); }).catch(function () { });
@@ -264,13 +266,14 @@
 	}
 	/* то, что нужно сделать после каждой смены содержимого */
 	function page() {
-		/* 42.9: карточки «сделать позже» (например, «Добавьте фото и напишите о себе») — «Позже» скрывает на 3 дня */
+		/* 42.9: карточки «сделать позже» (например, «Добавьте фото и напишите о себе») */
 		qa("[data-pgc-later]").forEach(function (c) {
-			var k = "pgc_later_" + c.getAttribute("data-pgc-later"), t = 0;
-			try { t = +localStorage.getItem(k) || 0; } catch (_) {}
-			c.hidden = Date.now() - t < 3 * 864e5;
+			/* «Позже» — скрыто до следующего входа в приложение */
+			var k = "pgc_later_" + c.getAttribute("data-pgc-later"), t = "";
+			try { t = sessionStorage.getItem(k) || ""; } catch (_) {}
+			c.hidden = !!t;
 			var b = c.querySelector("[data-later]");
-			if (b && !b.__pl) { b.__pl = 1; b.addEventListener("click", function () { try { localStorage.setItem(k, String(Date.now())); } catch (_) {} c.hidden = true; }); }
+			if (b && !b.__pl) { b.__pl = 1; b.addEventListener("click", function () { try { sessionStorage.setItem(k, "1"); } catch (_) {} c.hidden = true; }); }
 		});
 		tick();
 		applyTheme();

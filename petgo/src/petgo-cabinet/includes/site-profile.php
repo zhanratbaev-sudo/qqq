@@ -113,5 +113,98 @@ add_action('petgo_app_top', function () {
         return;
     }
     $need = !$av && !$bio ? 'Добавьте фото и напишите о себе' : (!$av ? 'Добавьте своё фото' : 'Напишите пару слов о себе');
-    echo '<div class="pgc-card pgc-spcall" data-pgc-later="sp' . (int) $u->ID . '" hidden><div class="pgc-spcall-h"><b>' . esc_html($need) . '</b><small>Клиенты видят вас на сайте PetGo: фото, имя и «О себе». Можно сделать позже.</small></div>' . petgo_sp_rules() . '<div class="pgc-btns"><button type="button" class="pgc-btn" data-open="pgc-m-prof">' . petgo_ic('edit') . 'Заполнить профиль</button><button type="button" class="pgc-btn sec" data-later>Позже</button></div></div>';
+    echo '<div class="pgc-card pgc-spcall" data-pgc-later="sp' . (int) $u->ID . '" hidden><div class="pgc-spcall-h"><b>' . esc_html($need) . '</b><small>Клиенты видят вас на сайте PetGo: фото, имя и «О себе». Можно сделать позже.</small></div>' . petgo_sp_rules() . '<div class="pgc-btns"><button type="button" class="pgc-btn" data-open="pgc-m-prof">' . petgo_ic('edit') . 'Заполнить профиль</button><button type="button" class="pgc-btn sec" data-later>Позже</button></div><!--/spcall--></div>';
+});
+
+/* ============================================================
+   42.10 ПОДТВЕРЖДЁННАЯ НЯНЯ
+   Синяя галочка на сайте — только у тех, кого подтвердил владелец или админ (владелец подтверждён сразу).
+   После первого выполненного заказа няни на главной админки появляется вопрос: «Подтвердить» или «Не подходит».
+   «Не подходит» — няня отключается и пропадает с сайта (вернуть можно в карточке сотрудника).
+   ============================================================ */
+function petgo_staff_verified($u) {
+    if (!$u || !$u->ID) {
+        return false;
+    }
+    return petgo_role_of($u) === 'owner' || (bool) get_user_meta($u->ID, 'petgo_verified', true);
+}
+
+/* выполненные заказы каждого сотрудника — одним запросом */
+function petgo_done_counts() {
+    static $d = null;
+    if ($d !== null) {
+        return $d;
+    }
+    global $wpdb;
+    $d = array();
+    foreach ((array) $wpdb->get_results("SELECT n.meta_value uid, COUNT(*) c FROM {$wpdb->postmeta} n JOIN {$wpdb->postmeta} s ON s.post_id=n.post_id AND s.meta_key='_status' AND s.meta_value IN ('done','confirmed') JOIN {$wpdb->posts} p ON p.ID=n.post_id AND p.post_type='petgo_order' AND p.post_status='publish' WHERE n.meta_key='_nanny' GROUP BY n.meta_value") as $r) { // phpcs:ignore
+        $d[(int) $r->uid] = (int) $r->c;
+    }
+    return $d;
+}
+
+/* кнопки в карточке сотрудника */
+function petgo_verify_box($u) {
+    if (!petgo_can('admin') || !$u || petgo_role_of($u) === 'owner') {
+        return '';
+    }
+    if (petgo_staff_verified($u)) {
+        return '<div class="pgc-vfy ok"><span class="pgc-vfy-ic">' . petgo_vfy_svg() . '</span><span><b>Подтверждённая няня</b><small>На сайте рядом с именем синяя галочка</small></span>' . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'off'), 'Снять', 'pgc-btn sec sm', 'Снять подтверждение? Галочка на сайте пропадёт.') . '</div>';
+    }
+    $dc = petgo_done_counts();
+    $n  = isset($dc[$u->ID]) ? $dc[$u->ID] : 0;
+    return '<div class="pgc-vfy"><span><b>Няня не подтверждена</b><small>' . esc_html($n ? 'Выполнено заказов: ' . $n . '. Если всё хорошо — подтвердите, на сайте появится синяя галочка.' : 'Подтвердите после первого хорошего заказа — на сайте появится синяя галочка.') . '</small></span><div class="pgc-vfy-b">' . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'ok'), 'Подтвердить', 'pgc-btn sm') . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'no'), 'Не подходит', 'pgc-btn red sm', 'Няня не подходит? Она будет отключена и пропадёт с сайта.') . '</div></div>';
+}
+
+function petgo_vfy_svg() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
+add_action('admin_post_petgo_nn_verify', function () {
+    petgo_guard('admin');
+    $uid = (int) petgo_p('uid');
+    $u   = get_userdata($uid);
+    $do  = (string) petgo_p('do');
+    if (!$u || petgo_role_of($u) === 'owner' || !petgo_can_manage($u)) {
+        petgo_fail('err_na');
+    }
+    if ($do === 'ok') {
+        update_user_meta($uid, 'petgo_verified', time());
+        delete_user_meta($uid, 'petgo_vfy_no');
+        petgo_audit('nn_verify', 'Подтвердил няню «' . $u->display_name . '»');
+    } elseif ($do === 'no') {
+        delete_user_meta($uid, 'petgo_verified');
+        update_user_meta($uid, 'petgo_vfy_no', time());
+        update_user_meta($uid, 'petgo_disabled', 1);
+        update_user_meta($uid, 'petgo_site_hide', 1);
+        petgo_audit('nn_verify', 'Няня «' . $u->display_name . '» не подходит — отключена и убрана с сайта');
+    } else {
+        delete_user_meta($uid, 'petgo_verified');
+        petgo_audit('nn_verify', 'Снял подтверждение с няни «' . $u->display_name . '»');
+    }
+    if (function_exists('petgo_site_flush_cache')) {
+        petgo_site_flush_cache();
+    }
+    petgo_flash(petgo_t('ok_saved'));
+    $ref = wp_get_referer();
+    wp_safe_redirect($ref ? $ref : petgo_page_url(array('pg' => 'staff')));
+    exit;
+});
+
+/* главная админки: няни, которые выполнили первый заказ и ждут подтверждения */
+add_action('petgo_app_top', function () {
+    if (!petgo_can('admin')) {
+        return;
+    }
+    $pg = isset($_GET['pg']) ? sanitize_key(wp_unslash($_GET['pg'])) : '';
+    if ($pg !== '' && $pg !== 'home') {
+        return;
+    }
+    $dc = petgo_done_counts();
+    foreach (petgo_nannies() as $u) {
+        if (empty($dc[$u->ID]) || petgo_staff_verified($u) || get_user_meta($u->ID, 'petgo_disabled', true) || get_user_meta($u->ID, 'petgo_vfy_no', true)) {
+            continue;
+        }
+        echo '<div class="pgc-card pgc-vfycall">' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<span class="pgc-vfycall-t"><b>' . esc_html('Первый заказ выполнен: ' . $u->display_name) . '</b><small>Всё хорошо? Подтвердите няню — на сайте появится синяя галочка. Не подходит — уберём её.</small></span><div class="pgc-vfy-b">' . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'ok'), 'Подтвердить', 'pgc-btn sm') . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'no'), 'Не подходит', 'pgc-btn red sm', 'Няня не подходит? Она будет отключена и пропадёт с сайта.') . '</div></div>';
+    }
 });
