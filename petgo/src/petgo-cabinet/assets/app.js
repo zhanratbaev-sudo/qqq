@@ -1588,3 +1588,26 @@
 	}
 	if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", boot); else boot();
 })();
+
+/* 42.7: «Обновить плагины» в настройках — ставит новые версии из GitHub и перезагружает приложение */
+(function (D) {
+	D.addEventListener("click", function (e) {
+		var b = e.target.closest && e.target.closest("[data-pgc-upd]");
+		if (!b || b.disabled) return;
+		e.preventDefault();
+		var t = b.querySelector("[data-pgc-updt]"), was = t ? t.textContent : "";
+		b.disabled = true; if (t) t.textContent = "Обновляю… не закрывайте";
+		var fd = new FormData(); fd.append("action", "petgo_upd_now_ajax"); fd.append("_wpnonce", b.getAttribute("data-n"));
+		var url = b.getAttribute("data-u");
+		fetch(url, { method: "POST", body: fd, credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
+			var m = (j && j.data && j.data.msg) || "Ошибка";
+			if (t) t.textContent = m;
+			if (j && j.success && j.data.done && j.data.done.length) {
+				setTimeout(function () {
+					if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage("clear");
+					location.reload();
+				}, 1200);
+			} else b.disabled = false;
+		}).catch(function () { if (t) t.textContent = was + " — нет связи, попробуйте ещё раз"; b.disabled = false; });
+	});
+})(document);

@@ -440,6 +440,10 @@ function petgo_settings_modal() {
         $w .= '<button class="pgc-btn red wide" type="submit" onclick="if(!this.form.querySelector(\'input[name=&quot;w[]&quot;]:checked\'))return false;return confirm(\'' . esc_js(petgo_t('wipe_q')) . '\')&&confirm(\'' . esc_js(petgo_t('wipe_q2')) . '\')">' . esc_html(petgo_t('wipe_btn')) . '</button></form>';
         $s .= '<div class="pgc-sgrp"><details class="pgc-danger"><summary>' . esc_html(petgo_t('wipe')) . petgo_icon('chev') . '</summary><p class="mu">' . esc_html(petgo_t('wipe_hint')) . '</p>' . $w . '</details></div>';
     }
+    /* 42.7: обновить все плагины PetGo одной кнопкой (нужен плагин «PetGo Обновления») */
+    if (function_exists('petgo_upd_run') && current_user_can('update_plugins')) {
+        $s .= '<div class="pgc-sgrp"><div class="pgc-sgl"><button type="button" class="pgc-srow pgc-link" data-pgc-upd data-n="' . esc_attr(wp_create_nonce('petgo_upd')) . '" data-u="' . esc_url(admin_url('admin-ajax.php')) . '"><span class="pgc-sri ic-download">' . petgo_icon('download') . '</span><span class="pgc-srt"><b>Обновить плагины</b><small data-pgc-updt>Проверить GitHub и сразу поставить новые версии</small></span>' . petgo_icon('right') . '</button></div></div>';
+    }
     $s .= '<p class="pgc-ver">' . esc_html(petgo_app_name() . ' · ' . PETGO_VER) . '</p>';
     echo petgo_modal('pgc-m-set', petgo_t('settings'), $s);
 }

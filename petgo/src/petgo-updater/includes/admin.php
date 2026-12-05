@@ -130,3 +130,19 @@ add_action('admin_post_petgo_upd_now', function () {
     petgo_upd_back($done ? 'Обновлено: ' . implode(', ', $done) . '.' : 'Обновлять нечего или была ошибка — см. журнал.');
 });
 
+
+/* кнопка «Обновить плагины» в приложении PetGo (настройки) — тот же запуск, ответ JSON */
+add_action('wp_ajax_petgo_upd_now_ajax', function () {
+    if (!current_user_can('update_plugins') || !check_ajax_referer('petgo_upd', '_wpnonce', false)) {
+        wp_send_json_error(array('msg' => 'Нет доступа'), 403);
+    }
+    if (function_exists('set_time_limit')) {
+        @set_time_limit(300);
+    }
+    $done = petgo_upd_run('кнопка в приложении');
+    if ($done) {
+        wp_send_json_success(array('done' => $done, 'msg' => 'Обновлено: ' . implode(', ', $done) . '. Перезагружаю…'));
+    }
+    $m = petgo_upd_manifest();
+    wp_send_json_success(array('done' => array(), 'msg' => is_wp_error($m) ? $m->get_error_message() : 'Все плагины уже последней версии.'));
+});

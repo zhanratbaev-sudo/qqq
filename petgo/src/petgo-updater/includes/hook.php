@@ -32,7 +32,16 @@ function petgo_upd_hook(WP_REST_Request $req) {
         return new WP_REST_Response(array('ok' => true, 'msg' => 'checked recently'), 200);
     }
     set_transient('petgo_upd_hook_wait', 1, MINUTE_IN_SECONDS);
-    wp_schedule_single_event(time(), 'petgo_upd_poll');
-    spawn_cron();
-    return new WP_REST_Response(array('ok' => true, 'msg' => 'check scheduled'), 202);
+    /* 1.3: обновляемся сразу, не дожидаясь расписания WordPress. Ответ GitHub отдаём сразу, установка идёт следом. */
+    ignore_user_abort(true);
+    add_action('shutdown', function () {
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        }
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(300);
+        }
+        do_action('petgo_upd_poll');
+    }, 1);
+    return new WP_REST_Response(array('ok' => true, 'msg' => 'update started'), 202);
 }
