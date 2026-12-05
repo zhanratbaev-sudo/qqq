@@ -117,3 +117,58 @@ html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
 .pg .pg-nnp-ph .pg-nn-bg { display: none; }
 .pg .pg-nnp-ph .pg-nn-img { object-fit: cover; object-position: 50% 0; }
 @media (min-width: 720px) { .pg .pg-nnp-top { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); } }
+
+/* ===== 42.4 ПК: отдельная раскладка для компьютера (телефон не меняется) ===== */
+@media (min-width: 861px) {
+  /* нижнее меню снова плавает — «таблетка» по центру */
+  .pg-layer .pg-dock { left: 50%; right: auto; bottom: 18px; width: 460px; height: 66px; padding: 5px; border-radius: 999px; transform: translateX(-50%);
+    background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+    box-shadow: 0 18px 44px rgba(2, 76, 70, .18), 0 2px 6px rgba(2, 76, 70, .08), inset 0 0 0 .5px rgba(2, 76, 70, .12); }
+  .pg-layer .pg-dock::before { display: none; }
+  .pg-layer .pg-dock > a, .pg-b.pg-dock-ai, .pg-b.pg-dock-ai:hover, .pg-b.pg-dock-ai:focus { border-radius: 999px; font-size: 11.5px; }
+  .pg-layer .pg-dock > a:hover { opacity: 1; background: rgba(2, 76, 70, .06); }
+  .pg-layer .pg-dock-ai i { top: -26px; box-shadow: 0 0 0 4px #fff, 0 8px 18px rgba(2, 76, 70, .28); }
+  .pg-layer.ai-open .pg-dock, .pg-layer.sheet-open .pg-dock, .pg-layer.kb-open .pg-dock { transform: translate(-50%, 140%); }
+  html.pg-lang-out .pg-layer .pg-dock { transform: translateX(-50%) scale(.96); }
+  .pg { padding-bottom: 110px; }
+  .pg .pg-rv-head { align-items: center; flex-wrap: nowrap; }
+  .pg .pg-rv-head > div:first-child { min-width: 0; }
+  .pg .pg-rv-head .pg-summary { flex: 0 0 380px; width: 380px; }
+  .pg .pg-rv-head .pg-summary__bars { flex: 1 1 auto; }
+}
+@media (min-width: 1024px) {
+  /* первый экран: слева заголовок, кнопки и цифры, справа картинка */
+  .pg .pg-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); grid-template-rows: auto auto; column-gap: 56px; row-gap: 0;
+    width: min(1120px, calc(100% - 64px)); margin: 0 auto; padding: calc(var(--sat) + 108px) 0 24px; align-items: center; }
+  .pg .pg-hero-stage { display: contents; }
+  .pg .pg-hero-media { position: relative; inset: auto; grid-column: 2; grid-row: 1 / span 2; height: min(62vh, 540px); min-height: 420px; border-radius: 32px; overflow: hidden; background: var(--green); }
+  .pg .pg-hero-track > .pg-hero-m { border-radius: 32px; }
+  .pg .pg-hero-glass { position: relative; inset: auto; grid-column: 1; grid-row: 1; align-self: end; min-height: 0; padding: 0 0 46px; border-radius: 0;
+    background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border: 0; }
+  .pg .pg-hero-glass::before, .pg .pg-hero-glass::after { display: none; }
+  .pg .pg-hero-t .pg-h { font-size: clamp(40px, 4.2vw, 60px); line-height: 1.04; letter-spacing: -.025em; }
+  .pg .pg-hero-t .pg-sub { font-size: 20px; line-height: 1.45; margin-top: 16px; max-width: 520px; }
+  .pg .pg-hero-dots { left: 0; bottom: 22px; }
+  .pg .pg-hero-cta { grid-column: 1; grid-row: 2; align-self: start; width: auto; max-width: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+  .pg .pg-hero-cta .pg-row { display: flex; flex-direction: row; gap: 10px; width: 100%; }
+  .pg .pg-hero-cta .pg-row .pg-btn { flex: 1 1 0; min-height: 56px; font-size: 16.5px; }
+  .pg .pg-hero-cta .pg-hero41-facts { width: 100%; max-width: none; }
+
+  /* разделы — больше воздуха */
+  .pg .pg-sec { padding-top: 72px; padding-bottom: 8px; }
+  .pg .pg-sec-head .pg-h, .pg .pg-rv-head .pg-h { font-size: 44px; letter-spacing: -.02em; }
+
+  /* услуги: картинка ниже, карточки ровные */
+  .pg .pg-svc .pg-cards { align-items: stretch; gap: 20px; }
+  .pg .pg-svc .pg-card { padding: 16px 16px 18px; border-radius: 28px; }
+  .pg .pg-svc .pg-card .pg-ph.pg-slider { aspect-ratio: 5 / 2; height: auto; border-radius: 20px; }
+  .pg .pg-svc .pg-card > .pg-btn { margin-top: auto; }
+
+  /* няни: 3 в ряд, карточки повыше */
+  .pg .pg-nn43-list { gap: 18px; }
+  .pg .pg-card.pg-nn43 { padding: 18px; gap: 14px; border-radius: 24px; transition: box-shadow .2s, transform .2s; }
+  .pg .pg-card.pg-nn43:hover { box-shadow: 0 14px 34px rgba(2, 76, 70, .1); transform: translateY(-2px); }
+  .pg .pg-nn43-av { width: 76px; height: 76px; }
+  .pg .pg-nn43 .pg-nn-name { font-size: 20px; }
+  .pg .pg-nn43-bio { min-height: 40px; }
+}

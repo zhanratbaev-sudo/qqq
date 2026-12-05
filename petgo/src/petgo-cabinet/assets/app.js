@@ -246,7 +246,7 @@
 	/* ---------- переход по вкладкам: сразу, без белого экрана ---------- */
 	function setActive(u) {
 		var key = cleanKey(u), hit = null;
-		qa("#pgc-nav a[data-pg]").forEach(function (a) { var on = cleanKey(a.href) === key; a.classList.toggle("on", on); if (on) hit = a; });
+		qa("#pgc-nav a[data-pg]").forEach(function (a) { var on = cleanKey(a.href) === key; a.classList.toggle("on", on); if (on && a.closest("#pgc-nav")) hit = a; if (on && !hit) hit = a; });
 		if (hit) {
 			var t = $("pgc-ttl");
 			if (t) t.textContent = hit.getAttribute("data-t");

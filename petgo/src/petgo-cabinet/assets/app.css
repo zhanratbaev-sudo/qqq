@@ -1246,3 +1246,29 @@ body.pgc-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-event
 /* 40.2: бейджи в «Сотрудниках» */
 .pgc .pgc-bdgbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .pgc .pgc-bdgbar .pgc-btn{flex:1 1 auto;justify-content:center}
+
+/* ===== 42.4 ПК: одно плавающее меню внизу — только иконки всех разделов, подпись всплывает при наведении; без логотипа и выезжающей колонки ===== */
+@media(min-width:1024px){
+:root{--sbw:0px}
+.pgc .pgc-nav,.pgc .pgc-nav:hover,.pgc .pgc-nav:has(:focus-visible){left:50%;right:auto;top:auto;bottom:18px;transform:translateX(-50%);width:auto;max-width:calc(100% - 32px);height:auto;padding:6px;gap:0;border-radius:999px;flex-direction:row;align-items:center;overflow:visible;z-index:80;background-color:var(--cd);box-shadow:0 12px 34px rgba(15,42,38,.14),0 0 0 .5px var(--ln);transition:none}
+.pgc .pgc-nav .pgc-brand{display:none!important}
+.pgc .pgc-nav a.desk{display:flex!important}
+.pgc .pgc-navi{display:flex;flex-direction:row;gap:2px}
+.pgc .pgc-nav .pgc-navx{display:flex!important;flex-direction:row;gap:2px;margin:0 0 0 6px;padding:0 0 0 6px;border:0;border-left:.5px solid var(--ln)}
+.pgc .pgc-ind{display:none!important}
+.pgc .pgc-nav a,.pgc .pgc-nav .pgc-navb{position:relative;overflow:visible!important;display:grid;place-items:center;width:52px;height:52px;min-width:0;padding:0;margin:0;border:0;border-radius:50%;color:var(--mu);background:none!important;cursor:pointer;flex:none}
+.pgc .pgc-nav a::before,.pgc .pgc-nav .pgc-navb::before{display:none!important}
+.pgc .pgc-nav a:hover,.pgc .pgc-nav .pgc-navb:hover{background:var(--so)!important;color:var(--tx)}
+.pgc .pgc-nav a.on{background:var(--sel)!important;color:var(--ac)}
+.pgc .pgc-nav .pgc-ic,.pgc .pgc-nav a[data-pg] .pgc-ic{width:24px;height:24px;margin:0;color:currentColor!important}
+/* подпись — подсказка над иконкой, только при наведении */
+.pgc .pgc-nav a span,.pgc .pgc-nav .pgc-navb span,.pgc .pgc-nav:hover a span,.pgc .pgc-nav:hover .pgc-navb span{position:absolute!important;left:50%;bottom:calc(100% + 12px);top:auto;width:auto;height:auto;clip:auto;max-width:none;overflow:visible;padding:7px 12px;border-radius:10px;background:var(--tx);color:var(--cd);font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;opacity:0;visibility:hidden;transform:translate(-50%,4px);transition:opacity .12s,transform .12s,visibility 0s .12s;pointer-events:none;z-index:2}
+.pgc .pgc-nav a:hover span,.pgc .pgc-nav .pgc-navb:hover span,.pgc .pgc-nav a:focus-visible span,.pgc .pgc-nav .pgc-navb:focus-visible span{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .12s,transform .12s}
+.pgc .pgc-nav .pgc-bd,.pgc .pgc-nav:hover .pgc-bd{position:absolute;top:2px;right:2px;left:auto;margin:0}
+.pgc-top{margin:0 auto;max-width:1380px;padding-left:32px;padding-right:32px}
+.pgc-in{margin:0 auto!important;padding:8px 32px 120px!important}
+}
+@media(min-width:1024px) and (max-width:1279px){
+.pgc .pgc-nav a,.pgc .pgc-nav .pgc-navb{width:44px;height:44px}
+.pgc .pgc-nav .pgc-ic,.pgc .pgc-nav a[data-pg] .pgc-ic{width:21px;height:21px}
+}
