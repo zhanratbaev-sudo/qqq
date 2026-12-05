@@ -130,6 +130,7 @@
       var inn = $(".pgk-sin", s); if (inn) inn.style.transform = "";
       if (s.id === "pgk-chat") { CL.chatOpen = false; clearInterval(CL.chatT); }
       if (s.id === "pgk-order") ordStop();
+      if (s.id === "pgk-push" && CL.addrNext) { CL.addrNext = false; setTimeout(addrAsk, 420); }
       if (s.id === "pgk-review" && CL.rvAuto) { var o = $("[data-k-rvform]", s); if (o && o.elements.order.value && !CL.rvSent) api("rv_skip", { order: o.elements.order.value }).catch(function () {}); CL.rvAuto = false; }
       (function (x) { setTimeout(function () { if (!x.classList.contains("on")) x.hidden = true; }, reduce ? 0 : 230); })(s);
     } while (all && stack.length);
@@ -203,6 +204,24 @@
       return;
     }
     if (!K) return;
+    if (f.matches("[data-k-addrf]")) {
+      e.preventDefault(); kbHide();
+      formErr(f, "");
+      var E2 = f.elements;
+      if (!E2.lat.value || !f._street) { formErr(f, T("Отметьте дом на карте.")); return; }
+      busyBtn(f, true);
+      api("addr_save", { lat: E2.lat.value, lng: E2.lng.value, a_street: f._street, a_ent: E2.a_ent.value, a_fl: E2.a_fl.value, a_apt: E2.a_apt.value, a_code: E2.a_code.value }).then(function (j) {
+        busyEnd(f, function () {
+          if (!j.ok) { formErr(f, j.msg || ""); return; }
+          K.addrp = j.parts; K.addr = j.addr; K.addrAsk = 0;
+          var c = $("[data-k-adc]"); if (c && j.card) c.innerHTML = j.card;
+          var bf_ = bf(); if (bf_) { bf_._adrTouched = false; bkAddr(); }
+          toast(j.msg || T("Адрес сохранён"));
+          kClose();
+        });
+      }).catch(netErr(f));
+      return;
+    }
     if (f.matches(".pgk-form[data-k-op]")) {
       e.preventDefault(); kbHide();
       formErr(f, ""); busyBtn(f, true);
@@ -2395,12 +2414,28 @@
     var pn = pnNative();
     if (pn && K.push && K.push.native) { pnBind(pn); pn.checkPermissions().then(function (p) { if (p.receive === "granted") pn.register().catch(function () {}); }).catch(function () {}); }
     pushState().then(function (st) {
-      if (st !== "off") return;
-      if (!pn && pushWebOk() && Notification.permission === "granted") { pushOn(true); return; }
+      if (st !== "off") { addrAsk(); return; }
+      if (!pn && pushWebOk() && Notification.permission === "granted") { pushOn(true); addrAsk(); return; }
       var later = 0; try { later = +localStorage.getItem("pgk_push_later") || 0; } catch (x) {}
-      if (Date.now() - later < 7 * 86400000 || stack.length) return;
-      kOpen("push");
-    });
+      if (Date.now() - later < 7 * 86400000 || stack.length) { addrAsk(); return; }
+      if (kOpen("push")) CL.addrNext = true; else addrAsk();
+    }).catch(function () { addrAsk(); });
+  }
+  /* 42.14: адрес — главное. После уведомлений спрашиваем адрес (пока его нет — при каждом входе) */
+  function addrAsk() {
+    if (!K || !K.addrAsk || stack.length) return;
+    try { if (sessionStorage.getItem("pgk_addr_later")) return; } catch (x) {}
+    addrOpen();
+  }
+  function addrOpen() {
+    var s = D.getElementById("pgk-addr"); if (!s) return;
+    var f = $("[data-k-addrf]", s), E = f.elements, a = K.addrp || {};
+    if (!f._aw) {
+      if (a.lat && a.lng && a.street) { E.lat.value = a.lat; E.lng.value = a.lng; f._street = a.street; E.a_ent.value = a.ent || ""; E.a_fl.value = a.fl || ""; E.a_apt.value = a.apt || ""; E.a_code.value = a.code || ""; }
+      f._aw = adrWidget($("[data-k-aw]", f), f);
+    }
+    kOpen("addr");
+    setTimeout(function () { f._aw.show(); }, 260);
   }
 
   /* картинки по макету (питомцы на первом экране, собака в акции) — те же анимации, что на сайте */
@@ -2431,6 +2466,8 @@
     if ((b = t.closest("[data-k-close]"))) { e.preventDefault(); kClose(); return; }
     if ((b = t.closest("[data-k-push-on]"))) { e.preventDefault(); var inPush = b.closest("#pgk-push"); pushOn().then(function () { if (inPush) kClose(); }); return; }
     if ((b = t.closest("[data-k-push-later]"))) { e.preventDefault(); pushLater(); kClose(); return; }
+    if ((b = t.closest("[data-k-addr-later]"))) { e.preventDefault(); try { sessionStorage.setItem("pgk_addr_later", "1"); } catch (x) {} kClose(); return; }
+    if ((b = t.closest("[data-k-addr]")) && K) { e.preventDefault(); addrOpen(); return; }
     if ((b = t.closest("[data-k-rvlater]"))) { e.preventDefault(); kClose(); return; }
     if ((b = t.closest("[data-k-bookdone]"))) { e.preventDefault(); try { history.replaceState(history.state, "", "#walks"); } catch (x) {} hardReload("walks"); return; }
     if ((b = t.closest("[data-k-lbx]")) || (t.classList && t.classList.contains("pgk-lb"))) { lbClose(); return; }

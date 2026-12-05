@@ -23,8 +23,8 @@ function petgo_guard_headers($site = true) {
     header('X-Frame-Options: SAMEORIGIN');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Cross-Origin-Opener-Policy: same-origin');
-    /* микрофон — только для голосовых сообщений помощнику на этом сайте */
-    header('Permissions-Policy: geolocation=(), camera=(), microphone=(self), payment=(), usb=(), interest-cohort=()');
+    /* микрофон — для голосовых сообщений помощнику; геолокация — только этот сайт (адрес клиента на карте, «Где я») */
+    header('Permissions-Policy: geolocation=(self), camera=(), microphone=(self), payment=(), usb=(), interest-cohort=()');
     /* не мешает встроенным скриптам и счётчикам, но запрещает встраивание сайта, чужой <base> и плагины */
     header("Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://wa.me https://api.whatsapp.com");
     if (is_ssl()) {

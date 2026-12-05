@@ -196,6 +196,8 @@ function petgo_cl_dashboard() {
     /* 38.1: по макету — город и колокольчик, «Добрый вечер, Айгерим 👋», поиск няни */
     $h .= petgo_cl_home38_top($u, $hi);
     /* 36.0: «Сейчас» — самое важное одной карточкой (обновляется само) */
+    /* 42.14: адрес клиента и ближайшая няня — сразу под приветствием */
+    $h .= (string) apply_filters('petgo_cl_home_top', '', $uid);
     $h .= '<div class="pgk-nowbox" data-k-now>' . petgo_cl_now_html($uid) . '</div>';
     $h .= '<button type="button" class="pg-b pgk-live" data-k-tab="map"' . ($live ? '' : ' hidden') . '><span class="pgk-live-av">' . petgo_cl_av($live ? $live['av'] : '', $live ? $live['name'] : '') . '</span><span class="pgk-live-t"><b data-k-live-name>' . esc_html($live ? $live['name'] : '') . '</b><span data-k-live-text>' . esc_html($live ? $live['text'] : '') . '</span></span><span class="pgk-live-go">' . esc_html($L('На карте')) . petgo_cl_icon('right') . '</span></button>';
     /* 38.1: услуги плитками (заказ сразу с нужной услугой) и акция */
