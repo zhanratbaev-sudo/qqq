@@ -284,6 +284,12 @@ function petgo_cl_book($uid, $pid, $kind, $date, $time, $dur, $nanny, $note, $by
         }
         $ids[] = $id;
     }
+    /* 41.1: неделя визитов — одна запись: оплачивается одним платежом */
+    if (count($ids) > 1) {
+        foreach ($ids as $id) {
+            update_post_meta($id, '_series', $ids[0]);
+        }
+    }
     if (!$ids) {
         return array('ok' => false, 'msg' => $L('Не получилось сохранить. Попробуйте ещё раз.'));
     }

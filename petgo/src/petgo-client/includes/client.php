@@ -315,6 +315,13 @@ function petgo_cl_ajax() {
             'qr' => $q ? array('url' => petgo_qr_url($oid, $q), 'code' => substr($q['code'], 0, 3) . ' ' . substr($q['code'], 3), 'exp' => wp_date('d.m · H:i', (int) $q['exp'], petgo_tz())) : null,
             'by' => (string) get_post_meta($oid, '_hand_by', true), 'back' => (string) get_post_meta($oid, '_back_by', true), 'phase' => $phase,
         );
+        /* 41.1: сумма и оплата онлайн */
+        if (function_exists('petgo_pay_due')) {
+            $out['price'] = petgo_order_price($oid) ? (count(petgo_pay_group($oid)) > 1 ? array_sum(array_map('petgo_order_price', petgo_pay_group($oid))) : petgo_order_price($oid)) : 0;
+            $out['pay']   = petgo_pay_status($oid);
+            $out['payl']  = $L(petgo_pay_label($out['pay']));
+            $out['payon'] = petgo_pay_on() && $st !== 'cancelled' && petgo_pay_due($oid) > 0;
+        }
         /* 34.9: когда передали и когда вернули — кабинет сам меняет QR на галочку; при возврате — отчёт няни и фото */
         $ha = (int) get_post_meta($oid, '_hand_at', true);
         $ba = (int) get_post_meta($oid, '_back_at', true);

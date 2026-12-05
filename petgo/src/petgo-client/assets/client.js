@@ -1214,6 +1214,9 @@
       }
       h += '<div class="pgk-list"><div class="pgk-row pgk-nrow">' + (o.nn ? avHtml({ av: o.nav, name: o.nn }) + '<span class="pgk-row-t"><b>' + esc(o.nn) + "</b><small>" + esc(T("Няня")) + "</small></span>" : '<span class="pgk-nany">' + ICON.users + '</span><span class="pgk-row-t"><b>' + esc(T("Няня ещё не назначена")) + "</b></span>") + "</div></div>";
       if (o.st === "arrived" || o.st === "picked") h += '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-go" data-k-tab="map" data-k-focus="' + o.pid + '">' + esc(T("Где сейчас")) + "</button>";
+      /* 41.1: сумма и «Оплатить онлайн» */
+      if (o.price) h += '<div class="pgk-list"><div class="pgk-row"><span class="pgk-row-t"><b>' + esc(money(o.price)) + '</b><small class="pgk-pay st-' + esc(o.pay || "unpaid") + '">' + esc(o.payl || "") + "</small></span></div></div>";
+      if (o.payon) h += '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-go" data-k-pay="' + o.id + '">' + esc(T("Оплатить онлайн")) + "</button>";
       box.innerHTML = h;
     }
     /* пока на экране QR — раз в 2 секунды спрашиваем, не отсканировала ли няня */
@@ -1689,6 +1692,12 @@
       if (!K.pets || !K.pets.length) { toast(T("Сначала добавьте питомца")); return; }
       book("walk"); if (qs) { BK.want = +qs[1]; bkBusy(); }
     }, 500);
+    /* 41.1: вернулись со страницы оплаты */
+    var pq = /[?&]pay=(ok|fail)/.exec(location.search || "");
+    if (pq) afterBoot(function () {
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {}
+      toast(pq[1] === "ok" ? T("Оплата прошла — спасибо! Чек придёт от Freedom Pay.") : T("Оплата не прошла. Попробуйте ещё раз в карточке заказа."), pq[1] !== "ok");
+    }, 400);
     /* няня уже у двери, когда клиент открыл кабинет — QR сразу на экране */
     if (K.door && K.door.length) afterBoot(function () { doorCheck(K.door); }, 450);
     /* прогулка завершилась — кабинет сам предлагает оценить няню (один раз) */

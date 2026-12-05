@@ -1427,3 +1427,4 @@ html.pgk-touring, html.pgk-touring body { overflow: hidden; }
 /* на карте клиента: зона и точки маршрута за её границей */
 .pgk-zone-out { color: #D93025; }
 [data-k-zone] .pgk-row-t b, [data-k-zone] .pgk-row-t small { white-space: normal; }
+.pgk-pay.st-paid { color: #0a8f6a; font-weight: 600; }
