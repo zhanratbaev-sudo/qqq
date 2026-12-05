@@ -43,6 +43,12 @@ function petgo_nct_block($uid) {
 }
 
 /* ИИН: 12 цифр и контрольная сумма */
+/* имя сотрудника из профиля */
+function petgo_nct_pname($uid) {
+    $u = get_userdata((int) $uid);
+    return $u ? trim($u->display_name) : '';
+}
+
 function petgo_iin_ok($iin) {
     if (!preg_match('/^\d{12}$/', (string) $iin)) {
         return false;
@@ -83,7 +89,7 @@ function petgo_nct_data($uid, $in, $ts = 0) {
 function petgo_nct_blocks($d) {
     $ex  = $d['ex'];
     $nm  = $d['name'] !== '' ? $d['name'] : '____________________';
-    $iin = $d['iin'] !== '' ? $d['iin'] : '____________';
+    $iin = $d['iin'] !== '' ? $d['iin'] : 'согласно сертификату ЭЦП, которой подписан Договор';
     $h   = (int) $d['lead'];
     $B   = array();
     $B[] = array('title', 'Договор возмездного оказания услуг');
@@ -155,8 +161,9 @@ function petgo_nct_blocks($d) {
     $B[] = array('p', '10.1. Договор заключается в электронной форме. Условия Договора предложены Заказчиком в Приложении; Исполнитель принимает их, подписав Договор электронной цифровой подписью (ЭЦП) в приложении eGov mobile. В соответствии с Законом Республики Казахстан «Об электронном документе и электронной цифровой подписи» электронный документ, подписанный ЭЦП, равнозначен подписанному документу на бумаге.');
     $B[] = array('p', '10.2. Изменения Договора оформляются новой редакцией, которую Исполнитель подписывает ЭЦП. Правила работы и ставки, опубликованные в Приложении, являются частью Договора.');
     $B[] = array('p', '10.3. Уведомления Стороны направляют через Приложение, по телефону или в мессенджере; такие уведомления имеют силу письменных.');
-    $B[] = array('p', '10.4. Экземпляр Договора и файл подписи хранятся в Приложении и доступны Исполнителю для скачивания в любое время.');
-    $B[] = array('p', '10.5. Споры решаются путём переговоров, а при недостижении согласия — в суде по месту нахождения Заказчика по законодательству Республики Казахстан.');
+    $B[] = array('p', '10.4. Фамилия, имя, отчество и ИИН Исполнителя определяются по регистрационному свидетельству (сертификату) ЭЦП Национального удостоверяющего центра Республики Казахстан, которой Исполнитель подписал Договор. Подписывая Договор, Исполнитель подтверждает, что подписывает его лично своей ЭЦП.');
+    $B[] = array('p', '10.5. Экземпляр Договора и файл подписи хранятся в Приложении и доступны Исполнителю для скачивания в любое время.');
+    $B[] = array('p', '10.6. Споры решаются путём переговоров, а при недостижении согласия — в суде по месту нахождения Заказчика по законодательству Республики Казахстан.');
 
     $B[] = array('h', '11. Реквизиты и подписи Сторон');
     $B[] = array('p', '**Заказчик:** ' . $ex['name'] . ', ' . $ex['idt'] . ' ' . $ex['id'] . ', адрес: ' . $ex['addr'] . ($ex['phone'] !== '' ? ', тел. ' . $ex['phone'] : '') . '.');
@@ -220,7 +227,7 @@ add_action('wp_ajax_petgo_nct_file', function () {
         exit('403');
     }
     if ($f === 'sample') {
-        $d = petgo_nct_data($uid, array('name' => '', 'iin' => '', 'addr' => '', 'bank' => ''));
+        $d = petgo_nct_data($uid, array('name' => petgo_nct_is_nanny($uid) ? petgo_nct_pname($uid) : '', 'iin' => '', 'addr' => '', 'bank' => ''));
         petgo_ct_send(petgo_nct_pdf($d), 'dogovor-nyani-obrazec.pdf', 'application/pdf');
     }
     $r = petgo_nct_get($uid);
@@ -258,19 +265,11 @@ add_action('wp_ajax_petgo_nct', function () {
     $op = isset($_POST['op']) ? sanitize_key(wp_unslash($_POST['op'])) : '';
 
     if ($op === 'doc') {
-        $name = trim(preg_replace('/\s+/u', ' ', sanitize_text_field((string) petgo_p('name'))));
-        $iin  = preg_replace('/\D/', '', (string) petgo_p('iin'));
-        $addr = mb_substr(trim(sanitize_text_field((string) petgo_p('addr'))), 0, 200);
-        $bank = mb_substr(trim(sanitize_text_field((string) petgo_p('bank'))), 0, 60);
-        if (mb_strlen($name) < 5 || mb_strlen($name) > 90 || strpos($name, ' ') === false || preg_match('/\d/', $name)) {
-            $out(false, array('msg' => 'Укажите фамилию, имя и отчество, как в удостоверении.', 'field' => 'name'));
-        }
-        if (!petgo_iin_ok($iin)) {
-            $out(false, array('msg' => 'Проверьте ИИН: 12 цифр, как в удостоверении.', 'field' => 'iin'));
-        }
-        if (mb_strlen($addr) < 5) {
-            $out(false, array('msg' => 'Укажите адрес проживания.', 'field' => 'addr'));
-        }
+        /* 42.21: ничего не вводится — имя из профиля, ФИО и ИИН берутся из ЭЦП eGov при подписи */
+        $name = petgo_nct_pname($uid);
+        $iin  = '';
+        $addr = '';
+        $bank = '';
         if (petgo_p('agree') !== '1') {
             $out(false, array('msg' => 'Отметьте, что прочитали договор и согласны с ним.', 'field' => 'agree'));
         }
@@ -282,7 +281,7 @@ add_action('wp_ajax_petgo_nct', function () {
         $out(true, array(
             'b64' => base64_encode($pdf), 'sigex' => function_exists('petgo_ct_sigex') ? petgo_ct_sigex() : 'https://sigex.kz', 'no' => $d['no'],
             'title' => array('ru' => 'Договор оказания услуг с PetGo № ' . $d['no'], 'kk' => 'PetGo қызмет көрсету шарты № ' . $d['no'], 'en' => 'PetGo service contract No. ' . $d['no']),
-            'meta' => array(array('name' => 'Исполнитель', 'value' => $name), array('name' => 'ИИН', 'value' => $iin), array('name' => 'Дата', 'value' => $d['date'])),
+            'meta' => array(array('name' => 'Исполнитель', 'value' => $name), array('name' => 'Дата', 'value' => $d['date'])),
         ));
     }
 
@@ -314,11 +313,19 @@ add_action('wp_ajax_petgo_nct', function () {
         }
         $d   = $dr['d'];
         $iin = isset($s['subject']['2.5.4.5']) ? preg_replace('/\D/', '', $s['subject']['2.5.4.5']) : '';
-        /* подписать может только тот человек, чей ИИН указан в договоре */
-        if ($iin === '' || $iin !== $d['iin']) {
-            $out(false, array('msg' => 'ИИН в ЭЦП не совпадает с ИИН в договоре. Подписать договор может только сам исполнитель своей ЭЦП.'));
+        /* 42.21: ФИО и ИИН — из ЭЦП. Это должна быть ЭЦП физлица, и один ИИН — один аккаунт няни */
+        if (!petgo_iin_ok($iin)) {
+            $out(false, array('msg' => 'Не удалось прочитать ИИН из ЭЦП. Подпишите личной ЭЦП в eGov mobile.'));
+        }
+        foreach (get_users(array('meta_key' => 'petgo_nct', 'fields' => 'ID', 'number' => 500)) as $oth) {
+            $or = get_user_meta((int) $oth, 'petgo_nct', true);
+            if ((int) $oth !== (int) $uid && is_array($or) && isset($or['iin']) && $or['iin'] === $iin) {
+                $out(false, array('msg' => 'Этой ЭЦП уже подписан договор в другом аккаунте PetGo. Напишите администратору.'));
+            }
         }
         $fio = petgo_ct_title(trim((isset($s['subject']['2.5.4.3']) ? $s['subject']['2.5.4.3'] : '') . ' ' . (isset($s['subject']['2.5.4.42']) ? $s['subject']['2.5.4.42'] : '')));
+        $d['name'] = $fio !== '' ? $fio : $d['name'];
+        $d['iin']  = $iin;
         $chk = 'gost';
         if ($s['alg'] === '1.2.840.113549.1.1.1' && function_exists('openssl_cms_verify')) {
             $tmp = wp_tempnam('pgnct');
@@ -406,22 +413,11 @@ function petgo_nct_nanny_page($uid) {
         echo petgo_nct_done_card($uid, $r) . '</div>';
         return;
     }
-    $u  = get_userdata($uid);
-    $dr = get_user_meta($uid, 'petgo_nct_draft', true);
-    $pv = is_array($dr) && !empty($dr['d']) ? $dr['d'] : array();
-    $d  = petgo_nct_data($uid, array('name' => isset($pv['name']) ? $pv['name'] : ($u ? $u->display_name : ''), 'iin' => isset($pv['iin']) ? $pv['iin'] : '', 'addr' => isset($pv['addr']) ? $pv['addr'] : (string) get_user_meta($uid, 'petgo_nn_addr', true), 'bank' => isset($pv['bank']) ? $pv['bank'] : ''));
-    $f  = function ($name, $label, $val, $ph, $attr = '') {
-        return '<label class="pgf-row"><span>' . esc_html($label) . '</span><input type="text" name="' . esc_attr($name) . '" value="' . esc_attr($val) . '" placeholder="' . esc_attr($ph) . '" autocomplete="off"' . $attr . '></label>';
-    };
+    $d  = petgo_nct_data($uid, array('name' => petgo_nct_pname($uid), 'iin' => '', 'addr' => '', 'bank' => ''));
     echo '<form class="pgnct-f" data-nct-form data-n="' . esc_attr(wp_create_nonce('petgo_nct')) . '" data-aj="' . esc_attr(admin_url('admin-ajax.php')) . '" novalidate>';
     /* 42.20: вся страница — одна карточка, части разделены линией */
     echo '<div class="pgc-card pgnct-one"><div class="pgnct-hd"><span class="pgnct-ic">' . petgo_nct_ic('doc') . '</span><div><b>Договор оказания услуг с PetGo</b><small>Один раз. Без подписанного договора нельзя брать, принимать и выполнять заказы.</small></div></div>';
-    echo '<div class="pgnct-sec"><b>Ваши данные для договора</b><div class="pgf-list">';
-    echo $f('name', 'ФИО', $d['name'], 'Как в удостоверении', ' maxlength="90" autocapitalize="words" required');
-    echo $f('iin', 'ИИН', $d['iin'], '12 цифр', ' inputmode="numeric" maxlength="12" pattern="\d{12}" required');
-    echo $f('addr', 'Адрес проживания', $d['addr'], 'г. Алматы, ул. …', ' maxlength="200" required');
-    echo $f('bank', 'Карта или IBAN для выплат', $d['bank'], 'необязательно', ' maxlength="60"');
-    echo '</div><p class="mu pgnct-note">ИИН должен совпадать с ИИН вашей ЭЦП в eGov mobile — договор подписываете только вы сами.</p></div>';
+    echo '<div class="pgnct-sec pgnct-who"><div class="pgnct-r"><small>Исполнитель</small><b>' . esc_html($d['name']) . '</b></div><p class="mu pgnct-note">Ничего вводить не нужно: фамилия, имя, отчество и ИИН возьмутся из вашей ЭЦП в eGov mobile, когда вы подпишете договор.</p></div>';
     echo '<div class="pgnct-sec pgnct-txt"><b>Текст договора</b><p class="mu">Прочитайте договор полностью: правила работы, выплаты, ответственность.</p><div class="pgnct-box" tabindex="0">' . petgo_nct_html($d) . '</div><a class="pgnct-pdf" target="_blank" rel="noopener" data-ext href="' . esc_url(petgo_nct_file_url($uid, 'sample')) . '">' . petgo_nct_ic('down') . 'Открыть договор в PDF</a></div>';
     echo '<div class="pgnct-sec pgnct-bar"><label class="pgc-ck pgnct-agree"><input type="checkbox" name="agree" value="1"> <span>Я прочитал(а) договор полностью и согласен(на) с его условиями</span></label>';
     echo '<p class="pgnct-err" data-nct-err role="alert" hidden></p>';

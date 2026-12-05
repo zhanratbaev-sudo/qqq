@@ -47,9 +47,6 @@
     var f = b.closest("[data-nct-form]"); if (!f) return;
     var w = $("[data-nct-wait]"), v = vals(f), m = mob();
     err(f, "");
-    if (v.name.length < 5 || v.name.indexOf(" ") < 0 || /\d/.test(v.name)) { err(f, "Укажите фамилию, имя и отчество, как в удостоверении.", "name"); return; }
-    if (!/^\d{12}$/.test(v.iin)) { err(f, "Проверьте ИИН: 12 цифр.", "iin"); return; }
-    if (v.addr.length < 5) { err(f, "Укажите адрес проживания.", "addr"); return; }
     if (v.agree !== "1") { err(f, "Отметьте, что прочитали договор и согласны с ним.", "agree"); return; }
     var run = ++S.run;
     busy(b, true);
