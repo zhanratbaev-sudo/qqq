@@ -20,23 +20,35 @@ function petgo_site_nannies() {
     if (!function_exists('petgo_nannies')) {
         return $out;
     }
+    /* выполненные заказы — одним запросом (по всем, кто выгуливал: няни, а также админ или менеджер, если сам выходил на заказ) */
+    global $wpdb;
+    $done = array();
+    $rows = $wpdb->get_results("SELECT n.meta_value uid, COUNT(*) c FROM {$wpdb->postmeta} n JOIN {$wpdb->postmeta} s ON s.post_id=n.post_id AND s.meta_key='_status' AND s.meta_value IN ('done','confirmed') JOIN {$wpdb->posts} p ON p.ID=n.post_id AND p.post_type='petgo_order' AND p.post_status='publish' WHERE n.meta_key='_nanny' GROUP BY n.meta_value"); // phpcs:ignore
+    foreach ((array) $rows as $r) {
+        if ((int) $r->uid > 0) {
+            $done[(int) $r->uid] = (int) $r->c;
+        }
+    }
     $users = array();
     foreach ((array) petgo_nannies() as $u) {
-        if (get_user_meta($u->ID, 'petgo_disabled', true) || get_user_meta($u->ID, 'petgo_site_hide', true)) {
-            continue;
-        }
         $users[(int) $u->ID] = $u;
+    }
+    /* 42.8: сотрудник офиса, который сам выполнял заказы, тоже показывается как няня */
+    foreach (array_keys($done) as $id) {
+        if (!isset($users[$id])) {
+            $u = get_userdata($id);
+            if ($u && array_intersect((array) $u->roles, array('petgo_admin', 'petgo_manager', 'administrator'))) {
+                $users[$id] = $u;
+            }
+        }
+    }
+    foreach ($users as $id => $u) {
+        if (get_user_meta($id, 'petgo_disabled', true) || get_user_meta($id, 'petgo_site_hide', true)) {
+            unset($users[$id]);
+        }
     }
     if (!$users) {
         return $out;
-    }
-    /* выполненные заказы — одним запросом */
-    global $wpdb;
-    $done = array();
-    $ids  = implode(',', array_map('intval', array_keys($users)));
-    $rows = $wpdb->get_results("SELECT n.meta_value uid, COUNT(*) c FROM {$wpdb->postmeta} n JOIN {$wpdb->postmeta} s ON s.post_id=n.post_id AND s.meta_key='_status' AND s.meta_value IN ('done','confirmed') JOIN {$wpdb->posts} p ON p.ID=n.post_id AND p.post_type='petgo_order' AND p.post_status='publish' WHERE n.meta_key='_nanny' AND n.meta_value IN ($ids) GROUP BY n.meta_value"); // phpcs:ignore
-    foreach ((array) $rows as $r) {
-        $done[(int) $r->uid] = (int) $r->c;
     }
     foreach ($users as $id => $u) {
         $rv    = function_exists('petgo_nanny_rating') ? petgo_nanny_rating($id) : array(0, 0);
@@ -56,11 +68,32 @@ function petgo_site_nannies() {
     }
     /* сначала — с лучшим рейтингом и опытом */
     usort($out, function ($a, $b) {
-        $x = $b['rate'] * min(10, $b['rn']) + $b['done'] / 5;
-        $y = $a['rate'] * min(10, $a['rn']) + $a['done'] / 5;
-        return $x === $y ? strcmp($a['name'], $b['name']) : ($x > $y ? 1 : -1);
+        $x = petgo_site_nn_score($b);
+        $y = petgo_site_nn_score($a);
+        if ($x === $y) {
+            return $b['done'] === $a['done'] ? strcmp($a['name'], $b['name']) : ($b['done'] > $a['done'] ? 1 : -1);
+        }
+        return $x > $y ? 1 : -1;
     });
+    /* 42.8: место в рейтинге — №1, №2… Только у тех, у кого есть выполненные заказы или отзывы */
+    $place = 0;
+    foreach ($out as $i => $n) {
+        $out[$i]['place'] = ($n['done'] > 0 || $n['rn'] > 0) ? ++$place : 0;
+    }
     return $out;
+}
+
+/* очки рейтинга: отзывы (оценка × количество, до 10 отзывов) + выполненные заказы */
+function petgo_site_nn_score($n) {
+    return round((float) $n['rate'] * min(10, (int) $n['rn']) + (int) $n['done'] / 5, 4);
+}
+
+/* значок места в рейтинге */
+function petgo_site_nn_place($n, $cls = '') {
+    if (empty($n['place'])) {
+        return '';
+    }
+    return '<span class="pg-nn-place' . ($cls !== '' ? ' ' . $cls : '') . ($n['place'] <= 3 ? ' pg-top' . (int) $n['place'] : '') . '" title="' . esc_attr(petgo_site_l('Место в рейтинге нянь')) . '">№' . (int) $n['place'] . '</span>';
 }
 
 /* фото няни для сайта: отдельная открытая ссылка только на аватар няни (фото клиентов остаются закрытыми) */
@@ -157,7 +190,7 @@ function petgo_site_nanny_card($n) {
     $h  = '<article class="pg-card pg-nn43" data-nanny="' . (int) $n['id'] . '">';
     $h .= '<a class="pg-nn43-top" href="' . esc_url($url) . '">';
     $h .= $n['img'] !== '' ? '<img class="pg-nn43-av" src="' . esc_url($n['img']) . '" alt="' . esc_attr($n['name']) . '" loading="lazy" decoding="async">' : '<span class="pg-nn43-av pg-nn43-noav" aria-hidden="true">' . esc_html(mb_strtoupper(mb_substr($n['name'] !== '' ? $n['name'] : '?', 0, 1))) . '</span>';
-    $h .= '<span class="pg-nn43-who"><b class="pg-nn-name">' . esc_html($n['name']) . '</b>';
+    $h .= '<span class="pg-nn43-who"><b class="pg-nn-name">' . esc_html($n['name']) . '</b>' . petgo_site_nn_place($n);
     if ($lvl) {
         $h .= '<span class="pg-nn43-lvl pg-lvl' . $lvl . '">' . str_repeat(petgo_site_icon('check'), $lvl) . esc_html($L($lvl >= 2 ? 'Опытная' : 'Проверенная')) . '</span>';
     }
@@ -221,6 +254,9 @@ function petgo_site_b_nanny_page($n) {
     $h .= '<a class="pg-more pg-nnp-back" href="' . esc_url(petgo_site_url('nannies')) . '">' . petgo_site_icon('left') . esc_html($L('Все няни')) . '</a>';
     $h .= '<div class="pg-nnp-top">' . petgo_site_nanny_photo($n, 'pg-nn-ph pg-nnp-ph');
     $h .= '<div class="pg-nnp-who"><h1 class="pg-h">' . esc_html($n['name']) . '</h1>';
+    if (!empty($n['place'])) {
+        $h .= '<span class="pg-nnp-place">' . petgo_site_nn_place($n) . esc_html(petgo_site_l('в рейтинге нянь PetGo')) . '</span>';
+    }
     if ($lvl) {
         $h .= '<span class="pg-lvl pg-lvl' . $lvl . ' pg-nnp-lvl">' . str_repeat(petgo_site_icon('check'), $lvl) . '<em>' . esc_html($L(petgo_nn_level_text($lvl))) . '</em></span>';
     }

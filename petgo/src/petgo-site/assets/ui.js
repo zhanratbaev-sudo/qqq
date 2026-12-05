@@ -393,7 +393,7 @@
     function go(u, push) {
       var key = keyOf(u);
       if (!key) { location.href = u; return; }
-      if (push && key === C.page) { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); return; }
+      if (push && key === C.page && clean(u) === clean(location.href)) { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); return; }
       var my = ++seq;
       closeSheet(); KB.hide();
       if (window.PGCloseAI) window.PGCloseAI();

@@ -10,7 +10,7 @@ function petgo_dict_more() {
         'role_admin' => array('Админ', 'Әкімші', 'Admin', '管理员'),
         'role_manager' => array('Менеджер', 'Менеджер', 'Manager', '经理'),
         'role_nanny' => array('Няня', 'Күтуші', 'Nanny', '保姆'),
-        'role' => array('Статус сотрудника', 'Қызметкер мәртебесі', 'Staff status', '员工身份'),
+        'role' => array('Должность', 'Лауазым', 'Role', '职位'),
         'rl_all' => array('Все', 'Барлығы', 'All', '全部'),
         'rl_admin' => array('Админы', 'Әкімшілер', 'Admins', '管理员'),
         'rl_manager' => array('Менеджеры', 'Менеджерлер', 'Managers', '经理'),

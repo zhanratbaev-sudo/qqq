@@ -175,19 +175,8 @@ function petgo_order_detail($id, $admin) {
         }
     }
     $h .= petgo_maps($id, $admin, $ch);
-    $ph = array_reverse(petgo_photos($pid));
-    if ($ph) {
-        $h .= '<details class="pgc-sec"><summary><span class="pgc-sh2">' . petgo_ic('photo') . esc_html(petgo_t('photos')) . ' (' . count($ph) . ')</span>' . $ch . '</summary><div class="pgc-gal">';
-        foreach ($ph as $x) {
-            $by = get_userdata((int) $x['by']);
-            $h .= '<figure><a href="' . esc_url($x['url']) . '" target="_blank" rel="noopener"><img src="' . esc_url($x['url']) . '" alt="" loading="lazy" decoding="async"></a><figcaption>' . esc_html(($by ? $by->display_name . ' · ' : '') . wp_date('d.m', (int) $x['t'], petgo_tz())) . '</figcaption>';
-            if ($admin && petgo_can('admin')) {
-                $h .= petgo_btn_form('photo_avatar', array('pet_id' => $pid, 'photo' => $x['id']), petgo_t('set_avatar'), 'pgc-btn sec');
-                $h .= petgo_btn_form('photo_del', array('pet_id' => $pid, 'photo' => $x['id']), '×', 'pgc-btn red', petgo_t('q_delete_photo'), true);
-            }
-            $h .= '</figure>';
-        }
-        $h .= '</div></details>';
+    if (petgo_photos($pid)) {
+        $h .= '<details class="pgc-sec"><summary><span class="pgc-sh2">' . petgo_ic('photo') . esc_html(petgo_t('photos')) . ' (' . count(petgo_photos($pid)) . ')</span>' . $ch . '</summary>' . petgo_pet_gallery($pid, $admin, true) . '</details>';
     }
     return $h;
 }

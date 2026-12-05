@@ -279,6 +279,8 @@ function petgo_site_dict() {
         'Заказать' => array('Тапсырыс беру', 'Order'),
         'Смотреть дальше' => array('Әрі қарай қарау', 'See more'),
         'Подробнее' => array('Толығырақ', 'More'),
+        'Место в рейтинге нянь' => array('Күтушілер рейтингіндегі орны', 'Place in the sitters rating'),
+        'в рейтинге нянь PetGo' => array('PetGo күтушілер рейтингінде', 'in the PetGo sitters rating'),
         'Как это работает' => array('Бұл қалай жұмыс істейді', 'How it works'),
         'Три простых шага.' => array('Үш қарапайым қадам.', 'Three simple steps.'),
         'Пишете нам' => array('Бізге жазасыз', 'You message us'),

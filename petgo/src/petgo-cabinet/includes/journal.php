@@ -39,6 +39,55 @@ function petgo_audit_auto() {
     petgo_audit(substr($a, 6), implode(' ', $parts));
 }
 
+/* 42.8: действия сотрудников «на лету» (без перезагрузки): фото и статус прогулки, чат, загрузка фото на сайт, зона, обновление.
+   Служебные запросы (место каждые несколько секунд, проверка новых сообщений) не пишем. */
+add_action('admin_init', 'petgo_audit_ajax', 1);
+function petgo_audit_ajax() {
+    if (!wp_doing_ajax() || !is_user_logged_in() || petgo_role_of() === '') {
+        return;
+    }
+    $a  = isset($_POST['action']) ? sanitize_key(wp_unslash($_POST['action'])) : '';
+    $op = isset($_POST['op']) ? sanitize_key(wp_unslash($_POST['op'])) : '';
+    $map = array(
+        'petgo_trk'           => array('st' => 'trk_st', 'photo' => 'trk_photo', 'act' => 'trk_act'),
+        'petgo_chat'          => array('send' => 'chat_send', 'new' => 'chat_new', 'delmsg' => 'chat_delmsg', 'clear' => 'chat_clear', 'delchat' => 'chat_delchat'),
+        'petgo_door'          => '*',
+        'petgo_site_upload'   => '*',
+        'petgo_zone'          => '*',
+        'petgo_upd_now_ajax'  => '*',
+        'petgo_pf_send'       => '*',
+    );
+    if (!isset($map[$a])) {
+        return;
+    }
+    if (is_array($map[$a])) {
+        if (!isset($map[$a][$op])) {
+            return;
+        }
+        $act = $map[$a][$op];
+    } else {
+        $act = substr($a, 6);
+    }
+    $parts = array();
+    foreach (array('order', 'id', 'pet', 'st', 'chat', 'cid') as $k) {
+        if (isset($_POST[$k]) && is_scalar($_POST[$k]) && $_POST[$k] !== '') {
+            $parts[] = $k . '=' . mb_substr(sanitize_text_field(wp_unslash((string) $_POST[$k])), 0, 30);
+        }
+    }
+    petgo_audit($act, implode(' ', $parts));
+}
+
+/* отчёт няни после заказа — отдельной строкой журнала, с текстом отчёта */
+add_action('petgo_order_event', function ($oid, $ev) {
+    if ($ev !== 'done' && $ev !== 'finished') {
+        return;
+    }
+    if (function_exists('petgo_rep_text')) {
+        $t = petgo_rep_text($oid);
+        petgo_audit('report', 'order=' . (int) $oid . ($t !== '' ? ' · ' . $t : ''));
+    }
+}, 20, 2);
+
 add_action('wp_login', function ($login, $user) {
     if ($user && petgo_role_of($user) !== '') {
         petgo_audit('login', '', $user->ID);
@@ -56,6 +105,10 @@ function petgo_audit_names() {
         'form_reset' => 'Форма заявки сброшена', 'rv_set' => 'Модерация отзыва', 'rv_del' => 'Удалён отзыв', 'rv_opt' => 'Настройка отзывов', 'review_new' => 'Новый отзыв', 'site_save' => 'Изменены настройки сайта',
         'login' => 'Вход', 'login_fail' => 'Неудачный вход', 'export' => 'Экспорт данных', 'backup' => 'Резервная копия', 'wipe' => 'Очистка данных',
         'req_set' => 'Изменена заявка', 'req_del' => 'Удалена заявка', 'explain' => 'Объяснительная', 'photo_avatar' => 'Изменён аватар питомца',
+        'trk_st' => 'Статус прогулки для хозяина', 'trk_photo' => 'Фото с прогулки', 'trk_act' => 'Трансляция прогулки', 'chat_send' => 'Сообщение в чате', 'chat_new' => 'Новый чат',
+        'chat_delmsg' => 'Удалено сообщение', 'chat_clear' => 'Очищен чат', 'chat_delchat' => 'Удалён чат', 'door' => 'Передача питомца (QR)', 'site_upload' => 'Загружено фото на сайт',
+        'zone' => 'Зона прогулки', 'upd_now_ajax' => 'Обновление плагинов', 'pf_send' => 'Отправлена анкета питомца', 'report' => 'Отчёт няни', 'nn_save' => 'Анкета няни', 'nn_sched' => 'График няни',
+        'qr_assign' => 'QR-адресник', 'cl_save' => 'Изменён клиент', 'req_addpet' => 'Питомец из заявки',
     );
 }
 
@@ -200,8 +253,41 @@ function petgo_h_backup() {
 function petgo_page_log() {
     global $wpdb;
     $n    = isset($_GET['n']) ? max(50, min(1000, (int) $_GET['n'])) : 100;
+    $tab  = isset($_GET['lt']) ? sanitize_key(wp_unslash($_GET['lt'])) : 'staff';
+    $tab  = in_array($tab, array('staff', 'rep', 'all'), true) ? $tab : 'staff';
+    $who  = isset($_GET['who']) ? (int) $_GET['who'] : 0;
     $nm   = petgo_audit_names();
-    $rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . petgo_tb('log') . ' ORDER BY id DESC LIMIT %d', $n));
+    /* 42.8: журнал по вкладкам — «Сотрудники» (что делал каждый), «Отчёты нянь» (после каждого заказа), «Всё» */
+    $staff = array();
+    foreach (array_merge(function_exists('petgo_staff_users') ? petgo_staff_users() : array(), get_users(array('role' => 'administrator'))) as $u) {
+        $staff[(int) $u->ID] = $u;
+    }
+    $staff = array_values($staff);
+    $sids  = array();
+    foreach ($staff as $u) {
+        $sids[] = (int) $u->ID;
+    }
+    $chips = array('staff' => 'Сотрудники', 'rep' => 'Отчёты нянь', 'all' => 'Всё');
+    echo '<div class="pgc-chips pgc-full">';
+    foreach ($chips as $k => $t) {
+        echo '<a class="pgc-chip' . ($tab === $k ? ' on' : '') . '" href="' . esc_url(petgo_page_url(array('pg' => 'log', 'lt' => $k))) . '">' . esc_html($t) . '</a>';
+    }
+    echo '</div>';
+    if ($tab === 'rep') {
+        petgo_page_log_reports($who, $staff);
+        return;
+    }
+    if ($tab === 'staff') {
+        echo '<form class="pgc-logf pgc-full" method="get" action="' . esc_url(petgo_page_url()) . '"><input type="hidden" name="pg" value="log"><input type="hidden" name="lt" value="staff"><select name="who" onchange="this.form.requestSubmit?this.form.requestSubmit():this.form.submit()"><option value="0">Все сотрудники</option>';
+        foreach ($staff as $u) {
+            echo '<option value="' . (int) $u->ID . '"' . selected($who, (int) $u->ID, false) . '>' . esc_html($u->display_name) . '</option>';
+        }
+        echo '</select></form>';
+        $in   = $who ? array($who) : ($sids ? $sids : array(-1));
+        $rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . petgo_tb('log') . ' WHERE uid IN (' . implode(',', array_map('intval', $in)) . ') ORDER BY id DESC LIMIT %d', $n)); // phpcs:ignore
+    } else {
+        $rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . petgo_tb('log') . ' ORDER BY id DESC LIMIT %d', $n));
+    }
     $ids  = array();
     foreach ((array) $rows as $r) {
         if ($r->uid) {
@@ -211,7 +297,7 @@ function petgo_page_log() {
     if ($ids) {
         cache_users(array_values($ids));
     }
-    echo '<p class="mu pgc-full">' . esc_html(petgo_t('log_s')) . '</p>';
+    echo '<p class="mu pgc-full">' . esc_html($tab === 'staff' ? 'Всё, что сотрудники делали в приложении: заказы, прогулки, фото, чаты, изменения. Хранится 200 дней.' : petgo_t('log_s')) . '</p>';
     if (!$rows) {
         echo petgo_empty('log', petgo_t('log_none'));
         return;
@@ -223,8 +309,41 @@ function petgo_page_log() {
     }
     echo '</tbody></table></div>';
     if (count((array) $rows) >= $n && $n < 1000) {
-        echo '<p class="pgc-full"><a class="pgc-btn sec wide" href="' . esc_url(petgo_page_url(array('pg' => 'log', 'n' => $n + 200))) . '">' . esc_html(petgo_t('more')) . '</a></p>';
+        echo '<p class="pgc-full"><a class="pgc-btn sec wide" href="' . esc_url(petgo_page_url(array('pg' => 'log', 'lt' => $tab, 'who' => $who, 'n' => $n + 200))) . '">' . esc_html(petgo_t('more')) . '</a></p>';
     }
+}
+
+/* отчёты нянь: каждый завершённый заказ с отчётом — кто, кого, когда, что сделано, фото */
+function petgo_page_log_reports($who, $staff) {
+    $mq = array(array('key' => '_status', 'value' => array('done', 'confirmed'), 'compare' => 'IN'));
+    if ($who) {
+        $mq[] = array('key' => '_nanny', 'value' => (int) $who);
+    }
+    $os = get_posts(array('post_type' => 'petgo_order', 'post_status' => 'publish', 'numberposts' => 200, 'meta_query' => $mq, 'orderby' => 'ID', 'order' => 'DESC', 'no_found_rows' => true));
+    echo '<form class="pgc-logf pgc-full" method="get" action="' . esc_url(petgo_page_url()) . '"><input type="hidden" name="pg" value="log"><input type="hidden" name="lt" value="rep"><select name="who" onchange="this.form.requestSubmit?this.form.requestSubmit():this.form.submit()"><option value="0">Все няни</option>';
+    foreach ($staff as $u) {
+        echo '<option value="' . (int) $u->ID . '"' . selected($who, (int) $u->ID, false) . '>' . esc_html($u->display_name) . '</option>';
+    }
+    echo '</select></form>';
+    if (!$os) {
+        echo petgo_empty('log', 'Отчётов пока нет. Няня заполняет отчёт, когда завершает заказ.');
+        return;
+    }
+    echo '<div class="pgc-reps pgc-full">';
+    foreach ($os as $o) {
+        $oid = (int) $o->ID;
+        $nu  = get_userdata((int) petgo_o($oid, 'nanny'));
+        $pid = (int) petgo_o($oid, 'pet');
+        $t   = function_exists('petgo_rep_text') ? petgo_rep_text($oid) : '';
+        $ph  = get_post_meta($oid, '_rphoto', true);
+        $at  = (int) petgo_o($oid, 'done_at');
+        echo '<div class="pgc-card pgc-rep" data-ov="' . $oid . '" data-name="' . esc_attr($pid ? get_the_title($pid) : '') . '" role="button" tabindex="0">';
+        echo (is_array($ph) && !empty($ph['url'])) ? '<img class="pgc-rep-ph" src="' . esc_url(petgo_media($ph['url'])) . '" alt="" loading="lazy">' : '<span class="pgc-rep-ph"></span>';
+        echo '<div class="pgc-rep-t"><b>' . esc_html(($pid ? get_the_title($pid) : 'Заказ') . ' · №' . $oid) . '</b><small>' . esc_html(($nu ? $nu->display_name : '—') . ' · ' . ($at ? petgo_fmt($at) : petgo_fmt((int) petgo_o($oid, 'ts')))) . '</small>';
+        echo $t !== '' ? '<p>' . esc_html(mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1)) . '</p>' : '<p class="mu">Без отчёта</p>';
+        echo '</div></div>';
+    }
+    echo '</div>';
 }
 
 /* ---------- маршрут дополнительных страниц ---------- */

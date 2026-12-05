@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.7.0
+ * Version: 42.8.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.7.0');
+define('PETGO_VER', '42.8.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -95,7 +95,7 @@ function petgo_dict() {
         'login' => array('Логин (латиницей)', 'Логин (латынша)', 'Login (latin)', '账号（拉丁字母）'),
         'pass_min' => array('от 10 символов', '10 таңбадан', '10+ characters', '至少10位'),
         'password' => array('Пароль', 'Құпиясөз', 'Password', '密码'),
-        'new_pass' => array('Новый пароль (необязательно)', 'Жаңа құпиясөз (міндетті емес)', 'New password (optional)', '新密码（可选）'),
+        'new_pass' => array('Новый пароль', 'Жаңа құпиясөз', 'New password', '新密码'),
         'avatar' => array('Аватар', 'Аватар', 'Avatar', '头像'),
         'language' => array('Язык', 'Тіл', 'Language', '语言'),
         'dark' => array('Ночной режим', 'Түнгі режим', 'Dark mode', '夜间模式'),
@@ -645,6 +645,72 @@ function petgo_photos($pid) {
     return is_array($p) ? $p : array();
 }
 
+/* 42.8: у питомца хранится не больше 10 фото. Новое фото добавляется, самое старое удаляется с сервера
+   (кроме того, что стоит аватаром). */
+function petgo_photos_push($pid, $item, $max = 10) {
+    $ph = petgo_photos($pid);
+    $ph[] = $item;
+    $av = get_post_meta($pid, '_avatar', true);
+    $au = is_array($av) && !empty($av['url']) ? (string) $av['url'] : '';
+    while (count($ph) > $max) {
+        $idx = -1;
+        foreach ($ph as $i => $x) {
+            if ($au === '' || (string) $x['url'] !== $au) {
+                $idx = $i;
+                break;
+            }
+        }
+        if ($idx < 0) {
+            break;
+        }
+        if (!empty($ph[$idx]['file'])) {
+            petgo_rm($ph[$idx]['file']);
+        }
+        array_splice($ph, $idx, 1);
+    }
+    $ph = array_values($ph);
+    update_post_meta($pid, '_photos', $ph);
+    if ($au === '') {
+        update_post_meta($pid, '_avatar', array('url' => $item['url'], 'file' => ''));
+    }
+    return $ph;
+}
+
+/* 42.8: фото питомца: «Фото 4/10» и «⋯» → «Сделать аватаром» / «Удалить фото», потом нажать на нужное фото */
+function petgo_pet_gallery($pid, $admin, $newest_first = false) {
+    $ph = petgo_photos($pid);
+    if (!$ph) {
+        return '';
+    }
+    if ($newest_first) {
+        $ph = array_reverse($ph);
+    }
+    $can = $admin && petgo_can('admin');
+    $av  = get_post_meta($pid, '_avatar', true);
+    $au  = is_array($av) && !empty($av['url']) ? (string) $av['url'] : '';
+    $h   = '<div class="pgc-phs" data-phs><div class="pgc-phh"><b>' . esc_html(petgo_t('photos')) . '</b><span class="mu">' . count($ph) . ' / 10</span>';
+    if ($can) {
+        $h .= '<details class="pgc-dots"><summary aria-label="Ещё">' . petgo_ic('more') . '</summary><div class="pgc-dmenu">'
+            . '<button type="button" data-phmode="av">' . petgo_ic('photo') . 'Сделать аватаром</button>'
+            . '<button type="button" data-phmode="del" class="red">' . petgo_ic('trash') . 'Удалить фото</button></div></details>';
+    }
+    $h .= '</div>';
+    if ($can) {
+        $h .= '<div class="pgc-phbar" hidden><span data-phbar-t></span><button type="button" class="pgc-btn sec sm" data-phmode="">Отмена</button></div>';
+    }
+    $h .= '<div class="pgc-gal">';
+    foreach ($ph as $x) {
+        $by  = get_userdata((int) $x['by']);
+        $isa = $au !== '' && (string) $x['url'] === $au;
+        $h  .= '<figure' . ($isa ? ' class="is-av"' : '') . '><a href="' . esc_url(petgo_media($x['url'])) . '" target="_blank" rel="noopener"><img src="' . esc_url(petgo_media($x['url'])) . '" alt="" loading="lazy" decoding="async"></a>' . ($isa ? '<i class="pgc-avtag">Аватар</i>' : '') . '<figcaption>' . esc_html(($by ? $by->display_name . ' · ' : '') . wp_date('d.m', (int) $x['t'], petgo_tz())) . '</figcaption>';
+        if ($can) {
+            $h .= '<div class="pgc-phf" hidden>' . petgo_btn_form('photo_avatar', array('pet_id' => $pid, 'photo' => $x['id']), petgo_t('set_avatar'), 'pgc-btn sec') . petgo_btn_form('photo_del', array('pet_id' => $pid, 'photo' => $x['id']), '×', 'pgc-btn red', petgo_t('q_delete_photo'), true) . '</div>';
+        }
+        $h .= '</figure>';
+    }
+    return $h . '</div></div>';
+}
+
 function petgo_pet_avatar_url($pid) {
     $a = get_post_meta($pid, '_avatar', true);
     if (is_array($a) && !empty($a['url'])) {
@@ -1162,14 +1228,8 @@ function petgo_h_finish() {
     }
     update_post_meta($oid, '_rphoto', $r);
     $pid = (int) petgo_o($oid, 'pet');
-    $ph  = petgo_photos($pid);
-    if (count($ph) < 10) {
-        $ph[] = array_merge(array('id' => wp_generate_password(10, false), 'url' => $r['url'], 'file' => '', 'by' => get_current_user_id(), 'order' => $oid, 't' => time()), function_exists('petgo_trk_last_geo') ? petgo_trk_last_geo($oid) : array());
-        update_post_meta($pid, '_photos', $ph);
-        $a = get_post_meta($pid, '_avatar', true);
-        if (!is_array($a) || empty($a['url'])) {
-            update_post_meta($pid, '_avatar', array('url' => $r['url'], 'file' => ''));
-        }
+    if ($pid) {
+        petgo_photos_push($pid, array_merge(array('id' => wp_generate_password(10, false), 'url' => $r['url'], 'file' => '', 'by' => get_current_user_id(), 'order' => $oid, 't' => time()), function_exists('petgo_trk_last_geo') ? petgo_trk_last_geo($oid) : array()));
     }
     /* 34.2: отчёт няни (настроение, что сделано); 34.9 — до смены статуса: клиент видит галочку сразу с отчётом */
     if (function_exists('petgo_rep_save')) {
@@ -1231,6 +1291,7 @@ function petgo_ic($n) {
         'paw'      => '<circle cx="6" cy="11" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14.5" cy="6.5" r="1.8"/><circle cx="18.5" cy="11" r="1.8"/><path d="M12.2 12c-3 0-5.2 3-5.2 5 0 1.8 1.8 2.6 5.2 2.6s5.2-.8 5.2-2.6c0-2-2.2-5-5.2-5z"/>',
         'users'    => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14c2.5 0 4 1.8 4 4.5"/>',
         'userplus' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M19 8v6M16 11h6"/>',
+        'more'     => '<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
         'trash'    => '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/>',
         'edit'     => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
         'check'    => '<path d="M5 12.5l4.5 4.5L19 7"/>',
@@ -1295,6 +1356,13 @@ function petgo_btn_form($action, $fields, $label, $cls = 'pgc-btn', $confirm = '
 /* окно: на телефоне выезжает снизу, на ПК — по центру */
 function petgo_modal($id, $title, $body, $open = false) {
     return '<div class="pgc-modal' . ($open ? ' open' : '') . '" id="' . esc_attr($id) . '"><div class="pgc-box" role="dialog" aria-modal="true" aria-label="' . esc_attr($title) . '"><div class="pgc-mh"><b>' . esc_html($title) . '</b><button type="button" class="pgc-x" data-close aria-label="' . esc_attr(petgo_t('close')) . '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pgc-mb">' . $body . '</div></div></div>';
+}
+
+/* 42.8: окно-экран (сотрудник, питомец): на весь экран, слева стрелка «назад», как у клиента и заказа */
+function petgo_modal_full($id, $title, $body, $open = false) {
+    $h = petgo_modal($id, $title, $body, $open);
+    $h = str_replace('class="pgc-modal', 'class="pgc-modal pgc-full', $h);
+    return str_replace('<path d="M6 6l12 12M18 6L6 18"/>', '<path d="M15 5l-7 7 7 7"/>', $h);
 }
 
 function petgo_badge($st) {
@@ -1364,20 +1432,7 @@ function petgo_pet_profile($pid, $admin) {
     if ($rest) {
         $o .= '<dl class="pgc-dl">' . $rest . '</dl>';
     }
-    $ph = petgo_photos($pid);
-    if ($ph) {
-        $o .= '<div class="mu" style="margin-top:8px">' . esc_html(petgo_t('photos')) . ' (' . count($ph) . '/10)</div><div class="pgc-gal">';
-        foreach ($ph as $x) {
-            $by = get_userdata((int) $x['by']);
-            $o .= '<figure><a href="' . esc_url(petgo_media($x['url'])) . '" target="_blank" rel="noopener"><img src="' . esc_url(petgo_media($x['url'])) . '" alt="" loading="lazy" decoding="async"></a><figcaption>' . esc_html(($by ? $by->display_name : '') . ' · ' . wp_date('d.m', (int) $x['t'], petgo_tz())) . '</figcaption>';
-            if ($admin && petgo_can('admin')) {
-                $o .= petgo_btn_form('photo_avatar', array('pet_id' => $pid, 'photo' => $x['id']), petgo_t('set_avatar'), 'pgc-btn sec');
-                $o .= petgo_btn_form('photo_del', array('pet_id' => $pid, 'photo' => $x['id']), '×', 'pgc-btn red', petgo_t('q_delete_photo'), true);
-            }
-            $o .= '</figure>';
-        }
-        $o .= '</div>';
-    }
+    $o .= petgo_pet_gallery($pid, $admin);
     return $o;
 }
 
@@ -1495,14 +1550,14 @@ function petgo_modal_pet() {
     }
     /* 34.0: форма разделами, одинаковые строки, переключатели вместо списков (см. includes/petform.php) */
     /* 34.2: анкета открывается целой страницей (на телефоне — на весь экран, поля не сжимаются клавиатурой) */
-    echo str_replace('class="pgc-modal', 'class="pgc-modal pgc-full', petgo_modal('pgc-m-pet', petgo_t($edit ? 'edit' : 'add_pet'), petgo_pf_app_form($edit, $pre, $fr), (bool) ($edit || $fr)));
+    echo petgo_modal_full('pgc-m-pet', petgo_t($edit ? 'edit' : 'add_pet'), petgo_pf_app_form($edit, $pre, $fr), (bool) ($edit || $fr));
 }
 
 function petgo_modal_staff() {
     $b = petgo_form_open('staff_new') . '<div class="pgc-grid">' . petgo_field('name', petgo_t('name'), 'text', '', array(), true) . petgo_field('phone', petgo_t('phone'), 'tel') . petgo_field('email', petgo_t('email'), 'email');
     $b .= petgo_field('login', petgo_t('login'), 'text', '', array(), true) . str_replace('name="pass"', 'name="pass" minlength="10" autocomplete="off" placeholder="' . esc_attr(petgo_t('pass_min')) . '"', petgo_field('pass', petgo_t('password'), 'text', '', array(), true));
     $b .= petgo_role_select('nanny') . '</div><button class="pgc-btn wide" type="submit">' . esc_html(petgo_t('add_staff')) . '</button></form>';
-    echo petgo_modal('pgc-m-staff', petgo_t('add_staff'), $b);
+    echo petgo_modal_full('pgc-m-staff', petgo_t('add_staff'), $b);
     $eu = isset($_GET['edit_staff']) ? petgo_staff_obj((int) $_GET['edit_staff']) : false;
     if ($eu && petgo_can_manage($eu)) {
         $e = petgo_form_open('staff_save', 'enctype="multipart/form-data"') . '<input type="hidden" name="uid" value="' . (int) $eu->ID . '"><label class="pgc-avpick">' . petgo_av(petgo_user_avatar_url($eu->ID), $eu->display_name, 'xl') . '<span>' . esc_html(petgo_t('av_change')) . '</span><input class="pgc-vh" type="file" name="avatar" accept="image/*" data-preview data-crop="4:5"></label><div class="pgc-grid">';
@@ -1510,8 +1565,9 @@ function petgo_modal_staff() {
         if (petgo_is_owner()) {
             $e .= petgo_role_select(petgo_role_of($eu));
         }
-        $e .= petgo_field('staff_no', 'ID сотрудника (на бейдже)', 'text', petgo_staff_no($eu->ID)) . petgo_field('badge_title', 'Надпись на бейдже (пусто — без надписи)', 'text', petgo_badge_title($eu)) . petgo_field('pass', petgo_t('new_pass'), 'text') . '</div>' . (function_exists('petgo_staff_site_fields') ? petgo_staff_site_fields($eu) : '') . (string) apply_filters('petgo_staff_card_extra', '', $eu) . '<label class="pgc-ck"><input type="checkbox" name="disabled" value="1"' . checked((bool) get_user_meta($eu->ID, 'petgo_disabled', true), true, false) . '> <span>' . esc_html(petgo_t('st_off')) . '</span></label><button class="pgc-btn wide" type="submit">' . esc_html(petgo_t('save')) . '</button></form>';
-        echo petgo_modal('pgc-m-staffe', $eu->display_name . ' · ' . $eu->user_login, $e, true);
+        $e .= petgo_field('staff_no', 'ID на бейдже', 'text', petgo_staff_no($eu->ID)) . str_replace('name="badge_title"', 'name="badge_title" placeholder="без надписи"', petgo_field('badge_title', 'Надпись на бейдже', 'text', petgo_badge_title($eu))) . str_replace('name="pass"', 'name="pass" minlength="10" autocomplete="off" placeholder="оставьте пустым — не менять"', petgo_field('pass', petgo_t('new_pass'), 'text')) . '</div>' . (function_exists('petgo_staff_site_fields') ? petgo_staff_site_fields($eu) : '') . (string) apply_filters('petgo_staff_card_extra', '', $eu) . '<label class="pgc-ck"><input type="checkbox" name="disabled" value="1"' . checked((bool) get_user_meta($eu->ID, 'petgo_disabled', true), true, false) . '> <span>' . esc_html(petgo_t('st_off')) . '</span></label><button class="pgc-btn wide" type="submit">' . esc_html(petgo_t('save')) . '</button></form>';
+        /* 42.8: карточка сотрудника — отдельным экраном, как клиент и заказ */
+        echo petgo_modal_full('pgc-m-staffe', $eu->display_name . ' · ' . $eu->user_login, $e, true);
     }
 }
 
@@ -1612,8 +1668,8 @@ function petgo_admin_pets() {
         echo '<details class="pgc-ord" data-k="p' . (int) $p->ID . '" data-sp="' . esc_attr($s[0]) . '"><summary>' . petgo_av(petgo_pet_avatar_url($p->ID), $p->post_title, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($p->post_title) . '</b><span class="mu">' . esc_html($s[1]) . '</span></div><div class="pgc-l2">' . esc_html(get_post_meta($p->ID, '_pf_owner', true) . ' · ' . get_post_meta($p->ID, '_pf_phone', true)) . '</div></div>' . ((int) get_post_meta($p->ID, '_client', true) ? '<span class="pgc-tag ok pgc-cltag">' . esc_html(petgo_t('cl_has_acc')) . '</span>' : '') . '</summary><div class="pgc-body">';
         echo petgo_pet_profile($p->ID, true);
         if (petgo_can('admin')) {
-            echo '<a class="pgc-btn sec pgc-inline" href="' . esc_url(petgo_page_url(array('pg' => 'pets', 'edit' => $p->ID))) . '">' . petgo_ic('edit') . esc_html(petgo_t('edit')) . '</a>';
-            echo petgo_btn_form('pet_del', array('pet_id' => $p->ID), petgo_t('delete'), 'pgc-btn red', petgo_t('q_delete_pet'), true);
+            echo '<div class="pgc-acts"><a class="pgc-btn sec" href="' . esc_url(petgo_page_url(array('pg' => 'pets', 'edit' => $p->ID))) . '">' . petgo_ic('edit') . esc_html(petgo_t('edit')) . '</a>';
+            echo petgo_btn_form('pet_del', array('pet_id' => $p->ID), petgo_t('delete'), 'pgc-btn red', petgo_t('q_delete_pet'), true) . '</div>';
         }
         echo '</div></details>';
     }

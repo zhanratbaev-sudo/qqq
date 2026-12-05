@@ -147,26 +147,8 @@ function petgo_ajax_trk() {
         }
         $pid = (int) petgo_o($oid, 'pet');
         $ph  = petgo_photos($pid);
-        $ph[] = array_merge(array('id' => wp_generate_password(10, false), 'url' => $r['url'], 'file' => $r['file'], 'by' => $uid, 'order' => $oid, 't' => time(), 'walk' => 1), $geo);
-        /* храним до 80 фото: самые старые прогулочные удаляются */
-        $av = get_post_meta($pid, '_avatar', true);
-        while (count($ph) > 80) {
-            $idx = 0;
-            foreach ($ph as $i => $x) {
-                if (!empty($x['walk']) && !(is_array($av) && isset($av['url']) && $av['url'] === $x['url'])) {
-                    $idx = $i;
-                    break;
-                }
-            }
-            if (!empty($ph[$idx]['file'])) {
-                petgo_rm($ph[$idx]['file']);
-            }
-            array_splice($ph, $idx, 1);
-        }
-        update_post_meta($pid, '_photos', array_values($ph));
-        if (!is_array($av) || empty($av['url'])) {
-            update_post_meta($pid, '_avatar', array('url' => $r['url'], 'file' => ''));
-        }
+        /* 42.8: у питомца не больше 10 фото — самые старые удаляются с сервера */
+        petgo_photos_push($pid, array_merge(array('id' => wp_generate_password(10, false), 'url' => $r['url'], 'file' => $r['file'], 'by' => $uid, 'order' => $oid, 't' => time(), 'walk' => 1), $geo));
         wp_send_json(array('ok' => true, 'msg' => petgo_t('trk_ph_ok')));
     }
     wp_send_json(array('ok' => false));

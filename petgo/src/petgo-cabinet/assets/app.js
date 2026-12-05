@@ -1595,19 +1595,73 @@
 		var b = e.target.closest && e.target.closest("[data-pgc-upd]");
 		if (!b || b.disabled) return;
 		e.preventDefault();
-		var t = b.querySelector("[data-pgc-updt]"), was = t ? t.textContent : "";
-		b.disabled = true; if (t) t.textContent = "Обновляю… не закрывайте";
+		var w = b.closest(".pgc-upd") || b, t = w.querySelector("[data-pgc-updt]"), was = t ? t.textContent : "";
+		b.disabled = true; w.classList.add("busy"); w.classList.remove("ok"); if (t) t.textContent = "Проверяю GitHub и ставлю новые версии…";
 		var fd = new FormData(); fd.append("action", "petgo_upd_now_ajax"); fd.append("_wpnonce", b.getAttribute("data-n"));
 		var url = b.getAttribute("data-u");
 		fetch(url, { method: "POST", body: fd, credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
 			var m = (j && j.data && j.data.msg) || "Ошибка";
 			if (t) t.textContent = m;
+			w.classList.remove("busy");
+			if (j && j.success) w.classList.add("ok");
 			if (j && j.success && j.data.done && j.data.done.length) {
 				setTimeout(function () {
 					if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage("clear");
 					location.reload();
 				}, 1200);
 			} else b.disabled = false;
-		}).catch(function () { if (t) t.textContent = was + " — нет связи, попробуйте ещё раз"; b.disabled = false; });
+		}).catch(function () { w.classList.remove("busy"); if (t) t.textContent = "Нет связи — попробуйте ещё раз"; b.disabled = false; });
 	});
+})(document);
+
+/* 42.8: фото питомца — «⋯» → «Сделать аватаром» или «Удалить фото», затем нажать на нужное фото */
+(function (D) {
+	function box(el) { return el && el.closest && el.closest("[data-phs]"); }
+	function mode(b, m) {
+		b.setAttribute("data-mode", m || "");
+		var bar = b.querySelector(".pgc-phbar"), t = b.querySelector("[data-phbar-t]");
+		if (bar) bar.hidden = !m;
+		if (t) t.textContent = m === "av" ? "Нажмите на фото, которое станет аватаром" : (m === "del" ? "Нажмите на фото, которое нужно удалить" : "");
+		var d = b.querySelector(".pgc-dots"); if (d) d.open = false;
+	}
+	D.addEventListener("click", function (e) {
+		var t = e.target;
+		if (!t.closest) return;
+		var mb = t.closest("[data-phmode]");
+		if (mb && box(mb)) { e.preventDefault(); mode(box(mb), mb.getAttribute("data-phmode")); return; }
+		var f = t.closest("[data-phs] figure");
+		if (!f) return;
+		var b = box(f), m = b.getAttribute("data-mode");
+		if (!m) return;
+		e.preventDefault();
+		var forms = f.querySelectorAll(".pgc-phf form"), fm = forms[m === "av" ? 0 : 1];
+		var btn = fm && fm.querySelector("button");
+		mode(b, "");
+		if (btn) btn.click();
+	}, true);
+	D.addEventListener("click", function (e) {
+		/* «⋯» закрывается, если нажать мимо меню */
+		D.querySelectorAll(".pgc-dots[open]").forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+	});
+})(document);
+
+/* 42.8 ПК: подсказка у иконок левой колонки (колонка прокручивается сама, подсказка — поверх всего) */
+(function (D) {
+	var tip = null, cur = null;
+	function hide() { if (tip) tip.classList.remove("on"); cur = null; }
+	D.addEventListener("mouseover", function (e) {
+		var a = e.target.closest && e.target.closest("#pgc-rail a, #pgc-rail button");
+		if (a === cur) return;
+		if (!a) { hide(); return; }
+		cur = a;
+		var s = a.querySelector("span"), r = a.getBoundingClientRect();
+		if (!s) return;
+		if (!tip) { tip = D.createElement("div"); tip.className = "pgc-tip"; (D.getElementById("pgc") || D.body).appendChild(tip); }
+		tip.textContent = s.textContent;
+		tip.style.left = (r.right + 12) + "px";
+		tip.style.top = (r.top + r.height / 2) + "px";
+		tip.classList.add("on");
+	});
+	D.addEventListener("scroll", hide, true);
+	D.addEventListener("click", hide, true);
 })(document);

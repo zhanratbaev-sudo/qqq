@@ -181,8 +181,8 @@ function petgo_bottom_nav($adm) {
         }
         echo '<a class="' . ($cur === $k ? 'on' : '') . '" href="' . esc_url($it[1]) . '" data-pg="' . esc_attr($k) . '" data-t="' . esc_attr($it[0]) . '">' . petgo_icon($it[2]) . '<span>' . esc_html($it[0]) . '</span>' . petgo_nav_badge($k) . '</a>';
     }
-    echo '<i class="pgc-rail-sep"></i><button type="button" class="pgc-navb" data-chat>' . petgo_icon('chat') . '<span>' . esc_html(petgo_t('chat')) . '</span><i class="pgc-bd pgc-cbd"' . ($un ? '' : ' hidden') . '>' . (int) $un . '</i></button>';
-    echo '<button type="button" class="pgc-navb" data-open="pgc-m-set">' . petgo_icon('gear') . '<span>' . esc_html(petgo_t('settings')) . '</span></button></nav>';
+    /* 42.8: чат команды — наверху рядом с колокольчиком (как в телефоне), здесь его нет, чтобы не путать с «Чатами с сайта» */
+    echo '<i class="pgc-rail-sep"></i><button type="button" class="pgc-navb" data-open="pgc-m-set">' . petgo_icon('gear') . '<span>' . esc_html(petgo_t('settings')) . '</span></button></nav>';
 }
 
 function petgo_page_title($adm) {
@@ -442,7 +442,7 @@ function petgo_settings_modal() {
     }
     /* 42.7: обновить все плагины PetGo одной кнопкой (нужен плагин «PetGo Обновления») */
     if (function_exists('petgo_upd_run') && current_user_can('update_plugins')) {
-        $s .= '<div class="pgc-sgrp"><div class="pgc-sgl"><button type="button" class="pgc-srow pgc-link" data-pgc-upd data-n="' . esc_attr(wp_create_nonce('petgo_upd')) . '" data-u="' . esc_url(admin_url('admin-ajax.php')) . '"><span class="pgc-sri ic-download">' . petgo_icon('download') . '</span><span class="pgc-srt"><b>Обновить плагины</b><small data-pgc-updt>Проверить GitHub и сразу поставить новые версии</small></span>' . petgo_icon('right') . '</button></div></div>';
+        $s .= '<div class="pgc-sgrp"><div class="pgc-upd"><span class="pgc-upd-i">' . petgo_icon('download') . '</span><span class="pgc-upd-t"><b>Обновления</b><small data-pgc-updt>Версия ' . esc_html(PETGO_VER) . ' · новые ставятся сами сразу после выпуска</small></span><button type="button" class="pgc-btn pgc-upd-b" data-pgc-upd data-n="' . esc_attr(wp_create_nonce('petgo_upd')) . '" data-u="' . esc_url(admin_url('admin-ajax.php')) . '"><i class="pgc-upd-sp" aria-hidden="true"></i><span>Обновить</span></button></div></div>';
     }
     $s .= '<p class="pgc-ver">' . esc_html(petgo_app_name() . ' · ' . PETGO_VER) . '</p>';
     echo petgo_modal('pgc-m-set', petgo_t('settings'), $s);

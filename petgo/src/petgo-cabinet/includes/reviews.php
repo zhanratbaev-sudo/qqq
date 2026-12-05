@@ -84,6 +84,33 @@ function petgo_rv_photos($r) {
     return $o;
 }
 
+/* 42.8: отзыв всегда принадлежит тому, кто выполнил заказ. Сменили няню в заказе — отзыв переходит к ней.
+   Раз в час сверяем старые отзывы (например, оставленные до того, как заказ передали другому). */
+function petgo_rv_sync_nanny($oid = 0) {
+    global $wpdb;
+    $T    = petgo_tb('reviews');
+    $rows = $oid ? $wpdb->get_results($wpdb->prepare("SELECT id, order_id, nanny_id FROM $T WHERE order_id=%d", (int) $oid)) : $wpdb->get_results("SELECT id, order_id, nanny_id FROM $T WHERE order_id>0");
+    foreach ((array) $rows as $r) {
+        $n = (int) get_post_meta((int) $r->order_id, '_nanny', true);
+        if ($n > 0 && $n !== (int) $r->nanny_id) {
+            $wpdb->update($T, array('nanny_id' => $n), array('id' => (int) $r->id), array('%d'), array('%d'));
+        }
+    }
+}
+add_action('updated_post_meta', 'petgo_rv_sync_meta', 10, 4);
+add_action('added_post_meta', 'petgo_rv_sync_meta', 10, 4);
+function petgo_rv_sync_meta($mid, $pid, $key, $val) {
+    if ($key === '_nanny' && get_post_type($pid) === 'petgo_order') {
+        petgo_rv_sync_nanny((int) $pid);
+    }
+}
+add_action('init', function () {
+    if (!get_transient('petgo_rv_sync')) {
+        set_transient('petgo_rv_sync', 1, HOUR_IN_SECONDS);
+        petgo_rv_sync_nanny();
+    }
+}, 30);
+
 /* рейтинг няни по опубликованным отзывам */
 function petgo_nanny_rating($uid) {
     global $wpdb;

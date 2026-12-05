@@ -172,3 +172,13 @@ html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
   .pg .pg-nn43 .pg-nn-name { font-size: 20px; }
   .pg .pg-nn43-bio { min-height: 40px; }
 }
+
+/* 42.8: место в рейтинге нянь */
+.pg .pg-nn-place { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: #eef3ef; color: var(--green); font-size: 12.5px; font-weight: 800; letter-spacing: .01em; white-space: nowrap; }
+.pg .pg-nn-place.pg-top1 { background: linear-gradient(135deg, #F5C15A, #E9A23B); color: #3b2500; }
+.pg .pg-nn-place.pg-top2 { background: linear-gradient(135deg, #E3E7EA, #C5CDD3); color: #22313a; }
+.pg .pg-nn-place.pg-top3 { background: linear-gradient(135deg, #E8B58E, #C98A5E); color: #3a1e08; }
+.pg .pg-nn43-who { flex-wrap: wrap; }
+.pg .pg-nn43-who .pg-nn-place { order: -1; margin-bottom: 1px; }
+.pg .pg-nnp-place { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--green); }
+.pg .pg-nnp-place .pg-nn-place { height: 28px; padding: 0 11px; font-size: 15px; }

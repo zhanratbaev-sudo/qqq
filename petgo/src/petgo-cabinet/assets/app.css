@@ -31,7 +31,8 @@ color-scheme:dark}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--gt:0}}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
 body.pgc-body{margin:0;background:var(--bg);overscroll-behavior-y:contain}
-html.pgc-lock,html.pgc-lock body{overflow:hidden}
+html.pgc-lock body{overflow:hidden}
+@media(min-width:1024px){html{scrollbar-gutter:stable}}
 .pgc{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--tx);font:16px/1.4 "SF Pro Text","SF Pro",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 .pgc *,.pgc *::before,.pgc *::after{box-sizing:border-box}
 .pgc [hidden]{display:none!important}
@@ -1290,3 +1291,94 @@ body.pgc-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-event
 #pgc-m-staff .pgc-f > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:1024px){.pgc-rail .pgc-navb{display:grid!important;place-items:center;width:48px!important;min-width:0!important;height:48px!important;padding:0!important;margin:0!important;gap:0!important;justify-content:center!important}}
 @media(min-width:1024px) and (max-height:820px){.pgc-rail .pgc-navb{width:42px!important;height:42px!important}}
+/* 42.8: кнопки «Изменить» / «Удалить» в карточке питомца */
+.pgc-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.pgc-acts .pgc-inline{display:block;margin:0}
+.pgc-acts .pgc-btn{margin:0}
+/* фото питомца */
+.pgc-phs{margin-top:14px}
+.pgc-phh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pgc-phh b{font-size:15px}
+.pgc-phh .mu{font-size:13px}
+.pgc-dots{position:relative;margin-left:auto}
+.pgc-dots>summary{list-style:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--so);color:var(--tx);cursor:pointer}
+.pgc-dots>summary::-webkit-details-marker{display:none}
+.pgc-dots>summary .pgc-ic{width:20px;height:20px}
+.pgc-dmenu{position:absolute;right:0;top:42px;z-index:20;min-width:220px;padding:6px;border-radius:16px;background:var(--cd);box-shadow:0 14px 40px rgba(0,0,0,.18),0 0 0 .5px var(--ln)}
+.pgc-dmenu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border:0;border-radius:11px;background:none;color:var(--tx);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.pgc-dmenu button:active,.pgc-dmenu button:hover{background:var(--so)}
+.pgc-dmenu button.red{color:var(--rd,#d33)}
+.pgc-dmenu .pgc-ic{width:19px;height:19px}
+.pgc-phbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--sel);color:var(--ac);font-size:14px;font-weight:600}
+.pgc-phbar[hidden]{display:none}
+.pgc-phs .pgc-gal figure{position:relative}
+.pgc-phs[data-mode=av] .pgc-gal figure,.pgc-phs[data-mode=del] .pgc-gal figure{cursor:pointer}
+.pgc-phs[data-mode=av] .pgc-gal img{outline:2.5px dashed var(--ac);outline-offset:-3px}
+.pgc-phs[data-mode=del] .pgc-gal img{outline:2.5px dashed var(--rd,#d33);outline-offset:-3px}
+.pgc-avtag{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:999px;background:var(--ac);color:#fff;font-size:11px;font-style:normal;font-weight:700}
+.pgc-phf[hidden]{display:none!important}
+.pgc-acts>*{flex:1 1 0;min-width:0}
+.pgc-acts .pgc-btn{width:100%}
+/* 42.8: формы в окнах — поля в ряду стоят ровно, подписи в одну строку */
+.pgc-modal .pgc-grid{align-items:end}
+.pgc-modal .pgc-grid>.pgc-f>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* окна-экраны (сотрудник, питомец): содержимое по центру на компьютере */
+@media(min-width:1024px){
+.pgc-modal.pgc-full .pgc-mh,.pgc-modal.pgc-full .pgc-mb{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+.pgc-modal.pgc-full .pgc-mh{padding-top:22px}
+}
+/* 42.8: окна-экраны — стрелка «назад» слева, без «ручки»; на компьютере тоже на весь экран */
+.pgc-modal.pgc-full .pgc-mh{flex-direction:row-reverse;justify-content:flex-end;gap:12px}
+.pgc-modal.pgc-full .pgc-mh b{flex:1;min-width:0}
+.pgc-modal.pgc-full .pgc-box::before,.pgc-modal.pgc-full .pgc-box::after{display:none}
+@media(min-width:1024px){
+.pgc-modal.pgc-full{align-items:stretch;justify-content:stretch;padding:0;background:var(--bg)}
+.pgc-modal.pgc-full .pgc-box{width:100%;max-width:none;margin:0;height:100dvh;max-height:none!important;border-radius:0;background:var(--bg);box-shadow:none;transform:translateY(16px);opacity:0;transition:transform .3s var(--e),opacity .2s}
+.pgc-modal.pgc-full.open .pgc-box{transform:none;opacity:1}
+.pgc-modal.pgc-full .pgc-mb{padding-bottom:40px}
+html:has(.pgc-modal.pgc-full.open) #pgc-in,html:has(.pgc-modal.pgc-full.open) .pgc-top,html:has(.pgc-modal.pgc-full.open) #pgc-nav,html:has(.pgc-modal.pgc-full.open) .pgc-rail,html:has(.pgc-modal.pgc-full.open) .pgc-fab{visibility:hidden}
+}
+.pgc-modal.pgc-full .pgc-mh::before{display:none!important}
+@media(min-width:1024px){.pgc-modal.pgc-full .pgc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 42.8 ПК: левая колонка прокручивается сама (колесо над ней листает меню, а не страницу); чат команды — наверху */
+@media(min-width:1024px){
+.pgc-rail{top:96px;transform:none;max-height:calc(100vh - 210px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.pgc-rail::-webkit-scrollbar{display:none}
+.pgc-rail span{display:none!important}
+.pgc .pgc-topr .pgc-iconb.mob[data-chat]{display:grid!important}
+}
+.pgc-tip{position:fixed;z-index:2000;padding:7px 12px;border-radius:10px;background:var(--tx,#16302c);color:var(--cd,#fff);font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-4px,-50%);transition:opacity .12s,transform .12s}
+.pgc-tip.on{opacity:1;transform:translate(0,-50%)}
+/* 42.8 ПК: «Мой бейдж» — бейдж целиком помещается в экран, слева бейдж, справа пояснение и кнопки */
+@media(min-width:1024px){
+.pgc .pgbw{display:grid!important;grid-template-columns:auto minmax(280px,360px);grid-auto-rows:min-content;justify-content:center;align-content:center;column-gap:56px;row-gap:14px;min-height:calc(100vh - 230px);padding:0 0 20px!important}
+.pgc .pgbw>.pgb{grid-column:1;grid-row:1/span 6;align-self:center;--bw:max(310px,min(340px,calc((100vh - 250px) * .6353)))!important}
+.pgc .pgbw>:not(.pgb){grid-column:2;justify-self:stretch}
+.pgc .pgbw>p{max-width:none!important;text-align:left!important;font-size:15.5px!important}
+.pgc .pgbw .pgc-btns{justify-content:flex-start!important;flex-wrap:wrap}
+.pgc .pgbw .pgc-btns .pgc-btn{flex:1 1 auto}
+.pgc .pgbw .pgbw-png{justify-self:start}
+}
+/* 42.8: «Обновления» в настройках */
+.pgc-upd{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--cd);box-shadow:0 0 0 .5px var(--ln)}
+.pgc-upd-i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(160deg,#0d8a6a,#024C46);color:#fff}
+.pgc-upd-i .pgc-ic{width:22px;height:22px}
+.pgc-upd-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pgc-upd-t b{font-size:16px}
+.pgc-upd-t small{color:var(--mu);font-size:13px;line-height:1.35}
+.pgc-upd.ok .pgc-upd-t small{color:var(--ac);font-weight:600}
+.pgc-upd-b{flex:none;position:relative;min-width:116px;height:44px;padding:0 18px;border-radius:999px;gap:8px}
+.pgc-upd-sp{display:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:pgcUpdSp .8s linear infinite}
+.pgc-upd.busy .pgc-upd-sp{display:inline-block}
+.pgc-upd.busy .pgc-upd-b span{opacity:.85}
+@keyframes pgcUpdSp{to{transform:rotate(360deg)}}
+/* 42.8: журнал — выбор сотрудника и отчёты нянь */
+.pgc-logf{margin:4px 0 10px}
+.pgc-logf select{max-width:320px}
+.pgc-reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+.pgc-rep{display:flex;gap:12px;align-items:flex-start;padding:12px;cursor:pointer}
+.pgc-rep-ph{flex:none;width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--so)}
+.pgc-rep-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pgc-rep-t b{font-size:15.5px}
+.pgc-rep-t small{color:var(--mu);font-size:13px}
+.pgc-rep-t p{margin:4px 0 0;font-size:14.5px;line-height:1.4}
