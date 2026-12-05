@@ -13,7 +13,8 @@
 
 ## Автообновление из GitHub
 
-- `zip/petgo-updater-1.0.0.zip` — плагин «PetGo Обновления». Ставится на сайт один раз.
-- `github-repo/` (он же `zip/petgo-plugins-github.zip`) — готовый репозиторий: плагины, `order.txt`, сборщик выпусков, GitHub Actions.
-  Как подключить — в `github-repo/README.md`.
-- `updater-screen.png` — так выглядит страница «Настройки → PetGo Обновления».
+- `zip/petgo-updater-1.1.0.zip` — плагин «PetGo Обновления». Ставится на сайт один раз, настраивать не нужно.
+  Каждые 10 минут проверяет выпуски `petgo-…` в этом репозитории и сам обновляет плагины.
+- `github-repo/plugins/` — плагины, из которых собираются выпуски. Если тут изменился плагин и поднята его версия, GitHub Actions
+  (`.github/workflows/petgo-release.yml`) публикует новый выпуск, и сайт его забирает.
+- `updater-screen.png` — страница «Настройки → PetGo Обновления».

@@ -55,16 +55,12 @@ function petgo_upd_page() {
 
     /* настройки */
     echo '<h2>Подключение к GitHub</h2><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">' . wp_nonce_field('petgo_upd', '_wpnonce', true, false) . '<input type="hidden" name="action" value="petgo_upd_save"><table class="form-table">';
-    echo '<tr><th>Репозиторий</th><td><input class="regular-text" name="repo" value="' . esc_attr($repo) . '" placeholder="имя-аккаунта/petgo-plugins"><p class="description">Где лежат плагины PetGo.</p></td></tr>';
-    echo '<tr><th>Токен GitHub</th><td><input class="regular-text" type="password" name="token" value="" autocomplete="new-password" placeholder="' . esc_attr($tok !== '' ? 'сохранён: ••••' . substr($tok, -4) . ' — пусто, чтобы не менять' : 'github_pat_…') . '"><p class="description">Нужен для приватного репозитория: Fine-grained token, доступ только к этому репозиторию, право «Contents: Read-only».</p></td></tr>';
+    echo '<tr><th>Репозиторий</th><td><input class="regular-text" name="repo" value="' . esc_attr($repo) . '" placeholder="' . esc_attr(PETGO_UPD_REPO) . '"><p class="description">Где лежат выпуски PetGo. Уже указан — менять не нужно.</p></td></tr>';
+    echo '<tr><th>Токен GitHub</th><td><input class="regular-text" type="password" name="token" value="" autocomplete="new-password" placeholder="' . esc_attr($tok !== '' ? 'сохранён: ••••' . substr($tok, -4) . ' — пусто, чтобы не менять' : 'не нужен') . '"><p class="description">Не нужен: репозиторий открытый. Только если его когда-нибудь сделают закрытым — Fine-grained token с правом «Contents: Read-only».</p></td></tr>';
     echo '<tr><th>Автообновление</th><td><label><input type="checkbox" name="auto" value="1"' . checked((bool) petgo_upd_opt('auto', 1), true, false) . '> Ставить новые версии сразу по сигналу GitHub (и при автообновлении WordPress)</label></td></tr>';
     echo '</table><p><button class="button button-primary">Сохранить</button></p></form>';
 
-    echo '<h2>Сигнал от GitHub (webhook)</h2><table class="form-table">';
-    echo '<tr><th>Payload URL</th><td><code>' . esc_html(petgo_upd_hook_url()) . '</code></td></tr>';
-    echo '<tr><th>Content type</th><td><code>application/json</code></td></tr>';
-    echo '<tr><th>Secret</th><td><code style="user-select:all">' . esc_html(petgo_upd_secret()) . '</code> <form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="display:inline">' . wp_nonce_field('petgo_upd', '_wpnonce', true, false) . '<input type="hidden" name="action" value="petgo_upd_secret"><button class="button-link" onclick="return confirm(\'Создать новый секрет? Его нужно будет заменить и в GitHub.\')">создать новый</button></form></td></tr>';
-    echo '<tr><th>События</th><td>«Let me select individual events» → только <b>Releases</b>.</td></tr></table>';
+    echo '<p class="description">Сайт сам проверяет GitHub каждые 10 минут и ставит новые версии. Настраивать ничего не нужно.</p>';
 
     /* журнал */
     echo '<h2>Журнал</h2><table class="widefat striped" style="max-width:900px"><tbody>';
@@ -93,6 +89,7 @@ function petgo_upd_back($msg) {
 add_action('admin_post_petgo_upd_save', function () {
     petgo_upd_admin_guard();
     petgo_upd_set('repo', trim(sanitize_text_field(wp_unslash($_POST['repo'] ?? ''))));
+    delete_option('petgo_upd_mf');
     $t = trim(sanitize_text_field(wp_unslash($_POST['token'] ?? '')));
     if ($t !== '') {
         petgo_upd_set('token', $t);
@@ -117,8 +114,3 @@ add_action('admin_post_petgo_upd_now', function () {
     petgo_upd_back($done ? 'Обновлено: ' . implode(', ', $done) . '.' : 'Обновлять нечего или была ошибка — см. журнал.');
 });
 
-add_action('admin_post_petgo_upd_secret', function () {
-    petgo_upd_admin_guard();
-    petgo_upd_set('secret', wp_generate_password(40, false));
-    petgo_upd_back('Новый секрет создан — вставьте его в настройках webhook в GitHub.');
-});

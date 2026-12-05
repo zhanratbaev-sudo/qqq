@@ -112,8 +112,8 @@ add_filter('upgrader_source_selection', function ($src, $remote, $up, $extra) {
         return $src;
     }
     $want = dirname((string) $extra['plugin']);
-    $m    = get_site_transient('petgo_upd_manifest');
-    if (!is_array($m) || !in_array($extra['plugin'], wp_list_pluck($m['plugins'], 'file'), true)) {
+    $m    = petgo_upd_manifest();
+    if (is_wp_error($m) || !in_array($extra['plugin'], wp_list_pluck($m['plugins'], 'file'), true)) {
         return $src;
     }
     if (basename(untrailingslashit($src)) !== $want) {
@@ -131,8 +131,8 @@ add_filter('auto_update_plugin', function ($upd, $item) {
     if (!petgo_upd_opt('auto', 1) || empty($item->plugin)) {
         return $upd;
     }
-    $m = get_site_transient('petgo_upd_manifest');
-    return is_array($m) && in_array($item->plugin, wp_list_pluck($m['plugins'], 'file'), true) ? true : $upd;
+    $m = petgo_upd_manifest();
+    return !is_wp_error($m) && in_array($item->plugin, wp_list_pluck($m['plugins'], 'file'), true) ? true : $upd;
 }, 10, 2);
 
 /* ============================================================
@@ -195,4 +195,27 @@ function petgo_upd_run($why = '') {
 
 add_action('petgo_upd_cron', function ($why = '') {
     petgo_upd_run((string) $why);
+});
+
+/* ============================================================
+   САМОПРОВЕРКА: каждые 10 минут сайт смотрит, нет ли нового выпуска.
+   Если на GitHub ничего не изменилось — GitHub отвечает «без изменений» (304), это почти бесплатно.
+   ============================================================ */
+add_filter('cron_schedules', function ($s) {
+    $s['petgo_10min'] = array('interval' => 10 * MINUTE_IN_SECONDS, 'display' => 'Каждые 10 минут (PetGo)');
+    return $s;
+});
+
+add_action('init', function () {
+    if (!wp_next_scheduled('petgo_upd_poll')) {
+        wp_schedule_event(time() + 60, 'petgo_10min', 'petgo_upd_poll');
+    }
+});
+
+add_action('petgo_upd_poll', function () {
+    $m = petgo_upd_manifest(true);
+    if (is_wp_error($m) || !petgo_upd_opt('auto', 1) || !petgo_upd_pending()) {
+        return;
+    }
+    petgo_upd_run('новый выпуск ' . $m['release']);
 });

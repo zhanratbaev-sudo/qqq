@@ -32,8 +32,13 @@ function petgo_upd_log($msg, $ok = true) {
     update_option('petgo_upd_log', array_slice($l, 0, 60), false);
 }
 
+/* репозиторий с выпусками PetGo (публичный: токен не нужен) */
+define('PETGO_UPD_REPO', 'zhanratbaev-sudo/qqq');
+define('PETGO_UPD_TAG', 'petgo-');
+
 function petgo_upd_repo() {
-    $r = trim((string) petgo_upd_opt('repo'));
+    $r = trim((string) petgo_upd_opt('repo', PETGO_UPD_REPO));
+    $r = $r !== '' ? $r : PETGO_UPD_REPO;
     return preg_match('~^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$~', $r) ? $r : '';
 }
 
@@ -46,14 +51,22 @@ function petgo_upd_headers($accept = 'application/vnd.github+json') {
     return $h;
 }
 
-function petgo_upd_api($path) {
-    $r = wp_remote_get('https://api.github.com' . $path, array('timeout' => 20, 'headers' => petgo_upd_headers()));
+function petgo_upd_api($path, $etag = '', &$new_etag = null) {
+    $h = petgo_upd_headers();
+    if ($etag !== '') {
+        $h['If-None-Match'] = $etag;
+    }
+    $r = wp_remote_get('https://api.github.com' . $path, array('timeout' => 20, 'headers' => $h));
     if (is_wp_error($r)) {
         return new WP_Error('net', 'Нет связи с GitHub: ' . $r->get_error_message());
     }
-    $code = (int) wp_remote_retrieve_response_code($r);
+    $code     = (int) wp_remote_retrieve_response_code($r);
+    $new_etag = (string) wp_remote_retrieve_header($r, 'etag');
+    if ($code === 304) {
+        return 304;
+    }
     if ($code === 401 || $code === 403) {
-        return new WP_Error('auth', 'GitHub не пустил (' . $code . '): проверьте токен доступа.');
+        return new WP_Error('auth', 'GitHub не пустил (' . $code . '): ' . ($code === 403 ? 'слишком частые запросы или нет доступа' : 'проверьте токен') . '.');
     }
     if ($code === 404) {
         return new WP_Error('404', 'Не найдено: проверьте название репозитория и что в нём есть выпуск (Release).');
@@ -97,22 +110,67 @@ function petgo_upd_asset($asset_id, $to_file = '') {
     return $to_file !== '' ? $to_file : (string) wp_remote_retrieve_body($r);
 }
 
-/* последний выпуск и его опись (кэш 6 часов; сигнал от GitHub обновляет сразу) */
+/* последний выпуск PetGo (теги petgo-…) и его опись.
+   Кэш 10 минут; запрос с ETag — если на GitHub ничего нового, ответ 304 и лимиты GitHub не тратятся. */
 function petgo_upd_manifest($fresh = false) {
     if (!$fresh) {
         $c = get_site_transient('petgo_upd_manifest');
-        if (is_array($c)) {
+        if (is_array($c) && !empty($c['err'])) {
+            return new WP_Error('cached', $c['err']);
+        }
+        if (is_array($c) && isset($c['release'])) {
             return $c;
         }
     }
-    if (petgo_upd_repo() === '') {
-        return new WP_Error('repo', 'Укажите репозиторий GitHub в настройках.');
+    $repo  = petgo_upd_repo();
+    $saved = get_option('petgo_upd_mf', array());
+    $saved = is_array($saved) && isset($saved['m']['release']) && $saved['repo'] === $repo ? $saved : array();
+    $etag  = '';
+    $list  = petgo_upd_api('/repos/' . $repo . '/releases?per_page=30', $saved ? (string) $saved['etag'] : '', $etag);
+    if ($list === 304 && $saved) {
+        $out       = $saved['m'];
+        $out['at'] = time();
+        set_site_transient('petgo_upd_manifest', $out, 10 * MINUTE_IN_SECONDS);
+        return $out;
     }
-    $rel = petgo_upd_api('/repos/' . petgo_upd_repo() . '/releases/latest');
-    if (is_wp_error($rel)) {
-        set_site_transient('petgo_upd_manifest', array('err' => $rel->get_error_message(), 'plugins' => array()), 15 * MINUTE_IN_SECONDS);
-        return $rel;
+    if (is_wp_error($list) || !is_array($list)) {
+        $e = is_wp_error($list) ? $list : new WP_Error('json', 'Ответ GitHub не распознан.');
+        if ($saved) {
+            /* GitHub недоступен — работаем с прошлой описью */
+            set_site_transient('petgo_upd_manifest', $saved['m'], 10 * MINUTE_IN_SECONDS);
+            return $saved['m'];
+        }
+        set_site_transient('petgo_upd_manifest', array('err' => $e->get_error_message()), 10 * MINUTE_IN_SECONDS);
+        return $e;
     }
+    $rel = null;
+    foreach ($list as $x) {
+        if (is_array($x) && empty($x['draft']) && empty($x['prerelease']) && strpos((string) $x['tag_name'], PETGO_UPD_TAG) === 0) {
+            $rel = $x;
+            break;
+        }
+    }
+    if (!$rel) {
+        $e = new WP_Error('404', 'В репозитории ' . $repo . ' пока нет выпусков PetGo.');
+        set_site_transient('petgo_upd_manifest', array('err' => $e->get_error_message()), 10 * MINUTE_IN_SECONDS);
+        return $e;
+    }
+    if ($saved && $saved['m']['release'] === (string) $rel['tag_name']) {
+        $out = $saved['m'];
+    } else {
+        $out = petgo_upd_parse_release($rel);
+        if (is_wp_error($out)) {
+            set_site_transient('petgo_upd_manifest', array('err' => $out->get_error_message()), 10 * MINUTE_IN_SECONDS);
+            return $out;
+        }
+    }
+    $out['at'] = time();
+    update_option('petgo_upd_mf', array('repo' => $repo, 'etag' => $etag, 'm' => $out), false);
+    set_site_transient('petgo_upd_manifest', $out, 10 * MINUTE_IN_SECONDS);
+    return $out;
+}
+
+function petgo_upd_parse_release($rel) {
     $assets = array();
     foreach ((array) $rel['assets'] as $a) {
         $assets[(string) $a['name']] = (int) $a['id'];
@@ -142,6 +200,5 @@ function petgo_upd_manifest($fresh = false) {
             'changes' => isset($p['changes']) ? (string) $p['changes'] : '',
         );
     }
-    set_site_transient('petgo_upd_manifest', $out, 6 * HOUR_IN_SECONDS);
     return $out;
 }
