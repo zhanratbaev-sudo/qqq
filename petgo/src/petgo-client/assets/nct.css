@@ -51,3 +51,11 @@
 .pgnct-gate{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--ac,#2F7D5B);width:100%;box-sizing:border-box}
 .pgnct-gate>div{flex:1;min-width:0}
 .pgnct-gate p{margin:4px 0 12px}
+/* 42.20: одна карточка, части через линию */
+.pgnct-one{padding:0;overflow:hidden}
+.pgnct-one>.pgnct-hd{padding:16px}
+.pgnct-sec{padding:16px;border-top:1px solid var(--ln,rgba(0,0,0,.08))}
+.pgnct-sec>b{display:block;margin-bottom:4px}
+.pgnct-sec .pgf-list{margin-top:10px}
+.pgnct-sec.pgnct-bar{border:0;border-top:1px solid var(--ln,rgba(0,0,0,.08))}
+.pgnct-sec .pgnct-box{margin-bottom:10px}

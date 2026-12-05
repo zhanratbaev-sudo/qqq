@@ -414,18 +414,19 @@ function petgo_nct_nanny_page($uid) {
         return '<label class="pgf-row"><span>' . esc_html($label) . '</span><input type="text" name="' . esc_attr($name) . '" value="' . esc_attr($val) . '" placeholder="' . esc_attr($ph) . '" autocomplete="off"' . $attr . '></label>';
     };
     echo '<form class="pgnct-f" data-nct-form data-n="' . esc_attr(wp_create_nonce('petgo_nct')) . '" data-aj="' . esc_attr(admin_url('admin-ajax.php')) . '" novalidate>';
-    echo '<div class="pgc-card pgnct-hd"><span class="pgnct-ic">' . petgo_nct_ic('doc') . '</span><div><b>Договор оказания услуг с PetGo</b><small>Один раз. Без подписанного договора нельзя брать и принимать заказы.</small></div></div>';
-    echo '<div class="pgc-card"><b>Ваши данные для договора</b><div class="pgf-list">';
+    /* 42.20: вся страница — одна карточка, части разделены линией */
+    echo '<div class="pgc-card pgnct-one"><div class="pgnct-hd"><span class="pgnct-ic">' . petgo_nct_ic('doc') . '</span><div><b>Договор оказания услуг с PetGo</b><small>Один раз. Без подписанного договора нельзя брать, принимать и выполнять заказы.</small></div></div>';
+    echo '<div class="pgnct-sec"><b>Ваши данные для договора</b><div class="pgf-list">';
     echo $f('name', 'ФИО', $d['name'], 'Как в удостоверении', ' maxlength="90" autocapitalize="words" required');
     echo $f('iin', 'ИИН', $d['iin'], '12 цифр', ' inputmode="numeric" maxlength="12" pattern="\d{12}" required');
     echo $f('addr', 'Адрес проживания', $d['addr'], 'г. Алматы, ул. …', ' maxlength="200" required');
     echo $f('bank', 'Карта или IBAN для выплат', $d['bank'], 'необязательно', ' maxlength="60"');
     echo '</div><p class="mu pgnct-note">ИИН должен совпадать с ИИН вашей ЭЦП в eGov mobile — договор подписываете только вы сами.</p></div>';
-    echo '<div class="pgc-card pgnct-txt"><b>Текст договора</b><p class="mu">Прочитайте договор полностью: правила работы, выплаты, ответственность.</p><div class="pgnct-box" tabindex="0">' . petgo_nct_html($d) . '</div><a class="pgnct-pdf" target="_blank" rel="noopener" data-ext href="' . esc_url(petgo_nct_file_url($uid, 'sample')) . '">' . petgo_nct_ic('down') . 'Открыть договор в PDF</a></div>';
-    echo '<div class="pgc-card pgnct-bar"><label class="pgc-ck pgnct-agree"><input type="checkbox" name="agree" value="1"> <span>Я прочитал(а) договор полностью и согласен(на) с его условиями</span></label>';
+    echo '<div class="pgnct-sec pgnct-txt"><b>Текст договора</b><p class="mu">Прочитайте договор полностью: правила работы, выплаты, ответственность.</p><div class="pgnct-box" tabindex="0">' . petgo_nct_html($d) . '</div><a class="pgnct-pdf" target="_blank" rel="noopener" data-ext href="' . esc_url(petgo_nct_file_url($uid, 'sample')) . '">' . petgo_nct_ic('down') . 'Открыть договор в PDF</a></div>';
+    echo '<div class="pgnct-sec pgnct-bar"><label class="pgc-ck pgnct-agree"><input type="checkbox" name="agree" value="1"> <span>Я прочитал(а) договор полностью и согласен(на) с его условиями</span></label>';
     echo '<p class="pgnct-err" data-nct-err role="alert" hidden></p>';
     echo '<button type="button" class="pgc-btn wide lg pgnct-go" data-nct-sign>' . petgo_nct_ic('sign') . '<span>Подписать через eGov</span></button>';
-    echo '<p class="mu pgnct-note">Откроется eGov mobile (на компьютере — QR-код). Подпись ЭЦП имеет такую же силу, как подпись на бумаге.</p></div></form>';
+    echo '<p class="mu pgnct-note">Откроется eGov mobile (на компьютере — QR-код). Подпись ЭЦП имеет такую же силу, как подпись на бумаге.</p></div></div></form>';
     echo '<div class="pgc-card pgnct-wait" data-nct-wait hidden></div>';
     echo '</div>';
 }
