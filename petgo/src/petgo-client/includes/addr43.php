@@ -86,7 +86,7 @@ add_filter('petgo_cl_sheets', function ($h, $uid) {
 
 add_filter('petgo_cl_cfg', function ($cfg, $uid = 0) {
     $cfg['addrAsk'] = $uid && !petgo_cl_addr_has($uid) ? 1 : 0;
-    foreach (array('Сохранить адрес', 'Адрес сохранён', 'Отметьте дом на карте.', 'Ищем, где вы…') as $x) {
+    foreach (array('Сначала подпишите договор — без него заказ оформить нельзя. Это один раз, 1 минута.', 'Сохранить адрес', 'Адрес сохранён', 'Отметьте дом на карте.', 'Ищем, где вы…') as $x) {
         $cfg['tr'][$x] = petgo_site_l($x);
     }
     return $cfg;
@@ -143,6 +143,7 @@ add_filter('petgo_site_dict_more', function ($d) {
         'Адрес сохранён' => array('Мекенжай сақталды', 'Address saved'),
         'Отметьте дом на карте.' => array('Үйіңізді картадан белгілеңіз.', 'Mark your home on the map.'),
         'Отметьте дом на карте — покажем, какая няня ближе к вам.' => array('Үйіңізді картадан белгілеңіз — қай күтуші жақын екенін көрсетеміз.', 'Mark your home on the map — we will show the nearest sitter.'),
+        'Сначала подпишите договор — без него заказ оформить нельзя. Это один раз, 1 минута.' => array('Алдымен шартқа қол қойыңыз — онсыз тапсырыс беру мүмкін емес. Бір рет, 1 минут.', 'Please sign the contract first — bookings are not possible without it. Once, 1 minute.'),
         'Позже' => array('Кейінірек', 'Later'),
         'Ищем, где вы…' => array('Қайда екеніңізді іздеп жатырмыз…', 'Finding you…'),
         'Заказ — минимум за %s рабочих часов: рабочее время 08:30–20:30, ночь не считается.' => array('Тапсырыс — кемінде %s жұмыс сағаты бұрын: жұмыс уақыты 08:30–20:30, түн есептелмейді.', 'Book at least %s working hours ahead: working hours are 08:30–20:30, night time does not count.'),

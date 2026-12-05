@@ -184,6 +184,10 @@ function petgo_cl_book($uid, $pid, $kind, $date, $time, $dur, $nanny, $note, $by
     if (!petgo_cl_owns($uid, $pid)) {
         return array('ok' => false, 'msg' => $L('Выберите питомца.'));
     }
+    /* 42.19: без подписанного договора заказать нельзя */
+    if (function_exists('petgo_ct_ready') && petgo_ct_ready() && !petgo_ct_get($uid)) {
+        return array('ok' => false, 'ct' => 1, 'msg' => $L('Сначала подпишите договор — без него заказ оформить нельзя. Это один раз, 1 минута.'));
+    }
     if (!isset($S[$kind])) {
         return array('ok' => false, 'msg' => $L('Выберите услугу.'));
     }

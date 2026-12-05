@@ -78,6 +78,10 @@ function petgo_worker_actions($id) {
     $dur = max(1, (int) petgo_o($id, 'dur'));
     $sv  = petgo_o($id, 'service');
     $ph  = (string) get_post_meta((int) petgo_o($id, 'pet'), '_pf_phone', true);
+    /* 42.19: без подписанного договора — сначала договор (уже начатый заказ можно закончить) */
+    if (in_array($st, array('assigned', 'new'), true) && function_exists('petgo_nct_block') && petgo_nct_block(get_current_user_id()) && petgo_order_of_nanny($id, get_current_user_id())) {
+        return petgo_nct_gate_html();
+    }
     /* 42.15: новый заказ — сначала «Принять» / «Отказаться» */
     $h   = function_exists('petgo_nn_reply_box') ? petgo_nn_reply_box($id) : '';
     /* пока няня не приняла заказ (и до начала больше 12 часов) — только «Принять» / «Отказаться» */

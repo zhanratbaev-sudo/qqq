@@ -38,7 +38,8 @@ function petgo_nct_is_nanny($uid) {
 
 /* без договора няня не берёт и не принимает заказы */
 function petgo_nct_block($uid) {
-    return petgo_nct_ready() && petgo_nct_cfg()['req'] === '1' && petgo_nct_is_nanny($uid) && !petgo_nct_get($uid);
+    /* 42.19: договор обязателен всегда — без него няня не берёт, не принимает и не начинает заказ */
+    return petgo_nct_ready() && petgo_nct_is_nanny($uid) && !petgo_nct_get($uid);
 }
 
 /* ИИН: 12 цифр и контрольная сумма */
@@ -450,7 +451,7 @@ function petgo_nct_admin_page() {
     echo '<div class="pgc-card"><b>Договоры с нянями</b><p class="mu">Подписано ' . (int) $ok . ' из ' . (int) $n . '. Няня подписывает договор у себя в приложении: «Профиль» → «Договор с PetGo», только через eGov (ЭЦП).</p><div class="pgnct-list">' . ($rows !== '' ? $rows : '<p class="mu">Нянь пока нет.</p>') . '</div></div>';
     echo petgo_form_open('nct_save');
     echo '<div class="pgc-card"><b>Настройки</b><div class="pgf-list"><label class="pgf-row pgnct-payrow"><span>Выплаты няням</span><input type="text" name="pay" maxlength="200" value="' . esc_attr($c['pay']) . '"></label></div>';
-    echo '<label class="pgc-ck"><input type="checkbox" name="req" value="1"' . checked($c['req'], '1', false) . '> <span>Без подписанного договора няня не может брать и принимать заказы</span></label>';
+    echo '<p class="mu">Без подписанного договора няня не может брать, принимать и начинать заказы.</p>';
     if (petgo_nct_ready()) {
         echo '<a class="pgc-btn sec" target="_blank" rel="noopener" data-ext href="' . esc_url(petgo_nct_file_url(get_current_user_id(), 'sample')) . '">Образец договора (PDF)</a>';
     }
@@ -462,7 +463,7 @@ function petgo_nct_admin_page() {
 add_action('admin_post_petgo_nct_save', function () {
     petgo_guard('admin');
     $pay = mb_substr(trim(sanitize_text_field((string) petgo_p('pay'))), 0, 200);
-    update_option('petgo_nct', array('req' => petgo_p('req') === '1' ? '1' : '0', 'pay' => $pay !== '' ? $pay : petgo_nct_cfg()['pay']), false);
+    update_option('petgo_nct', array('req' => '1', 'pay' => $pay !== '' ? $pay : petgo_nct_cfg()['pay']), false);
     petgo_flash('Сохранено');
     petgo_back('ncontract');
 });
@@ -481,8 +482,7 @@ add_action('petgo_app_top', function () {
     if (!petgo_nct_ready() || !petgo_nct_is_nanny($uid) || petgo_nct_get($uid) || (isset($_GET['pg']) && $_GET['pg'] === 'ncontract')) {
         return;
     }
-    $req = petgo_nct_cfg()['req'] === '1';
-    echo '<a class="pgc-card pgnct-call" href="' . esc_url(petgo_page_url(array('pg' => 'ncontract'))) . '"><span class="pgnct-ic">' . petgo_nct_ic('doc') . '</span><span class="pgnct-call-t"><b>Подпишите договор с PetGo</b><small>' . esc_html($req ? 'Без договора нельзя брать и принимать заказы. Подписание через eGov — 2 минуты.' : 'Подписание через eGov — 2 минуты.') . '</small></span><span class="pgc-btn sm">Открыть</span></a>';
+    echo '<a class="pgc-card pgnct-call" href="' . esc_url(petgo_page_url(array('pg' => 'ncontract'))) . '"><span class="pgnct-ic">' . petgo_nct_ic('doc') . '</span><span class="pgnct-call-t"><b>Подпишите договор с PetGo</b><small>' . esc_html('Без договора нельзя брать, принимать и выполнять заказы. Подписание через eGov — 2 минуты.') . '</small></span><span class="pgc-btn sm">Открыть</span></a>';
 }, 4);
 
 /* в карточке сотрудника у администратора — договор няни */
@@ -510,3 +510,20 @@ add_action('petgo_app_top', function () {
     }
     echo '<a class="pgc-card pgnct-call ok" href="' . esc_url(petgo_page_url(array('pg' => 'ncontract'))) . '"><span class="pgnct-ic">' . petgo_nct_ic('doc') . '</span><span class="pgnct-call-t"><b>Договор с PetGo</b><small>' . esc_html('Подписан через eGov · ' . wp_date('d.m.Y', (int) $r['at'], petgo_tz()) . ' · № ' . $r['no']) . '</small></span><span class="pgc-btn sm sec">Открыть</span></a>';
 }, 5);
+
+/* 42.19: начать заказ («Я на месте», QR, «Забрал») без договора нельзя — проверка до основного обработчика */
+foreach (array('arrive', 'pick') as $petgo_nct_a) {
+    add_action('admin_post_petgo_' . $petgo_nct_a, function () {
+        $uid = get_current_user_id();
+        $oid = isset($_POST['order']) ? (int) $_POST['order'] : 0;
+        if (petgo_nct_block($uid) && $oid && petgo_o($oid, 'status') === 'assigned') {
+            petgo_flash('Сначала подпишите договор с PetGo (через eGov) — без него выполнять заказы нельзя', false);
+            petgo_back('ncontract');
+        }
+    }, 1);
+}
+
+/* блок вместо кнопок заказа, пока договор не подписан */
+function petgo_nct_gate_html() {
+    return '<div class="pgc-card pgnct-gate"><span class="pgnct-ic">' . petgo_nct_ic('doc') . '</span><div><b>Сначала подпишите договор</b><p class="mu">Без договора с PetGo нельзя принять и выполнять заказ. Подписание через eGov — 2 минуты.</p><a class="pgc-btn wide" href="' . esc_url(petgo_page_url(array('pg' => 'ncontract'))) . '">Подписать договор</a></div></div>';
+}

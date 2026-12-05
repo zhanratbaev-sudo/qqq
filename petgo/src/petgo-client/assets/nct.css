@@ -48,3 +48,6 @@
 .pgnct-li-t small{color:var(--mu,#6b6b66)}
 .pgnct-line{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 @media(prefers-reduced-motion:reduce){.pgnct-spin{animation:none}}
+.pgnct-gate{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--ac,#2F7D5B);width:100%;box-sizing:border-box}
+.pgnct-gate>div{flex:1;min-width:0}
+.pgnct-gate p{margin:4px 0 12px}

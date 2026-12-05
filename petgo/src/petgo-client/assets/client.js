@@ -996,6 +996,8 @@
     }).catch(function () {});
   }
   function book(kind, pid) {
+    /* 42.19: без договора заказ не оформить — сначала договор, потом сразу заказ */
+    if (ctNeed()) { CT.after = [kind, pid]; ctOpen(); toast(T("Сначала подпишите договор — без него заказ оформить нельзя. Это один раз, 1 минута.")); return; }
     var s = kOpen("book"); if (!s) return;
     var f = bf(), dn = $(".pgk-done", s);
     f.hidden = false; dn.hidden = true; formErr(f, "");
@@ -1260,6 +1262,7 @@
     formErr(f, ""); busyBtn(f, true);
     api("book", { pet: BK.pet, kind: BK.kind, date: BK.date, time: pad(BK.h) + ":" + pad(BK.m), dur: BK.dur, nanny: BK.nanny, note: f.elements.note.value, addr: ad, lat: f.elements.lat.value, lng: f.elements.lng.value, a_street: f._street, a_ent: f.elements.a_ent.value, a_fl: f.elements.a_fl.value, a_apt: f.elements.a_apt.value, a_code: f.elements.a_code.value, pg_src: W.PGSrc ? W.PGSrc() : "" }).then(function (j) { busyEnd(f, function () {
       if (j.ok && W.PGEvent) W.PGEvent("booking", { kind: BK.kind, value: bkPrice().total });
+      if (!j.ok && j.ct) { if (K.ct) K.ct.on = 1; CT.after = [BK.kind, BK.pet]; kClose(); setTimeout(function () { ctOpen(); toast(j.msg || ""); }, 260); return; }
       if (!j.ok) { formErr(f, j.msg || "", "", j.field === "addr" ? $("[data-b-addr]", f) : j.busy ? bpart("nanny") : $('[data-b="time"]', f)); if (j.busy) bkBusy(); return; }
       var pe = petOf(BK.pet); if (pe) { pe.addr = ad; pe.home = [+f.elements.lat.value, +f.elements.lng.value]; } K.addr = ad;
       K.addrp = { street: f._street, ent: f.elements.a_ent.value, fl: f.elements.a_fl.value, apt: f.elements.a_apt.value, code: f.elements.a_code.value, lat: +f.elements.lat.value, lng: +f.elements.lng.value };
@@ -2071,6 +2074,7 @@
       return ctSigex(j).then(function (q) { if (my === CT.prep) CT.pre = { key: key, at: Date.now(), doc: j, q: q }; });
     }).catch(function () {});
   }
+  function ctNeed() { return !!(K && K.ct && K.ct.on && !K.ct.st); }
   function ctOpen() {
     var s = kOpen("ct"); if (!s) return;
     var f = ctForm();
@@ -2101,6 +2105,8 @@
     if (navigator.vibrate) try { navigator.vibrate(30); } catch (x) {}
     /* лист закрыли, пока шла подпись, — сообщаем отдельно */
     var sh = root.closest(".pgk-sheet"); if (sh && !sh.classList.contains("on")) toast(T("Договор подписан"));
+    /* договор подписали перед заказом — сразу открываем заказ */
+    if (CT.after) { var af = CT.after; CT.after = null; setTimeout(function () { kClose(true); setTimeout(function () { book(af[0], af[1]); }, 300); }, 1200); }
   }
   function ctClick(b) {
     var f = ctForm(); if (!f) return;
