@@ -79,7 +79,7 @@ function petgo_pf_site_field($k, $v, $M, $mode, $pid) {
     $star = $req ? '<em aria-hidden="true">*</em>' : '';
     if ($t[0] === 'photo') {
         $img = $pid ? petgo_pet_avatar_url($pid) : '';
-        return '<label class="pgw-photo' . ($img ? ' has' : '') . '"><input class="pgw-vh" type="file" name="avatar" accept="image/*"><span class="pgw-ph"' . ($img ? ' style="background-image:url(' . esc_url($img) . ')"' : '') . '>' . petgo_pf_icon('camera') . '</span><span class="pgw-pht"><b>' . esc_html($lab) . '</b><small>' . esc_html($L('Необязательно, но очень приятно')) . '</small></span></label>';
+        return '<label class="pgw-photo' . ($img ? ' has' : '') . '"><input class="pgw-vh" type="file" name="avatar" accept="image/*" data-crop="1:1"><span class="pgw-ph"' . ($img ? ' style="background-image:url(' . esc_url($img) . ')"' : '') . '>' . petgo_pf_icon('camera') . '</span><span class="pgw-pht"><b>' . esc_html($lab) . '</b><small>' . esc_html($L('Необязательно, но очень приятно')) . '</small></span></label>';
     }
     if ($t[0] === 'seg') {
         $cur = $v !== '' ? $v : ($k === 'species' ? 'dog' : '');

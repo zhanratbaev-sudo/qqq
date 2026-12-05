@@ -843,7 +843,7 @@ function petgo_page_board() {
         $b .= '<label><input type="radio" name="type" value="' . esc_attr($k) . '"' . checked($k, $t, false) . '><span>' . esc_html(petgo_t($k === 'group' ? 'cl_b_group_s' : $l)) . '</span></label>';
     }
     $img = $e && $e['photo'] !== '' ? petgo_media($e['photo']) : '';
-    $b .= '</div><label class="pgcl-cover' . ($img ? ' has' : '') . '"><input class="pgc-vh" type="file" name="photo" accept="image/*" data-cover><span class="pgcl-cimg"' . ($img ? ' style="background-image:url(' . esc_url($img) . ')"' : '') . '></span><span class="pgcl-cl">' . petgo_pf_icon('photo') . '<span>' . esc_html(petgo_t('cl_b_photo')) . '</span></span></label>';
+    $b .= '</div><label class="pgcl-cover' . ($img ? ' has' : '') . '"><input class="pgc-vh" type="file" name="photo" accept="image/*" data-cover data-crop="free"><span class="pgcl-cimg"' . ($img ? ' style="background-image:url(' . esc_url($img) . ')"' : '') . '></span><span class="pgcl-cl">' . petgo_pf_icon('photo') . '<span>' . esc_html(petgo_t('cl_b_photo')) . '</span></span></label>';
     $b .= '<div class="pgf-list"><label class="pgf-row"><span>' . esc_html(petgo_t('cl_b_title')) . '</span><input type="text" name="title" maxlength="120" value="' . esc_attr($e ? $e['title'] : '') . '" required></label>';
     $b .= '<label class="pgf-row pgcl-when"><span>' . esc_html(petgo_t('cl_b_when')) . '</span><input type="text" name="when" maxlength="60" value="' . esc_attr($e ? $e['when'] : '') . '" placeholder="' . esc_attr(petgo_t('cl_b_when_ph')) . '"></label>';
     $b .= '<label class="pgf-row pgcl-place"><span>' . esc_html(petgo_t('cl_b_place')) . '</span><input type="text" name="place" maxlength="120" value="' . esc_attr($e ? $e['place'] : '') . '"></label>';

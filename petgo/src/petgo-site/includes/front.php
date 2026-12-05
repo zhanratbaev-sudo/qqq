@@ -152,7 +152,7 @@ function petgo_site_head($page = 'home') {
     $h .= '<meta name="twitter:card" content="summary_large_image">';
     $h .= '<meta name="theme-color" content="#FBF9E8"><meta name="color-scheme" content="light"><meta name="format-detection" content="telephone=no">';
     $h .= '<link rel="icon" href="' . esc_url(petgo_asset('icon-192.png')) . '"><link rel="apple-touch-icon" href="' . esc_url(petgo_asset('apple-touch-icon.png')) . '">';
-    $h .= '<link rel="stylesheet" href="' . esc_url(petgo_asset_url('site.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site41.css')) . '">';
+    $h .= '<link rel="stylesheet" href="' . esc_url(petgo_asset_url('site.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site41.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site42.css')) . '">';
     $graph = array();
     if ($page === 'home') {
         $graph[] = array(

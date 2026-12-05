@@ -295,7 +295,10 @@ function petgo_cl_book($uid, $pid, $kind, $date, $time, $dur, $nanny, $note, $by
     }
     $when = wp_date('d.m в H:i', $ts, petgo_tz());
     petgo_audit('client_book', 'pet=' . $pid . ' ' . $kind . ' ' . $date . ' ' . $time . ' by=' . $by, $uid);
-    petgo_push_notify(petgo_push_users(array('owner', 'admin', 'manager')), ($fd ? 'Первый заказ · ' : '') . ($by === 'ai' ? 'Помощник записал клиента' : 'Заказ из кабинета клиента'), get_the_title($pid) . ' · ' . $sv['t'] . ' · ' . $when . ' · ' . $u->display_name . ($nname !== '' ? ' · няня ' . $nname : ''), petgo_page_url(array('pg' => 'orders')));
+    /* 42.0: подтверждённый клиент + проверенная няня (✓) — всё идёт само, владельцу уведомление не приходит.
+       Остальные заказы (новый клиент, «любая свободная», няня без ✓, запись через помощника) — уведомление владельцу */
+    $quiet = $direct && $nanny && petgo_cl_nanny_ok($nanny);
+    if (!$quiet) petgo_push_notify(petgo_push_users(array('owner', 'admin', 'manager')), ($fd ? 'Первый заказ · ' : '') . ($by === 'ai' ? 'Помощник записал клиента' : 'Заказ из кабинета клиента'), get_the_title($pid) . ' · ' . $sv['t'] . ' · ' . $when . ' · ' . $u->display_name . ($nname !== '' ? ' · няня ' . $nname : ''), petgo_page_url(array('pg' => 'orders')));
     if ($direct) {
         if ($nanny) {
             petgo_push_notify(array($nanny), 'Новый заказ для вас', get_the_title($pid) . ' · ' . $sv['t'] . ' · ' . $when . ($kind === 'walk' ? ' · ' . $dur . ' мин' : ''), petgo_page_url(array('pg' => 'orders', 'o' => $ids[0])));
@@ -320,6 +323,19 @@ function petgo_cl_book($uid, $pid, $kind, $date, $time, $dur, $nanny, $note, $by
         petgo_event('booking', array('user' => (int) $uid, 'orders' => $ids, 'kind' => $kind, 'by' => $by));
     }
     return array('ok' => true, 'msg' => $L('Заявка отправлена. Менеджер подтвердит время.'), 'ids' => $ids, 'pay' => function_exists('petgo_pay_on') && petgo_pay_on() ? 1 : 0);
+}
+
+/* 42.0: проверенная няня — с галочкой ✓ (от 10 выполненных заказов, рейтинг от 4,5) */
+function petgo_cl_nanny_ok($nid) {
+    if (!function_exists('petgo_site_nannies')) {
+        return false;
+    }
+    foreach (petgo_site_nannies() as $n) {
+        if ((int) $n['id'] === (int) $nid) {
+            return (int) $n['lvl'] >= 1;
+        }
+    }
+    return false;
 }
 
 /* ============================================================
@@ -356,7 +372,25 @@ function petgo_cp_ops($op, $uid) {
         if (!petgo_cl_ip_limit('b' . $uid, 10, HOUR_IN_SECONDS)) {
             petgo_cl_json(false, array('msg' => $L('Слишком много заявок подряд. Напишите менеджеру.')));
         }
+        /* 42.0: адрес отмечается на карте — без точки на карте заказ не принимаем */
+        $la = petgo_p('lat');
+        $lo = petgo_p('lng');
+        if (!is_numeric($la) || !is_numeric($lo) || abs((float) $la) > 90 || abs((float) $lo) > 180 || ((float) $la === 0.0 && (float) $lo === 0.0)) {
+            petgo_cl_json(false, array('field' => 'addr', 'msg' => $L('Отметьте адрес на карте.')));
+        }
         $r = petgo_cl_book($uid, (int) petgo_p('pet'), (string) petgo_p('kind'), (string) petgo_p('date'), (string) petgo_p('time'), (int) petgo_p('dur'), (int) petgo_p('nanny'), (string) petgo_p('note'), 'client', (string) petgo_p('addr'));
+        if ($r['ok']) {
+            $pid  = (int) petgo_p('pet');
+            $addr = (string) get_post_meta($pid, '_pf_address', true);
+            update_post_meta($pid, '_home_geo', array(round((float) $la, 5), round((float) $lo, 5), md5($addr)));
+            $parts = array();
+            foreach (array('street' => 'a_street', 'ent' => 'a_ent', 'fl' => 'a_fl', 'apt' => 'a_apt', 'code' => 'a_code') as $k => $f) {
+                $parts[$k] = mb_substr(sanitize_text_field((string) petgo_p($f)), 0, $k === 'street' ? 160 : 20);
+            }
+            $parts['lat'] = round((float) $la, 6);
+            $parts['lng'] = round((float) $lo, 6);
+            update_user_meta($uid, 'petgo_addr_parts', $parts);
+        }
         petgo_cl_json($r['ok'], $r);
     }
     /* 41.0: зона прогулки питомца — многоугольник [[lat, lng], …]; пусто — убрать зону */

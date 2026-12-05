@@ -1428,3 +1428,45 @@ html.pgk-touring, html.pgk-touring body { overflow: hidden; }
 .pgk-zone-out { color: #D93025; }
 [data-k-zone] .pgk-row-t b, [data-k-zone] .pgk-row-t small { white-space: normal; }
 .pgk-pay.st-paid { color: #0a8f6a; font-weight: 600; }
+
+/* 42.0 адрес через карту */
+.pgk-adr-pick.on .pgk-row-t b { white-space: normal; }
+.pgk-adr-pick:not(.on) .pgk-row-t b { color: var(--k-ac, #0E7A64); }
+.pgk-adr-more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: .5px solid var(--k-line, rgba(0,0,0,.08)); }
+.pgk-adr-more .pgk-f { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; min-width: 0; border-left: .5px solid var(--k-line, rgba(0,0,0,.08)); }
+.pgk-adr-more .pgk-f:first-child { border-left: 0; }
+.pgk-adr-more .pgk-f small { font-size: 12px; color: var(--k-mu); }
+.pgk-adr-more .pgk-f input { width: 100%; min-width: 0; height: 34px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--k-card2, rgba(0,0,0,.05)); font: inherit; font-size: 16px; color: var(--k-tx); }
+.pgk-adr-q { display: flex; gap: 8px; padding: 0 12px 10px; background: var(--k-card); }
+.pgk-adr-q input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--k-card2); color: var(--k-tx); font: inherit; font-size: 16px; }
+.pgk-adr-q .pgk-btn { flex: none; width: auto; padding: 0 16px; min-height: 44px; }
+.pgk-adr .pgk-zed-map { position: relative; }
+.pgk-adr-pin { position: absolute; z-index: 1001; left: 50%; top: 50%; width: 34px; height: 46px; margin: -46px 0 0 -17px; pointer-events: none; transition: transform .15s ease;
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 46'%3E%3Cpath d='M17 0C7.6 0 0 7.4 0 16.6 0 29 17 46 17 46s17-17 17-29.4C34 7.4 26.4 0 17 0z' fill='%23E5482B'/%3E%3Ccircle cx='17' cy='16.5' r='6.5' fill='%23fff'/%3E%3C/svg%3E"); }
+.pgk-adr-pin::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 10px; height: 4px; margin-left: -5px; border-radius: 50%; background: rgba(0,0,0,.3); }
+.pgk-adr.mv .pgk-adr-pin { transform: translateY(-10px); }
+.pgk-adr-bar { display: flex; align-items: center; gap: 12px; padding: 12px 14px calc(var(--sab) + 12px); background: var(--k-card); }
+.pgk-adr-now { flex: 1; min-width: 0; }
+.pgk-adr-now small { display: block; font-size: 12.5px; color: var(--k-mu); }
+.pgk-adr-now b { display: block; font-size: 16px; line-height: 1.3; }
+.pgk-adr-bar .pgk-btn { flex: none; width: auto; padding: 0 22px; }
+
+/* 42.0 зона прогулки: карандаш и рисование пальцем */
+.pgk-zed .pgk-zed-map { position: relative; }
+.pgk-zed-draw { position: absolute; inset: 0; z-index: 1001; touch-action: none; cursor: crosshair; background: rgba(14, 122, 100, .06); }
+.pgk-zed .pg-b.pg-b.pgk-zed-pen, .pgk-zed .pg-b.pg-b.pgk-zed-pen:hover, .pgk-zed .pg-b.pg-b.pgk-zed-pen:focus { position: absolute; z-index: 1050; left: 50%; bottom: 16px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px 12px 16px; border-radius: 999px; background: #0E7A64; color: #fff; font-size: 16px; font-weight: 600; box-shadow: 0 8px 22px rgba(0,0,0,.25); white-space: nowrap; cursor: pointer; }
+.pgk-zed .pgk-zed-pen span { font-size: 21px; line-height: 1; }
+.pgk-zed.drawing .pg-b.pg-b.pgk-zed-pen { background: #fff; color: #0E7A64; pointer-events: none; }
+.pgk-zed-help { position: absolute; z-index: 1100; left: 12px; right: 12px; top: 12px; padding: 14px 16px; border-radius: 16px; background: var(--k-card); color: var(--k-tx); box-shadow: 0 10px 28px rgba(0,0,0,.22); }
+.pgk-zed-help b { display: block; font-size: 16px; margin-bottom: 6px; }
+.pgk-zed-help ol { margin: 0 0 10px; padding-left: 20px; font-size: 14.5px; line-height: 1.4; }
+.pgk-zed-help ol li { margin: 3px 0; }
+.pgk-zed-help .pgk-btn { width: 100%; }
+
+/* 42.0 оплата: Freedom Pay и Kaspi (скоро) */
+.pgk-paybox { display: grid; gap: 8px; width: 100%; margin: 8px 0; }
+.pgk-paybox .pgk-btn { width: 100%; }
+.pgk-paybox .pgk-btn small { font-size: 12.5px; font-weight: 500; opacity: .75; margin-left: 4px; }
+.pgk-pay-kaspi.pgk-btn, .pgk-pay-kaspi.pgk-btn.pg-b.pg-b { background: var(--k-card2, #eee); color: var(--k-mu); cursor: not-allowed; }
+.pgk-pay-kaspi i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #F14635; color: #fff; font-style: normal; font-size: 13px; font-weight: 800; opacity: .6; }
+.pgk-pay-kaspi small { padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,.07); }

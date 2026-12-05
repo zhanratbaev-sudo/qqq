@@ -223,7 +223,7 @@ function petgo_pf_app_form($pid, $pre, $fr = 0) {
         $b .= '<div class="pgc-tip">' . esc_html(petgo_t('rq_from')) . '</div>';
     }
     $name = $pid ? get_the_title($pid) : '';
-    $b .= '<label class="pgf-av">' . petgo_av($pid ? petgo_pet_avatar_url($pid) : '', $name !== '' ? $name : '+', 'xl') . '<span>' . esc_html(petgo_t('av_change')) . '</span><input class="pgc-vh" type="file" name="avatar" accept="image/*" data-preview></label>';
+    $b .= '<label class="pgf-av">' . petgo_av($pid ? petgo_pet_avatar_url($pid) : '', $name !== '' ? $name : '+', 'xl') . '<span>' . esc_html(petgo_t('av_change')) . '</span><input class="pgc-vh" type="file" name="avatar" accept="image/*" data-preview data-crop="1:1"></label>';
     if ($pid && function_exists('petgo_pet_ids_html')) {
         $b .= petgo_pet_ids_html($pid);
     }

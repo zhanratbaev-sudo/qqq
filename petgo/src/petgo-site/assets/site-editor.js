@@ -91,7 +91,7 @@
   function isVideo(u) { return /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(u || ""); }
   function upload(b, done) {
     var U = D.upload || {};
-    var f = el("input", { type: "file", accept: "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" });
+    var f = el("input", { type: "file", accept: "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm", "data-crop": "site" });
     f.addEventListener("change", function () {
       var file = f.files && f.files[0];
       if (!file) return;
@@ -144,8 +144,7 @@
           lrow("Телефон", inp(S, "phone", "как WhatsApp", "tel"))
         ])], "Только цифры, с кодом страны. Меняются сразу на всём сайте: вверху, в кнопках, в подвале. Пустой телефон — тот же номер, что WhatsApp."),
         group("Сайт", [
-          sw(S, "front", "Сайт PetGo на главной", "Без шорткода, без шапки и подвала темы"),
-          sw(S, "kbd", "Своя клавиатура на телефонах", "В формах и в чате вместо системной")
+          sw(S, "front", "Сайт PetGo на главной", "Без шорткода, без шапки и подвала темы")
         ]),
         group("Страницы", D.pages.map(function (p) {
           return el("a", { class: "pgc-srow pgc-link", href: p.url, target: "_blank", rel: "noopener", "data-ext": "1" }, [el("span", { class: "pgc-srt" }, [el("b", { text: p.name })]), el("small", { class: "pgs-go", text: "Открыть ↗" })]);

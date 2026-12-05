@@ -139,34 +139,98 @@ function petgo_site_b_nannies($list, $limit = 0, $head = false) {
     }
     $h .= '<div class="pg-grid pg-cards pg-nannies">';
     foreach ($list as $n) {
-        $first = preg_split('/\s+/u', $n['name']);
-        $first = $first ? $first[0] : $n['name'];
-        $lvl   = (int) $n['lvl'];
-        $h .= '<article class="pg-card pg-nanny">';
-        $h .= '<div class="pg-ph pg-nanny-ph">' . ($n['img'] !== '' ? '<img src="' . esc_url($n['img']) . '" alt="' . esc_attr($n['name']) . '" loading="lazy" decoding="async">' : '<b aria-hidden="true">' . esc_html(mb_strtoupper(mb_substr($n['name'] !== '' ? $n['name'] : '?', 0, 1))) . '</b>');
-        if ($lvl) {
-            $h .= '<span class="pg-lvl pg-lvl' . $lvl . '" title="' . esc_attr($L(petgo_nn_level_text($lvl))) . '">' . str_repeat(petgo_site_icon('check'), $lvl) . '<em>' . esc_html($L($lvl >= 2 ? 'Опытная' : 'Проверенная')) . '</em></span>';
-        }
-        $h .= '</div>';
-        $h .= '<div class="pg-nanny-who"><h3 class="pg-h3">' . esc_html($n['name']) . '</h3>';
-        $h .= '<ul class="pg-nanny-stats">';
-        if ($n['rn']) {
-            $h .= '<li>' . petgo_site_icon('star') . '<b>' . esc_html(number_format($n['rate'], 1, ',', '')) . '</b>&nbsp;· ' . esc_html($n['rn'] . ' ' . petgo_site_n($n['rn'], array('отзыв', 'отзыва', 'отзывов'))) . '</li>';
-        }
-        $h .= '<li>' . esc_html($n['done'] ? $n['done'] . ' ' . petgo_site_n($n['done'], array('заказ', 'заказа', 'заказов')) : $L($n['new'] ? 'Новая няня' : 'Няня PetGo')) . '</li>';
-        if ($n['kg']) {
-            $h .= '<li>' . esc_html(petgo_site_lf('собаки до %d кг', $n['kg'])) . '</li>';
-        }
-        $h .= '</ul></div>';
-        if ($n['bio'] !== '') {
-            $h .= '<p class="pg-p pg-nanny-bio">' . esc_html($n['bio']) . '</p>';
-        }
-        if ($book) {
-            $h .= '<a class="pg-btn pg-btn-primary" data-ext href="' . esc_url(add_query_arg(array('book' => 1, 'nanny' => (int) $n['id']), petgo_site_url('account'))) . '">' . esc_html($L('Выбрать няню')) . '</a>';
-        } else {
-            $h .= '<button type="button" class="pg-b pg-btn pg-btn-primary" data-sheet="request" data-nanny="' . (int) $n['id'] . '" data-note="' . esc_attr(petgo_site_lf('Хочу няню: %s', $first)) . '">' . esc_html($L('Выбрать няню')) . '</button>';
-        }
-        $h .= '</article>';
+        $h .= petgo_site_nanny_card($n);
+    }
+    return $h . '</div></div></section>';
+}
+
+/* 42.0 карточка няни: фото целиком на всю карточку, внизу (25%) — матовое стекло: имя, галочки, заказы, «Подробнее».
+   Нажатие — страница няни. */
+function petgo_site_nanny_card($n) {
+    $L   = 'petgo_site_l';
+    $lvl = (int) $n['lvl'];
+    $url = add_query_arg('nanny', (int) $n['id'], petgo_site_url('nannies'));
+    $h   = '<a class="pg-card pg-nanny42" href="' . esc_url($url) . '" data-nanny="' . (int) $n['id'] . '">';
+    $h  .= petgo_site_nanny_photo($n);
+    if ($lvl) {
+        $h .= '<span class="pg-lvl pg-lvl' . $lvl . '" title="' . esc_attr($L(petgo_nn_level_text($lvl))) . '">' . str_repeat(petgo_site_icon('check'), $lvl) . '<em>' . esc_html($L($lvl >= 2 ? 'Опытная' : 'Проверенная')) . '</em></span>';
+    }
+    $h .= '<span class="pg-nn-glass"><b class="pg-nn-name">' . esc_html($n['name']) . '</b><span class="pg-nn-row"><span class="pg-nn-meta">' . petgo_site_nanny_meta($n) . '</span>';
+    $h .= '<span class="pg-nn-more">' . esc_html($L('Подробнее')) . petgo_site_icon('right') . '</span></span></span>';
+    return $h . '</a>';
+}
+
+/* фото целиком: под ним то же фото размыто — если пропорции другие, полей не видно, а фото не обрезается */
+function petgo_site_nanny_photo($n, $cls = 'pg-nn-ph') {
+    if ($n['img'] === '') {
+        return '<span class="' . $cls . ' pg-nn-noph"><b aria-hidden="true">' . esc_html(mb_strtoupper(mb_substr($n['name'] !== '' ? $n['name'] : '?', 0, 1))) . '</b></span>';
+    }
+    return '<span class="' . $cls . '"><img class="pg-nn-bg" src="' . esc_url($n['img']) . '" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="pg-nn-img" src="' . esc_url($n['img']) . '" alt="' . esc_attr($n['name']) . '" loading="lazy" decoding="async"></span>';
+}
+
+function petgo_site_nanny_meta($n) {
+    $L = 'petgo_site_l';
+    $x = array();
+    if ($n['rn']) {
+        $x[] = petgo_site_icon('star') . '<b>' . esc_html(number_format($n['rate'], 1, ',', '')) . '</b>';
+    }
+    $x[] = esc_html($n['done'] ? $n['done'] . ' ' . petgo_site_n($n['done'], array('заказ', 'заказа', 'заказов')) : $L($n['new'] ? 'Новая няня' : 'Няня PetGo'));
+    if ($n['kg']) {
+        $x[] = esc_html(petgo_site_lf('до %d кг', $n['kg']));
+    }
+    return implode('<i>·</i>', $x);
+}
+
+/* отзывы о няне */
+function petgo_site_nanny_reviews($uid, $limit = 30) {
+    global $wpdb;
+    if (!function_exists('petgo_tb')) {
+        return array();
+    }
+    $out = array();
+    foreach ((array) $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . petgo_tb('reviews') . " WHERE status='ok' AND nanny_id=%d ORDER BY id DESC LIMIT %d", (int) $uid, (int) $limit)) as $r) {
+        $out[] = array('n' => (string) $r->name, 'r' => (int) $r->rating, 'd' => function_exists('petgo_rv_ago') ? petgo_rv_ago((int) $r->ts) : '', 't' => (string) $r->body);
+    }
+    return $out;
+}
+
+/* 42.0 страница няни: фото целиком, имя, галочки, сколько заказов, рейтинг, «О себе», отзывы, «Выбрать няню» */
+function petgo_site_b_nanny_page($n) {
+    $L     = 'petgo_site_l';
+    $lvl   = (int) $n['lvl'];
+    $first = preg_split('/\s+/u', $n['name']);
+    $first = $first ? $first[0] : $n['name'];
+    $book  = function_exists('petgo_cl_uid') && petgo_cl_uid() > 0;
+    $h  = '<section class="pg-sec pg-nnp"><div class="pg-wrap pg-narrow">';
+    $h .= '<a class="pg-more pg-nnp-back" href="' . esc_url(petgo_site_url('nannies')) . '">' . petgo_site_icon('left') . esc_html($L('Все няни')) . '</a>';
+    $h .= '<div class="pg-nnp-top">' . petgo_site_nanny_photo($n, 'pg-nn-ph pg-nnp-ph');
+    $h .= '<div class="pg-nnp-who"><h1 class="pg-h">' . esc_html($n['name']) . '</h1>';
+    if ($lvl) {
+        $h .= '<span class="pg-lvl pg-lvl' . $lvl . ' pg-nnp-lvl">' . str_repeat(petgo_site_icon('check'), $lvl) . '<em>' . esc_html($L(petgo_nn_level_text($lvl))) . '</em></span>';
+    }
+    $h .= '<ul class="pg-nnp-stats">';
+    $h .= '<li><b>' . (int) $n['done'] . '</b><span>' . esc_html(petgo_site_n((int) $n['done'], array('заказ', 'заказа', 'заказов'))) . '</span></li>';
+    $h .= '<li><b>' . ($n['rn'] ? petgo_site_icon('star') . esc_html(number_format($n['rate'], 1, ',', '')) : '—') . '</b><span>' . esc_html($n['rn'] . ' ' . petgo_site_n($n['rn'], array('отзыв', 'отзыва', 'отзывов'))) . '</span></li>';
+    if ($n['kg']) {
+        $h .= '<li><b>' . (int) $n['kg'] . ' ' . esc_html($L('кг')) . '</b><span>' . esc_html($L('собаки до')) . '</span></li>';
+    }
+    $h .= '</ul>';
+    if ($book) {
+        $h .= '<a class="pg-btn pg-btn-primary" data-ext href="' . esc_url(add_query_arg(array('book' => 1, 'nanny' => (int) $n['id']), petgo_site_url('account'))) . '">' . esc_html(petgo_site_lf('Заказать у %s', $first)) . '</a>';
+    } else {
+        $h .= '<button type="button" class="pg-b pg-btn pg-btn-primary" data-sheet="request" data-nanny="' . (int) $n['id'] . '" data-note="' . esc_attr(petgo_site_lf('Хочу няню: %s', $first)) . '">' . esc_html($L('Выбрать няню')) . '</button>';
+    }
+    $h .= '</div></div>';
+    if ($n['bio'] !== '') {
+        $h .= '<div class="pg-nnp-box"><h2 class="pg-h3">' . esc_html($L('О себе')) . '</h2><p class="pg-p">' . nl2br(esc_html($n['bio'])) . '</p></div>';
+    }
+    $rv = petgo_site_nanny_reviews((int) $n['id']);
+    $h .= '<div class="pg-nnp-box"><h2 class="pg-h3">' . esc_html($L('Отзывы')) . ($rv ? ' · ' . count($rv) : '') . '</h2>';
+    if (!$rv) {
+        $h .= '<p class="pg-p pg-muted">' . esc_html($L('Отзывов пока нет. Они появятся после первых прогулок.')) . '</p>';
+    }
+    foreach ($rv as $r) {
+        $h .= '<div class="pg-nnp-rv"><div class="pg-nnp-rvh"><b>' . esc_html($r['n'] !== '' ? $r['n'] : $L('Клиент')) . '</b><span class="pg-nnp-st">' . str_repeat('★', max(0, min(5, $r['r']))) . '<i>' . str_repeat('★', 5 - max(0, min(5, $r['r']))) . '</i></span><small>' . esc_html($r['d']) . '</small></div>' . ($r['t'] !== '' ? '<p>' . esc_html($r['t']) . '</p>' : '') . '</div>';
     }
     return $h . '</div></div></section>';
 }

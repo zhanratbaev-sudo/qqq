@@ -231,7 +231,7 @@ add_filter('petgo_app_page', function ($done, $pg) {
     foreach (petgo_pay_providers() as $k => $n) {
         echo '<option value="' . esc_attr($k) . '"' . selected($pv, $k, false) . '>' . esc_html($n) . '</option>';
     }
-    echo '</select></label>';
+    echo '<option value="" disabled>Kaspi.kz — скоро</option></select></label>';
     echo '<label class="pgn-l"><span>ID магазина (merchant ID)</span><input type="text" name="key" value="' . esc_attr($mid) . '" autocomplete="off" inputmode="numeric"></label>';
     echo '<label class="pgn-l"><span>Секретный ключ' . ($sec !== '' ? ' (сохранён: ••••' . esc_html(substr($sec, -4)) . ')' : '') . '</span><input type="password" name="secret" value="" autocomplete="new-password" placeholder="' . esc_attr($sec !== '' ? 'Оставьте пустым, чтобы не менять' : 'Ключ для приёма платежей') . '"></label>';
     echo '<label class="pgc-ck"><input type="checkbox" name="test" value="1"' . checked((bool) get_option('petgo_pay_test', 1), true, false) . '> <span>Тестовый режим (деньги не списываются)</span></label>';

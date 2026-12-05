@@ -1,0 +1,74 @@
+/* PetGo.kz 42.0 — поверх site.css и site41.css */
+
+/* ---------- кнопка с номером наверху: такие же круглые углы, как у самой полоски ---------- */
+.pg-layer .pg-nav .pg-btn.pg-btn { border-radius: 999px; }
+
+/* ---------- нижнее меню: не плавает, а прикреплено к низу экрана на всю ширину; под ним ничего не видно ---------- */
+.pg-layer .pg-dock { left: 0; right: 0; bottom: 0; width: 100%; height: calc(62px + var(--sab)); padding: 4px max(6px, calc((100% - 560px) / 2)) var(--sab); border-radius: 0; transform: none;
+  background: #fff; box-shadow: 0 -1px 0 var(--line), 0 -6px 18px rgba(16, 40, 37, .05); }
+.pg-layer.ai-open .pg-dock, .pg-layer.sheet-open .pg-dock, .pg-layer.kb-open .pg-dock { transform: translateY(110%); }
+html.pg-lang-out .pg-layer .pg-dock { transform: none; }
+.pg-layer .pg-dock > a, .pg-b.pg-dock-ai, .pg-b.pg-dock-ai:hover, .pg-b.pg-dock-ai:focus { border-radius: 14px; font-size: 11px; }
+.pg-layer .pg-dock-ai i { top: -18px; box-shadow: 0 0 0 4px #fff, 0 8px 18px rgba(2, 76, 70, .28); }
+.pg { padding-bottom: calc(66px + var(--sab)); }
+
+/* ---------- первый экран: блок с картинками снова есть, но ниже ---------- */
+.pg .pg-hero { padding-top: calc(var(--sat) + 8px); }
+.pg .pg-hero-stage { height: min(52vh, 460px); height: min(52svh, 460px); min-height: 360px; }
+.pg .pg-hero-glass { min-height: 0; padding: 14px 18px 24px; border-radius: 24px; background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.pg .pg-hero-t .pg-h { font-size: clamp(24px, 6vw, 40px); }
+.pg .pg-hero-t .pg-sub { font-size: clamp(14.5px, 3.6vw, 18px); margin-top: 6px; }
+.pg .pg-hero-cta { gap: 12px; padding-top: 14px; }
+.pg .pg-hero-cta .pg-row .pg-btn { flex: 1 1 200px; }
+.pg .pg-hero-cta .pg-hero41-facts { margin-top: 0; }
+.pg .pg-hero41-facts li.pg-f-free { background: var(--green); border-color: var(--green); }
+.pg .pg-hero41-facts li.pg-f-free b, .pg .pg-hero41-facts li.pg-f-free span { color: #fff; }
+@media (min-width: 861px) { .pg .pg-hero-stage { height: min(50vh, 440px); } }
+
+/* ---------- карточка няни: фото целиком, внизу 25% — матовое стекло ---------- */
+.pg a.pg-nanny42 { position: relative; display: block; padding: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 22px; color: var(--green); text-decoration: none; background: #0d5d56; isolation: isolate; }
+.pg .pg-nn-ph { position: absolute; inset: 0; display: block; overflow: hidden; }
+.pg .pg-nn-ph img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.pg .pg-nn-ph .pg-nn-bg { object-fit: cover; filter: blur(18px) saturate(1.1); transform: scale(1.15); opacity: .85; }
+.pg .pg-nn-ph .pg-nn-img { object-fit: contain; }
+.pg .pg-nn-noph { display: grid; place-items: center; background: linear-gradient(160deg, #0d5d56, #024C46); }
+.pg .pg-nn-noph b { font-size: 76px; font-weight: 700; color: #F7F6F0; margin-bottom: 25%; }
+.pg a.pg-nanny42 .pg-lvl { z-index: 2; }
+.pg .pg-nn-glass { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; min-height: 25%; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 10px 16px 12px;
+  background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border-top: 1px solid rgba(255, 255, 255, .55); }
+.pg .pg-nn-name { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg .pg-nn-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 14px; color: #2c4a46; min-width: 0; }
+.pg .pg-nn-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pg .pg-nn-meta i { font-style: normal; opacity: .5; }
+.pg .pg-nn-meta .pg-i { width: 15px; height: 15px; color: var(--star); fill: var(--star); margin-right: 2px; vertical-align: -2px; }
+.pg .pg-nn-more { flex: none; display: inline-flex; align-items: center; gap: 0; padding: 6px 6px 6px 12px; border-radius: 999px; background: var(--green); color: #fff; font-size: 13.5px; font-weight: 600; }
+.pg .pg-nn-more .pg-i { width: 18px; height: 18px; }
+.pg a.pg-nanny42:active { transform: scale(.985); }
+@media (max-width: 860px) { .pg .pg-nn-row a.pg-nanny42 { flex: 0 0 74%; max-width: 320px; scroll-snap-align: start; } }
+
+/* ---------- страница няни ---------- */
+.pg .pg-nnp { padding-top: calc(var(--sat) + 84px); }
+.pg .pg-nnp-back { margin-bottom: 10px; }
+.pg .pg-nnp-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 720px) { .pg .pg-nnp-top { grid-template-columns: 320px minmax(0, 1fr); align-items: start; } }
+.pg .pg-nnp-ph { position: relative; aspect-ratio: 4 / 5; border-radius: 22px; background: #0d5d56; }
+.pg .pg-nnp-who { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.pg .pg-nnp-who .pg-h { font-size: clamp(28px, 5vw, 40px); }
+.pg .pg-nnp-lvl { position: static; box-shadow: 0 0 0 1px var(--line); }
+.pg .pg-nnp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.pg .pg-nnp-stats li { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.pg .pg-nnp-stats b { display: flex; align-items: center; gap: 4px; font-size: 20px; }
+.pg .pg-nnp-stats b .pg-i { width: 18px; height: 18px; color: var(--star); fill: var(--star); }
+.pg .pg-nnp-stats span { font-size: 13px; color: var(--muted); }
+.pg .pg-nnp-who .pg-btn { width: 100%; }
+.pg .pg-nnp-box { margin-top: 16px; padding: 16px; border-radius: 20px; background: #fff; border: 1px solid var(--line); }
+.pg .pg-nnp-box .pg-h3 { margin-bottom: 8px; }
+.pg .pg-muted { color: var(--muted); }
+.pg .pg-nnp-rv { padding: 12px 0; border-top: 1px solid var(--line); }
+.pg .pg-nnp-rv:first-of-type { border-top: 0; }
+.pg .pg-nnp-rvh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pg .pg-nnp-st { color: var(--star); letter-spacing: 1px; }
+.pg .pg-nnp-st i { font-style: normal; color: #d9d6c8; }
+.pg .pg-nnp-rvh small { margin-left: auto; color: var(--muted); }
+.pg .pg-nnp-rv p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.45; }
+.pg .pg-nnp-ph { width: min(100%, calc(60svh * .8)); justify-self: center; }

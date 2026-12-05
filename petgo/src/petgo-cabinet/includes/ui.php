@@ -48,6 +48,8 @@ function petgo_head_tags() {
     $h .= '<link rel="apple-touch-icon" href="' . esc_url(petgo_asset('apple-touch-icon.png')) . '"><link rel="icon" href="' . esc_url(petgo_asset('icon-192.png')) . '">';
     $h .= '<script>(function(){var t="auto";try{t=localStorage.getItem("pgc_theme")||"auto"}catch(e){}var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.content=d?"#000000":"#f2f2f7";var g=null;try{g=localStorage.getItem("pgc_glass")}catch(e){}if(g!==null)document.documentElement.style.setProperty("--gu",Math.max(0,Math.min(100,+g||0))/100)})();</script>';
     $h .= '<script src="' . esc_url(petgo_asset_url('kb.js')) . '" defer></script>';
+    $h .= '<script src="' . esc_url(petgo_asset_url('crop.js')) . '" defer></script>';
+    $h .= '<script src="' . esc_url(petgo_asset_url('hints.js')) . '" defer></script>';
     $h .= '<script src="' . esc_url(petgo_asset_url('app.js')) . '" defer></script>';
     /* 34.0: трансляция прогулки, «Скопировать / Поделиться» (см. includes/track.php) */
     return (string) apply_filters('petgo_head_extra', $h);
@@ -346,7 +348,7 @@ function petgo_lrow($name, $label, $type, $val = '', $extra = '') {
 
 function petgo_profile_modal() {
     $u = wp_get_current_user();
-    $b = petgo_form_open('profile_save', 'enctype="multipart/form-data" class="pgc-prof"') . '<label class="pgc-avpick">' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'xl') . '<span>' . esc_html(petgo_t('av_change')) . '</span><input class="pgc-vh" type="file" name="avatar" accept="image/*" data-preview></label>';
+    $b = petgo_form_open('profile_save', 'enctype="multipart/form-data" class="pgc-prof"') . '<label class="pgc-avpick">' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'xl') . '<span>' . esc_html(petgo_t('av_change')) . '</span><input class="pgc-vh" type="file" name="avatar" accept="image/*" data-preview data-crop="4:5"></label>';
     $b .= '<div class="pgc-prn"><b>' . esc_html($u->display_name) . '</b><small>' . esc_html(petgo_t('role_' . petgo_role_of())) . ' · ' . esc_html($u->user_login) . '</small></div>';
     $b .= '<div class="pgc-list">' . petgo_lrow('name', petgo_t('name'), 'text', $u->display_name, ' required autocomplete="name"') . (petgo_is_owner() && function_exists('petgo_staff_no') ? petgo_lrow('staff_no', 'ID сотрудника', 'text', petgo_staff_no($u->ID), ' autocapitalize="characters" maxlength="20"') . petgo_lrow('badge_title', 'Надпись на бейдже', 'text', petgo_badge_title($u), ' maxlength="40" placeholder="Пусто — без надписи"') : '') . petgo_lrow('phone', petgo_t('phone'), 'tel', (string) get_user_meta($u->ID, 'petgo_phone', true), ' autocomplete="tel"') . petgo_lrow('email', petgo_t('email'), 'email', petgo_real_email($u), ' autocomplete="email" autocapitalize="none"') . '</div>';
     $b .= '<button class="pgc-btn wide lg" type="submit">' . esc_html(petgo_t('save')) . '</button></form>';

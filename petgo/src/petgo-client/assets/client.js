@@ -749,11 +749,107 @@
     if (ta) ta.placeholder = walk ? T("Пожелания к прогулке, как попасть и т. п.") : T("Другие просьбы: полить цветы, дать лекарство и т. п.");
   }
   /* 39.4: адрес — из анкеты питомца или профиля, пока клиент сам его не изменил */
+  /* 42.0: адрес — точка на карте + улица и дом; подъезд, этаж, квартира, домофон — отдельно */
   function bkAddr() {
-    var f = bf(), inp = f && f.elements.addr; if (!inp || inp._touched) return;
-    var p = petOf(BK.pet);
-    inp.value = (p && p.addr) || K.addr || "";
+    var f = bf(); if (!f || !f.elements.lat || f._adrTouched) return;
+    var a = K.addrp || {}, p = petOf(BK.pet) || {}, E = f.elements;
+    var hasA = a.lat && a.lng && a.street;
+    E.lat.value = hasA ? a.lat : (p.home ? p.home[0] : "");
+    E.lng.value = hasA ? a.lng : (p.home ? p.home[1] : "");
+    f._street = hasA ? a.street : (p.home ? (p.addr || K.addr || "") : "");
+    if (hasA) { E.a_ent.value = a.ent || ""; E.a_fl.value = a.fl || ""; E.a_apt.value = a.apt || ""; E.a_code.value = a.code || ""; }
+    adrLabel(f);
   }
+  function adrLabel(f) {
+    var t = $("[data-k-adr-t]", f), s = $("[data-k-adr-s]", f), ok = !!(f.elements.lat.value && f._street);
+    if (!t) return;
+    t.textContent = ok ? f._street : T("Отметить адрес на карте");
+    s.textContent = ok ? T("Изменить на карте") : T("Обязательно: так няня найдёт вас без звонка");
+    $("[data-k-adr]", f).classList.toggle("on", ok);
+  }
+  function adrFull(f) {
+    var E = f.elements, x = [f._street || ""];
+    if (E.a_ent.value.trim()) x.push(T("подъезд") + " " + E.a_ent.value.trim());
+    if (E.a_fl.value.trim()) x.push(T("этаж") + " " + E.a_fl.value.trim());
+    if (E.a_apt.value.trim()) x.push(T("кв.") + " " + E.a_apt.value.trim());
+    if (E.a_code.value.trim()) x.push(T("домофон") + " " + E.a_code.value.trim());
+    return x.join(", ");
+  }
+  /* окно «Ваш адрес»: двигаете карту — булавка в центре, адрес под ней подставляется сам; можно найти по улице */
+  function adrEdit(f) {
+    var E = f.elements, start = E.lat.value ? [+E.lat.value, +E.lng.value] : null;
+    var ov = D.createElement("div");
+    ov.className = "pgk-zed pgk-adr"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<div class="pgk-zed-top"><button type="button" class="pg-b pgk-zed-x" data-a="x" aria-label="' + esc(T("Закрыть")) + '">' + (ICON.x || "×") + '</button><div><b>' + esc(T("Ваш адрес")) + "</b><small>" + esc(T("Двигайте карту — булавка покажет ваш дом. Или найдите улицу.")) + '</small></div></div>' +
+      '<form class="pgk-adr-q"><input type="search" name="q" placeholder="' + esc(T("Улица и дом, например: Абая 150")) + '" autocomplete="off" enterkeyhint="search"><button type="submit" class="pg-b pgk-btn pgk-btn-p">' + esc(T("Найти")) + '</button></form>' +
+      '<div class="pgk-zed-map"><i class="pgk-adr-pin" aria-hidden="true"></i></div>' +
+      '<div class="pgk-adr-bar"><div class="pgk-adr-now"><small>' + esc(T("Адрес по карте")) + '</small><b data-a="t">…</b></div><button type="button" class="pg-b pgk-btn pgk-btn-p" data-a="ok">' + esc(T("Готово")) + "</button></div>";
+    D.body.appendChild(ov);
+    D.documentElement.classList.add("pgk-lock");
+    var map = null, Lf = null, rt = 0, seq = 0, street = f._street || "", typed = false;
+    var q = $("input[name=q]", ov), tx = $('[data-a="t"]', ov);
+    q.value = street;
+    tx.textContent = street || T("Передвиньте карту к вашему дому");
+    function close() { clearTimeout(rt); try { if (map) map.remove(); } catch (x) {} ov.remove(); D.documentElement.classList.remove("pgk-lock"); }
+    function nice(a) {
+      var d = a.address || {}, road = d.road || d.pedestrian || d.footway || d.residential || d.neighbourhood || d.suburb || "";
+      var s = road ? road + (d.house_number ? ", " + d.house_number : "") : String(a.display_name || "").split(",").slice(0, 2).join(",");
+      return s.trim();
+    }
+    function reverse() {
+      if (!map) return;
+      var c = map.getCenter(), my = ++seq;
+      tx.textContent = T("Ищем адрес…");
+      fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&accept-language=ru&lat=" + c.lat.toFixed(6) + "&lon=" + c.lng.toFixed(6))
+        .then(function (r) { return r.json(); }).then(function (a) {
+          if (my !== seq) return;
+          var s = a && !a.error ? nice(a) : "";
+          if (s) { street = s; if (!typed || D.activeElement !== q) { q.value = s; typed = false; } }
+          tx.textContent = s || T("Адрес не найден — уточните улицу и дом в поиске");
+        }).catch(function () { if (my === seq) tx.textContent = street || T("Нет связи с картой"); });
+    }
+    loadCss(K.leaflet.css);
+    ((W.L && W.L.map) ? Promise.resolve() : loadScript(K.leaflet.js)).then(function () {
+      Lf = W.L;
+      map = Lf.map($(".pgk-zed-map", ov), { zoomControl: true, attributionControl: false }).setView(start || [43.2389, 76.8897], start ? 17 : 12);
+      Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, crossOrigin: true }).addTo(map);
+      map.on("movestart", function () { ov.classList.add("mv"); });
+      map.on("moveend", function () { ov.classList.remove("mv"); clearTimeout(rt); rt = setTimeout(reverse, 450); });
+      if (!start && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (g) { if (map) map.setView([g.coords.latitude, g.coords.longitude], 17); }, function () {}, { timeout: 6000, maximumAge: 60000 });
+      if (start) reverse();
+    }).catch(function () { toast(T("Карта не загрузилась. Проверьте интернет."), true); });
+    q.addEventListener("input", function () { typed = true; });
+    $(".pgk-adr-q", ov).addEventListener("submit", function (e) {
+      e.preventDefault(); kbHide();
+      var s = q.value.trim(); if (s.length < 3 || !map) return;
+      var qq = /алмат|almat/i.test(s) ? s : s + ", Алматы";
+      tx.textContent = T("Ищем…");
+      fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=kz&addressdetails=1&accept-language=ru&q=" + encodeURIComponent(qq)).then(function (r) { return r.json(); }).then(function (a) {
+        if (!a || !a[0]) { tx.textContent = T("Не нашли такой адрес. Передвиньте карту к дому вручную."); return; }
+        typed = false;
+        map.setView([+a[0].lat, +a[0].lon], 18);
+      }).catch(function () { tx.textContent = T("Нет связи с картой"); });
+    });
+    ov.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-a]"); if (!b) return;
+      var k = b.getAttribute("data-a");
+      if (k === "x") { close(); return; }
+      if (k === "ok" && map) {
+        var c = map.getCenter(), s = (typed ? q.value.trim() : street) || q.value.trim();
+        if (map.getZoom() < 15) { toast(T("Приблизьте карту к дому, чтобы булавка стояла точно."), true); return; }
+        if (s.length < 3) { toast(T("Укажите улицу и дом."), true); q.focus(); return; }
+        E.lat.value = c.lat.toFixed(6); E.lng.value = c.lng.toFixed(6);
+        f._street = s; f._adrTouched = true;
+        adrLabel(f); formErr(f, ""); close();
+        if (!E.a_apt.value) setTimeout(function () { E.a_ent.focus(); }, 250);
+      }
+    });
+  }
+  D.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-k-adr]");
+    if (!b || !K) return;
+    e.preventDefault(); adrEdit(bf());
+  });
   /* 41.0: няни — только свободные в выбранное время и подходящие питомцу (вес, порода), ближайшие первыми */
   function bkNannies() {
     var box = bpart("nanny"); if (!box) return;
@@ -925,8 +1021,10 @@
     var p = petOf(pid) || {}, pts = zoneOf(pid).map(function (x) { return [x[0], x[1]]; });
     var ov = D.createElement("div");
     ov.className = "pgk-zed"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-    ov.innerHTML = '<div class="pgk-zed-top"><button type="button" class="pg-b pgk-zed-x" data-z="x" aria-label="' + esc(T("Закрыть")) + '">' + (ICON.x || "×") + '</button><div><b>' + esc(T("Зона прогулки")) + "</b><small>" + esc(T("Нажимайте на карту по краям места, где можно гулять")) + '</small></div></div><div class="pgk-zed-map"></div>' +
-      '<div class="pgk-zed-bar"><button type="button" class="pg-b pgk-btn" data-z="undo">' + esc(T("Назад")) + '</button><button type="button" class="pg-b pgk-btn" data-z="clear">' + esc(T("Очистить")) + '</button><button type="button" class="pg-b pgk-btn pgk-btn-p" data-z="save">' + esc(T("Сохранить")) + "</button></div>";
+    ov.innerHTML = '<div class="pgk-zed-top"><button type="button" class="pg-b pgk-zed-x" data-z="x" aria-label="' + esc(T("Закрыть")) + '">' + (ICON.x || "×") + '</button><div><b>' + esc(T("Зона прогулки")) + "</b><small>" + esc(T("Найдите свой дом, потом нажмите карандаш и обведите пальцем, где можно гулять")) + '</small></div></div><div class="pgk-zed-map">' +
+      '<div class="pgk-zed-draw" hidden></div><button type="button" class="pg-b pgk-zed-pen" data-z="pen"><span>✎</span><b>' + esc(T("Отметить зону прогулки")) + '</b></button>' +
+      '<div class="pgk-zed-help" data-z-help><b>' + esc(T("Как отметить зону")) + '</b><ol><li>' + esc(T("Двигайте и приближайте карту — найдите свой дом (оранжевый кружок).")) + '</li><li>' + esc(T("Нажмите «Отметить зону прогулки» с карандашом.")) + '</li><li>' + esc(T("Не отрывая палец, обведите место, где можно гулять. Отпустите — зона готова.")) + '</li></ol><button type="button" class="pg-b pgk-btn pgk-btn-p" data-z="help">' + esc(T("Понятно")) + '</button></div></div>' +
+      '<div class="pgk-zed-bar"><button type="button" class="pg-b pgk-btn" data-z="clear">' + esc(T("Стереть")) + '</button><button type="button" class="pg-b pgk-btn" data-z="pen2">✎ ' + esc(T("Заново")) + '</button><button type="button" class="pg-b pgk-btn pgk-btn-p" data-z="save">' + esc(T("Сохранить")) + "</button></div>";
     D.body.appendChild(ov);
     D.documentElement.classList.add("pgk-lock");
     var map = null, lay = null, Lf = null;
@@ -947,15 +1045,64 @@
       Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, crossOrigin: true }).addTo(map);
       lay = Lf.layerGroup().addTo(map);
       if (pts.length >= 3) map.fitBounds(pts, { padding: [30, 30] });
-      map.on("click", function (e) { if (pts.length < 60) { pts.push([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]); draw(); } });
       draw();
     }).catch(function () { toast(T("Карта не загрузилась. Проверьте интернет."), true); });
+    /* рисование пальцем: карандаш включает режим, линия по пальцу превращается в зону */
+    var dz = $(".pgk-zed-draw", ov), pen = $(".pgk-zed-pen", ov), help = $("[data-z-help]", ov), line = [], ghost = null;
+    try { if (localStorage.getItem("pgk_zhelp")) help.hidden = true; } catch (x) {}
+    function penOn(on) {
+      dz.hidden = !on; ov.classList.toggle("drawing", on);
+      pen.querySelector("b").textContent = on ? T("Обведите пальцем место прогулки") : T("Отметить зону прогулки");
+    }
+    function simplify(a, tol) {
+      if (a.length < 3) return a;
+      var keep = [0, a.length - 1], st = [[0, a.length - 1]];
+      while (st.length) {
+        var r = st.pop(), s = a[r[0]], e = a[r[1]], dmax = 0, idx = -1;
+        for (var i = r[0] + 1; i < r[1]; i++) {
+          var dx = e.x - s.x, dy = e.y - s.y, L2 = dx * dx + dy * dy, t = L2 ? ((a[i].x - s.x) * dx + (a[i].y - s.y) * dy) / L2 : 0;
+          t = Math.max(0, Math.min(1, t));
+          var d = Math.hypot(a[i].x - s.x - t * dx, a[i].y - s.y - t * dy);
+          if (d > dmax) { dmax = d; idx = i; }
+        }
+        if (dmax > tol) { keep.push(idx); st.push([r[0], idx], [idx, r[1]]); }
+      }
+      keep.sort(function (x, y) { return x - y; });
+      return keep.map(function (i) { return a[i]; });
+    }
+    function lp(e) { var r = dz.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    dz.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); dz.setPointerCapture && dz.setPointerCapture(e.pointerId);
+      line = [lp(e)];
+      if (ghost) ghost.remove();
+      ghost = Lf.polyline([], { color: "#0E7A64", weight: 4 }).addTo(map);
+    });
+    dz.addEventListener("pointermove", function (e) {
+      if (!line.length) return;
+      var q = lp(e), l = line[line.length - 1];
+      if (Math.hypot(q.x - l.x, q.y - l.y) < 3) return;
+      line.push(q);
+      ghost.addLatLng(map.containerPointToLatLng([q.x, q.y]));
+    });
+    function finish() {
+      if (!line.length) return;
+      var tol = 4, s = simplify(line, tol);
+      while (s.length > 60) { tol *= 1.6; s = simplify(line, tol); }
+      line = [];
+      if (ghost) { ghost.remove(); ghost = null; }
+      if (s.length < 3) { toast(T("Обведите место пальцем, не отрывая его от экрана."), true); return; }
+      pts = s.map(function (q) { var ll = map.containerPointToLatLng([q.x, q.y]); return [+ll.lat.toFixed(6), +ll.lng.toFixed(6)]; });
+      penOn(false); draw();
+    }
+    dz.addEventListener("pointerup", finish);
+    dz.addEventListener("pointercancel", finish);
     ov.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-z]"); if (!b || b.disabled) return;
       var k = b.getAttribute("data-z");
       if (k === "x") { close(); return; }
-      if (k === "undo") { pts.pop(); draw(); return; }
-      if (k === "clear") { pts = []; draw(); return; }
+      if (k === "help") { help.hidden = true; try { localStorage.setItem("pgk_zhelp", "1"); } catch (x) {} return; }
+      if (k === "pen" || k === "pen2") { if (!map) return; help.hidden = true; penOn(dz.hidden); return; }
+      if (k === "clear") { pts = []; penOn(false); draw(); return; }
       if (k === "save") {
         b.disabled = true;
         api("zone_save", { pet: pid, pts: JSON.stringify(pts) }).then(function (j) {
@@ -967,6 +1114,11 @@
         }).catch(function () { b.disabled = false; toast(T("Нет связи. Попробуйте ещё раз."), true); });
       }
     });
+  }
+  /* 42.0: оплата — картой через Freedom Pay; Kaspi — скоро (кнопка видна, но пока не нажимается) */
+  function payHtml(id) {
+    return '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-go" data-k-pay="' + id + '">' + esc(T("Оплатить картой")) + '<small>Freedom Pay</small></button>' +
+      '<button type="button" class="pg-b pgk-btn pgk-pay-kaspi" disabled aria-disabled="true"><i>K</i>' + esc(T("Kaspi.kz")) + '<small>' + esc(T("скоро")) + "</small></button>";
   }
   D.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-k-pay]");
@@ -988,24 +1140,25 @@
     e.preventDefault(); kbHide();
     if (!BK.pet) { formErr(f, T("Выберите питомца."), "", bpart("pet")); return; }
     if (!BK.date) { formErr(f, T("Выберите день и время."), "", bpart("date")); return; }
-    var ad = (f.elements.addr ? f.elements.addr.value : "").trim();
-    if (ad.length < 5) { formErr(f, T("Укажите адрес: улица, дом, подъезд, квартира."), "", $("[data-b-addr]", f)); if (f.elements.addr) f.elements.addr.focus(); return; }
+    if (!f.elements.lat.value || !f._street) { formErr(f, T("Отметьте адрес на карте."), "", $("[data-b-addr]", f)); adrEdit(f); return; }
+    var ad = adrFull(f); f.elements.addr.value = ad;
     formErr(f, ""); busyBtn(f, true);
-    api("book", { pet: BK.pet, kind: BK.kind, date: BK.date, time: pad(BK.h) + ":" + pad(BK.m), dur: BK.dur, nanny: BK.nanny, note: f.elements.note.value, addr: ad, pg_src: W.PGSrc ? W.PGSrc() : "" }).then(function (j) { busyEnd(f, function () {
+    api("book", { pet: BK.pet, kind: BK.kind, date: BK.date, time: pad(BK.h) + ":" + pad(BK.m), dur: BK.dur, nanny: BK.nanny, note: f.elements.note.value, addr: ad, lat: f.elements.lat.value, lng: f.elements.lng.value, a_street: f._street, a_ent: f.elements.a_ent.value, a_fl: f.elements.a_fl.value, a_apt: f.elements.a_apt.value, a_code: f.elements.a_code.value, pg_src: W.PGSrc ? W.PGSrc() : "" }).then(function (j) { busyEnd(f, function () {
       if (j.ok && W.PGEvent) W.PGEvent("booking", { kind: BK.kind, value: bkPrice().total });
       if (!j.ok) { formErr(f, j.msg || "", "", j.field === "addr" ? $("[data-b-addr]", f) : j.busy ? bpart("nanny") : $('[data-b="time"]', f)); if (j.busy) bkBusy(); return; }
-      var pe = petOf(BK.pet); if (pe) pe.addr = ad; K.addr = ad;
+      var pe = petOf(BK.pet); if (pe) { pe.addr = ad; pe.home = [+f.elements.lat.value, +f.elements.lng.value]; } K.addr = ad;
+      K.addrp = { street: f._street, ent: f.elements.a_ent.value, fl: f.elements.a_fl.value, apt: f.elements.a_apt.value, code: f.elements.a_code.value, lat: +f.elements.lat.value, lng: +f.elements.lng.value };
       var dne = $(".pgk-done", f.parentNode), dp = dne && $("p", dne);
       var db = dne && $("b", dne);
       if (dp && dp._t === undefined) { dp._t = dp.textContent; db._t = db.textContent; }
       if (dp) { dp.textContent = j.direct ? (j.msg || "") : dp._t; db.textContent = j.direct ? T("Заказ оформлен") : db._t; }
       f.hidden = true; dne.hidden = false; f.reset();
       /* 41.0: оплата онлайн — кнопка появляется, когда подключён банк */
-      var pb = $("[data-k-pay]", dne); if (pb) pb.remove();
+      var pb = $(".pgk-paybox", dne); if (pb) pb.remove();
       if (j.pay && j.ids && j.ids.length) {
-        pb = D.createElement("button"); pb.type = "button"; pb.className = "pg-b pgk-btn pgk-btn-p"; pb.setAttribute("data-k-pay", j.ids[0]); pb.textContent = T("Оплатить онлайн");
+        pb = D.createElement("div"); pb.className = "pgk-paybox"; pb.innerHTML = payHtml(j.ids[0]);
         dne.insertBefore(pb, $("p", dne) ? $("p", dne).nextSibling : null);
-      } BK.touched = false; if (f.elements.addr) f.elements.addr._touched = false;
+      } BK.touched = false; if (f.elements.addr) f.elements.addr._touched = false; f._adrTouched = false;
       var sc = f.closest(".pgk-sc"); if (sc) sc.scrollTop = 0;
       CL.booked = true;
       ctAfterBook(f);
@@ -1216,7 +1369,7 @@
       if (o.st === "arrived" || o.st === "picked") h += '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-go" data-k-tab="map" data-k-focus="' + o.pid + '">' + esc(T("Где сейчас")) + "</button>";
       /* 41.1: сумма и «Оплатить онлайн» */
       if (o.price) h += '<div class="pgk-list"><div class="pgk-row"><span class="pgk-row-t"><b>' + esc(money(o.price)) + '</b><small class="pgk-pay st-' + esc(o.pay || "unpaid") + '">' + esc(o.payl || "") + "</small></span></div></div>";
-      if (o.payon) h += '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-go" data-k-pay="' + o.id + '">' + esc(T("Оплатить онлайн")) + "</button>";
+      if (o.payon) h += '<div class="pgk-paybox">' + payHtml(o.id) + "</div>";
       box.innerHTML = h;
     }
     /* пока на экране QR — раз в 2 секунды спрашиваем, не отсканировала ли няня */
