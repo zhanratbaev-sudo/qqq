@@ -102,7 +102,43 @@ function petgo_site_upload() {
     if (is_wp_error($id)) {
         wp_send_json(array('ok' => false, 'm' => 'Не получилось загрузить: ' . wp_strip_all_tags($id->get_error_message()) . ' Подходят фото JPG, PNG, WEBP и видео MP4, WEBM.'));
     }
-    wp_send_json(array('ok' => true, 'url' => wp_get_attachment_url($id)));
+    wp_send_json(array('ok' => true, 'url' => petgo_site_fast_img($id)));
+}
+
+/* 42.13: фото для сайта сразу уменьшается до 1920 px, сжимается в WebP (или JPEG) и теряет EXIF —
+   страница грузится быстрее, а координаты GPS и модель телефона из снимка не попадают в интернет */
+function petgo_site_fast_img($id) {
+    $url  = (string) wp_get_attachment_url($id);
+    $file = (string) get_attached_file($id);
+    $mime = (string) get_post_mime_type($id);
+    if ($file === '' || !in_array($mime, array('image/jpeg', 'image/png', 'image/webp'), true) || !file_exists($file)) {
+        return $url;
+    }
+    $ed = wp_get_image_editor($file);
+    if (is_wp_error($ed)) {
+        return $url;
+    }
+    $sz = $ed->get_size();
+    if (!empty($sz['width']) && (int) $sz['width'] > 1920 || !empty($sz['height']) && (int) $sz['height'] > 1920) {
+        $ed->resize(1920, 1920, false);
+    }
+    $ed->set_quality(80);
+    $to   = wp_image_editor_supports(array('mime_type' => 'image/webp')) ? 'image/webp' : 'image/jpeg';
+    $dest = preg_replace('/\.[a-z0-9]+$/i', '', $file) . '-pg.' . ($to === 'image/webp' ? 'webp' : 'jpg');
+    $r    = $ed->save($dest, $to);
+    if (is_wp_error($r) || empty($r['path']) || !file_exists($r['path'])) {
+        return $url;
+    }
+    if (function_exists('petgo_strip_meta')) {
+        petgo_strip_meta($r['path']);
+    }
+    /* если новый файл не меньше исходного — оставляем исходный */
+    if (filesize($r['path']) >= filesize($file)) {
+        @unlink($r['path']);
+        return $url;
+    }
+    update_post_meta($id, '_petgo_fast', basename($r['path']));
+    return trailingslashit(dirname($url)) . basename($r['path']);
 }
 
 /* адрес без схемы и домена: «/wp-admin/admin-ajax.php». Так запросы не ломаются, если сайт за Cloudflare

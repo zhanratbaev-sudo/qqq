@@ -17,7 +17,7 @@ function petgo_fp_api() {
 }
 
 function petgo_fp_on() {
-    return petgo_pay_provider() === 'freedom' && get_option('petgo_pay_key', '') !== '' && get_option('petgo_pay_secret', '') !== '';
+    return petgo_pay_provider() === 'freedom' && get_option('petgo_pay_key', '') !== '' && petgo_pay_secret() !== '';
 }
 
 /* вложенные параметры раскладываются в один ряд (так считает Freedom Pay) */
@@ -50,7 +50,7 @@ function petgo_fp_salt() {
 
 /* создать платёж: вернуть ссылку на страницу оплаты (или '' и причину в petgo_pay_err) */
 function petgo_fp_init($order_ref, $amount, $desc, $extra = array()) {
-    $secret = (string) get_option('petgo_pay_secret', '');
+    $secret = petgo_pay_secret();
     $p = array_merge(array(
         'pg_merchant_id' => (string) get_option('petgo_pay_key', ''),
         'pg_order_id'    => (string) $order_ref,
@@ -130,7 +130,7 @@ add_filter('petgo_pay_check', function ($url, $amount) {
 /* ответ банку: XML с подписью; status — ok (принять) или rejected (отказать, банк вернёт деньги) */
 function petgo_fp_reply($script, $status, $desc) {
     $r = array('pg_status' => $status, 'pg_description' => $desc, 'pg_salt' => petgo_fp_salt());
-    $r['pg_sig'] = petgo_fp_sig($script, $r, (string) get_option('petgo_pay_secret', ''));
+    $r['pg_sig'] = petgo_fp_sig($script, $r, petgo_pay_secret());
     $x = '<?xml version="1.0" encoding="utf-8"?><response>';
     foreach ($r as $k => $v) {
         $x .= '<' . $k . '>' . esc_html($v) . '</' . $k . '>';
@@ -151,7 +151,7 @@ add_filter('petgo_pay_verify', function ($res, $provider, $req) {
     /* имя скрипта для подписи — последняя часть адреса уведомления */
     $script = 'freedom';
     $sig    = isset($p['pg_sig']) ? (string) $p['pg_sig'] : '';
-    if ($sig === '' || !hash_equals(petgo_fp_sig($script, $p, (string) get_option('petgo_pay_secret', '')), $sig)) {
+    if ($sig === '' || !hash_equals(petgo_fp_sig($script, $p, petgo_pay_secret()), $sig)) {
         petgo_audit('pay_err', 'freedom: неверная подпись уведомления', 0);
         return null;
     }

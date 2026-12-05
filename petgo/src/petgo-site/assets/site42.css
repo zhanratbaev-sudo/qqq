@@ -7,15 +7,16 @@
 .pg-layer .pg-dock { left: 0; right: 0; bottom: 0; width: 100%; height: calc(62px + var(--sab)); padding: 4px max(6px, calc((100% - 560px) / 2)) var(--sab); border-radius: 0; transform: none;
   background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; isolation: isolate; }
 /* 42.1: матовое стекло внизу, кверху плавно становится прозрачным (без резкой границы) */
-.pg-layer .pg-dock::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; top: -34px; pointer-events: none;
-  background: linear-gradient(to top, rgba(247, 246, 240, .94) 0%, rgba(247, 246, 240, .86) 55%, rgba(247, 246, 240, .5) 78%, rgba(247, 246, 240, 0) 100%);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 58%, rgba(0, 0, 0, .55) 80%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, #000 58%, rgba(0, 0, 0, .55) 80%, transparent 100%); }
+/* 42.13: низ меню плотный, ровно цвета страницы; кверху мягко тает, как тень (без полосы и без контраста) */
+.pg-layer .pg-dock::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; top: -56px; pointer-events: none;
+  background: linear-gradient(to top, #F7F6F0 0%, #F7F6F0 52%, rgba(247, 246, 240, .97) 58%, rgba(247, 246, 240, .9) 64%, rgba(247, 246, 240, .78) 70%, rgba(247, 246, 240, .6) 77%, rgba(247, 246, 240, .4) 84%, rgba(247, 246, 240, .2) 91%, rgba(247, 246, 240, .06) 96%, rgba(247, 246, 240, 0) 100%);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 55%, rgba(0, 0, 0, .7) 72%, rgba(0, 0, 0, .3) 88%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, #000 55%, rgba(0, 0, 0, .7) 72%, rgba(0, 0, 0, .3) 88%, transparent 100%); }
 .pg-layer .pg-dock .pg-lens { display: none; }
 .pg-layer.ai-open .pg-dock, .pg-layer.sheet-open .pg-dock, .pg-layer.kb-open .pg-dock { transform: translateY(110%); }
 html.pg-lang-out .pg-layer .pg-dock { transform: none; }
 .pg-layer .pg-dock > a, .pg-b.pg-dock-ai, .pg-b.pg-dock-ai:hover, .pg-b.pg-dock-ai:focus { border-radius: 14px; font-size: 11px; }
-.pg-layer .pg-dock-ai i { top: -18px; box-shadow: 0 0 0 4px rgba(247, 246, 240, .9), 0 8px 18px rgba(2, 76, 70, .28); }
+.pg-layer .pg-dock-ai i { top: -18px; box-shadow: 0 0 0 4px #F7F6F0, 0 8px 18px rgba(2, 76, 70, .28); }
 .pg { padding-bottom: calc(66px + var(--sab)); }
 
 /* ---------- первый экран: блок с картинками снова есть, но ниже ---------- */

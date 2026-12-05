@@ -218,13 +218,49 @@ add_filter('petgo_app_title', function ($t, $pg) {
     return $pg === 'pay' ? 'Оплата онлайн' : $t;
 }, 10, 2);
 
+/* 42.13: секретный ключ оплаты хранится в базе зашифрованным (libsodium). Ключ шифрования берётся
+   из солей wp-config.php, а не из базы: утёкшая копия базы ключа не раскрывает */
+function petgo_seal_key() {
+    return hash('sha256', wp_salt('secure_auth') . '|petgo-seal', true);
+}
+function petgo_seal($s) {
+    $s = (string) $s;
+    if ($s === '' || !function_exists('sodium_crypto_secretbox')) {
+        return $s;
+    }
+    $n = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+    return 'pgs1:' . base64_encode($n . sodium_crypto_secretbox($s, $n, petgo_seal_key()));
+}
+function petgo_unseal($s) {
+    $s = (string) $s;
+    if (strpos($s, 'pgs1:') !== 0) {
+        return $s;
+    }
+    $b = base64_decode(substr($s, 5), true);
+    if ($b === false || strlen($b) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES || !function_exists('sodium_crypto_secretbox_open')) {
+        return '';
+    }
+    $o = sodium_crypto_secretbox_open(substr($b, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), substr($b, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES), petgo_seal_key());
+    return $o === false ? '' : $o;
+}
+function petgo_pay_secret() {
+    return petgo_unseal((string) get_option('petgo_pay_secret', ''));
+}
+/* старый ключ, сохранённый открытым текстом, один раз шифруется */
+add_action('admin_init', function () {
+    $v = (string) get_option('petgo_pay_secret', '');
+    if ($v !== '' && strpos($v, 'pgs1:') !== 0 && function_exists('sodium_crypto_secretbox')) {
+        update_option('petgo_pay_secret', petgo_seal($v), false);
+    }
+});
+
 add_filter('petgo_app_page', function ($done, $pg) {
     if ($done || $pg !== 'pay' || !petgo_can('admin')) {
         return $done;
     }
     $pv  = petgo_pay_provider();
     $mid = (string) get_option('petgo_pay_key', '');
-    $sec = (string) get_option('petgo_pay_secret', '');
+    $sec = petgo_pay_secret();
     echo '<div class="pgn">';
     echo petgo_form_open('pay_save', 'class="pgc-card pgn-pad pgn-rates"');
     echo '<label class="pgn-l"><span>Платёжная система</span><select name="provider"><option value="">Выключено — оплата как раньше</option>';
@@ -253,7 +289,7 @@ add_action('admin_post_petgo_pay_save', function () {
     update_option('petgo_pay_key', trim(sanitize_text_field((string) petgo_p('key'))), false);
     $sec = trim((string) petgo_p('secret'));
     if ($sec !== '') {
-        update_option('petgo_pay_secret', sanitize_text_field($sec), false);
+        update_option('petgo_pay_secret', petgo_seal(sanitize_text_field($sec)), false);
     }
     update_option('petgo_pay_test', petgo_p('test') === '1' ? 1 : 0, false);
     petgo_audit('pay_settings', 'provider=' . $pv . ' test=' . (petgo_p('test') === '1' ? 1 : 0), get_current_user_id());
