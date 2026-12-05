@@ -1272,3 +1272,10 @@ body.pgc-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-event
 .pgc .pgc-nav a,.pgc .pgc-nav .pgc-navb{width:44px;height:44px}
 .pgc .pgc-nav .pgc-ic,.pgc .pgc-nav a[data-pg] .pgc-ic{width:21px;height:21px}
 }
+/* 42.5: данные для входа нового сотрудника */
+.pgc-newcred{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:16px;border-radius:18px;background:var(--cd);box-shadow:0 0 0 1.5px var(--ac)}
+.pgc-newcred b{font-size:16px}
+.pgc-newcred pre{margin:0;padding:12px 14px;border-radius:12px;background:var(--so);font:inherit;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-all;-webkit-user-select:all;user-select:all}
+.pgc-newcred .pgc-btn{gap:8px}
+.pgc-newcred .pgc-btn.ok{background:#0a8f6a}
+.pgc-newcred small{color:var(--mu);font-size:13px}

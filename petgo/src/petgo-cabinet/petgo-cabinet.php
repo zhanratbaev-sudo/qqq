@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.4.0
+ * Version: 42.5.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.4.0');
+define('PETGO_VER', '42.5.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -389,6 +389,23 @@ function petgo_nanny_label($oid) {
 
 function petgo_flash($msg, $ok = true) {
     set_transient('petgo_fl_' . get_current_user_id(), array($msg, $ok), 120);
+}
+
+/* 42.5: карточка «Вход для сотрудника»: ссылка, логин, пароль — одним текстом, кнопка «Скопировать» */
+function petgo_newcred_text($c) {
+    return "Вход для сотрудников PetGo:\n" . rawurldecode(petgo_page_url()) . "\nЛогин: " . $c['l'] . "\nПароль: " . $c['p'];
+}
+function petgo_newcred_show() {
+    $k = 'petgo_newcred_' . get_current_user_id();
+    $c = get_transient($k);
+    if (!is_array($c) || empty($c['l'])) {
+        return;
+    }
+    delete_transient($k);
+    $t = petgo_newcred_text($c);
+    echo '<div class="pgc-card pgc-newcred" data-newcred="' . esc_attr($t) . '"><b>Вход для сотрудника: ' . esc_html($c['n']) . '</b><pre>' . esc_html($t) . '</pre>'
+        . '<button type="button" class="pgc-btn wide" data-copy-cred>' . petgo_pf_icon('copy') . '<span>Скопировать</span></button>'
+        . '<small>Отправьте этот текст сотруднику. Он откроет ссылку и введёт логин и пароль.</small></div>';
 }
 
 function petgo_flash_show() {
@@ -857,6 +874,8 @@ function petgo_h_staff_new() {
         petgo_fail('err_fields', 'staff', $uid->get_error_message());
     }
     update_user_meta($uid, 'petgo_phone', sanitize_text_field((string) petgo_p('phone')));
+    /* 42.5: данные для входа — один раз показываются на странице «Сотрудники» и сразу копируются */
+    set_transient('petgo_newcred_' . get_current_user_id(), array('n' => $name, 'l' => $login, 'p' => $pass), 600);
     petgo_flash(petgo_t('ok_staff') . ': ' . $login);
     petgo_back('staff');
 }
@@ -1651,6 +1670,7 @@ function petgo_admin_staff() {
     }
     echo '</div>';
     /* 40.2: бейджи — свой и все сразу (печать или PDF) */
+    petgo_newcred_show();
     echo '<div class="pgc-bdgbar"><a class="pgc-btn sec sm" href="' . esc_url(petgo_page_url(array('pg' => 'badge'))) . '">' . petgo_ic('idcard') . 'Мой бейдж</a><a class="pgc-btn sec sm" data-ext href="' . esc_url(petgo_badge_print_url('all')) . '">' . petgo_ic('download') . 'Все бейджи: скачать или распечатать</a></div>';
     $S = petgo_staff_stats();
     usort($list, function ($a, $b) use ($S) {

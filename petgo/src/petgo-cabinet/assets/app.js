@@ -165,6 +165,8 @@
 	function cachePut(key, html) {
 		/* одноразовые сообщения («Сохранено») в память не кладём */
 		html = html.replace(/<div class="pgc-msg[^"]*" data-flash>[\s\S]*?<\/div>/g, "");
+		/* 42.5: логин и пароль нового сотрудника в памяти телефона не храним */
+		html = html.replace(/<div class="pgc-card pgc-newcred"[\s\S]*?<\/small><\/div>/g, "");
 		mem[key] = html;
 		if (!hasCaches()) return;
 		caches.open(PC).then(function (c) { return c.put(key, new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "X-PetGo-App": "1" } })); }).catch(function () { });
@@ -365,6 +367,7 @@
 		var btn = e.submitter || f.querySelector("[type=submit]"), fd = new FormData(f), isLang = (fd.get("action") === "petgo_lang_set");
 		if (e.submitter && e.submitter.name) fd.append(e.submitter.name, e.submitter.value);
 		busy(btn, true);
+		var cred = (fd.get("action") === "petgo_staff_new") ? Cred.start() : null;
 		var files = qa("input[type=file]", f).filter(function (i) { return i.files && i.files.length; });
 		Promise.all(files.map(function (i) {
 			return shrink(i.files[0]).then(function (b) { fd.delete(i.name); fd.append(i.name, b, "photo.jpg"); }).catch(function () { });
@@ -375,6 +378,7 @@
 		}).then(function (x) {
 			if (isLang) { hardReload(); return; }
 			var doc = parse(x.t);
+			if (cred) { var nc = doc.querySelector("[data-newcred]"); cred(nc ? nc.getAttribute("data-newcred") : ""); cred = null; }
 			if (!doc.getElementById("pgc-in")) {
 				var msg = (doc.body && doc.body.textContent || "").replace(/\s+/g, " ").trim().slice(0, 160);
 				toast(msg || L.neterr, true);
@@ -388,8 +392,52 @@
 			setActive(u);
 			apply(doc, x.t, {});
 			if (isPlain(u)) cachePut(cleanKey(u), x.t);
-		}).catch(function () { toast(L.neterr, true); }).then(function () { busy(btn, false); });
+		}).catch(function () { if (cred) cred(""); toast(L.neterr, true); }).then(function () { busy(btn, false); });
 	}
+	/* 42.5: новый сотрудник — ссылка, логин и пароль копируются сразу после «Добавить сотрудника».
+	   Буфер обмена открываем в момент нажатия (так разрешают iPhone и Chrome), текст подставляем, когда сервер ответил. */
+	var Cred = {
+		copied: false,
+		fallback: function (v) {
+			var t = D.createElement("textarea");
+			t.value = v; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+			D.body.appendChild(t); t.select();
+			var ok = false; try { ok = D.execCommand("copy"); } catch (e) { }
+			t.remove(); return ok;
+		},
+		copy: function (v, btn) {
+			var done = function () { Cred.mark(btn); toast("Скопировано — вставьте и отправьте сотруднику"); };
+			if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, function () { if (Cred.fallback(v)) done(); else toast("Не удалось скопировать — выделите текст вручную", true); });
+			else if (Cred.fallback(v)) done(); else toast("Не удалось скопировать — выделите текст вручную", true);
+		},
+		mark: function (btn) {
+			var b = btn || D.querySelector("[data-copy-cred]");
+			if (b) { var s = b.querySelector("span"); if (s) s.textContent = "Скопировано ✓"; b.classList.add("ok"); }
+		},
+		start: function () {
+			var res, rej, p = new Promise(function (a, b) { res = a; rej = b; }), viaItem = false;
+			p.catch(function () { });
+			try {
+				if (navigator.clipboard && navigator.clipboard.write && W.ClipboardItem) {
+					navigator.clipboard.write([new ClipboardItem({ "text/plain": p.then(function (t) { return new Blob([t], { type: "text/plain" }); }) })])
+						.then(function () { Cred.copied = true; setTimeout(function () { Cred.mark(); toast("Ссылка, логин и пароль скопированы — вставьте и отправьте сотруднику"); }, 60); }, function () { });
+					viaItem = true;
+				}
+			} catch (e) { viaItem = false; }
+			return function (t) {
+				if (!t) { rej(new Error("no")); return; }
+				res(t);
+				if (!viaItem && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { setTimeout(function () { Cred.mark(); toast("Ссылка, логин и пароль скопированы — вставьте и отправьте сотруднику"); }, 60); }, function () { });
+			};
+		}
+	};
+	D.addEventListener("click", function (e) {
+		var b = e.target.closest && e.target.closest("[data-copy-cred]");
+		if (!b) return;
+		e.preventDefault();
+		var c = b.closest("[data-newcred]");
+		if (c) Cred.copy(c.getAttribute("data-newcred"), b);
+	});
 	function login(e, f) {
 		e.preventDefault();
 		var b = f.querySelector("[type=submit]"), m = $("pgc-lerr");
