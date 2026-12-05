@@ -1454,3 +1454,20 @@ html:has(.pgc-ov.open) .pgc-nav,html:has(.pgc-ov.open) .pgc-fab{visibility:hidde
 .pgc-vfycall-t{flex:1 1 260px;min-width:0}
 .pgc-vfycall-t b{display:block;font-size:16px}
 .pgc-vfycall-t small{display:block;color:var(--mu);font-size:13.5px;margin-top:2px}
+/* 42.11: окно заказа — ничего не вылезает за край (кнопки «Назначить», «Отменить заказ»), экран не сдвигается вбок */
+.pgc-ovb{overflow-x:hidden}
+.pgc-ovb>*{max-width:100%;min-width:0}
+.pgc-edp{grid-template-columns:minmax(0,1fr)}
+.pgc-edp>*,.pgc-edp form,.pgc-edp .pgc-inline{display:block;min-width:0;max-width:100%;width:100%}
+.pgc-edp .pgc-asg{display:flex!important;width:100%}
+.pgc-edp .pgc-asg select{flex:1 1 auto;width:auto!important;min-width:0;max-width:none}
+.pgc-edp .pgc-asg .pgc-btn{flex:none;width:auto!important;max-width:55%;white-space:nowrap}
+.pgc-ovh>div{min-width:0}
+/* 42.11: шапка кабинета при прокрутке не меняет цвет (без вспышки и потемнения) — всегда одинаковая */
+:root .pgc .pgc-top::before,:root .pgc .pgc-top.sc::before,:root.dark .pgc .pgc-top::before,:root.dark .pgc .pgc-top.sc::before{opacity:1!important;transition:none!important;background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+.pgc .pgc-top .pgc-iconb,.pgc .pgc-top.sc .pgc-iconb,.pgc .pgc-top .pgc-meb,.pgc .pgc-top.sc .pgc-meb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--cd)!important;box-shadow:0 1px 3px rgba(0,0,0,.08),0 0 0 .5px var(--ln)!important;transition:transform .3s var(--sp)!important}
+/* 42.11: открыт чат — нижнее меню уходит вниз (левое меню остаётся); закрыли — плавно возвращается */
+@media(min-width:1024px){
+.pgc .pgc-nav{transition:transform .28s var(--e),opacity .2s!important}
+html:has(.pgc-chat.open) .pgc .pgc-nav{opacity:0;transform:translate(-50%,30px)!important;pointer-events:none}
+}
