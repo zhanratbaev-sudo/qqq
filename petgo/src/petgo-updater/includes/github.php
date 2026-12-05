@@ -32,8 +32,8 @@ function petgo_upd_log($msg, $ok = true) {
     update_option('petgo_upd_log', array_slice($l, 0, 60), false);
 }
 
-/* репозиторий с выпусками PetGo (публичный: токен не нужен) */
-define('PETGO_UPD_REPO', 'zhanratbaev-sudo/qqq');
+/* репозиторий с выпусками PetGo (закрытый: нужен токен «только чтение») */
+define('PETGO_UPD_REPO', 'zhanratbaev-sudo/Petgo.kz');
 define('PETGO_UPD_TAG', 'petgo-');
 
 function petgo_upd_repo() {
@@ -69,7 +69,7 @@ function petgo_upd_api($path, $etag = '', &$new_etag = null) {
         return new WP_Error('auth', 'GitHub не пустил (' . $code . '): ' . ($code === 403 ? 'слишком частые запросы или нет доступа' : 'проверьте токен') . '.');
     }
     if ($code === 404) {
-        return new WP_Error('404', 'Не найдено: проверьте название репозитория и что в нём есть выпуск (Release).');
+        return new WP_Error('404', trim((string) petgo_upd_opt('token')) === '' ? 'Нужен токен GitHub: вставьте его в «Настройки → PetGo Обновления».' : 'GitHub не нашёл репозиторий: проверьте, что токену дан доступ к ' . petgo_upd_repo() . '.');
     }
     if ($code !== 200) {
         return new WP_Error('http', 'GitHub ответил ' . $code . '.');

@@ -55,8 +55,9 @@ function petgo_upd_page() {
 
     /* настройки */
     echo '<h2>Подключение к GitHub</h2><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">' . wp_nonce_field('petgo_upd', '_wpnonce', true, false) . '<input type="hidden" name="action" value="petgo_upd_save"><table class="form-table">';
-    echo '<tr><th>Репозиторий</th><td><input class="regular-text" name="repo" value="' . esc_attr($repo) . '" placeholder="' . esc_attr(PETGO_UPD_REPO) . '"><p class="description">Где лежат выпуски PetGo. Уже указан — менять не нужно.</p></td></tr>';
-    echo '<tr><th>Токен GitHub</th><td><input class="regular-text" type="password" name="token" value="" autocomplete="new-password" placeholder="' . esc_attr($tok !== '' ? 'сохранён: ••••' . substr($tok, -4) . ' — пусто, чтобы не менять' : 'не нужен') . '"><p class="description">Не нужен: репозиторий открытый. Только если его когда-нибудь сделают закрытым — Fine-grained token с правом «Contents: Read-only».</p></td></tr>';
+    echo '<tr><th>Репозиторий</th><td><input class="regular-text" name="repo" value="' . esc_attr($repo) . '" placeholder="' . esc_attr(PETGO_UPD_REPO) . '"><p class="description">Уже указан — менять не нужно.</p></td></tr>';
+    echo '<tr><th>Токен GitHub</th><td><input class="regular-text" type="password" name="token" value="" autocomplete="new-password" placeholder="' . esc_attr($tok !== '' ? 'сохранён: ••••' . substr($tok, -4) . ' — пусто, чтобы не менять' : 'github_pat_…') . '">'
+        . '<p class="description"><a href="' . esc_url(petgo_upd_token_link()) . '" target="_blank" rel="noopener">Создать токен в GitHub</a> → Repository access: <b>Only select repositories → ' . esc_html(petgo_upd_repo()) . '</b> → Permissions: <b>Contents: Read-only</b> → Generate token → скопировать сюда.</p></td></tr>';
     echo '<tr><th>Автообновление</th><td><label><input type="checkbox" name="auto" value="1"' . checked((bool) petgo_upd_opt('auto', 1), true, false) . '> Ставить новые версии сразу по сигналу GitHub (и при автообновлении WordPress)</label></td></tr>';
     echo '</table><p><button class="button button-primary">Сохранить</button></p></form>';
 
@@ -73,6 +74,21 @@ function petgo_upd_page() {
     }
     echo '</tbody></table></div>';
 }
+
+function petgo_upd_token_link() {
+    $owner = strtok(petgo_upd_repo(), '/');
+    return 'https://github.com/settings/personal-access-tokens/new?' . http_build_query(array(
+        'name' => 'petgo.kz обновления', 'description' => 'Сайт petgo.kz читает выпуски плагинов', 'target_name' => $owner, 'expires_in' => 'none', 'contents' => 'read',
+    ));
+}
+
+/* напоминание в админке, пока нет токена */
+add_action('admin_notices', function () {
+    if (!current_user_can('update_plugins') || trim((string) petgo_upd_opt('token')) !== '' || (isset($_GET['page']) && $_GET['page'] === 'petgo-updater')) {
+        return;
+    }
+    echo '<div class="notice notice-warning"><p><b>PetGo Обновления:</b> вставьте токен GitHub, чтобы сайт сам получал обновления плагинов. <a href="' . esc_url(admin_url('options-general.php?page=petgo-updater')) . '">Открыть настройки</a></p></div>';
+});
 
 function petgo_upd_admin_guard() {
     if (!current_user_can('update_plugins')) {
