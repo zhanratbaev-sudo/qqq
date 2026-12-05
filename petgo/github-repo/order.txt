@@ -1,0 +1,7 @@
+# Порядок обновления на сайте: сверху вниз. Кабинет — первым, остальные плагины от него зависят.
+petgo-updater
+petgo-cabinet
+petgo-site
+petgo-client
+petgo-ai
+petgo-shop

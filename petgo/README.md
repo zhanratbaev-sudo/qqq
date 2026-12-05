@@ -9,3 +9,11 @@
 «PetGo ИИ» 34.2.1 и «PetGo Магазин» 2.0.2 не изменились.
 
 `src/` содержит исходники этих трёх плагинов. Полный список изменений лежит в `src/petgo-cabinet/CHANGES.txt`, подключение онлайн-оплаты описано в `ОПЛАТА.md`.
+
+
+## Автообновление из GitHub
+
+- `zip/petgo-updater-1.0.0.zip` — плагин «PetGo Обновления». Ставится на сайт один раз.
+- `github-repo/` (он же `zip/petgo-plugins-github.zip`) — готовый репозиторий: плагины, `order.txt`, сборщик выпусков, GitHub Actions.
+  Как подключить — в `github-repo/README.md`.
+- `updater-screen.png` — так выглядит страница «Настройки → PetGo Обновления».
