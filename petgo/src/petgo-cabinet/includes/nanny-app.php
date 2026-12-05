@@ -283,13 +283,23 @@ function petgo_page_nn_me() {
         $x   = petgo_nn_day($uid, $ymd);
         $past = $ymd < $today;
         echo '<div class="pgn-day' . ($x['on'] ? '' : ' off') . ($past ? ' past' : '') . '" data-pgn-day><label class="pgn-dn"><input type="checkbox" name="on[' . $i . ']" value="1"' . checked($x['on'], 1, false) . ($past ? ' disabled' : '') . ' data-pgn-on><i></i><span><b>' . esc_html($WD[$i + 1]) . '</b><small>' . esc_html((int) $d->format('j') . ' ' . $M[1][(int) $d->format('n') - 1] . ($ymd === $today ? ' · сегодня' : '')) . '</small></span></label>';
-        echo '<div class="pgn-tm"><select name="f[' . $i . ']" aria-label="С"' . ($past ? ' disabled' : '') . '>' . petgo_time_opts($x['f']) . '</select><span>–</span><select name="t[' . $i . ']" aria-label="До"' . ($past ? ' disabled' : '') . '>' . petgo_time_opts($x['t']) . '</select></div><span class="pgn-offt">Выходной</span></div>';
+        /* 42.15: часы дня — каждый час отмечается отдельно (нажали — выбран, ещё раз — убран) */
+        $ch = '';
+        for ($k = 0; $k < petgo_nn_slots(); $k++) {
+            $a   = petgo_work_open() + $k * 60;
+            $ch .= '<label class="pgn-hr"><input type="checkbox" name="h[' . $i . '][]" value="' . $k . '"' . checked(($x['m'] & (1 << $k)) > 0, true, false) . ($past ? ' disabled' : '') . ' data-pgn-hr><span>' . petgo_hm($a) . '</span></label>';
+        }
+        echo '<span class="pgn-offt">Выходной</span><span class="pgn-sum" data-pgn-sum></span>';
+        if (!$past) {
+            echo '<button type="button" class="pgn-all" data-pgn-all>Весь день</button>';
+        }
+        echo '<div class="pgn-hrs">' . $ch . '</div></div>';
     }
     /* 42.3: «Повторять каждую неделю» — внутри того же блока, состояние запоминается (по умолчанию включено) */
     $rep = get_user_meta($uid, 'petgo_nn_repeat', true);
     $rep = $rep === '' ? true : (bool) $rep;
     echo '<label class="pgn-rep"><span><b>Повторять каждую неделю</b><small>Выключено — только для этой недели</small></span><input type="checkbox" name="repeat" value="1"' . checked($rep, true, false) . '></label></div>';
-    echo '<button type="submit" class="pgc-btn wide lg">Сохранить график</button><p class="mu pgn-note">Работаем с ' . petgo_hm(petgo_work_open()) . ' до ' . petgo_hm(petgo_work_close()) . '. Уже назначенные заказы график не отменяет.</p></form>';
+    echo '<button type="submit" class="pgc-btn wide lg">Сохранить график</button><p class="mu pgn-note">Нажмите на час, чтобы отметить его, ещё раз — чтобы убрать. Каждый час — с указанного времени на час вперёд. Работаем с ' . petgo_hm(petgo_work_open()) . ' до ' . petgo_hm(petgo_work_close()) . '. Уже назначенные заказы график не отменяет.</p></form>';
     echo '</div>';
 }
 
@@ -339,6 +349,7 @@ add_action('admin_post_petgo_nn_sched', function () {
     $on    = (array) petgo_p('on', array());
     $f     = (array) petgo_p('f', array());
     $t     = (array) petgo_p('t', array());
+    $hrs   = (array) petgo_p('h', array());
     $today = wp_date('Y-m-d', time(), petgo_tz());
     $days  = petgo_nn_days($uid);
     $week  = petgo_nn_week($uid);
@@ -351,7 +362,14 @@ add_action('admin_post_petgo_nn_sched', function () {
         if ($ymd < $today) {
             continue;
         }
-        $x = petgo_nn_day_clean(array('on' => !empty($on[$i]), 'f' => petgo_hm_parse(isset($f[$i]) ? $f[$i] : ''), 't' => petgo_hm_parse(isset($t[$i]) ? $t[$i] : '')));
+        $mask = 0;
+        foreach ((array) (isset($hrs[$i]) ? $hrs[$i] : array()) as $k) {
+            $k = (int) $k;
+            if ($k >= 0 && $k < petgo_nn_slots()) {
+                $mask |= 1 << $k;
+            }
+        }
+        $x = petgo_nn_day_clean(array('on' => !empty($on[$i]), 'm' => $mask));
         if ($rep) {
             $week[$i + 1] = $x;
             unset($days[$ymd]);

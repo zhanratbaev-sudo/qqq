@@ -48,8 +48,24 @@
         tags.appendChild(g);
       }
     }
-    if (t.matches("[data-pgn-on]")) { var d = t.closest("[data-pgn-day]"); if (d) d.classList.toggle("off", !t.checked); }
+    if (t.matches("[data-pgn-on]")) { var d = t.closest("[data-pgn-day]"); if (d) { d.classList.toggle("off", !t.checked); if (t.checked && !qa("[data-pgn-hr]:checked", d).length) qa("[data-pgn-hr]", d).forEach(function (x) { x.checked = true; }); hrSum(d); } }
+    /* 42.15: час нажали — день рабочий; убрали все часы — выходной */
+    if (t.matches("[data-pgn-hr]")) { var dd = t.closest("[data-pgn-day]"), on = $("[data-pgn-on]", dd), n = qa("[data-pgn-hr]:checked", dd).length; if (on) { on.checked = n > 0; dd.classList.toggle("off", !n); } hrSum(dd); }
     if (t.name === "type" && t.closest(".pgn-nf")) { var o = $("[data-pgn-opts]", t.closest("form")); if (o) o.hidden = t.value !== "poll"; }
+  });
+  function hrSum(d) {
+    var n = qa("[data-pgn-hr]:checked", d).length, all = qa("[data-pgn-hr]", d).length, s = $("[data-pgn-sum]", d), b = $("[data-pgn-all]", d);
+    if (s) s.textContent = n ? (n === all ? "весь день" : n + " ч") : "";
+    if (b) b.textContent = n === all ? "Очистить" : "Весь день";
+  }
+  qa("[data-pgn-day]").forEach(hrSum);
+  D.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-pgn-all]"); if (!b) return;
+    e.preventDefault();
+    var d = b.closest("[data-pgn-day]"), hs = qa("[data-pgn-hr]", d), full = hs.every(function (x) { return x.checked; });
+    hs.forEach(function (x) { x.checked = !full; });
+    var on = $("[data-pgn-on]", d); if (on) { on.checked = !full; d.classList.toggle("off", full); }
+    hrSum(d);
   });
   /* перед отправкой: если в поле породы что-то написано, но не нажали «Добавить» — добавим сами */
   D.addEventListener("submit", function (e) { var f = e.target; if (f.matches && f.matches("[data-pgn-form]")) { var i = $("[data-pgn-brin]", f); if (i && i.value.trim()) addBreed(f); } }, true);

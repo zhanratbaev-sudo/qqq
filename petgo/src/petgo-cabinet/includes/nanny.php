@@ -41,6 +41,44 @@ function petgo_in_work_hours($ts, $dur) {
     return $m >= petgo_work_open() && $m + max(0, (int) $dur) <= petgo_work_close();
 }
 
+/* ---------- 42.15 заказ заранее: минимум за 12 рабочих часов ----------
+   Считаются только рабочие часы (08:30–20:30): ночь не идёт в счёт, отсчёт начинается с 08:30. */
+function petgo_lead_hours() {
+    return max(0, (int) apply_filters('petgo_lead_hours', (int) get_option('petgo_lead_hours', 12)));
+}
+
+/* самое раннее время, на которое клиент может заказать сейчас */
+function petgo_lead_from($now = 0) {
+    $now  = $now ? (int) $now : time();
+    $need = petgo_lead_hours() * 60;
+    $o    = petgo_work_open();
+    $c    = petgo_work_close();
+    $d    = new DateTime('@' . $now);
+    $d->setTimezone(petgo_tz());
+    $m    = (int) $d->format('G') * 60 + (int) $d->format('i');
+    $d->setTime(0, 0);
+    for ($i = 0; $i < 30; $i++) {
+        if ($m < $o) {
+            $m = $o;
+        }
+        if ($m < $c) {
+            $av = $c - $m;
+            if ($av >= $need) {
+                $m += $need;
+                break;
+            }
+            $need -= $av;
+        }
+        $d->modify('+1 day');
+        $m = $o;
+    }
+    return $d->getTimestamp() + $m * 60;
+}
+
+function petgo_lead_ok($ts) {
+    return (int) $ts >= petgo_lead_from() - 60;
+}
+
 /* ---------- график няни ---------- */
 function petgo_nn_week_default() {
     $w = array();
@@ -50,12 +88,58 @@ function petgo_nn_week_default() {
     return $w;
 }
 
+/* 42.15: день делится на часы (08:30, 09:30 … 19:30) — няня отмечает каждый час отдельно.
+   'm' — какие часы отмечены (биты); старый график «с … до» переводится в часы сам */
+function petgo_nn_slots() {
+    return max(1, (int) ceil((petgo_work_close() - petgo_work_open()) / 60));
+}
+
+function petgo_nn_mask_from($f, $t) {
+    $m = 0;
+    for ($k = 0; $k < petgo_nn_slots(); $k++) {
+        $a = petgo_work_open() + $k * 60;
+        if ($a >= $f && min($a + 60, petgo_work_close()) <= $t) {
+            $m |= 1 << $k;
+        }
+    }
+    return $m;
+}
+
 function petgo_nn_day_clean($x) {
     $f = isset($x['f']) ? (int) $x['f'] : petgo_work_open();
     $t = isset($x['t']) ? (int) $x['t'] : petgo_work_close();
     $f = max(petgo_work_open(), min(petgo_work_close(), $f));
     $t = max(petgo_work_open(), min(petgo_work_close(), $t));
-    return array('on' => !empty($x['on']) && $t > $f ? 1 : 0, 'f' => $f, 't' => max($f, $t));
+    $all = (1 << petgo_nn_slots()) - 1;
+    $m   = isset($x['m']) ? ((int) $x['m'] & $all) : petgo_nn_mask_from($f, max($f, $t));
+    if ($m) {
+        /* «с … до» — от первого до последнего отмеченного часа (для подписей) */
+        $lo = 0;
+        while (!($m & (1 << $lo))) {
+            $lo++;
+        }
+        $hi = petgo_nn_slots() - 1;
+        while (!($m & (1 << $hi))) {
+            $hi--;
+        }
+        $f = petgo_work_open() + $lo * 60;
+        $t = min(petgo_work_close(), petgo_work_open() + ($hi + 1) * 60);
+    }
+    return array('on' => !empty($x['on']) && $m ? 1 : 0, 'f' => $f, 't' => max($f, $t), 'm' => $m);
+}
+
+/* все ли часы заказа отмечены у няни */
+function petgo_nn_day_covers($d, $from, $to) {
+    if (!$d['on']) {
+        return false;
+    }
+    for ($k = 0; $k < petgo_nn_slots(); $k++) {
+        $a = petgo_work_open() + $k * 60;
+        if ($a < $to && $a + 60 > $from && !($d['m'] & (1 << $k))) {
+            return false;
+        }
+    }
+    return $from >= petgo_work_open() && $to <= petgo_work_close();
 }
 
 /* обычная неделя (1 — понедельник … 7 — воскресенье) */
@@ -63,7 +147,7 @@ function petgo_nn_week($uid) {
     $w = get_user_meta((int) $uid, 'petgo_nn_week', true);
     $d = petgo_nn_week_default();
     if (!is_array($w)) {
-        return $d;
+        return array_map('petgo_nn_day_clean', $d);
     }
     foreach ($d as $k => $v) {
         $d[$k] = isset($w[$k]) && is_array($w[$k]) ? petgo_nn_day_clean($w[$k]) : $v;
@@ -92,7 +176,7 @@ function petgo_nn_day($uid, $ymd) {
 function petgo_nn_free($uid, $ts, $dur, $exclude = 0) {
     list($ymd, $m) = petgo_ts_parts($ts);
     $d = petgo_nn_day($uid, $ymd);
-    if (!$d['on'] || $m < $d['f'] || $m + max(1, (int) $dur) > $d['t']) {
+    if (!petgo_nn_day_covers($d, $m, $m + max(1, (int) $dur))) {
         return false;
     }
     return !petgo_conflict($uid, (int) $ts, max(1, (int) $dur), $exclude);

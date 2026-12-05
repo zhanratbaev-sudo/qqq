@@ -24,7 +24,8 @@ function petgo_order_card($o, $admin, $n = 0) {
         $h .= '<div class="pgc-l3">' . ($admin && $nm ? '<span class="pgc-who">' . petgo_ic('user') . esc_html($nm) . '</span>' : '') . (in_array($st, array('arrived', 'picked', 'done', 'confirmed'), true) ? petgo_late_badge($id) : '') . '</div>';
     }
     if ($st === 'assigned') {
-        $h .= '<div class="pgc-l3"><span class="pgc-cd" data-k="s" data-ts="' . $ts . '"></span></div>';
+        $ask = function_exists('petgo_nn_reply_need') && petgo_nn_reply_need($id);
+        $h .= '<div class="pgc-l3">' . ($ask ? '<span class="pgc-badge late">' . esc_html($admin ? 'Няня ещё не приняла' : 'Примите или откажитесь') . '</span> ' : '') . '<span class="pgc-cd" data-k="s" data-ts="' . $ts . '"></span></div>';
     } else {
         $h .= petgo_prog($id);
     }
@@ -74,7 +75,12 @@ function petgo_worker_actions($id) {
     $dur = max(1, (int) petgo_o($id, 'dur'));
     $sv  = petgo_o($id, 'service');
     $ph  = (string) get_post_meta((int) petgo_o($id, 'pet'), '_pf_phone', true);
-    $h   = '';
+    /* 42.15: новый заказ — сначала «Принять» / «Отказаться» */
+    $h   = function_exists('petgo_nn_reply_box') ? petgo_nn_reply_box($id) : '';
+    /* пока няня не приняла заказ (и до начала больше 12 часов) — только «Принять» / «Отказаться» */
+    if ($h !== '' && petgo_nn_can_decline($id)) {
+        return $h;
+    }
     if ($st === 'assigned') {
         $h .= '<div class="pgc-tip">' . esc_html(petgo_t('tip_loc')) . '</div>';
         if ($sv !== 'walk' && function_exists('petgo_qr_block')) {

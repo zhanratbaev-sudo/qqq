@@ -197,3 +197,19 @@
 .pgn-rep input[type=checkbox]:checked::after{transform:translateX(20px)}
 .pgc-sheet[hidden]{display:none!important}
 .pgn .pgn-days + .pgc-btn{margin-top:24px!important}
+
+/* 42.15 график по часам: каждый час — отдельная кнопка */
+.pgn-day{flex-wrap:wrap;row-gap:10px}
+.pgn-day .pgn-tm{display:none}
+.pgn-sum{color:var(--mu);font-size:14px;font-variant-numeric:tabular-nums}
+.pgn-all{flex:none;border:0;background:none;color:#1E9A5F;font:600 14px/1 inherit;font-family:inherit;padding:6px 4px;cursor:pointer}
+.pgn-hrs{flex:0 0 100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pgn-hr{position:relative;cursor:pointer}
+.pgn-hr input{position:absolute;opacity:0;pointer-events:none}
+.pgn-hr span{display:grid;place-items:center;height:36px;border-radius:10px;background:var(--fill,rgba(120,120,128,.12));color:var(--mu);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .12s,color .12s}
+.pgn-hr input:checked+span{background:#1E9A5F;color:#fff}
+.pgn-hr input:focus-visible+span{outline:2px solid #1E9A5F;outline-offset:2px}
+.pgn-day.off .pgn-hrs{display:none}
+.pgn-day.off .pgn-all,.pgn-day.off .pgn-sum{display:none}
+.pgn-day.past .pgn-hr{cursor:default}
+@media (min-width:700px){.pgn-hrs{grid-template-columns:repeat(12,minmax(0,1fr))}}

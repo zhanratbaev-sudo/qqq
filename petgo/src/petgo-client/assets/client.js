@@ -719,8 +719,20 @@
   function almaty() { return new Date(Date.now() + (5 * 60 + new Date().getTimezoneOffset()) * 60000); }
   function earliest(date) {
     var n = almaty();
+    /* 42.15: заказ — минимум за 12 рабочих часов: раньше этого дня и времени выбрать нельзя */
+    var L = K && K.lead && K.lead.at ? K.lead.at.split(" ") : null;
+    if (L) {
+      if (date < L[0]) return CLOSE + 60;
+      if (date === L[0]) { var p = L[1].split(":"); return Math.max(OPEN, Math.ceil((+p[0] * 60 + +p[1]) / 5) * 5); }
+    }
     if (date !== ymd(n)) return OPEN;
     return Math.max(OPEN, Math.ceil((n.getHours() * 60 + n.getMinutes() + 45) / 5) * 5);
+  }
+  /* первый день, на который ещё можно заказать */
+  function firstDay() {
+    var n = almaty();
+    for (var i = 0; i < 10; i++) { var v = ymd(new Date(n.getFullYear(), n.getMonth(), n.getDate() + i)); if (earliest(v) <= lastStart()) return i; }
+    return 0;
   }
   function money(x) { return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₸"; }
   function durLabel(m) { if (m < 60) return m + " " + T("мин"); var h = m / 60; return String(h).replace(".", ",") + " " + T("ч"); }
@@ -736,7 +748,7 @@
   }
   function bkDays() {
     var box = bpart("date"); if (!box) return;
-    var now = almaty(), h = "", first = earliest(ymd(now)) > lastStart() ? 1 : 0;
+    var now = almaty(), h = "", first = firstDay();
     for (var i = first; i < first + 14; i++) {
       var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), v = ymd(d);
       h += '<button type="button" class="pg-b pgk-day' + (BK.date === v ? " on" : "") + '" data-v="' + v + '"><small>' + esc(i === 0 ? T("Сегодня") : T(WD[d.getDay()])) + "</small><b>" + d.getDate() + "</b></button>";
@@ -991,7 +1003,7 @@
     BK.pet = pid || (BK.pet && petOf(BK.pet) ? BK.pet : (K.pets && K.pets.length ? K.pets[0].id : 0));
     BK.busy = []; BK.nanny = 0; BK.free = null; BK.want = 0;
     var now = almaty();
-    if (!BK.date || BK.date < ymd(now)) BK.date = earliest(ymd(now)) > lastStart() ? ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)) : ymd(now);
+    if (!BK.date || BK.date < ymd(now) || earliest(BK.date) > lastStart()) BK.date = ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + firstDay()));
     if (!BK.touched) { BK.h = 10; BK.m = 0; }
     var sc = $(".pgk-sc", s); if (sc) sc.scrollTop = 0;
     f._adrTouched = false; if (f._zw) { f._zw.destroy(); f._zw = null; }

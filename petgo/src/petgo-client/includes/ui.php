@@ -172,7 +172,7 @@ function petgo_cl_dashboard() {
         'aj' => petgo_rel_url(admin_url('admin-ajax.php')), 'n' => wp_create_nonce('petgo_cl'), 'lang' => petgo_site_lang(), 'uid' => $uid,
         'pets' => $st, 'pre' => (object) $pre, 'gkey' => trim((string) get_option('petgo_gmaps_key', '')),
         'leaflet' => array('css' => petgo_asset_url('leaflet/leaflet.css'), 'js' => petgo_asset_url('leaflet/leaflet.js')),
-        'nannies' => $nn, 'svcs' => $svcs, 'ok' => petgo_cl_confirmed($uid),
+        'nannies' => $nn, 'svcs' => $svcs, 'ok' => petgo_cl_confirmed($uid), 'lead' => function_exists('petgo_lead_from') ? array('h' => petgo_lead_hours(), 'at' => wp_date('Y-m-d H:i', petgo_lead_from(), petgo_tz())) : null,
         /* 41.0: зоны прогулки питомцев (клиент рисует на карте) */
         'zones' => (object) array_filter(array_combine(wp_list_pluck($pets, 'ID'), array_map(function ($p) {
             return function_exists('petgo_pet_zone') ? petgo_pet_zone($p->ID) : array();
@@ -596,7 +596,7 @@ function petgo_cl_book_form() {
     $h .= '<div class="pgk-step" data-step="1">';
     $h .= $g($L('Питомец'), '<div class="pgk-bk-pets" data-b="pet"></div>');
     $h .= $g($L('Услуга'), '<div class="pgk-sg" data-b="kind"></div>');
-    $h .= $g($L('День'), '<div class="pgk-bk-days" data-b="date"></div>');
+    $h .= $g($L('День'), '<div class="pgk-bk-days" data-b="date"></div>' . (function_exists('petgo_lead_hours') && petgo_lead_hours() ? '<p class="pgk-hint">' . esc_html(petgo_site_lf('Заказ — минимум за %s рабочих часов: рабочее время 08:30–20:30, ночь не считается.', petgo_lead_hours())) . '</p>' : ''));
     $h .= $g($L('Время'), '<div class="pgk-card pgk-wheel" data-b="time"><i class="pgk-wh-band" aria-hidden="true"></i><div class="pgk-wh-col" data-w="h" tabindex="0" aria-label="' . esc_attr($L('Часы')) . '"></div><span class="pgk-wh-sep">:</span><div class="pgk-wh-col" data-w="m" tabindex="0" aria-label="' . esc_attr($L('Минуты')) . '"></div></div>');
     /* 39.4: длительность — только у выгула; у визита и недели — что сделает няня */
     $h .= str_replace('<div class="pgk-g">', '<div class="pgk-g" data-bg="dur">', $g($L('Длительность'), '<div class="pgk-sg" data-b="dur"></div>'));

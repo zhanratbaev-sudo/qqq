@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.14.0
+ * Version: 42.15.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.14.0');
+define('PETGO_VER', '42.15.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -1931,6 +1931,7 @@ require_once __DIR__ . '/includes/breeds.php';
 require_once __DIR__ . '/includes/nanny.php';
 require_once __DIR__ . '/includes/nanny-app.php';
 require_once __DIR__ . '/includes/site-profile.php';
+require_once __DIR__ . '/includes/nn-reply.php';
 
 /* ============================================================
    11. ЖИВОЕ ОБНОВЛЕНИЕ: «ревизия» данных меняется при любой правке, телефон раз в 20 секунд спрашивает одно число

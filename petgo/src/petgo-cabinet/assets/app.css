@@ -1487,3 +1487,14 @@ details.pgc-scr[open] .pgc-grip{display:none}
 .pgc-dragging{position:relative;z-index:5;transform:scale(1.02);box-shadow:0 14px 34px rgba(15,42,38,.22),0 0 0 2px var(--ac)!important}
 html.pgc-nosel,html.pgc-nosel *{-webkit-user-select:none!important;user-select:none!important}
 .pgc-saved>[data-sid] .pgc-rank{color:var(--ac)}
+
+/* 42.15 няня принимает или отказывается */
+.pgc-nnr{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;border:1.5px solid #1E9A5F}
+.pgc-nnr b{font-size:17px}
+.pgc-nnr p{margin:0}
+.pgc-nnr-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.pgc-nnr-b form,.pgc-nnr-b .pgc-btn{width:100%}
+.pgc-acts>.pgc-nnr{flex:0 0 100%;width:100%;margin:0;padding:16px}
+.pgc-nnr-b{display:flex;gap:8px}
+.pgc-nnr-b>*{flex:1 1 0;min-width:0}
+.pgc-nnr-b .pgc-btn{min-height:50px;white-space:nowrap}
