@@ -372,11 +372,14 @@
     var lim = +$("pg-list").getAttribute("data-limit") || reviews.length;
     $("pg-list").classList.toggle("pg-rlist-all", rvAll());
     $("pg-list").innerHTML = reviews.slice(0, lim).map(function (x, i) {
-      return '<article class="pg-rcard" data-i="' + i + '" tabindex="0">' + thumbs(x, i, 3) +
+      return '<article class="pg-rcard" id="pg-r' + (i + 1) + '" data-i="' + i + '" tabindex="0">' + thumbs(x, i, 3) +
         '<div class="pg-rcard__head"><span>' + esc(x.n) + "</span><small>" + esc(x.d) + "</small></div>" + stars(x.r) +
         '<p class="pg-rcard__text">' + esc(x.t) + '</p>' + (rvAll() ? "" : '<button class="pg-b pg-rmore hide" type="button">' + T("Читать полностью") + "</button>") + "</article>";
     }).join("");
     checkClamp();
+    /* 42.1: «Смотреть дальше» с главной — страница отзывов открывается с 4-го отзыва */
+    var m = /^#pg-r(\d+)$/.exec(location.hash), to = m && $("pg-r" + m[1]);
+    if (to) setTimeout(function () { to.scrollIntoView({ block: "start" }); window.scrollBy(0, -90); to.classList.add("pg-rv-from"); }, 60);
   }
   window.addEventListener("resize", checkClamp);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(checkClamp);

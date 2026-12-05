@@ -133,7 +133,9 @@
       var left = +el.getAttribute("data-pgn-lock") - Date.now() / 1000, o = $("[data-pgn-left]", el);
       if (left <= 0) { if (!el._r) { el._r = 1; toast("Время прогулки прошло — можно завершать"); setTimeout(function () { location.reload(); }, 800); } return; }
       var m = Math.floor(left / 60), s = Math.floor(left % 60);
-      if (o) o.textContent = (m >= 60 ? Math.floor(m / 60) + " ч " + (m % 60) + " мин" : m + " мин " + (s < 10 ? "0" : "") + s + " с");
+      var txt = (m >= 60 ? Math.floor(m / 60) + " ч " + (m % 60) + " мин" : m + " мин " + (s < 10 ? "0" : "") + s + " с");
+      /* 42.1: меняем только текст (без пересборки элемента) — приложение не «дёргается» каждую секунду */
+      if (o) { if (o.firstChild && o.firstChild.nodeType === 3 && !o.firstChild.nextSibling) { if (o.firstChild.nodeValue !== txt) o.firstChild.nodeValue = txt; } else o.textContent = txt; }
     });
   }
 
@@ -202,7 +204,12 @@
     ntfTick(); lockTick(); autoArrive();
   }
   var mt = 0;
-  new MutationObserver(function () { clearTimeout(mt); mt = setTimeout(init, 60); }).observe(D.documentElement, { childList: true, subtree: true });
-  setInterval(function () { ntfTick(); lockTick(); }, 1000);
+  /* 42.1: перезапуск только когда появились новые элементы (а не на каждую смену текста) */
+  new MutationObserver(function (recs) {
+    for (var i = 0; i < recs.length; i++) for (var j = 0; j < recs[i].addedNodes.length; j++) {
+      if (recs[i].addedNodes[j].nodeType === 1) { clearTimeout(mt); mt = setTimeout(init, 120); return; }
+    }
+  }).observe(D.body || D.documentElement, { childList: true, subtree: true });
+  setInterval(function () { if (D.hidden) return; ntfTick(); lockTick(); }, 1000);
   if (D.readyState !== "loading") init(); else D.addEventListener("DOMContentLoaded", init);
 })(window, document);

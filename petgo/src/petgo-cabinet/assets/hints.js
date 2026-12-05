@@ -6,9 +6,6 @@
   if (window.PGHint) return;
   var D = document;
   var H = [
-    { k: "home", s: ".pg-p-home #pg-top", t: "Как заказать няню", x: ["Выберите услугу и нажмите «Заказать» — или «Оставить заявку».", "В разделе «Няни» можно выбрать няню самому.", "Вопросы — кнопка «Помощник» внизу, он отвечает сразу."] },
-    { k: "nannies", s: ".pg-p-nannies .pg-nanny42", t: "Наши няни", x: ["Нажмите на карточку — откроется анкета няни: о себе, сколько заказов, отзывы.", "✓ — проверенная няня, ✓✓ — опытная."] },
-    { k: "nanny", s: ".pg-nnp", t: "Анкета няни", x: ["Здесь всё о няне: опыт, вес собак, отзывы хозяев.", "Понравилась — нажмите «Выбрать няню»."] },
     { k: "book", s: "[data-k-bookform]", t: "Заказ за минуту", x: ["Выберите питомца и услугу.", "Выберите день и время — покажем свободных нянь рядом.", "Нажмите «Отметить адрес на карте» и поставьте булавку на свой дом.", "Для выгула можно нарисовать зону прогулки.", "Нажмите «Заказать»."] },
     { k: "adr", s: ".pgk-adr", t: "Ваш адрес на карте", x: ["Двигайте карту пальцем — красная булавка в центре покажет ваш дом.", "Или напишите улицу и дом и нажмите «Найти».", "Нажмите «Готово», потом укажите подъезд, этаж и квартиру."] },
     { k: "nanny-prof", s: ".pgn-hero", t: "Ваша анкета няни", x: ["Нажмите «Фото, имя, телефон» — фото можно приблизить и обрезать, как в WhatsApp.", "Заполните график, адрес, вес собак, породы и «О себе» — клиенты видят это на сайте.", "Чем больше выполненных заказов и хороших отзывов — тем выше галочка ✓."] }
@@ -23,7 +20,7 @@
       "@keyframes pghIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}" +
       ".pghint b{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:8px}.pghint b i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#E1F2E9;color:#024C46;font-style:normal;font-size:15px}" +
       ".pghint ol{margin:0 0 12px;padding-left:22px}.pghint li{margin:4px 0}" +
-      ".pghint button{width:100%;height:46px;border:0;border-radius:14px;background:#024C46;color:#fff;font:600 16px/1 inherit;font-family:inherit;cursor:pointer}" +
+      ".pghint button{display:block;width:100%;height:54px;border:0;border-radius:16px;background:#024C46;color:#fff;font-family:inherit;font-size:18px;font-weight:700;line-height:54px;letter-spacing:.01em;cursor:pointer;-webkit-tap-highlight-color:transparent}.pghint button:active{transform:scale(.98);background:#013a35}" +
       ".pgk-zed ~ .pghint,.pgk-adr ~ .pghint{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}";
     D.head.appendChild(s);
   }
@@ -54,7 +51,12 @@
     /* не мешаем первому знакомству в кабинете клиента: ждём, пока закроют экскурсию */
     if (D.querySelector(".pgk-tour")) { setTimeout(boot, 1500); return; }
     scan();
-    new MutationObserver(scan).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
+    /* 42.1: лёгкое наблюдение — только новые окна/страницы; когда все подсказки показаны — выключаем совсем */
+    var mo = new MutationObserver(function (recs) {
+      if (H.every(function (h) { return seen(h.k); })) { mo.disconnect(); return; }
+      for (var i = 0; i < recs.length; i++) if (recs[i].addedNodes.length || recs[i].attributeName) { scan(); return; }
+    });
+    if (!H.every(function (h) { return seen(h.k); })) mo.observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
   }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 900); }); else setTimeout(boot, 900);
   window.PGHint = {

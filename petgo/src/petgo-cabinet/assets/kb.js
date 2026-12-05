@@ -401,7 +401,7 @@
       var t = 0;
       new MutationObserver(function (recs) {
         for (var i = 0; i < recs.length; i++) {
-          if (!el.contains(recs[i].target)) { clearTimeout(t); t = setTimeout(function () { scan(); if (cur && !cur.isConnected) hide(); }, 60); return; }
+          if (!el.contains(recs[i].target) && ([].some.call(recs[i].removedNodes, function (n) { return n.nodeType === 1; }) || [].some.call(recs[i].addedNodes, function (n) { return n.nodeType === 1; }))) { clearTimeout(t); t = setTimeout(function () { scan(); if (cur && !cur.isConnected) hide(); }, 60); return; }
         }
       })
         .observe(doc.body, { childList: true, subtree: true });

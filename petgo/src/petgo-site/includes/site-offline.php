@@ -30,7 +30,7 @@ function petgo_site_sw_serve() {
         }
     }
     $pre = array($home);
-    foreach (array('site.css', 'site41.css', 'site42.css', 'kb.js', 'crop.js', 'hints.js', 'site.js', 'ui.js', 'form.js', 'icon-192.png', 'apple-touch-icon.png') as $f) {
+    foreach (array('site.css', 'site41.css', 'site42.css', 'touch.js', 'kb.js', 'crop.js', 'site.js', 'ui.js', 'form.js', 'icon-192.png', 'apple-touch-icon.png') as $f) {
         $pre[] = petgo_asset_url($f);
     }
     if (defined('PETGO_CLIENT_FILE')) {

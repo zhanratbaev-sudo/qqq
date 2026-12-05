@@ -47,6 +47,8 @@ function petgo_head_tags() {
     $h .= '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="' . esc_attr(petgo_app_name()) . '"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">';
     $h .= '<link rel="apple-touch-icon" href="' . esc_url(petgo_asset('apple-touch-icon.png')) . '"><link rel="icon" href="' . esc_url(petgo_asset('icon-192.png')) . '">';
     $h .= '<script>(function(){var t="auto";try{t=localStorage.getItem("pgc_theme")||"auto"}catch(e){}var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.content=d?"#000000":"#f2f2f7";var g=null;try{g=localStorage.getItem("pgc_glass")}catch(e){}if(g!==null)document.documentElement.style.setProperty("--gu",Math.max(0,Math.min(100,+g||0))/100)})();</script>';
+    /* 42.1: без зума жестом и без эффектов «наведения» при прокрутке */
+    $h .= '<script src="' . esc_url(petgo_asset_url('touch.js')) . '"></script>';
     $h .= '<script src="' . esc_url(petgo_asset_url('kb.js')) . '" defer></script>';
     $h .= '<script src="' . esc_url(petgo_asset_url('crop.js')) . '" defer></script>';
     $h .= '<script src="' . esc_url(petgo_asset_url('hints.js')) . '" defer></script>';

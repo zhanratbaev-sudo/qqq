@@ -137,7 +137,7 @@ function petgo_site_b_nannies($list, $limit = 0, $head = false) {
         $h .= $limit && $all > $limit ? '<a class="pg-more" href="' . esc_url(petgo_site_url('nannies')) . '">' . esc_html(petgo_site_lf('Все няни · %d', $all)) . petgo_site_icon('right') . '</a>' : '';
         $h .= '</div>';
     }
-    $h .= '<div class="pg-grid pg-cards pg-nannies">';
+    $h .= '<div class="pg-nannies pg-nn43-list">';
     foreach ($list as $n) {
         $h .= petgo_site_nanny_card($n);
     }
@@ -147,17 +147,33 @@ function petgo_site_b_nannies($list, $limit = 0, $head = false) {
 /* 42.0 карточка няни: фото целиком на всю карточку, внизу (25%) — матовое стекло: имя, галочки, заказы, «Подробнее».
    Нажатие — страница няни. */
 function petgo_site_nanny_card($n) {
-    $L   = 'petgo_site_l';
-    $lvl = (int) $n['lvl'];
-    $url = add_query_arg('nanny', (int) $n['id'], petgo_site_url('nannies'));
-    $h   = '<a class="pg-card pg-nanny42" href="' . esc_url($url) . '" data-nanny="' . (int) $n['id'] . '">';
-    $h  .= petgo_site_nanny_photo($n);
+    $L     = 'petgo_site_l';
+    $lvl   = (int) $n['lvl'];
+    $url   = add_query_arg('nanny', (int) $n['id'], petgo_site_url('nannies'));
+    $first = preg_split('/\s+/u', $n['name']);
+    $first = $first ? $first[0] : $n['name'];
+    $book  = function_exists('petgo_cl_uid') && petgo_cl_uid() > 0;
+    /* 42.1: компактная карточка — круглое фото, имя, галочки, коротко «о себе», две кнопки */
+    $h  = '<article class="pg-card pg-nn43" data-nanny="' . (int) $n['id'] . '">';
+    $h .= '<a class="pg-nn43-top" href="' . esc_url($url) . '">';
+    $h .= $n['img'] !== '' ? '<img class="pg-nn43-av" src="' . esc_url($n['img']) . '" alt="' . esc_attr($n['name']) . '" loading="lazy" decoding="async">' : '<span class="pg-nn43-av pg-nn43-noav" aria-hidden="true">' . esc_html(mb_strtoupper(mb_substr($n['name'] !== '' ? $n['name'] : '?', 0, 1))) . '</span>';
+    $h .= '<span class="pg-nn43-who"><b class="pg-nn-name">' . esc_html($n['name']) . '</b>';
     if ($lvl) {
-        $h .= '<span class="pg-lvl pg-lvl' . $lvl . '" title="' . esc_attr($L(petgo_nn_level_text($lvl))) . '">' . str_repeat(petgo_site_icon('check'), $lvl) . '<em>' . esc_html($L($lvl >= 2 ? 'Опытная' : 'Проверенная')) . '</em></span>';
+        $h .= '<span class="pg-nn43-lvl pg-lvl' . $lvl . '">' . str_repeat(petgo_site_icon('check'), $lvl) . esc_html($L($lvl >= 2 ? 'Опытная' : 'Проверенная')) . '</span>';
     }
-    $h .= '<span class="pg-nn-glass"><b class="pg-nn-name">' . esc_html($n['name']) . '</b><span class="pg-nn-row"><span class="pg-nn-meta">' . petgo_site_nanny_meta($n) . '</span>';
-    $h .= '<span class="pg-nn-more">' . esc_html($L('Подробнее')) . petgo_site_icon('right') . '</span></span></span>';
-    return $h . '</a>';
+    $h .= '<span class="pg-nn-meta">' . petgo_site_nanny_meta($n) . '</span></span></a>';
+    if ($n['bio'] !== '') {
+        $bio  = preg_replace('/\s+/u', ' ', $n['bio']);
+        $long = mb_strlen($bio) > 110;
+        $h .= '<p class="pg-nn43-bio">' . esc_html($long ? rtrim(mb_substr($bio, 0, 105)) . '…' : $bio) . ($long ? ' <a href="' . esc_url($url) . '">' . esc_html($L('Подробнее')) . '</a>' : '') . '</p>';
+    }
+    $h .= '<div class="pg-nn43-act"><a class="pg-btn pg-btn-ghost" href="' . esc_url($url) . '">' . esc_html($L('Подробнее')) . '</a>';
+    if ($book) {
+        $h .= '<a class="pg-btn pg-btn-primary" data-ext href="' . esc_url(add_query_arg(array('book' => 1, 'nanny' => (int) $n['id']), petgo_site_url('account'))) . '">' . esc_html($L('Заказать')) . '</a>';
+    } else {
+        $h .= '<button type="button" class="pg-b pg-btn pg-btn-primary" data-sheet="request" data-nanny="' . (int) $n['id'] . '" data-note="' . esc_attr(petgo_site_lf('Хочу няню: %s', $first)) . '">' . esc_html($L('Заказать')) . '</button>';
+    }
+    return $h . '</div></article>';
 }
 
 /* фото целиком: под ним то же фото размыто — если пропорции другие, полей не видно, а фото не обрезается */

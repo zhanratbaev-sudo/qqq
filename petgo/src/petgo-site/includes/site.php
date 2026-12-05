@@ -655,12 +655,7 @@ function petgo_site_b_how41() {
 function petgo_site_b_services($head = true, $pet = '', $home = false) {
     $c   = petgo_site_cfg();
     $sv  = $c['services'];
-    /* 42.0: на главной — без «недели визитов» (она на странице «Услуги») */
-    if ($home) {
-        $sv = array_values(array_filter($sv, function ($s) {
-            return !petgo_site_is_week($s);
-        }));
-    }
+    /* 42.1: на главной снова все услуги (и для кошек); новые услуги из настроек появляются сами */
     /* 39.1: на страницах «Выгул собак» / «Няня для кошек» — только услуги для этого питомца */
     if ($pet !== '') {
         $sv = array_values(array_filter($sv, function ($s) use ($pet) {
@@ -738,8 +733,9 @@ function petgo_site_b_reviews($limit, $head = true) {
     $h .= '<div class="pg-rv-head">' . ($head ? '<div><h2 class="pg-h">' . esc_html(petgo_site_l('Хозяева доверяют нам своих питомцев')) . '</h2><p class="pg-sub">' . esc_html(petgo_site_l('Настоящие отзывы наших клиентов.')) . '</p></div>' : '');
     $h .= '<div class="pg-summary"><div><div class="pg-summary__big" id="pg-avg"></div><div id="pg-avgStars"></div><div class="pg-summary__count" id="pg-count"></div></div><div class="pg-summary__bars" id="pg-bars"></div></div></div>';
     $h .= '<div class="pg-rlist" id="pg-list" data-limit="' . (int) $limit . '"></div>';
+    /* 42.1: на главной 3 отзыва, дальше — сколько всего и «Смотреть дальше»: страница отзывов открывается с 4-го */
     if ($limit && count($rv) > $limit) {
-        $h .= '<a class="pg-btn pg-btn-glass" href="' . esc_url(petgo_site_url('reviews')) . '">' . esc_html(petgo_site_lf('Все отзывы · %d', count($rv))) . '</a>';
+        $h .= '<div class="pg-rv-more"><span>' . esc_html(count($rv) . ' ' . petgo_site_n(count($rv), array('отзыв', 'отзыва', 'отзывов'))) . '</span><a class="pg-btn pg-btn-second" href="' . esc_url(petgo_site_url('reviews')) . '#pg-r' . ((int) $limit + 1) . '">' . esc_html(petgo_site_l('Смотреть дальше')) . petgo_site_icon('right') . '</a></div>';
     }
     return $h . '</div></div></section>';
 }
@@ -871,7 +867,7 @@ function petgo_site_content($page, $a = array()) {
             $sec = array(
                 10 => petgo_site_b_hero42(),
                 20 => petgo_site_b_services(true, '', true),
-                25 => petgo_site_b_nannies(petgo_site_nannies(), 6, true),
+                25 => petgo_site_b_nannies(petgo_site_nannies(), 4, true),
                 30 => petgo_site_b_how41(),
                 40 => (!isset($a['reviews']) || $a['reviews'] !== '0') ? petgo_site_b_reviews(3) : '',
                 50 => petgo_site_b_apply($form),
@@ -922,7 +918,12 @@ function petgo_site_render($page, $a = array()) {
     /* 34.2: везде клавиатура PetGo (kb.js) — без полоски браузера над клавиатурой */
     /* 41.0: без «стекла» с преломлением и своей клавиатуры — сайт открывается и отвечает сразу */
     /* 42.0: снова своя клавиатура PetGo (kb.js) — клавиатура телефона не открывается; редактор фото (crop.js) */
-    foreach (array('kb.js', 'site.js', 'ui.js', 'form.js', 'crop.js', 'hints.js') as $f) {
+    /* 42.1: подсказки «как это работает» — только в кабинете (сайт для новых клиентов); touch.js — без зума и эффектов при прокрутке */
+    $js = array('touch.js', 'kb.js', 'site.js', 'ui.js', 'form.js', 'crop.js');
+    if (function_exists('petgo_cl_uid') && petgo_cl_uid() > 0) {
+        $js[] = 'hints.js';
+    }
+    foreach ($js as $f) {
         $h .= '<script src="' . esc_url(petgo_asset_url($f)) . '" defer></script>';
     }
     /* скрипты других плагинов сайта (например, «PetGo ИИ») */

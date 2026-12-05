@@ -5,11 +5,17 @@
 
 /* ---------- нижнее меню: не плавает, а прикреплено к низу экрана на всю ширину; под ним ничего не видно ---------- */
 .pg-layer .pg-dock { left: 0; right: 0; bottom: 0; width: 100%; height: calc(62px + var(--sab)); padding: 4px max(6px, calc((100% - 560px) / 2)) var(--sab); border-radius: 0; transform: none;
-  background: #fff; box-shadow: 0 -1px 0 var(--line), 0 -6px 18px rgba(16, 40, 37, .05); }
+  background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; isolation: isolate; }
+/* 42.1: матовое стекло внизу, кверху плавно становится прозрачным (без резкой границы) */
+.pg-layer .pg-dock::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; top: -34px; pointer-events: none;
+  background: linear-gradient(to top, rgba(247, 246, 240, .94) 0%, rgba(247, 246, 240, .86) 55%, rgba(247, 246, 240, .5) 78%, rgba(247, 246, 240, 0) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 58%, rgba(0, 0, 0, .55) 80%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, #000 58%, rgba(0, 0, 0, .55) 80%, transparent 100%); }
+.pg-layer .pg-dock .pg-lens { display: none; }
 .pg-layer.ai-open .pg-dock, .pg-layer.sheet-open .pg-dock, .pg-layer.kb-open .pg-dock { transform: translateY(110%); }
 html.pg-lang-out .pg-layer .pg-dock { transform: none; }
 .pg-layer .pg-dock > a, .pg-b.pg-dock-ai, .pg-b.pg-dock-ai:hover, .pg-b.pg-dock-ai:focus { border-radius: 14px; font-size: 11px; }
-.pg-layer .pg-dock-ai i { top: -18px; box-shadow: 0 0 0 4px #fff, 0 8px 18px rgba(2, 76, 70, .28); }
+.pg-layer .pg-dock-ai i { top: -18px; box-shadow: 0 0 0 4px rgba(247, 246, 240, .9), 0 8px 18px rgba(2, 76, 70, .28); }
 .pg { padding-bottom: calc(66px + var(--sab)); }
 
 /* ---------- первый экран: блок с картинками снова есть, но ниже ---------- */
@@ -38,7 +44,7 @@ html.pg-lang-out .pg-layer .pg-dock { transform: none; }
   background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border-top: 1px solid rgba(255, 255, 255, .55); }
 .pg .pg-nn-name { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pg .pg-nn-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 14px; color: #2c4a46; min-width: 0; }
-.pg .pg-nn-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pg .pg-nn-glass .pg-nn-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pg .pg-nn-meta i { font-style: normal; opacity: .5; }
 .pg .pg-nn-meta .pg-i { width: 15px; height: 15px; color: var(--star); fill: var(--star); margin-right: 2px; vertical-align: -2px; }
 .pg .pg-nn-more { flex: none; display: inline-flex; align-items: center; gap: 0; padding: 6px 6px 6px 12px; border-radius: 999px; background: var(--green); color: #fff; font-size: 13.5px; font-weight: 600; }
@@ -72,3 +78,39 @@ html.pg-lang-out .pg-layer .pg-dock { transform: none; }
 .pg .pg-nnp-rvh small { margin-left: auto; color: var(--muted); }
 .pg .pg-nnp-rv p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.45; }
 .pg .pg-nnp-ph { width: min(100%, calc(60svh * .8)); justify-self: center; }
+
+/* ---------- 42.1 ---------- */
+/* без «оттягивания» страницы вниз (Safari тогда показывает полоску с названием сайта над шапкой) */
+html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
+
+/* няни: компактная карточка — круглое фото, имя, коротко о себе, «Подробнее» и «Заказать» */
+.pg .pg-nn43-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 700px) { .pg .pg-nn43-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1080px) { .pg .pg-nn43-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pg .pg-card.pg-nn43 { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; background: #fff; border: 1px solid var(--line); box-shadow: none; }
+.pg .pg-nn43-top { display: flex; align-items: center; gap: 12px; color: var(--green); text-decoration: none; min-width: 0; }
+.pg .pg-nn43-av { flex: none; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 25%; background: #E1F2E9; }
+.pg .pg-nn43-noav { display: grid; place-items: center; background: linear-gradient(160deg, #0d5d56, #024C46); color: #F7F6F0; font-size: 26px; font-weight: 700; }
+.pg .pg-nn43-who { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.pg .pg-nn43 .pg-nn-name { font-size: 18px; max-width: 100%; }
+.pg .pg-nn43-lvl { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 999px; background: #E1F2E9; color: #0a6b51; font-size: 12.5px; font-weight: 700; }
+.pg .pg-nn43-lvl .pg-i { width: 15px; height: 15px; stroke-width: 3; color: #0a8f6a; }
+.pg .pg-nn43-lvl .pg-i + .pg-i { margin-left: -8px; }
+.pg .pg-nn43 .pg-nn-meta { font-size: 13.5px; }
+.pg .pg-nn43-bio { margin: 0; font-size: 14.5px; line-height: 1.4; color: #2c4a46; }
+.pg .pg-nn43-bio a { color: var(--green); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.pg .pg-nn43-act { display: flex; gap: 8px; margin-top: auto; }
+.pg .pg-nn43-act .pg-btn { flex: 1 1 0; min-height: 44px; padding: 0 12px; font-size: 15px; }
+.pg .pg-btn.pg-btn-ghost, .pg .pg-btn.pg-btn-ghost:visited { background: var(--fill, #eef3ef); color: var(--green); box-shadow: none; }
+.pg .pg-nn-row .pg-nannies.pg-nn43-list { display: grid; overflow: visible; margin: 0; padding: 0; scroll-snap-type: none; }
+
+/* отзывы на главной: 3 штуки, ниже — сколько всего и «Смотреть дальше» */
+.pg .pg-rv-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 10px 10px 10px 18px; border-radius: 18px; background: #fff; border: 1px solid var(--line); color: var(--green); font-weight: 700; font-size: 16px; }
+.pg .pg-rv-more > span { white-space: nowrap; }
+.pg .pg-rv-more .pg-btn.pg-btn-second { flex: none; margin: 0; gap: 4px; min-height: 44px; padding: 0 14px 0 18px; }
+.pg .pg-rv-more .pg-i { width: 18px; height: 18px; }
+.pg .pg-rcard.pg-rv-from { animation: pgRvFrom 1.6s ease-out; }
+@keyframes pgRvFrom { 0%, 40% { box-shadow: 0 0 0 3px var(--green); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* страница няни: фото меньше */
+.pg .pg-nnp-ph { width: min(100%, 260px, calc(42svh * .8)); }
