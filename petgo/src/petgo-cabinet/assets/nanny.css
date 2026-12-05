@@ -196,3 +196,4 @@
 .pgn-rep input[type=checkbox]:checked{background:#34c759}
 .pgn-rep input[type=checkbox]:checked::after{transform:translateX(20px)}
 .pgc-sheet[hidden]{display:none!important}
+.pgn .pgn-days + .pgc-btn{margin-top:24px!important}
