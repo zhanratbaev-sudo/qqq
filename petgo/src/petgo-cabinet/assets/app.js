@@ -248,7 +248,7 @@
 	/* ---------- переход по вкладкам: сразу, без белого экрана ---------- */
 	function setActive(u) {
 		var key = cleanKey(u), hit = null;
-		qa("#pgc-nav a[data-pg]").forEach(function (a) { var on = cleanKey(a.href) === key; a.classList.toggle("on", on); if (on && a.closest("#pgc-nav")) hit = a; if (on && !hit) hit = a; });
+		qa("#pgc-nav a[data-pg],#pgc-rail a[data-pg]").forEach(function (a) { var on = cleanKey(a.href) === key; a.classList.toggle("on", on); if (on && a.closest("#pgc-nav")) hit = a; if (on && !hit) hit = a; });
 		if (hit) {
 			var t = $("pgc-ttl");
 			if (t) t.textContent = hit.getAttribute("data-t");
@@ -564,7 +564,7 @@
 		if (!t.closest(".pgc-menu,.pgc-fabm")) closeMenus();
 	}
 	/* после нажатия в левом меню убираем фокус, чтобы меню свернулось */
-	D.addEventListener("click", function (e) { var n = e.target.closest && e.target.closest("#pgc-nav a,#pgc-nav button"); if (n && n.blur) setTimeout(function () { n.blur(); }, 0); });
+	D.addEventListener("click", function (e) { var n = e.target.closest && e.target.closest("#pgc-nav a,#pgc-nav button,#pgc-rail a,#pgc-rail button"); if (n && n.blur) setTimeout(function () { n.blur(); }, 0); });
 	function onChange(e) {
 		var t = e.target;
 		if (t.matches && t.matches("select[data-autosubmit]")) { submitForm(t.form); return; }

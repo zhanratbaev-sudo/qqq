@@ -173,6 +173,16 @@ function petgo_bottom_nav($adm) {
     }
     echo '</div><div class="pgc-navx desk"><button type="button" class="pgc-navb" data-chat>' . petgo_icon('chat') . '<span>' . esc_html(petgo_t('chat')) . '</span><i class="pgc-bd pgc-cbd"' . ($un ? '' : ' hidden') . '>' . (int) $un . '</i></button>';
     echo '<button type="button" class="pgc-navb" data-open="pgc-m-set">' . petgo_icon('gear') . '<span>' . esc_html(petgo_t('settings')) . '</span></button></div></nav>';
+    /* 42.6 ПК: остальные разделы (которых нет в нижнем меню телефона) — колонка иконок слева; подпись при наведении */
+    echo '<nav class="pgc-rail" id="pgc-rail" aria-label="Разделы">';
+    foreach ($items as $k => $it) {
+        if ($it[3] !== 'd') {
+            continue;
+        }
+        echo '<a class="' . ($cur === $k ? 'on' : '') . '" href="' . esc_url($it[1]) . '" data-pg="' . esc_attr($k) . '" data-t="' . esc_attr($it[0]) . '">' . petgo_icon($it[2]) . '<span>' . esc_html($it[0]) . '</span>' . petgo_nav_badge($k) . '</a>';
+    }
+    echo '<i class="pgc-rail-sep"></i><button type="button" class="pgc-navb" data-chat>' . petgo_icon('chat') . '<span>' . esc_html(petgo_t('chat')) . '</span><i class="pgc-bd pgc-cbd"' . ($un ? '' : ' hidden') . '>' . (int) $un . '</i></button>';
+    echo '<button type="button" class="pgc-navb" data-open="pgc-m-set">' . petgo_icon('gear') . '<span>' . esc_html(petgo_t('settings')) . '</span></button></nav>';
 }
 
 function petgo_page_title($adm) {

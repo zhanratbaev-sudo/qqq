@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.5.0
+ * Version: 42.6.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.5.0');
+define('PETGO_VER', '42.6.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -93,7 +93,8 @@ function petgo_dict() {
         'name' => array('Имя', 'Аты', 'Name', '姓名'),
         'phone' => array('Телефон', 'Телефон', 'Phone', '电话'),
         'login' => array('Логин (латиницей)', 'Логин (латынша)', 'Login (latin)', '账号（拉丁字母）'),
-        'password' => array('Пароль (от 10 символов)', 'Құпиясөз (10 таңбадан)', 'Password (10+ chars)', '密码（至少10位）'),
+        'pass_min' => array('от 10 символов', '10 таңбадан', '10+ characters', '至少10位'),
+        'password' => array('Пароль', 'Құпиясөз', 'Password', '密码'),
         'new_pass' => array('Новый пароль (необязательно)', 'Жаңа құпиясөз (міндетті емес)', 'New password (optional)', '新密码（可选）'),
         'avatar' => array('Аватар', 'Аватар', 'Avatar', '头像'),
         'language' => array('Язык', 'Тіл', 'Language', '语言'),
@@ -1499,7 +1500,7 @@ function petgo_modal_pet() {
 
 function petgo_modal_staff() {
     $b = petgo_form_open('staff_new') . '<div class="pgc-grid">' . petgo_field('name', petgo_t('name'), 'text', '', array(), true) . petgo_field('phone', petgo_t('phone'), 'tel') . petgo_field('email', petgo_t('email'), 'email');
-    $b .= petgo_field('login', petgo_t('login'), 'text', '', array(), true) . petgo_field('pass', petgo_t('password'), 'text', '', array(), true);
+    $b .= petgo_field('login', petgo_t('login'), 'text', '', array(), true) . str_replace('name="pass"', 'name="pass" minlength="10" autocomplete="off" placeholder="' . esc_attr(petgo_t('pass_min')) . '"', petgo_field('pass', petgo_t('password'), 'text', '', array(), true));
     $b .= petgo_role_select('nanny') . '</div><button class="pgc-btn wide" type="submit">' . esc_html(petgo_t('add_staff')) . '</button></form>';
     echo petgo_modal('pgc-m-staff', petgo_t('add_staff'), $b);
     $eu = isset($_GET['edit_staff']) ? petgo_staff_obj((int) $_GET['edit_staff']) : false;
