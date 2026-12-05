@@ -692,6 +692,11 @@ add_action('admin_post_petgo_nn_take', function () {
     petgo_guard('nanny');
     $uid = get_current_user_id();
     $oid = (int) petgo_p('order');
+    /* 42.18: без подписанного договора заказы не берутся */
+    if (function_exists('petgo_nct_block') && petgo_nct_block($uid)) {
+        petgo_flash('Сначала подпишите договор с PetGo (через eGov)', false);
+        petgo_back('ncontract');
+    }
     /* одновременно двое — заказ получает первый */
     if (!add_post_meta($oid, '_taking', $uid, true)) {
         petgo_fail('err_na', 'jobs');

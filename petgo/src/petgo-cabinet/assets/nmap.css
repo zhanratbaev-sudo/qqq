@@ -1,0 +1,37 @@
+/* PetGo 42.18 — карта нянь */
+.pgm{display:flex;flex-direction:column;gap:12px}
+.pgm-open{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px}
+.pgm-open svg{width:18px;height:18px}
+.pgm-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mu)}
+.pgm-legend span{display:inline-flex;align-items:center;gap:6px}
+.pgm-dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.pgm-dot.live{background:var(--okf,#34c759);box-shadow:0 0 0 3px var(--oks)}
+.pgm-dot.home{background:#fff;border:2.5px solid #8e8e93}
+.pgm-dot.ord{background:var(--erf,#ff383c)}
+.pgm-map{height:min(62vh,560px);border-radius:20px;overflow:hidden;background:var(--cd2);z-index:0}
+.pgm-hint{margin:0;font-size:14px}
+.pgm-note{font-size:13px;margin:0}
+.pgm-mk{background:none;border:0}
+.pgm-mk .pgm-av{position:relative;z-index:1;width:44px;height:44px;border:3px solid #8e8e93;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.pgm-mk.live .pgm-av{border-color:var(--okf,#34c759)}
+.pgm-av{flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--cd2);display:grid;place-items:center;border:2px solid transparent;box-sizing:border-box}
+.pgm-av img{width:100%;height:100%;object-fit:cover}
+.pgm-av b{font-size:14px;color:var(--mu)}
+.pgm-av.live{border-color:var(--okf,#34c759)}
+.pgm-pulse{position:absolute;inset:0;border-radius:50%;background:var(--okf,#34c759);opacity:.5;animation:pgm-p 1.8s ease-out infinite}
+@keyframes pgm-p{from{transform:scale(1);opacity:.5}to{transform:scale(2.2);opacity:0}}
+.pgm-pin{display:block;width:22px;height:22px;border-radius:50%;background:var(--erf,#ff383c);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.pgm-list{display:flex;flex-direction:column}
+.pgm-lh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px}
+.pgm-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln);cursor:pointer}
+.pgm-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pgm-rt small{color:var(--mu);font-size:13px}
+.pgm-km{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-weight:600}
+.pgm-km.best{color:var(--ok)}
+.pgm-km small{font-weight:500;font-size:12px;color:var(--mu)}
+.pgm-km small.ok{color:var(--ok)}
+.pgm-list .pgc-btn.wide{margin-top:10px}
+@media(min-width:900px){.pgm{display:grid;grid-template-columns:1fr 360px;align-items:start}.pgm-legend,.pgm-hint,.pgm-note{grid-column:1/-1}.pgm-map{height:640px}.pgm-list{max-height:640px;overflow:auto}}
+@media(prefers-reduced-motion:reduce){.pgm-pulse{animation:none}}
+.leaflet-container .leaflet-marker-pane .pgm-av img{width:100%!important;height:100%!important;object-fit:cover}
+.pgm-mk.stale .pgm-av{border-color:#ff8d28}

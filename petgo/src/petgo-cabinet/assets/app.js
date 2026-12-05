@@ -551,6 +551,18 @@
 			if (mm) { var was = mm.classList.contains("open"); closeMenus(); if (!was) { mm.classList.add("open"); b.setAttribute("aria-expanded", "true"); } }
 			return;
 		}
+		/* 42.18: быстрые фильтры заказов */
+		b = t.closest("[data-of-f]");
+		if (b) {
+			var ov = b.getAttribute("data-of-f");
+			qa("[data-of-f]").forEach(function (c) { c.classList.toggle("on", c === b); });
+			qa("[data-og]").forEach(function (g) {
+				var any = 0;
+				qa("[data-of]", g).forEach(function (c) { var on = ov === "*" || c.getAttribute("data-of") === ov; c.style.display = on ? "" : "none"; if (on) any++; });
+				g.style.display = any ? "" : "none";
+			});
+			return;
+		}
 		b = t.closest("[data-f]");
 		if (b) {
 			var v = b.getAttribute("data-f");

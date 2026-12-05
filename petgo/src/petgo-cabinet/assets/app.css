@@ -1498,3 +1498,19 @@ html.pgc-nosel,html.pgc-nosel *{-webkit-user-select:none!important;user-select:n
 .pgc-nnr-b{display:flex;gap:8px}
 .pgc-nnr-b>*{flex:1 1 0;min-width:0}
 .pgc-nnr-b .pgc-btn{min-height:50px;white-space:nowrap}
+/* 42.18 заказы по группам */
+.pgc-of{margin-bottom:6px}
+.pgc-og{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
+.pgc-ogh{display:flex;align-items:center;gap:8px;margin:0 2px 2px;font-size:15px;font-weight:700;color:var(--mu);text-transform:none;letter-spacing:0}
+.pgc-ogh i{font-style:normal;font-size:12px;font-weight:700;min-width:22px;height:22px;padding:0 7px;border-radius:11px;display:inline-grid;place-items:center;background:var(--cd2);color:var(--mu)}
+.pgc-og.run .pgc-ogh{color:var(--ok)}.pgc-og.run .pgc-ogh i{background:var(--oks);color:var(--ok)}
+.pgc-og.need .pgc-ogh{color:var(--er)}.pgc-og.need .pgc-ogh i{background:var(--ers);color:var(--er)}
+.pgc-og .pgc-ord{margin:0}
+.pgc-tm{color:var(--tx);font-weight:600}
+.pgc-qa{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.pgc-qa select{flex:1 1 160px;min-width:0;height:40px;font-size:15px}
+.pgc-qa .pgc-btn{flex:none;height:40px}
+.pgc-qa .mu{font-size:13px}
+.pgc-qa{flex-wrap:nowrap}
+.pgc-qa select{flex:1 1 auto;width:auto}
+.pgc-og.need .pgc-l1 .pgc-badge{display:none}

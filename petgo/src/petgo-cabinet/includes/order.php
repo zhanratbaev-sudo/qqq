@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 /* ============================================================
    ЗАКАЗ: короткая карточка в списке + полноэкранное окно заказа (как чат)
    ============================================================ */
-function petgo_order_card($o, $admin, $n = 0) {
+function petgo_order_card($o, $admin, $n = 0, $short = false) {
     $id  = (int) $o->ID;
     $st  = petgo_o($id, 'status');
     $pid = (int) petgo_o($id, 'pet');
@@ -19,7 +19,9 @@ function petgo_order_card($o, $admin, $n = 0) {
     $pn  = petgo_pet_name($id);
     $h   = '<div class="pgc-ord pgc-oc st-' . esc_attr($st) . '" data-k="o' . $id . '" data-ov="' . $id . '" data-name="' . esc_attr($pn) . '" role="button" tabindex="0">' . petgo_av(petgo_pet_avatar_url($pid), $pn, 'md');
     $h  .= '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($pn) . '</b>' . petgo_badge($st) . '</div>';
-    $h  .= '<div class="pgc-l2">' . ($n ? esc_html('#' . $n . ' · ') : '') . esc_html(petgo_fmt($ts) . ' · ' . $s . ' · ' . $dur . ' ' . petgo_t('m')) . '</div>';
+    /* 42.18: в списке по дням дата уже в заголовке — в карточке только время */
+    $when = $short ? ($short === 'd' ? petgo_ogroup_short($ts) . ' · ' : '') . wp_date('H:i', $ts, petgo_tz()) . '–' . wp_date('H:i', $ts + $dur * 60, petgo_tz()) : petgo_fmt($ts);
+    $h  .= '<div class="pgc-l2">' . ($short ? '<b class="pgc-tm">' . esc_html($when) . '</b> · ' . esc_html($s) : esc_html(($n ? '#' . $n . ' · ' : '') . $when . ' · ' . $s . ' · ' . $dur . ' ' . petgo_t('m'))) . '</div>';
     if (($admin && $nm) || in_array($st, array('arrived', 'picked', 'done', 'confirmed'), true)) {
         $h .= '<div class="pgc-l3">' . ($admin && $nm ? '<span class="pgc-who">' . petgo_ic('user') . esc_html($nm) . '</span>' : '') . (in_array($st, array('arrived', 'picked', 'done', 'confirmed'), true) ? petgo_late_badge($id) : '') . '</div>';
     }
@@ -32,6 +34,7 @@ function petgo_order_card($o, $admin, $n = 0) {
     if (!$admin && petgo_o($id, 'arrived_at') && petgo_late_min($id) > 0 && !petgo_o($id, 'expl')) {
         $h .= '<div class="pgc-l3"><span class="pgc-badge late">' . esc_html(petgo_t('expl_card')) . '</span></div>';
     }
+    $h .= (string) apply_filters('petgo_order_card_extra', '', $id, $admin);
     return $h . '</div></div>';
 }
 

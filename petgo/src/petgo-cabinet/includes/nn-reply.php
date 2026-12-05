@@ -69,6 +69,11 @@ add_action('admin_post_petgo_nn_reply', function () {
     $pn   = petgo_pet_name($oid);
     $when = petgo_fmt((int) petgo_o($oid, 'ts'));
     if ($do === 'ok') {
+        /* 42.18: без подписанного договора принять заказ нельзя */
+        if (function_exists('petgo_nct_block') && petgo_nct_block($uid)) {
+            petgo_flash('Сначала подпишите договор с PetGo (через eGov)', false);
+            petgo_back('ncontract');
+        }
         update_post_meta($oid, '_nn_ok', time());
         delete_post_meta($oid, '_nn_ask');
         petgo_audit('nn_reply', 'Няня «' . $u->display_name . '» приняла заказ №' . $oid . ' (' . $pn . ', ' . $when . ')');

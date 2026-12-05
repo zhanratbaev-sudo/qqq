@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.15.0
+ * Version: 42.18.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.15.0');
+define('PETGO_VER', '42.18.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -1610,6 +1610,9 @@ function petgo_admin_orders() {
         $f = 'active';
     }
     $cnt = petgo_status_counts();
+    if (petgo_can('office')) {
+        echo '<a class="pgc-btn sec pgm-open" href="' . esc_url(petgo_page_url(array('pg' => 'nmap'))) . '">' . petgo_icon('map') . 'Карта нянь</a>';
+    }
     echo '<div class="pgc-chips">';
     foreach (array('active' => 'fl_active', 'done' => 'fl_done', 'cancel' => 'fl_cancel') as $k => $l) {
         echo '<a class="pgc-chip' . ($f === $k ? ' on' : '') . '" href="' . esc_url(petgo_page_url(array('pg' => 'orders', 'st' => $k))) . '">' . esc_html(petgo_t($l)) . '<i>' . (int) $cnt[$k] . '</i></a>';
@@ -1619,6 +1622,14 @@ function petgo_admin_orders() {
         $list = petgo_orders(array('numberposts' => 400, 'meta_query' => array(array('key' => '_status', 'value' => array('confirmed', 'cancelled'), 'compare' => 'NOT IN'))));
     } else {
         $list = petgo_orders(array('numberposts' => 60, 'meta_key' => '_ts', 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_query' => array(array('key' => '_status', 'value' => $f === 'done' ? 'confirmed' : 'cancelled'))));
+    }
+    if ($f === 'active' && function_exists('petgo_orders_grouped')) {
+        usort($list, 'petgo_cmp_ts_asc');
+        if (!$list) {
+            echo petgo_empty('orders', petgo_t('no_orders'));
+        }
+        petgo_orders_grouped(array_slice($list, 0, 200), true);
+        return;
     }
     if ($f === 'active') {
         usort($list, 'petgo_cmp_ts_asc');
@@ -1841,6 +1852,10 @@ function petgo_render_nanny() {
     if (!$list) {
         echo petgo_empty('orders', petgo_t('no_orders'));
     }
+    if ($f === 'cur' && $list && function_exists('petgo_orders_grouped')) {
+        petgo_orders_grouped($list, false);
+        return;
+    }
     $n = 0;
     foreach ($list as $o) {
         $n++;
@@ -1932,6 +1947,8 @@ require_once __DIR__ . '/includes/nanny.php';
 require_once __DIR__ . '/includes/nanny-app.php';
 require_once __DIR__ . '/includes/site-profile.php';
 require_once __DIR__ . '/includes/nn-reply.php';
+require_once __DIR__ . '/includes/orders43.php';
+require_once __DIR__ . '/includes/nmap.php';
 
 /* ============================================================
    11. ЖИВОЕ ОБНОВЛЕНИЕ: «ревизия» данных меняется при любой правке, телефон раз в 20 секунд спрашивает одно число
