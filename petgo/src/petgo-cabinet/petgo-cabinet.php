@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.8.0
+ * Version: 42.9.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.8.0');
+define('PETGO_VER', '42.9.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -790,6 +790,7 @@ function petgo_h_profile_save() {
     if (petgo_is_owner() && isset($_POST['badge_title'])) {
         petgo_badge_title_save($uid, petgo_p('badge_title'));
     }
+    petgo_sp_save($uid);
     if (isset($_FILES['avatar'])) {
         $r = petgo_save_image($_FILES['avatar'], 900, 82);
         if (is_array($r)) {
@@ -1095,10 +1096,12 @@ function petgo_h_order_assign() {
     $oid   = (int) petgo_p('order');
     $nanny = (int) petgo_p('nanny');
     $st    = petgo_o($oid, 'status');
-    if (get_post_type($oid) !== 'petgo_order' || ($st !== 'new' && $st !== 'assigned') || !petgo_assignee_ok($nanny)) {
+    $late  = !in_array($st, array('new', 'assigned', 'cancelled'), true) && petgo_can('admin');
+    if (get_post_type($oid) !== 'petgo_order' || ($st !== 'new' && $st !== 'assigned' && !$late) || !petgo_assignee_ok($nanny)) {
         petgo_fail('err_na');
     }
-    $c = petgo_conflict($nanny, (int) petgo_o($oid, 'ts'), (int) petgo_o($oid, 'dur'), $oid);
+    $fin = in_array($st, array('done', 'confirmed'), true);
+    $c   = $fin ? 0 : petgo_conflict($nanny, (int) petgo_o($oid, 'ts'), (int) petgo_o($oid, 'dur'), $oid);
     if ($c) {
         petgo_fail('err_overlap', 'orders', petgo_fmt((int) petgo_o($c, 'ts')));
     }
@@ -1108,6 +1111,14 @@ function petgo_h_order_assign() {
     }
     update_post_meta($oid, '_nanny', $nanny);
     update_post_meta($oid, '_nanny_name', $u->display_name);
+    if ($late) {
+        /* заказ уже в работе или выполнен: статус не меняется, меняется только сотрудник */
+        if (function_exists('petgo_audit')) {
+            petgo_audit('order_assign', 'Заказ №' . $oid . ' (' . petgo_pet_name($oid) . ') теперь у «' . $u->display_name . '»');
+        }
+        petgo_flash(petgo_t('ok_saved'));
+        petgo_back('orders');
+    }
     update_post_meta($oid, '_status', 'assigned');
     do_action('petgo_order_event', $oid, 'assigned');
     petgo_push_notify(array($nanny), 'Вам назначен заказ', petgo_pet_name($oid) . ' · ' . petgo_fmt((int) petgo_o($oid, 'ts')), petgo_page_url(array('pg' => 'orders', 'o' => $oid)));
@@ -1665,7 +1676,7 @@ function petgo_admin_pets() {
     echo '</div>';
     foreach ($pets as $p) {
         $s = petgo_sp($p->ID);
-        echo '<details class="pgc-ord" data-k="p' . (int) $p->ID . '" data-sp="' . esc_attr($s[0]) . '"><summary>' . petgo_av(petgo_pet_avatar_url($p->ID), $p->post_title, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($p->post_title) . '</b><span class="mu">' . esc_html($s[1]) . '</span></div><div class="pgc-l2">' . esc_html(get_post_meta($p->ID, '_pf_owner', true) . ' · ' . get_post_meta($p->ID, '_pf_phone', true)) . '</div></div>' . ((int) get_post_meta($p->ID, '_client', true) ? '<span class="pgc-tag ok pgc-cltag">' . esc_html(petgo_t('cl_has_acc')) . '</span>' : '') . '</summary><div class="pgc-body">';
+        echo '<details class="pgc-ord pgc-scr" data-k="p' . (int) $p->ID . '" data-sp="' . esc_attr($s[0]) . '"><summary>' . petgo_av(petgo_pet_avatar_url($p->ID), $p->post_title, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($p->post_title) . '</b><span class="mu">' . esc_html($s[1]) . '</span></div><div class="pgc-l2">' . esc_html(get_post_meta($p->ID, '_pf_owner', true) . ' · ' . get_post_meta($p->ID, '_pf_phone', true)) . '</div></div>' . ((int) get_post_meta($p->ID, '_client', true) ? '<span class="pgc-tag ok pgc-cltag">' . esc_html(petgo_t('cl_has_acc')) . '</span>' : '') . '</summary><div class="pgc-body">';
         echo petgo_pet_profile($p->ID, true);
         if (petgo_can('admin')) {
             echo '<div class="pgc-acts"><a class="pgc-btn sec" href="' . esc_url(petgo_page_url(array('pg' => 'pets', 'edit' => $p->ID))) . '">' . petgo_ic('edit') . esc_html(petgo_t('edit')) . '</a>';
@@ -1743,7 +1754,7 @@ function petgo_admin_staff() {
         $off = (bool) get_user_meta($u->ID, 'petgo_disabled', true);
         $rl  = petgo_role_of($u);
         $ph  = (string) get_user_meta($u->ID, 'petgo_phone', true);
-        echo '<details class="pgc-ord" data-k="s' . (int) $u->ID . '"><summary><span class="pgc-rank">' . $i . '</span>' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($u->display_name) . '</b>' . ($off ? '<span class="pgc-badge cancelled">' . esc_html(petgo_t('st_off')) . '</span>' : '') . '</div>';
+        echo '<details class="pgc-ord pgc-scr" data-k="s' . (int) $u->ID . '"><summary><span class="pgc-rank">' . $i . '</span>' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($u->display_name) . '</b>' . ($off ? '<span class="pgc-badge cancelled">' . esc_html(petgo_t('st_off')) . '</span>' : '') . '</div>';
         echo '<div class="pgc-l2">' . esc_html(petgo_t('role_' . $rl) . ' · ' . $st['done'] . ' ' . petgo_t('done_cnt')) . ($rv[1] ? ' · ★ ' . esc_html($rv[0]) : '') . '</div></div></summary><div class="pgc-body">';
         echo '<div class="pgc-kv"><span>' . esc_html(petgo_t('login_s')) . '</span><b>' . esc_html($u->user_login) . '</b></div>';
         if (petgo_real_email($u) !== '') {
@@ -1895,6 +1906,7 @@ require_once __DIR__ . '/includes/tags.php';
 require_once __DIR__ . '/includes/breeds.php';
 require_once __DIR__ . '/includes/nanny.php';
 require_once __DIR__ . '/includes/nanny-app.php';
+require_once __DIR__ . '/includes/site-profile.php';
 
 /* ============================================================
    11. ЖИВОЕ ОБНОВЛЕНИЕ: «ревизия» данных меняется при любой правке, телефон раз в 20 секунд спрашивает одно число

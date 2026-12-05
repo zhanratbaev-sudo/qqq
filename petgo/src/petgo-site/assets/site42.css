@@ -182,3 +182,32 @@ html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
 .pg .pg-nn43-who .pg-nn-place { order: -1; margin-bottom: 1px; }
 .pg .pg-nnp-place { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--green); }
 .pg .pg-nnp-place .pg-nn-place { height: 28px; padding: 0 11px; font-size: 15px; }
+/* ===== 42.9: шапка всегда одинаковая — светлая, без «стекла» и вспышек при прокрутке; контент мягко уходит под неё ===== */
+.pg-layer .pg-nav.pg-nav-solid{background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:blur(16px) saturate(140%)!important;backdrop-filter:blur(16px) saturate(140%)!important;box-shadow:0 8px 28px rgba(2,76,70,.10),0 0 0 .5px rgba(2,76,70,.08)!important;transition:none!important}
+.pg-layer .pg-nav.pg-nav-solid::before,.pg-layer .pg-nav.pg-nav-solid::after{display:none!important}
+/* 42.9: карточка няни — портрет сверху, имя ✓ и место рядом, «О себе» */
+.pg .pg-card.pg-nn49{padding:10px 10px 14px;gap:10px;overflow:hidden}
+.pg .pg-nn49-ph{position:relative;display:block;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#F4F6F3}
+.pg .pg-nn49-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.pg .pg-nn49-noav{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(160deg,#0d5d56,#024C46);color:#F7F6F0;font-size:64px;font-weight:700}
+.pg .pg-nn49-ph .pg-nn49-place{position:absolute;top:10px;left:10px;height:28px;padding:0 11px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.pg .pg-nn49-who{display:flex;flex-direction:column;gap:4px;padding:0 6px;color:var(--green);text-decoration:none;min-width:0}
+.pg .pg-nn49-nm{display:flex;align-items:center;gap:6px;min-width:0}
+.pg .pg-nn49 .pg-nn-name{font-size:19px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg .pg-nn49-ok{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1d9bf0;color:#fff}
+.pg .pg-nn49-ok .pg-i{width:13px;height:13px;stroke-width:3.2}
+.pg .pg-nn49 .pg-nn-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13.5px;color:#4c6763}
+.pg .pg-nn49 .pg-nn-meta i{font-style:normal;opacity:.6}
+.pg .pg-nn49-lvl{font-style:normal;font-weight:700;color:#0a8f6a}
+.pg .pg-nn49 .pg-nn43-bio{padding:0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:0}
+.pg .pg-nn49 .pg-nn43-bio.pg-muted{color:#6f8784}
+.pg .pg-nn49 .pg-nn43-act{padding:0 4px}
+@media(min-width:1024px){.pg .pg-nn49-ph{aspect-ratio:5/4}}
+.pg .pg-nnp-nm{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pg .pg-nnp-nm .pg-nn49-ok{width:26px;height:26px}
+.pg .pg-nnp-nm .pg-nn49-ok .pg-i{width:16px;height:16px}
+.pg .pg-nnp-nm .pg-nn-place{height:30px;padding:0 12px;font-size:16px;letter-spacing:0}
+.pg .pg-nnp-nm{display:block}
+.pg .pg-nnp-nm>.pg-nn49-ok,.pg .pg-nnp-nm>.pg-nn-place{display:inline-flex;vertical-align:.2em;margin-left:10px}
+.pg .pg-nnp-nm>.pg-nn49-ok{display:inline-grid}
+@media(max-width:699px){.pg .pg-nn49-ph{aspect-ratio:4/3}}

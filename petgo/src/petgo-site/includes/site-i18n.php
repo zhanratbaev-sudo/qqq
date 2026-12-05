@@ -248,6 +248,8 @@ function petgo_site_dict() {
         'Услуги и цены' => array('Қызметтер мен бағалар', 'Services & prices'),
         'Няни' => array('Күтушілер', 'Sitters'),
         'Наши няни' => array('Біздің күтушілер', 'Our sitters'),
+        'Проверено PetGo' => array('PetGo тексерген', 'Verified by PetGo'),
+        'Няня PetGo: прошла проверку и обучение.' => array('PetGo күтушісі: тексеруден және оқудан өткен.', 'PetGo sitter: background-checked and trained.'),
         'Отзывы' => array('Пікірлер', 'Reviews'),
         'Кабинет' => array('Кабинет', 'Account'),
         'Меню' => array('Мәзір', 'Menu'),

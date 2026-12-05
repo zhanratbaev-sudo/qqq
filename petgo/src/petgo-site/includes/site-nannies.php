@@ -29,22 +29,24 @@ function petgo_site_nannies() {
             $done[(int) $r->uid] = (int) $r->c;
         }
     }
+    /* 42.9: на сайте — няни, а также владелец и сотрудники офиса, которые сами выходят на заказы
+       (кто именно — решает petgo_staff_on_site: у каждого галочка «Показывать меня на сайте» в профиле) */
     $users = array();
-    foreach ((array) petgo_nannies() as $u) {
-        $users[(int) $u->ID] = $u;
+    $pool  = (array) petgo_nannies();
+    if (function_exists('petgo_staff_users')) {
+        $pool = array_merge($pool, (array) petgo_staff_users());
     }
-    /* 42.8: сотрудник офиса, который сам выполнял заказы, тоже показывается как няня */
-    foreach (array_keys($done) as $id) {
-        if (!isset($users[$id])) {
-            $u = get_userdata($id);
-            if ($u && array_intersect((array) $u->roles, array('petgo_admin', 'petgo_manager', 'administrator'))) {
-                $users[$id] = $u;
-            }
+    $pool = array_merge($pool, (array) get_users(array('role' => 'administrator', 'number' => 20)));
+    foreach ($pool as $u) {
+        $id = (int) $u->ID;
+        if (isset($users[$id])) {
+            continue;
         }
-    }
-    foreach ($users as $id => $u) {
-        if (get_user_meta($id, 'petgo_disabled', true) || get_user_meta($id, 'petgo_site_hide', true)) {
-            unset($users[$id]);
+        $ok = function_exists('petgo_staff_on_site')
+            ? petgo_staff_on_site($u, isset($done[$id]) ? $done[$id] : 0)
+            : (in_array('petgo_nanny', (array) $u->roles, true) && !get_user_meta($id, 'petgo_disabled', true) && !get_user_meta($id, 'petgo_site_hide', true));
+        if ($ok) {
+            $users[$id] = $u;
         }
     }
     if (!$users) {
@@ -118,7 +120,14 @@ function petgo_site_nanny_img_serve() {
     $u   = $uid ? get_userdata($uid) : false;
     $a   = $u ? get_user_meta($uid, 'petgo_avatar', true) : false;
     /* только няня, которая показывается на сайте */
-    if (!$u || !in_array('petgo_nanny', (array) $u->roles, true) || get_user_meta($uid, 'petgo_disabled', true) || get_user_meta($uid, 'petgo_site_hide', true) || !is_array($a) || empty($a['file'])) {
+    $vis = false;
+    foreach (petgo_site_nannies() as $n) {
+        if ((int) $n['id'] === $uid) {
+            $vis = true;
+            break;
+        }
+    }
+    if (!$u || !$vis || !is_array($a) || empty($a['file'])) {
         status_header(404);
         exit;
     }
@@ -186,19 +195,19 @@ function petgo_site_nanny_card($n) {
     $first = preg_split('/\s+/u', $n['name']);
     $first = $first ? $first[0] : $n['name'];
     $book  = function_exists('petgo_cl_uid') && petgo_cl_uid() > 0;
-    /* 42.1: компактная карточка — круглое фото, имя, галочки, коротко «о себе», две кнопки */
-    $h  = '<article class="pg-card pg-nn43" data-nanny="' . (int) $n['id'] . '">';
-    $h .= '<a class="pg-nn43-top" href="' . esc_url($url) . '">';
-    $h .= $n['img'] !== '' ? '<img class="pg-nn43-av" src="' . esc_url($n['img']) . '" alt="' . esc_attr($n['name']) . '" loading="lazy" decoding="async">' : '<span class="pg-nn43-av pg-nn43-noav" aria-hidden="true">' . esc_html(mb_strtoupper(mb_substr($n['name'] !== '' ? $n['name'] : '?', 0, 1))) . '</span>';
-    $h .= '<span class="pg-nn43-who"><b class="pg-nn-name">' . esc_html($n['name']) . '</b>' . petgo_site_nn_place($n);
-    if ($lvl) {
-        $h .= '<span class="pg-nn43-lvl pg-lvl' . $lvl . '">' . str_repeat(petgo_site_icon('check'), $lvl) . esc_html($L($lvl >= 2 ? 'Опытная' : 'Проверенная')) . '</span>';
-    }
-    $h .= '<span class="pg-nn-meta">' . petgo_site_nanny_meta($n) . '</span></span></a>';
-    if ($n['bio'] !== '') {
-        $bio  = preg_replace('/\s+/u', ' ', $n['bio']);
-        $long = mb_strlen($bio) > 110;
-        $h .= '<p class="pg-nn43-bio">' . esc_html($long ? rtrim(mb_substr($bio, 0, 105)) . '…' : $bio) . ($long ? ' <a href="' . esc_url($url) . '">' . esc_html($L('Подробнее')) . '</a>' : '') . '</p>';
+    /* 42.9: карточка-анкета — портретное фото сверху, имя с галочкой «проверено» и местом в рейтинге рядом, затем «О себе» */
+    $h  = '<article class="pg-card pg-nn43 pg-nn49" data-nanny="' . (int) $n['id'] . '">';
+    $h .= '<a class="pg-nn49-ph" href="' . esc_url($url) . '" tabindex="-1" aria-hidden="true">';
+    $h .= $n['img'] !== '' ? '<img src="' . esc_url($n['img']) . '" alt="" loading="lazy" decoding="async">' : '<span class="pg-nn49-noav">' . esc_html(mb_strtoupper(mb_substr($n['name'] !== '' ? $n['name'] : '?', 0, 1))) . '</span>';
+    $h .= petgo_site_nn_place($n, 'pg-nn49-place') . '</a>';
+    $h .= '<a class="pg-nn49-who" href="' . esc_url($url) . '"><span class="pg-nn49-nm"><b class="pg-nn-name">' . esc_html($n['name']) . '</b><span class="pg-nn49-ok" title="' . esc_attr($L('Проверено PetGo')) . '">' . petgo_site_icon('check') . '</span></span>';
+    $h .= '<span class="pg-nn-meta">' . ($lvl ? '<em class="pg-nn49-lvl">' . esc_html($L($lvl >= 2 ? 'Опытная' : 'Проверенная')) . '</em><i>·</i>' : '') . petgo_site_nanny_meta($n) . '</span></a>';
+    $bio  = preg_replace('/\s+/u', ' ', $n['bio']);
+    if ($bio !== '') {
+        $long = mb_strlen($bio) > 140;
+        $h .= '<p class="pg-nn43-bio">' . esc_html($long ? rtrim(mb_substr($bio, 0, 135)) . '…' : $bio) . '</p>';
+    } else {
+        $h .= '<p class="pg-nn43-bio pg-muted">' . esc_html($L('Няня PetGo: прошла проверку и обучение.')) . '</p>';
     }
     $h .= '<div class="pg-nn43-act"><a class="pg-btn pg-btn-ghost" href="' . esc_url($url) . '">' . esc_html($L('Подробнее')) . '</a>';
     if ($book) {
@@ -253,10 +262,7 @@ function petgo_site_b_nanny_page($n) {
     $h  = '<section class="pg-sec pg-nnp"><div class="pg-wrap pg-narrow">';
     $h .= '<a class="pg-more pg-nnp-back" href="' . esc_url(petgo_site_url('nannies')) . '">' . petgo_site_icon('left') . esc_html($L('Все няни')) . '</a>';
     $h .= '<div class="pg-nnp-top">' . petgo_site_nanny_photo($n, 'pg-nn-ph pg-nnp-ph');
-    $h .= '<div class="pg-nnp-who"><h1 class="pg-h">' . esc_html($n['name']) . '</h1>';
-    if (!empty($n['place'])) {
-        $h .= '<span class="pg-nnp-place">' . petgo_site_nn_place($n) . esc_html(petgo_site_l('в рейтинге нянь PetGo')) . '</span>';
-    }
+    $h .= '<div class="pg-nnp-who"><h1 class="pg-h pg-nnp-nm"><span>' . esc_html($n['name']) . '</span><span class="pg-nn49-ok" title="' . esc_attr($L('Проверено PetGo')) . '">' . petgo_site_icon('check') . '</span>' . petgo_site_nn_place($n) . '</h1>';
     if ($lvl) {
         $h .= '<span class="pg-lvl pg-lvl' . $lvl . ' pg-nnp-lvl">' . str_repeat(petgo_site_icon('check'), $lvl) . '<em>' . esc_html($L(petgo_nn_level_text($lvl))) . '</em></span>';
     }
@@ -289,29 +295,19 @@ function petgo_site_b_nanny_page($n) {
 
 /* ---------- в приложении: «О себе» и «Показывать на сайте» в карточке сотрудника ---------- */
 function petgo_staff_site_fields($u) {
-    if (!$u || petgo_role_of($u) !== 'nanny') {
+    if (!$u || petgo_role_of($u) === '') {
         return '';
     }
     $bio = (string) get_user_meta($u->ID, 'petgo_bio', true);
+    $on  = function_exists('petgo_staff_site_checked') ? petgo_staff_site_checked($u) : !get_user_meta($u->ID, 'petgo_site_hide', true);
     $h   = '<label class="pgc-f"><span>О себе — для сайта</span><textarea name="bio" rows="3" maxlength="400" placeholder="Например: люблю собак, 3 года опыта, есть свой кот">' . esc_textarea($bio) . '</textarea></label>';
-    $h  .= '<label class="pgc-ck"><input type="checkbox" name="site_show" value="1"' . checked(!get_user_meta($u->ID, 'petgo_site_hide', true), true, false) . '> <span>Показывать на сайте (страница «Няни»)</span></label>';
+    $h  .= '<input type="hidden" name="site_f" value="1"><label class="pgc-ck"><input type="checkbox" name="site_show" value="1"' . checked($on, true, false) . '> <span>Показывать на сайте (страница «Няни»)</span></label>';
     return $h;
 }
 
 function petgo_staff_site_save($uid) {
-    /* поля есть в форме только у нянь: нет поля — ничего не меняем */
-    if (!isset($_POST['bio'])) {
-        return;
-    }
-    $u = get_userdata($uid);
-    if (!$u || petgo_role_of($u) !== 'nanny') {
-        return;
-    }
-    update_user_meta($uid, 'petgo_bio', mb_substr(sanitize_textarea_field(wp_unslash($_POST['bio'])), 0, 400));
-    if (!empty($_POST['site_show'])) {
-        delete_user_meta($uid, 'petgo_site_hide');
-    } else {
-        update_user_meta($uid, 'petgo_site_hide', 1);
+    if (function_exists('petgo_sp_save')) {
+        petgo_sp_save($uid);
     }
 }
 

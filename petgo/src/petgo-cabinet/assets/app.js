@@ -86,8 +86,38 @@
 	}
 
 	/* ---------- окна, меню, блокировка прокрутки ---------- */
+	/* 42.9: сотрудник, клиент, питомец — открываются отдельным экраном (стрелка «назад» сверху, кнопка «Назад» в браузере и Esc закрывают) */
+	var Scr = (function () {
+		var skip = 0;
+		function cur() { return D.querySelector("details.pgc-scr[open]"); }
+		function sync() { lockSync(); }
+		D.addEventListener("toggle", function (e) {
+			var d = e.target;
+			if (!d.classList || !d.classList.contains("pgc-scr")) return;
+			if (d.open) {
+				qa("details.pgc-scr[open]").forEach(function (x) { if (x !== d) x.open = false; });
+				var s = d.querySelector("summary");
+				if (s && !s.querySelector(".pgc-scrb")) s.insertAdjacentHTML("afterbegin", '<span class="pgc-scrb" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></span>');
+				d.scrollTop = 0;
+				if (!(history.state && history.state.pgcScr)) { try { history.pushState({ pgc: 1, pgcScr: 1 }, "", location.href); } catch (_) {} }
+			} else if (!cur() && history.state && history.state.pgcScr) {
+				skip = 1; history.back();
+			}
+			sync();
+		}, true);
+		return {
+			open: function () { return !!cur(); },
+			close: function () { var d = cur(); if (d) d.open = false; },
+			pop: function () {
+				if (skip) { skip = 0; return true; }
+				var d = cur();
+				if (d) { d.open = false; sync(); return true; }
+				return false;
+			}
+		};
+	})();
 	function lockSync() {
-		var on = !!D.querySelector(".pgc-modal.open,.pgc-chat.open,.pgc-ov.open,.pgc-lb.open,.pgc-sheet:not([hidden])");
+		var on = !!D.querySelector(".pgc-modal.open,.pgc-chat.open,.pgc-ov.open,.pgc-lb.open,.pgc-sheet:not([hidden]),details.pgc-scr[open]");
 		R.classList.toggle("pgc-lock", on);
 	}
 	function closeMenus(except) {
@@ -234,6 +264,14 @@
 	}
 	/* то, что нужно сделать после каждой смены содержимого */
 	function page() {
+		/* 42.9: карточки «сделать позже» (например, «Добавьте фото и напишите о себе») — «Позже» скрывает на 3 дня */
+		qa("[data-pgc-later]").forEach(function (c) {
+			var k = "pgc_later_" + c.getAttribute("data-pgc-later"), t = 0;
+			try { t = +localStorage.getItem(k) || 0; } catch (_) {}
+			c.hidden = Date.now() - t < 3 * 864e5;
+			var b = c.querySelector("[data-later]");
+			if (b && !b.__pl) { b.__pl = 1; b.addEventListener("click", function () { try { localStorage.setItem(k, String(Date.now())); } catch (_) {} c.hidden = true; }); }
+		});
 		tick();
 		applyTheme();
 		if ($("pgc-calapp")) Cal.init();
@@ -1544,7 +1582,7 @@
 		D.addEventListener("submit", onSubmit);
 		D.addEventListener("change", onChange);
 		D.addEventListener("keydown", function (e) {
-			if (e.key === "Escape") { var m = D.querySelector(".pgc-modal.open"); if (m) closeModal(m); else if ($("pgc-lb") && $("pgc-lb").classList.contains("open")) Lb.close(); else if (Ov.isOpen()) Ov.close(); else if (Chat.isOpen()) Chat.close(); closeMenus(); }
+			if (e.key === "Escape") { var m = D.querySelector(".pgc-modal.open"); if (m) closeModal(m); else if (Scr.open()) Scr.close(); else if ($("pgc-lb") && $("pgc-lb").classList.contains("open")) Lb.close(); else if (Ov.isOpen()) Ov.close(); else if (Chat.isOpen()) Chat.close(); closeMenus(); }
 			if (e.key === "Enter") { var c = e.target.closest && e.target.closest("[data-ov]"); if (c && e.target === c) Ov.open(c.getAttribute("data-ov"), c.getAttribute("data-name")); }
 		});
 		if (!root || !root.getAttribute("data-role")) return;
@@ -1560,7 +1598,7 @@
 		page();
 		flashes($("pgc-in"));
 		try { history.replaceState({ pgc: 1 }, "", location.href); } catch (e) { }
-		W.addEventListener("popstate", function () { if (isApp(location.href)) go(location.href, false); });
+		W.addEventListener("popstate", function () { if (Scr.pop()) return; if (isApp(location.href)) go(location.href, false); });
 		W.addEventListener("scroll", function () { var t = D.querySelector(".pgc-top"); if (t) t.classList.toggle("sc", W.scrollY > 4); }, { passive: true });
 		setInterval(tick, 15000);
 		/* страница пришла из памяти телефона — сразу тихо обновляем */

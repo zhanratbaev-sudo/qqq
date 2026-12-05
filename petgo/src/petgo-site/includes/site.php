@@ -461,7 +461,6 @@ function petgo_site_layer($page) {
     $ai   = petgo_site_ai();
     $tel  = petgo_site_phone();
     $pgs  = petgo_site_pages();
-    $gl   = petgo_site_glass();
     $cur  = function ($k) use ($page) {
         return $k === $page ? ' class="on" aria-current="page"' : '';
     };
@@ -469,7 +468,7 @@ function petgo_site_layer($page) {
     $h  = '<div class="pg-layer" id="pg-layer">';
 
     /* верх: логотип, разделы, язык, номер */
-    $h .= '<nav class="pg-nav pg-glass" id="pg-nav" aria-label="' . esc_attr($l('Меню')) . '"' . $gl . '><a class="pg-nav-logo" href="' . esc_url(petgo_site_url('home')) . '" aria-label="' . esc_attr($l('PetGo.kz — на главную')) . '">' . petgo_site_logo() . '</a>';
+    $h .= '<nav class="pg-nav pg-glass pg-nav-solid" id="pg-nav" aria-label="' . esc_attr($l('Меню')) . '"><a class="pg-nav-logo" href="' . esc_url(petgo_site_url('home')) . '" aria-label="' . esc_attr($l('PetGo.kz — на главную')) . '">' . petgo_site_logo() . '</a>';
     $h .= '<div class="pg-nav-links" id="pg-links"><span class="pg-lens" aria-hidden="true"></span>';
     foreach (petgo_site_nav_keys() as $k) {
         if (!isset($pgs[$k])) {
@@ -867,7 +866,7 @@ function petgo_site_content($page, $a = array()) {
             $sec = array(
                 10 => petgo_site_b_hero42(),
                 20 => petgo_site_b_services(true, '', true),
-                25 => petgo_site_b_nannies(petgo_site_nannies(), 4, true),
+                25 => petgo_site_b_nannies(petgo_site_nannies(), 6, true),
                 30 => petgo_site_b_how41(),
                 40 => (!isset($a['reviews']) || $a['reviews'] !== '0') ? petgo_site_b_reviews(3) : '',
                 50 => petgo_site_b_apply($form),

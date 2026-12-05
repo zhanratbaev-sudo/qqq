@@ -46,12 +46,17 @@ function petgo_order_actions($id, $admin) {
 function petgo_edit_actions($id) {
     $st = petgo_o($id, 'status');
     $h  = '';
-    if ($st === 'new' || $st === 'assigned') {
+    /* 42.9: админ может передать заказ другому сотруднику на любом этапе, а у выполненного — указать, кто на самом деле выполнил */
+    $late = !in_array($st, array('new', 'assigned', 'cancelled'), true) && petgo_can('admin');
+    if ($late && in_array($st, array('done', 'confirmed'), true)) {
+        $h .= '<p class="mu" style="margin:0 0 6px">Кто выполнил заказ — заказ и отзыв засчитаются этому сотруднику</p>';
+    }
+    if ($st === 'new' || $st === 'assigned' || $late) {
         $h .= petgo_form_open('order_assign', 'class="pgc-inline pgc-asg"') . '<input type="hidden" name="order" value="' . $id . '"><select name="nanny" style="width:auto">';
         foreach (petgo_assignees() as $u) {
             $h .= '<option value="' . (int) $u->ID . '"' . selected((int) petgo_o($id, 'nanny'), $u->ID, false) . '>' . esc_html(petgo_assignee_label($u)) . '</option>';
         }
-        $h .= '</select> ' . ((petgo_need_why(array('manager')) && (int) petgo_o($id, 'nanny')) ? '<input type="hidden" name="why" value=""><button class="pgc-btn pgc-whyb" type="button" data-q="' . esc_attr(petgo_t('q_reassign')) . '">' : '<button class="pgc-btn" type="submit">') . petgo_ic('users') . esc_html(petgo_t('assign')) . '</button></form>';
+        $h .= '</select> ' . ((petgo_need_why(array('manager')) && (int) petgo_o($id, 'nanny')) ? '<input type="hidden" name="why" value=""><button class="pgc-btn pgc-whyb" type="button" data-q="' . esc_attr(petgo_t('q_reassign')) . '">' : '<button class="pgc-btn" type="submit">') . petgo_ic('users') . esc_html(petgo_t($late && in_array($st, array('done', 'confirmed'), true) ? 'save' : 'assign')) . '</button></form>';
     }
     if ($st === 'done' && petgo_can('admin')) {
         $h .= petgo_btn_form('order_set', array('order' => $id, 'do' => 'confirm'), petgo_t('confirm_btn'));
