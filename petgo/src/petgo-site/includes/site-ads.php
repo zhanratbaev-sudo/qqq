@@ -18,7 +18,7 @@ function petgo_ads_defaults() {
         'ym' => '', 'ym_wv' => '1', 'fb' => '', 'tt' => '', 'vk' => '',
         'v_google' => '', 'v_yandex' => '', 'v_fb' => '',
         'seo' => array(), 'og' => '',
-        'addr' => '', 'hours' => 'Mo-Su 07:00-22:00', 'price' => '₸₸', 'ig' => '', 'tiktok' => '', 'gis' => '',
+        'addr' => '', 'hours' => 'Mo-Su 08:30-20:30', 'price' => '₸₸', 'ig' => '', 'tiktok' => '', 'gis' => '',
     );
 }
 

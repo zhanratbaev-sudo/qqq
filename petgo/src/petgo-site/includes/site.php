@@ -639,7 +639,7 @@ function petgo_site_b_hero42() {
 /* 41.0 «Как это работает» — три шага сразу видны, без раскрывашек */
 function petgo_site_b_how41() {
     $L = 'petgo_site_l';
-    $h = '<section class="pg-sec pg-sec-tight" id="pg-how"><div class="pg-wrap"><h2 class="pg-h">' . esc_html($L('Как это работает')) . '</h2><ol class="pg-steps41">';
+    $h = '<section class="pg-sec pg-sec-tight" id="pg-how"><div class="pg-wrap"><h2 class="pg-h">' . esc_html($L('Как это работает')) . '</h2><ol class="pg-steps41 pg-tl" data-pg-tl><i class="pg-tl-line" aria-hidden="true"><i class="pg-tl-fill"></i></i>';
     foreach (array(
         array('Заявка', 'Имя, телефон и кто у вас — минута.'),
         array('Няня', 'Подберём свободную няню рядом с вами или выберите сами.'),

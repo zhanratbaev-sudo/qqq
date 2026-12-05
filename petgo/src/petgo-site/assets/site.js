@@ -290,6 +290,34 @@
     else seen(true);
   })();
 
+  /* 42.16 «Как это работает»: линия связывает шаги и зеленеет по мере прокрутки; дошла до шага — кружок становится зелёным */
+  (function () {
+    var tl = document.querySelector("[data-pg-tl]");
+    if (!tl) return;
+    var li = qa("li", tl), line = tl.querySelector(".pg-tl-line"), fill = tl.querySelector(".pg-tl-fill"), raf = 0;
+    function horiz() { return window.matchMedia("(min-width: 761px)").matches; }
+    function place() {
+      var n0 = li[0].querySelector(".pg-num"), n1 = li[li.length - 1].querySelector(".pg-num"), r = tl.getBoundingClientRect(), a = n0.getBoundingClientRect(), b = n1.getBoundingClientRect();
+      if (horiz()) { line.style.cssText = "left:" + (a.left - r.left + a.width / 2) + "px;width:" + (b.left - a.left) + "px;top:" + (a.top - r.top + a.height / 2 - 1.5) + "px;height:3px"; }
+      else { line.style.cssText = "top:" + (a.top - r.top + a.height / 2) + "px;height:" + (b.top - a.top) + "px;left:" + (a.left - r.left + a.width / 2 - 1.5) + "px;width:3px"; }
+    }
+    function paint() {
+      raf = 0;
+      var h = horiz(), r = line.getBoundingClientRect(), vh = window.innerHeight, p;
+      if (reduce) p = 1;
+      else if (h) p = (vh * 0.85 - r.top) / (vh * 0.35);
+      else p = (vh * 0.62 - r.top) / Math.max(1, r.height);
+      p = Math.max(0, Math.min(1, p));
+      fill.style.transform = h ? "scaleX(" + p + ")" : "scaleY(" + p + ")";
+      li.forEach(function (x, i) { x.classList.toggle("on", p >= (li.length > 1 ? i / (li.length - 1) : 0) - 0.02); });
+    }
+    function tick() { if (!raf) raf = requestAnimationFrame(paint); }
+    place(); paint();
+    window.addEventListener("scroll", tick, { passive: true });
+    window.addEventListener("resize", function () { place(); tick(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(); tick(); });
+  })();
+
   renderReviews();
   if ($("pg-list")) {
     $("pg-list").addEventListener("click", function (e) {
