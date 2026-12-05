@@ -301,21 +301,39 @@
       if (horiz()) { line.style.cssText = "left:" + (a.left - r.left + a.width / 2) + "px;width:" + (b.left - a.left) + "px;top:" + (a.top - r.top + a.height / 2 - 1.5) + "px;height:3px"; }
       else { line.style.cssText = "top:" + (a.top - r.top + a.height / 2) + "px;height:" + (b.top - a.top) + "px;left:" + (a.left - r.left + a.width / 2 - 1.5) + "px;width:3px"; }
     }
-    function paint() {
-      raf = 0;
-      var h = horiz(), r = line.getBoundingClientRect(), vh = window.innerHeight, p;
-      if (reduce) p = 1;
-      else if (h) p = (vh * 0.85 - r.top) / (vh * 0.35);
-      else p = (vh * 0.62 - r.top) / Math.max(1, r.height);
-      p = Math.max(0, Math.min(1, p));
-      fill.style.transform = h ? "scaleX(" + p + ")" : "scaleY(" + p + ")";
+    /* 42.17: сама по себе, по кругу — начинается, когда блок открыт хотя бы наполовину; ушёл с экрана — пауза */
+    var FILL = 2700, HOLD = 1700, RESET = 700, t0 = 0, run = false, seen = false;
+    function set(p) {
+      var q = Math.max(0, p);
+      fill.style.transform = horiz() ? "scaleX(" + q + ")" : "scaleY(" + q + ")";
       li.forEach(function (x, i) { x.classList.toggle("on", p >= (li.length > 1 ? i / (li.length - 1) : 0) - 0.02); });
     }
-    function tick() { if (!raf) raf = requestAnimationFrame(paint); }
-    place(); paint();
-    window.addEventListener("scroll", tick, { passive: true });
-    window.addEventListener("resize", function () { place(); tick(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(); tick(); });
+    function frame(now) {
+      if (!run) { raf = 0; return; }
+      if (!t0) t0 = now;
+      var e = (now - t0) % (FILL + HOLD + RESET);
+      if (e < FILL) { tl.classList.remove("rs"); var k = e / FILL; set(k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2); }
+      else if (e < FILL + HOLD) set(1);
+      else { tl.classList.add("rs"); set(-1); }
+      raf = requestAnimationFrame(frame);
+    }
+    function start() { if (run) return; run = true; t0 = 0; if (!raf) raf = requestAnimationFrame(frame); }
+    function stop() { run = false; }
+    place();
+    if (reduce) set(1);
+    else {
+      set(-1);
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (es) {
+          var r = es[0].intersectionRatio;
+          if (r >= 0.5) { if (!seen) { seen = true; } start(); }
+          else if (r === 0 || !es[0].isIntersecting) stop();
+        }, { threshold: [0, 0.5, 1] });
+        io.observe(tl); observers.push(io);
+      } else start();
+    }
+    window.addEventListener("resize", function () { place(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
   })();
 
   renderReviews();

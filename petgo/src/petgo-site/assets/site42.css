@@ -241,3 +241,7 @@ html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
 
 /* звезда рейтинга на первом экране — залита жёлтым */
 .pg .pg-hero41-facts b .pg-i { fill: var(--star); stroke: var(--star); }
+/* 42.17: анимация шагов идёт сама по кругу; сброс в начало — плавно */
+.pg .pg-tl .pg-tl-fill { transition: none; }
+.pg .pg-tl.rs .pg-tl-fill { transition: transform .6s ease; }
+.pg .pg-tl.rs .pg-num { transition-duration: .5s; }
