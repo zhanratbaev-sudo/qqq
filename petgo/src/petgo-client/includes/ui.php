@@ -231,7 +231,7 @@ function petgo_cl_dashboard() {
         $h .= '</div>';
     }
     $h .= '<div class="pgk-sg pgk-mseg"><i class="pgk-sgi" aria-hidden="true"></i><button type="button" class="pg-b on" data-k-mmode="now">' . esc_html($L('Сейчас')) . '</button><button type="button" class="pg-b" data-k-mmode="all">' . esc_html($L('Все места')) . '</button><button type="button" class="pg-b" data-k-mmode="photos">' . esc_html($L('Фото')) . '</button></div></div>';
-    $h .= '<div class="pgk-mcard" data-k-mcard hidden></div><button type="button" class="pg-b pgk-mloc" data-k-mfit aria-label="' . esc_attr($L('Показать всё')) . '">' . petgo_cl_icon('locate') . '</button><span class="pgk-mattr" data-k-mattr></span></div></section>';
+    $h .= '<div class="pgk-mcard" data-k-mcard hidden></div><button type="button" class="pg-b pgk-mzone" data-k-mzone><span aria-hidden="true">✎</span>' . esc_html($L('Зона прогулки')) . '</button><button type="button" class="pg-b pgk-mloc" data-k-mfit aria-label="' . esc_attr($L('Показать всё')) . '">' . petgo_cl_icon('locate') . '</button><span class="pgk-mattr" data-k-mattr></span></div></section>';
 
     /* МОИ ЗАКАЗЫ (38.1: открываются из профиля, «назад» — в профиль) */
     $h .= '<section class="pgk-pane" data-pane="walks"><div class="pg-wrap"><button type="button" class="pg-b pgk-back" data-k-tab="acc">' . petgo_cl_ic('back') . '<span>' . esc_html($L('Профиль')) . '</span></button><header class="pgk-hd"><h1>' . esc_html($L('Мои заказы')) . '</h1><button type="button" class="pg-b pgk-hd-btn" data-k-book="walk">' . petgo_cl_icon('plus') . esc_html($L('Заказать')) . '</button></header><div data-k-walks data-sig="' . esc_attr(petgo_cl_walks_sig($uid)) . '">' . petgo_cl_walks_html($uid) . '</div></div></section>';
@@ -589,7 +589,9 @@ function petgo_cl_book_form() {
     $g  = function ($title, $inner) {
         return '<div class="pgk-g"><h4 class="pgk-gt">' . esc_html($title) . '</h4>' . $inner . '</div>';
     };
-    $h  = '<form class="pgk-bk" data-k-bookform novalidate>';
+    /* 42.2: заказ по шагам, как «Новый питомец»: 1) когда и кто, 2) где гулять (только выгул), 3) адрес на карте */
+    $h  = '<form class="pgk-bk" data-k-bookform novalidate><div class="pgk-steps-top" data-k-stepbar><span data-k-stept></span><i class="pgk-dots" data-k-stepdots></i></div>';
+    $h .= '<div class="pgk-step" data-step="1">';
     $h .= $g($L('Питомец'), '<div class="pgk-bk-pets" data-b="pet"></div>');
     $h .= $g($L('Услуга'), '<div class="pgk-sg" data-b="kind"></div>');
     $h .= $g($L('День'), '<div class="pgk-bk-days" data-b="date"></div>');
@@ -598,17 +600,17 @@ function petgo_cl_book_form() {
     $h .= str_replace('<div class="pgk-g">', '<div class="pgk-g" data-bg="dur">', $g($L('Длительность'), '<div class="pgk-sg" data-b="dur"></div>'));
     $h .= str_replace('<div class="pgk-g">', '<div class="pgk-g" data-bg="tasks" hidden>', $g($L('Что сделает няня'), '<div class="pgk-card pgk-bk-tasks" data-b-tasks></div>'));
     /* 41.0: няня — после времени: показываются только свободные в это время, ближайшие первыми */
-    /* 41.0: зона прогулки — клиент рисует на карте, где можно гулять (только для выгула) */
-    $h .= str_replace('<div class="pgk-g">', '<div class="pgk-g" data-bg="zone">', $g($L('Где гулять'), '<div class="pgk-list"><button type="button" class="pg-b pgk-row" data-k-zone><span class="pgk-nany">' . petgo_cl_icon('map') . '</span><span class="pgk-row-t"><b data-k-zone-t>' . esc_html($L('Нарисовать зону прогулки')) . '</b><small>' . esc_html($L('Необязательно. Няня получит предупреждение, если выйдет за границу.')) . '</small></span></button></div>'));
     $h .= $g($L('Свободные няни на это время'), '<div class="pgk-list" data-b="nanny"></div>');
-    /* 39.4: адрес обязателен — подставляется из анкеты питомца, новый запоминается */
-    /* 42.0: адрес — только через карту (точка на карте + улица и дом), подъезд, этаж, квартира и домофон — отдельными полями */
-    $h .= $g($L('Адрес'), '<div class="pgk-list" data-b-addr><input type="hidden" name="addr"><input type="hidden" name="lat"><input type="hidden" name="lng">'
-        . '<button type="button" class="pg-b pgk-row pgk-adr-pick" data-k-adr><span class="pgk-nany">' . petgo_cl_icon('pin') . '</span><span class="pgk-row-t"><b data-k-adr-t>' . esc_html($L('Отметить адрес на карте')) . '</b><small data-k-adr-s>' . esc_html($L('Обязательно: так няня найдёт вас без звонка')) . '</small></span></button>'
-        . '<div class="pgk-adr-more"><label class="pgk-f"><small>' . esc_html($L('Подъезд')) . '</small><input type="text" name="a_ent" maxlength="10" inputmode="numeric"></label><label class="pgk-f"><small>' . esc_html($L('Этаж')) . '</small><input type="text" name="a_fl" maxlength="10" inputmode="numeric"></label>'
-        . '<label class="pgk-f"><small>' . esc_html($L('Квартира')) . '</small><input type="text" name="a_apt" maxlength="10"></label><label class="pgk-f"><small>' . esc_html($L('Домофон')) . '</small><input type="text" name="a_code" maxlength="20"></label></div></div>');
+    $h .= '</div>';
+    /* шаг 2: зона прогулки — карта сразу открыта, карандаш на карте */
+    $h .= '<div class="pgk-step" data-step="2" hidden><h3 class="pgk-step-h">' . esc_html($L('Где гулять')) . '</h3><p class="pgk-step-p">' . esc_html($L('Необязательно. Нажмите карандаш на карте и обведите пальцем, где можно гулять. Няня получит предупреждение, если выйдет за границу.')) . '</p><div class="pgk-zw" data-k-zw></div></div>';
+    /* шаг 3: адрес — карта с булавкой сразу открыта; подъезд, этаж, квартира, домофон — под картой */
+    $h .= '<div class="pgk-step" data-step="3" hidden><h3 class="pgk-step-h">' . esc_html($L('Адрес')) . '</h3><div data-b-addr><input type="hidden" name="addr"><input type="hidden" name="lat"><input type="hidden" name="lng"><div class="pgk-aw" data-k-aw></div>'
+        . '<div class="pgk-list pgk-adr-more"><label class="pgk-f"><small>' . esc_html($L('Подъезд')) . '</small><input type="text" name="a_ent" maxlength="10" inputmode="numeric"></label><label class="pgk-f"><small>' . esc_html($L('Этаж')) . '</small><input type="text" name="a_fl" maxlength="10" inputmode="numeric"></label>'
+        . '<label class="pgk-f"><small>' . esc_html($L('Квартира')) . '</small><input type="text" name="a_apt" maxlength="10"></label><label class="pgk-f"><small>' . esc_html($L('Домофон')) . '</small><input type="text" name="a_code" maxlength="20"></label></div></div>';
     $h .= $g($L('Комментарий'), '<div class="pgk-list"><label class="pgk-f pgk-fa"><textarea name="note" rows="2" maxlength="500" placeholder="' . esc_attr($L('Пожелания няне, как попасть и т. п.')) . '"></textarea></label></div>');
-    $h .= '<div class="pgk-bk-bar"><div class="pgk-bk-sum" data-b="sum"></div><p class="pgk-err" role="alert" hidden></p><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go"><span>' . esc_html($L(petgo_cl_uid() && petgo_cl_confirmed(petgo_cl_uid()) ? 'Заказать' : 'Отправить заявку')) . '<em data-b="price"></em></span><i class="pg-spin" aria-hidden="true"></i></button></div></form>';
+    $h .= '</div>';
+    $h .= '<div class="pgk-bk-bar"><div class="pgk-bk-sum" data-b="sum"></div><p class="pgk-err" role="alert" hidden></p><div class="pgk-bk-btns"><button type="button" class="pg-b pgk-btn pgk-bk-back" data-k-back hidden>' . esc_html($L('Назад')) . '</button><button type="button" class="pg-b pgk-btn pgk-btn-p pgk-bk-next" data-k-next>' . esc_html($L('Далее')) . '</button><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go" hidden><span>' . esc_html($L(petgo_cl_uid() && petgo_cl_confirmed(petgo_cl_uid()) ? 'Заказать' : 'Отправить заявку')) . '<em data-b="price"></em></span><i class="pg-spin" aria-hidden="true"></i></button></div></div></form>';
     $h .= '<div class="pgk-done" hidden><span class="pgk-done-i">' . petgo_cl_icon('check') . '</span><b>' . esc_html($L('Заявка отправлена')) . '</b><p>' . esc_html($L('Менеджер подтвердит время или предложит другое — ответ придёт в чат «Менеджер».')) . '</p><button type="button" class="pg-b pgk-btn pgk-btn-p" data-k-bookdone>' . esc_html($L('Готово')) . '</button></div>';
     return $h;
 }

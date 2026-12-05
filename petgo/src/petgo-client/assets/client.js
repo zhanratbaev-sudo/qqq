@@ -19,6 +19,7 @@
   var STAR = '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>';
   var ICON = {
     qr: '<svg class="pg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h3v3M20.5 14v.01M14 20.5h3M20.5 17.5v3h-3"/></svg>',
+    locate: svg('<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/>'),
     route: svg('<circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M8 18.5h8a3.3 3.3 0 0 0 0-6.6H8a3.3 3.3 0 0 1 0-6.6h8"/>'),
     star: svg(STAR), starOn: svg(STAR, "pg-i on"),
     check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', "pg-i pgk-ok"),
@@ -758,14 +759,7 @@
     E.lng.value = hasA ? a.lng : (p.home ? p.home[1] : "");
     f._street = hasA ? a.street : (p.home ? (p.addr || K.addr || "") : "");
     if (hasA) { E.a_ent.value = a.ent || ""; E.a_fl.value = a.fl || ""; E.a_apt.value = a.apt || ""; E.a_code.value = a.code || ""; }
-    adrLabel(f);
-  }
-  function adrLabel(f) {
-    var t = $("[data-k-adr-t]", f), s = $("[data-k-adr-s]", f), ok = !!(f.elements.lat.value && f._street);
-    if (!t) return;
-    t.textContent = ok ? f._street : T("Отметить адрес на карте");
-    s.textContent = ok ? T("Изменить на карте") : T("Обязательно: так няня найдёт вас без звонка");
-    $("[data-k-adr]", f).classList.toggle("on", ok);
+    if (f._aw) f._aw.sync();
   }
   function adrFull(f) {
     var E = f.elements, x = [f._street || ""];
@@ -775,81 +769,80 @@
     if (E.a_code.value.trim()) x.push(T("домофон") + " " + E.a_code.value.trim());
     return x.join(", ");
   }
-  /* окно «Ваш адрес»: двигаете карту — булавка в центре, адрес под ней подставляется сам; можно найти по улице */
-  function adrEdit(f) {
-    var E = f.elements, start = E.lat.value ? [+E.lat.value, +E.lng.value] : null;
-    var ov = D.createElement("div");
-    ov.className = "pgk-zed pgk-adr"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-    ov.innerHTML = '<div class="pgk-zed-top"><button type="button" class="pg-b pgk-zed-x" data-a="x" aria-label="' + esc(T("Закрыть")) + '">' + (ICON.x || "×") + '</button><div><b>' + esc(T("Ваш адрес")) + "</b><small>" + esc(T("Двигайте карту — булавка покажет ваш дом. Или найдите улицу.")) + '</small></div></div>' +
-      '<form class="pgk-adr-q"><input type="search" name="q" placeholder="' + esc(T("Улица и дом, например: Абая 150")) + '" autocomplete="off" enterkeyhint="search"><button type="submit" class="pg-b pgk-btn pgk-btn-p">' + esc(T("Найти")) + '</button></form>' +
-      '<div class="pgk-zed-map"><i class="pgk-adr-pin" aria-hidden="true"></i></div>' +
-      '<div class="pgk-adr-bar"><div class="pgk-adr-now"><small>' + esc(T("Адрес по карте")) + '</small><b data-a="t">…</b></div><button type="button" class="pg-b pgk-btn pgk-btn-p" data-a="ok">' + esc(T("Готово")) + "</button></div>";
-    D.body.appendChild(ov);
-    D.documentElement.classList.add("pgk-lock");
-    var map = null, Lf = null, rt = 0, seq = 0, street = f._street || "", typed = false;
-    var q = $("input[name=q]", ov), tx = $('[data-a="t"]', ov);
-    q.value = street;
-    tx.textContent = street || T("Передвиньте карту к вашему дому");
-    function close() { clearTimeout(rt); try { if (map) map.remove(); } catch (x) {} ov.remove(); D.documentElement.classList.remove("pgk-lock"); }
+  function leafletReady() {
+    loadCss(K.leaflet.css);
+    return ((W.L && W.L.map) ? Promise.resolve() : loadScript(K.leaflet.js)).then(function () { return W.L; });
+  }
+  /* 42.2: адрес — карта открыта прямо в заказе: двигаете карту, булавка в центре — ваш дом, адрес под картой подставляется сам */
+  function adrWidget(box, f) {
+    var E = f.elements;
+    box.innerHTML = '<div class="pgk-aw-q"><input type="search" name="aq" placeholder="' + esc(T("Улица и дом, например: Абая 150")) + '" autocomplete="off" enterkeyhint="search"><button type="button" class="pg-b pgk-btn pgk-btn-p" data-aw="find">' + esc(T("Найти")) + '</button></div>' +
+      '<div class="pgk-aw-mapw"><div class="pgk-aw-map"></div><i class="pgk-adr-pin" aria-hidden="true"></i><button type="button" class="pg-b pgk-aw-me" data-aw="me" aria-label="' + esc(T("Где я")) + '">' + (ICON.locate || "◎") + '</button></div>' +
+      '<div class="pgk-aw-now"><small>' + esc(T("Адрес по карте")) + '</small><b data-aw="t"></b></div>';
+    var map = null, rt = 0, seq = 0, typed = false, mute = false, q = $("input[name=aq]", box), tx = $('[data-aw="t"]', box), wrap = $(".pgk-aw-mapw", box);
+    function label() { tx.textContent = E.lat.value && f._street ? f._street : T("Передвиньте карту — булавка должна стоять на вашем доме"); box.classList.toggle("ok", !!(E.lat.value && f._street)); }
     function nice(a) {
       var d = a.address || {}, road = d.road || d.pedestrian || d.footway || d.residential || d.neighbourhood || d.suburb || "";
       var s = road ? road + (d.house_number ? ", " + d.house_number : "") : String(a.display_name || "").split(",").slice(0, 2).join(",");
       return s.trim();
     }
-    function reverse() {
-      if (!map) return;
+    function pick() {
+      if (!map || mute) return;
       var c = map.getCenter(), my = ++seq;
+      if (map.getZoom() < 15) { E.lat.value = ""; E.lng.value = ""; tx.textContent = T("Приблизьте карту к дому"); box.classList.remove("ok"); return; }
+      E.lat.value = c.lat.toFixed(6); E.lng.value = c.lng.toFixed(6);
+      f._adrTouched = true;
       tx.textContent = T("Ищем адрес…");
       fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&accept-language=ru&lat=" + c.lat.toFixed(6) + "&lon=" + c.lng.toFixed(6))
         .then(function (r) { return r.json(); }).then(function (a) {
           if (my !== seq) return;
           var s = a && !a.error ? nice(a) : "";
-          if (s) { street = s; if (!typed || D.activeElement !== q) { q.value = s; typed = false; } }
-          tx.textContent = s || T("Адрес не найден — уточните улицу и дом в поиске");
-        }).catch(function () { if (my === seq) tx.textContent = street || T("Нет связи с картой"); });
+          if (s) { f._street = s; if (!typed || D.activeElement !== q) { q.value = s; typed = false; } }
+          else if (typed && q.value.trim().length > 2) f._street = q.value.trim();
+          label(); formErr(f, "");
+        }).catch(function () { if (my === seq) { if (q.value.trim().length > 2) f._street = q.value.trim(); label(); } });
     }
-    loadCss(K.leaflet.css);
-    ((W.L && W.L.map) ? Promise.resolve() : loadScript(K.leaflet.js)).then(function () {
-      Lf = W.L;
-      map = Lf.map($(".pgk-zed-map", ov), { zoomControl: true, attributionControl: false }).setView(start || [43.2389, 76.8897], start ? 17 : 12);
-      Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, crossOrigin: true }).addTo(map);
-      map.on("movestart", function () { ov.classList.add("mv"); });
-      map.on("moveend", function () { ov.classList.remove("mv"); clearTimeout(rt); rt = setTimeout(reverse, 450); });
-      if (!start && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (g) { if (map) map.setView([g.coords.latitude, g.coords.longitude], 17); }, function () {}, { timeout: 6000, maximumAge: 60000 });
-      if (start) reverse();
-    }).catch(function () { toast(T("Карта не загрузилась. Проверьте интернет."), true); });
-    q.addEventListener("input", function () { typed = true; });
-    $(".pgk-adr-q", ov).addEventListener("submit", function (e) {
-      e.preventDefault(); kbHide();
+    function find() {
+      kbHide();
       var s = q.value.trim(); if (s.length < 3 || !map) return;
       var qq = /алмат|almat/i.test(s) ? s : s + ", Алматы";
       tx.textContent = T("Ищем…");
       fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=kz&addressdetails=1&accept-language=ru&q=" + encodeURIComponent(qq)).then(function (r) { return r.json(); }).then(function (a) {
         if (!a || !a[0]) { tx.textContent = T("Не нашли такой адрес. Передвиньте карту к дому вручную."); return; }
-        typed = false;
-        map.setView([+a[0].lat, +a[0].lon], 18);
+        typed = false; map.setView([+a[0].lat, +a[0].lon], 18);
       }).catch(function () { tx.textContent = T("Нет связи с картой"); });
+    }
+    q.addEventListener("input", function () { typed = true; });
+    q.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); find(); } });
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-aw]"); if (!b) return;
+      var k = b.getAttribute("data-aw");
+      if (k === "find") find();
+      if (k === "me" && navigator.geolocation && map) navigator.geolocation.getCurrentPosition(function (g) { map.setView([g.coords.latitude, g.coords.longitude], 18); }, function () { toast(T("Нет доступа к геолокации."), true); }, { timeout: 8000, maximumAge: 30000 });
     });
-    ov.addEventListener("click", function (e) {
-      var b = e.target.closest && e.target.closest("[data-a]"); if (!b) return;
-      var k = b.getAttribute("data-a");
-      if (k === "x") { close(); return; }
-      if (k === "ok" && map) {
-        var c = map.getCenter(), s = (typed ? q.value.trim() : street) || q.value.trim();
-        if (map.getZoom() < 15) { toast(T("Приблизьте карту к дому, чтобы булавка стояла точно."), true); return; }
-        if (s.length < 3) { toast(T("Укажите улицу и дом."), true); q.focus(); return; }
-        E.lat.value = c.lat.toFixed(6); E.lng.value = c.lng.toFixed(6);
-        f._street = s; f._adrTouched = true;
-        adrLabel(f); formErr(f, ""); close();
-        if (!E.a_apt.value) setTimeout(function () { E.a_ent.focus(); }, 250);
+    var api_ = {
+      q: q,
+      find: find,
+      sync: function () {
+        q.value = f._street || ""; label();
+        if (map && E.lat.value) { mute = true; map.setView([+E.lat.value, +E.lng.value], 17, { animate: false }); setTimeout(function () { mute = false; }, 50); }
+      },
+      show: function () {
+        if (map) { map.invalidateSize(); return; }
+        leafletReady().then(function (Lf) {
+          var has = !!E.lat.value;
+          map = Lf.map($(".pgk-aw-map", box), { zoomControl: false, attributionControl: false }).setView(has ? [+E.lat.value, +E.lng.value] : [43.2389, 76.8897], has ? 17 : 12);
+          Lf.control.zoom({ position: "topright" }).addTo(map);
+          Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, crossOrigin: true }).addTo(map);
+          map.on("movestart", function () { wrap.classList.add("mv"); });
+          map.on("moveend", function () { wrap.classList.remove("mv"); clearTimeout(rt); if (!mute) rt = setTimeout(pick, 450); });
+          if (!has && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (g) { if (map) map.setView([g.coords.latitude, g.coords.longitude], 17); }, function () {}, { timeout: 6000, maximumAge: 60000 });
+        }).catch(function () { tx.textContent = T("Карта не загрузилась. Проверьте интернет."); });
       }
-    });
+    };
+    q.value = f._street || ""; label();
+    return api_;
   }
-  D.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest("[data-k-adr]");
-    if (!b || !K) return;
-    e.preventDefault(); adrEdit(bf());
-  });
   /* 41.0: няни — только свободные в выбранное время и подходящие питомцу (вес, порода), ближайшие первыми */
   function bkNannies() {
     var box = bpart("nanny"); if (!box) return;
@@ -982,11 +975,13 @@
     if (!BK.date || BK.date < ymd(now)) BK.date = earliest(ymd(now)) > lastStart() ? ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)) : ymd(now);
     if (!BK.touched) { BK.h = 10; BK.m = 0; }
     var sc = $(".pgk-sc", s); if (sc) sc.scrollTop = 0;
+    f._adrTouched = false; if (f._zw) { f._zw.destroy(); f._zw = null; }
     bkPets(); bkKinds();
     bkDays(); bkDurs(); bkNannies(); bkAddr(); zoneLabel();
     if (f.elements.addr && !f.elements.addr._w) { f.elements.addr._w = 1; f.elements.addr.addEventListener("input", function () { this._touched = true; }); }
     wheelBuild();
     /* лист уже на экране — ставим колёса без анимации */
+    bkStep(1);
     requestAnimationFrame(function () { bkTimeFix("force"); bkSum(); sgAll(f); });
     bkBusy();
   }
@@ -999,60 +994,43 @@
     if (box.classList.contains("pgk-sg")) sgMove(box);
     if (b === "pet") { BK.pet = +v; bkKinds(); bkDurs(); bkAddr(); zoneLabel(); bkTimeFix(true); bkSum(); sgAll(bf()); bkBusy(); return; }
     if (b === "nanny") { BK.nanny = +v; BK.want = +v; return; }
-    if (b === "kind") { BK.kind = v; bkDurs(); zoneLabel(); }
+    if (b === "kind") { BK.kind = v; bkDurs(); bkStep(1); }
     if (b === "dur") { BK.dur = +v; bkTimeFix(true); }
     if (b === "date") { BK.date = v; bkTimeFix(true); }
     BK.touched = true;
     bkSum(); bkBusy();
   });
   /* ============================================================
-     41.0 ЗОНА ПРОГУЛКИ: клиент нажимает на карту — точки соединяются в область.
-     Няня видит её в заказе и получает предупреждение у границы и за ней; вам приходит сообщение.
+     41.0 ЗОНА ПРОГУЛКИ · 42.2: карта не сдвигается, когда рисуете; карандаш — на самой карте;
+     зона — своим цветом (синим), чтобы не путать с маршрутом.
      ============================================================ */
+  var ZC = "#2F6FED";
   function zoneOf(pid) { return ((K && K.zones) || {})[pid] || []; }
-  function zoneLabel() {
-    var f = bf(), t = f && $("[data-k-zone-t]", f), g = f && $('[data-bg="zone"]', f); if (!t) return;
-    if (g) g.hidden = BK.kind !== "walk";
-    var n = zoneOf(BK.pet).length;
-    t.textContent = n ? T("Зона задана · изменить") : T("Нарисовать зону прогулки");
-  }
-  function zoneEdit(pid) {
-    if (!pid) { toast(T("Выберите питомца."), true); return; }
+  function zoneLabel() {}
+  /* карта с зоной: box — куда вставить; o.clear — кнопка «Стереть» на карте; o.change — после рисования */
+  function zoneWidget(box, pid, o) {
+    o = o || {};
     var p = petOf(pid) || {}, pts = zoneOf(pid).map(function (x) { return [x[0], x[1]]; });
-    var ov = D.createElement("div");
-    ov.className = "pgk-zed"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
-    ov.innerHTML = '<div class="pgk-zed-top"><button type="button" class="pg-b pgk-zed-x" data-z="x" aria-label="' + esc(T("Закрыть")) + '">' + (ICON.x || "×") + '</button><div><b>' + esc(T("Зона прогулки")) + "</b><small>" + esc(T("Найдите свой дом, потом нажмите карандаш и обведите пальцем, где можно гулять")) + '</small></div></div><div class="pgk-zed-map">' +
-      '<div class="pgk-zed-draw" hidden></div><button type="button" class="pg-b pgk-zed-pen" data-z="pen"><span>✎</span><b>' + esc(T("Отметить зону прогулки")) + '</b></button>' +
-      '<div class="pgk-zed-help" data-z-help><b>' + esc(T("Как отметить зону")) + '</b><ol><li>' + esc(T("Двигайте и приближайте карту — найдите свой дом (оранжевый кружок).")) + '</li><li>' + esc(T("Нажмите «Отметить зону прогулки» с карандашом.")) + '</li><li>' + esc(T("Не отрывая палец, обведите место, где можно гулять. Отпустите — зона готова.")) + '</li></ol><button type="button" class="pg-b pgk-btn pgk-btn-p" data-z="help">' + esc(T("Понятно")) + '</button></div></div>' +
-      '<div class="pgk-zed-bar"><button type="button" class="pg-b pgk-btn" data-z="clear">' + esc(T("Стереть")) + '</button><button type="button" class="pg-b pgk-btn" data-z="pen2">✎ ' + esc(T("Заново")) + '</button><button type="button" class="pg-b pgk-btn pgk-btn-p" data-z="save">' + esc(T("Сохранить")) + "</button></div>";
-    D.body.appendChild(ov);
-    D.documentElement.classList.add("pgk-lock");
-    var map = null, lay = null, Lf = null;
+    box.innerHTML = '<div class="pgk-zw-map"></div><div class="pgk-zed-draw" hidden></div>' +
+      '<div class="pgk-zw-ui"><button type="button" class="pg-b pgk-zw-pen" data-zw="pen"><span aria-hidden="true">✎</span><b></b></button>' +
+      (o.clear ? '<button type="button" class="pg-b pgk-zw-clr" data-zw="clear" hidden>' + esc(T("Стереть")) + "</button>" : "") + "</div>";
+    var map = null, lay = null, Lf = null, dz = $(".pgk-zed-draw", box), pen = $(".pgk-zw-pen", box), clr = $(".pgk-zw-clr", box), line = [], ghost = null, drawing = false;
+    function ui() {
+      $("b", pen).textContent = drawing ? T("Обведите пальцем · отмена") : (pts.length >= 3 ? T("Нарисовать заново") : T("Отметить зону выгула"));
+      box.classList.toggle("drawing", drawing);
+      if (clr) clr.hidden = drawing || pts.length < 3;
+    }
     function draw() {
       if (!map) return;
       lay.clearLayers();
-      if (pts.length >= 3) Lf.polygon(pts, { color: "#0E7A64", weight: 3, fillColor: "#0E7A64", fillOpacity: 0.15 }).addTo(lay);
-      else if (pts.length === 2) Lf.polyline(pts, { color: "#0E7A64", weight: 3, dashArray: "6 6" }).addTo(lay);
-      pts.forEach(function (x) { Lf.circleMarker(x, { radius: 6, color: "#fff", weight: 2, fillColor: "#0E7A64", fillOpacity: 1 }).addTo(lay); });
-      if (p.home) Lf.circleMarker(p.home, { radius: 8, color: "#E58A2B", weight: 3, fillColor: "#fff", fillOpacity: 1 }).bindTooltip(T("Дом")).addTo(lay);
-      var sv = $('[data-z="save"]', ov); if (sv) sv.disabled = pts.length > 0 && pts.length < 3;
+      if (pts.length >= 3) Lf.polygon(pts, { color: ZC, weight: 3, fillColor: ZC, fillOpacity: 0.18, interactive: false }).addTo(lay);
+      if (p.home) Lf.circleMarker(p.home, { radius: 8, color: "#E58A2B", weight: 3, fillColor: "#fff", fillOpacity: 1, interactive: false }).addTo(lay);
+      ui();
     }
-    function close() { try { if (map) map.remove(); } catch (x) {} ov.remove(); D.documentElement.classList.remove("pgk-lock"); }
-    loadCss(K.leaflet.css);
-    ((W.L && W.L.map) ? Promise.resolve() : loadScript(K.leaflet.js)).then(function () {
-      Lf = W.L;
-      map = Lf.map($(".pgk-zed-map", ov), { zoomControl: true, attributionControl: false }).setView(p.home || [43.2389, 76.8897], p.home ? 16 : 12);
-      Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, crossOrigin: true }).addTo(map);
-      lay = Lf.layerGroup().addTo(map);
-      if (pts.length >= 3) map.fitBounds(pts, { padding: [30, 30] });
-      draw();
-    }).catch(function () { toast(T("Карта не загрузилась. Проверьте интернет."), true); });
-    /* рисование пальцем: карандаш включает режим, линия по пальцу превращается в зону */
-    var dz = $(".pgk-zed-draw", ov), pen = $(".pgk-zed-pen", ov), help = $("[data-z-help]", ov), line = [], ghost = null;
-    try { if (localStorage.getItem("pgk_zhelp")) help.hidden = true; } catch (x) {}
     function penOn(on) {
-      dz.hidden = !on; ov.classList.toggle("drawing", on);
-      pen.querySelector("b").textContent = on ? T("Обведите пальцем место прогулки") : T("Отметить зону прогулки");
+      drawing = on; dz.hidden = !on;
+      if (map) ["dragging", "touchZoom", "doubleClickZoom", "scrollWheelZoom", "boxZoom"].forEach(function (h) { if (map[h]) map[h][on ? "disable" : "enable"](); });
+      ui();
     }
     function simplify(a, tol) {
       if (a.length < 3) return a;
@@ -1071,14 +1049,18 @@
       return keep.map(function (i) { return a[i]; });
     }
     function lp(e) { var r = dz.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    /* слой рисования лежит рядом с картой, а не внутри неё — касания не двигают карту */
+    ["touchstart", "touchmove", "mousedown", "wheel"].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); }, { passive: false }); });
     dz.addEventListener("pointerdown", function (e) {
-      e.preventDefault(); dz.setPointerCapture && dz.setPointerCapture(e.pointerId);
+      if (!map) return;
+      e.preventDefault(); e.stopPropagation(); dz.setPointerCapture && dz.setPointerCapture(e.pointerId);
       line = [lp(e)];
       if (ghost) ghost.remove();
-      ghost = Lf.polyline([], { color: "#0E7A64", weight: 4 }).addTo(map);
+      ghost = Lf.polyline([], { color: ZC, weight: 4, interactive: false }).addTo(map);
     });
     dz.addEventListener("pointermove", function (e) {
       if (!line.length) return;
+      e.preventDefault();
       var q = lp(e), l = line[line.length - 1];
       if (Math.hypot(q.x - l.x, q.y - l.y) < 3) return;
       line.push(q);
@@ -1092,29 +1074,120 @@
       if (ghost) { ghost.remove(); ghost = null; }
       if (s.length < 3) { toast(T("Обведите место пальцем, не отрывая его от экрана."), true); return; }
       pts = s.map(function (q) { var ll = map.containerPointToLatLng([q.x, q.y]); return [+ll.lat.toFixed(6), +ll.lng.toFixed(6)]; });
-      penOn(false); draw();
+      penOn(false); draw(); W_.dirty = true; if (o.change) o.change();
     }
     dz.addEventListener("pointerup", finish);
     dz.addEventListener("pointercancel", finish);
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-zw]"); if (!b) return;
+      e.stopPropagation();
+      if (b.getAttribute("data-zw") === "pen") { if (map) penOn(!drawing); return; }
+      if (b.getAttribute("data-zw") === "clear") W_.clear();
+    });
+    var W_ = {
+      dirty: false,
+      pts: function () { return pts; },
+      clear: function () { pts = []; penOn(false); draw(); W_.dirty = true; if (o.change) o.change(); },
+      show: function () {
+        if (map) { map.invalidateSize(); return; }
+        leafletReady().then(function (L_) {
+          Lf = L_;
+          map = Lf.map($(".pgk-zw-map", box), { zoomControl: false, attributionControl: false }).setView(p.home || [43.2389, 76.8897], p.home ? 16 : 12);
+          Lf.control.zoom({ position: "topright" }).addTo(map);
+          Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, crossOrigin: true }).addTo(map);
+          lay = Lf.layerGroup().addTo(map);
+          if (pts.length >= 3) map.fitBounds(pts, { padding: [30, 30] });
+          draw();
+        }).catch(function () { toast(T("Карта не загрузилась. Проверьте интернет."), true); });
+      },
+      save: function () {
+        return api("zone_save", { pet: pid, pts: JSON.stringify(pts) }).then(function (j) {
+          if (!j.ok) throw new Error(j.msg || T("Не получилось сохранить."));
+          K.zones = K.zones || {}; K.zones[pid] = j.zone || []; W_.dirty = false;
+          if (MapK && MapK.now) MapK.now();
+          return j;
+        });
+      },
+      destroy: function () { try { if (map) map.remove(); } catch (x) {} map = null; }
+    };
+    ui();
+    return W_;
+  }
+  /* окно «Зона прогулки» (с карты в кабинете): карта на весь экран, карандаш на карте, внизу — «Стереть» и «Сохранить» */
+  function zoneEdit(pid) {
+    if (!pid) { toast(T("Выберите питомца."), true); return; }
+    var p = petOf(pid) || {};
+    var ov = D.createElement("div");
+    ov.className = "pgk-zed"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<div class="pgk-zed-top"><button type="button" class="pg-b pgk-zed-x" data-z="x" aria-label="' + esc(T("Закрыть")) + '">' + (ICON.x || "×") + '</button><div><b>' + esc(T("Зона прогулки")) + (p.name ? " · " + esc(p.name) : "") + "</b><small>" + esc(T("Нажмите карандаш на карте и обведите пальцем, где можно гулять")) + '</small></div></div><div class="pgk-zw pgk-zw-full"></div>' +
+      '<div class="pgk-zed-bar"><button type="button" class="pg-b pgk-btn" data-z="clear">' + esc(T("Стереть")) + '</button><button type="button" class="pg-b pgk-btn pgk-btn-p" data-z="save">' + esc(T("Сохранить")) + "</button></div>";
+    D.body.appendChild(ov);
+    D.documentElement.classList.add("pgk-lock");
+    var zw = zoneWidget($(".pgk-zw", ov), pid, {});
+    zw.show();
+    function close() { zw.destroy(); ov.remove(); D.documentElement.classList.remove("pgk-lock"); }
     ov.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-z]"); if (!b || b.disabled) return;
       var k = b.getAttribute("data-z");
       if (k === "x") { close(); return; }
-      if (k === "help") { help.hidden = true; try { localStorage.setItem("pgk_zhelp", "1"); } catch (x) {} return; }
-      if (k === "pen" || k === "pen2") { if (!map) return; help.hidden = true; penOn(dz.hidden); return; }
-      if (k === "clear") { pts = []; penOn(false); draw(); return; }
+      if (k === "clear") { zw.clear(); return; }
       if (k === "save") {
         b.disabled = true;
-        api("zone_save", { pet: pid, pts: JSON.stringify(pts) }).then(function (j) {
+        zw.save().then(function (j) {
           b.disabled = false;
-          if (!j.ok) { toast(j.msg || T("Не получилось сохранить."), true); return; }
-          K.zones = K.zones || {}; K.zones[pid] = j.zone || [];
           toast(j.zone && j.zone.length ? T("Зона прогулки сохранена") : T("Зона прогулки убрана"));
-          zoneLabel(); close();
-        }).catch(function () { b.disabled = false; toast(T("Нет связи. Попробуйте ещё раз."), true); });
+          close();
+        }).catch(function (er) { b.disabled = false; toast(er && er.message && er.message !== "Failed to fetch" ? er.message : T("Нет связи. Попробуйте ещё раз."), true); });
       }
     });
   }
+  /* ---------- 42.2: шаги заказа ---------- */
+  function bkSteps() { return BK.kind === "walk" ? [1, 2, 3] : [1, 3]; }
+  function bkStep(n) {
+    var f = bf(); if (!f) return;
+    var list = bkSteps(); if (list.indexOf(n) < 0) n = list[0];
+    BK.step = n;
+    qa(".pgk-step", f).forEach(function (s) { s.hidden = +s.getAttribute("data-step") !== n; });
+    var i = list.indexOf(n), last = i === list.length - 1;
+    $("[data-k-back]", f).hidden = i === 0;
+    $("[data-k-next]", f).hidden = last;
+    $(".pgk-go", f).hidden = !last;
+    var names = { 1: T("Когда и кто"), 2: T("Где гулять"), 3: T("Адрес") };
+    $("[data-k-stept]", f).textContent = T("Шаг") + " " + (i + 1) + " " + T("из") + " " + list.length + " · " + names[n];
+    $("[data-k-stepdots]", f).innerHTML = list.map(function (x, j) { return "<b" + (j <= i ? ' class="on"' : "") + "></b>"; }).join("");
+    formErr(f, "");
+    var sc = f.closest(".pgk-sc"); if (sc) sc.scrollTop = 0;
+    if (n === 2) {
+      var zb = $("[data-k-zw]", f);
+      if (!f._zw || f._zwPet !== BK.pet) { if (f._zw) f._zw.destroy(); f._zw = zoneWidget(zb, BK.pet, { clear: true }); f._zwPet = BK.pet; }
+      requestAnimationFrame(function () { f._zw.show(); });
+    }
+    if (n === 3) {
+      if (!f._aw) f._aw = adrWidget($("[data-k-aw]", f), f);
+      requestAnimationFrame(function () { f._aw.show(); });
+    }
+  }
+  function bkNext() {
+    var f = bf(); if (!f) return;
+    var list = bkSteps(), i = list.indexOf(BK.step || 1);
+    if (BK.step === 1) {
+      if (!BK.pet) { formErr(f, T("Выберите питомца."), "", bpart("pet")); return; }
+      if (!BK.date) { formErr(f, T("Выберите день и время."), "", bpart("date")); return; }
+    }
+    if (BK.step === 2 && f._zw && f._zw.dirty) {
+      var nb = $("[data-k-next]", f); nb.disabled = true;
+      f._zw.save().then(function () { nb.disabled = false; bkStep(list[i + 1]); }).catch(function () { nb.disabled = false; toast(T("Зону не получилось сохранить — проверьте интернет."), true); });
+      return;
+    }
+    if (list[i + 1]) bkStep(list[i + 1]);
+  }
+  D.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-k-next],[data-k-back]");
+    if (!b || !K || b.disabled || !b.closest("[data-k-bookform]")) return;
+    e.preventDefault(); kbHide();
+    if (b.hasAttribute("data-k-next")) { bkNext(); return; }
+    var list = bkSteps(), i = list.indexOf(BK.step || 1); if (i > 0) bkStep(list[i - 1]);
+  });
   /* 42.0: оплата — картой через Freedom Pay; Kaspi — скоро (кнопка видна, но пока не нажимается) */
   function payHtml(id) {
     return '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-go" data-k-pay="' + id + '">' + esc(T("Оплатить картой")) + '<small>Freedom Pay</small></button>' +
@@ -1129,6 +1202,14 @@
       if (j.ok && j.url) location.href = j.url; else toast(j.msg || T("Оплата онлайн пока недоступна."), true);
     }).catch(function () { b.disabled = false; toast(T("Нет связи. Попробуйте ещё раз."), true); });
   });
+  /* 42.2: «Зона прогулки» на карте кабинета — для выбранного питомца (или первого) */
+  D.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-k-mzone]");
+    if (!b || !K) return;
+    e.preventDefault();
+    var on = $("[data-k-mpet].on"), pid = on ? +on.getAttribute("data-k-mpet") : (K.pets && K.pets[0] ? K.pets[0].id : 0);
+    zoneEdit(pid);
+  });
   D.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-k-zone]");
     if (!b || !K) return;
@@ -1138,9 +1219,12 @@
     var f = e.target;
     if (!f.matches || !f.matches("[data-k-bookform]") || !K) return;
     e.preventDefault(); kbHide();
-    if (!BK.pet) { formErr(f, T("Выберите питомца."), "", bpart("pet")); return; }
-    if (!BK.date) { formErr(f, T("Выберите день и время."), "", bpart("date")); return; }
-    if (!f.elements.lat.value || !f._street) { formErr(f, T("Отметьте адрес на карте."), "", $("[data-b-addr]", f)); adrEdit(f); return; }
+    /* Enter в поиске адреса — ищем; не последний шаг — «Далее» */
+    if (D.activeElement && D.activeElement.name === "aq" && f._aw) { f._aw.find(); return; }
+    if (BK.step !== 3) { bkNext(); return; }
+    if (!BK.pet) { formErr(f, T("Выберите питомца."), "", bpart("pet")); bkStep(1); return; }
+    if (!BK.date) { formErr(f, T("Выберите день и время."), "", bpart("date")); bkStep(1); return; }
+    if (!f.elements.lat.value || !f._street) { formErr(f, T("Передвиньте карту — булавка должна стоять на вашем доме."), "", $("[data-b-addr]", f)); return; }
     var ad = adrFull(f); f.elements.addr.value = ad;
     formErr(f, ""); busyBtn(f, true);
     api("book", { pet: BK.pet, kind: BK.kind, date: BK.date, time: pad(BK.h) + ":" + pad(BK.m), dur: BK.dur, nanny: BK.nanny, note: f.elements.note.value, addr: ad, lat: f.elements.lat.value, lng: f.elements.lng.value, a_street: f._street, a_ent: f.elements.a_ent.value, a_fl: f.elements.a_fl.value, a_apt: f.elements.a_apt.value, a_code: f.elements.a_code.value, pg_src: W.PGSrc ? W.PGSrc() : "" }).then(function (j) { busyEnd(f, function () {
@@ -1523,7 +1607,7 @@
         });
       },
       clear: function () { grp.clearLayers(); },
-      poly: function (pts, o) { Lf.polygon(pts, { color: o.color, weight: 2, dashArray: "6 6", fillColor: o.color, fillOpacity: 0.08, interactive: false }).addTo(grp); },
+      poly: function (pts, o) { Lf.polygon(pts, { color: o.color, weight: o.weight || 2, dashArray: o.dash === false ? null : "6 6", fillColor: o.color, fillOpacity: o.fill || 0.08, interactive: false }).addTo(grp); },
       line: function (pts, o) {
         if (o.halo) Lf.polyline(pts, { color: o.halo, weight: o.weight + 4, opacity: 1, lineCap: "round", lineJoin: "round", interactive: false }).addTo(grp);
         Lf.polyline(pts, { color: o.color, weight: o.weight, opacity: o.opacity, dashArray: o.dash || null, lineCap: "round", lineJoin: "round", interactive: false }).addTo(grp);
@@ -1581,7 +1665,7 @@
         });
       },
       clear: function () { items.forEach(function (x) { x.setMap(null); }); items = []; },
-      poly: function (pts, o) { items.push(new g.Polygon({ paths: pts.map(function (p) { return { lat: p[0], lng: p[1] }; }), map: map, strokeColor: o.color, strokeWeight: 2, strokeOpacity: 0.8, fillColor: o.color, fillOpacity: 0.08, clickable: false })); },
+      poly: function (pts, o) { items.push(new g.Polygon({ paths: pts.map(function (p) { return { lat: p[0], lng: p[1] }; }), map: map, strokeColor: o.color, strokeWeight: o.weight || 2, strokeOpacity: 0.9, fillColor: o.color, fillOpacity: o.fill || 0.08, clickable: false })); },
       line: function (pts, o) {
         var path = pts.map(function (p) { return { lat: p[0], lng: p[1] }; });
         if (o.halo) items.push(new g.Polyline({ path: path, map: map, strokeColor: o.halo, strokeWeight: o.weight + 4, strokeOpacity: 1, clickable: false }));
@@ -1652,7 +1736,8 @@
     function zoneDraw(pid, line) {
       var z = ((K && K.zones) || {})[pid] || [];
       if (z.length < 3 || !E.poly) return;
-      E.poly(z, { color: "#0E7A64" });
+      E.poly(z, { color: ZC, weight: 3, dash: false, fill: 0.16 });
+      if (!line) { pts = pts.concat(z); return; }
       var seg = [];
       line.forEach(function (pt, i) {
         var out = !inPoly(pt, z);
@@ -1690,11 +1775,13 @@
             var w = hist ? hist.walks.filter(function (x) { return x.pet === p.id; })[0] : null;
             if (w && w.p.length) {
               var last = w.p[w.p.length - 1];
+              zoneDraw(p.id, null);
               E.line(w.p.map(function (t) { return [t[0], t[1]]; }), { color: color(p.id), weight: 4, opacity: 0.45, dash: "1 9" });
               E.html([last[0], last[1]], petMk(p, false), { z: 900, click: pick });
               pts.push([last[0], last[1]]);
               c = '<div class="pgk-mc">' + avHtml(p, "md") + "<div><b>" + esc(p.name) + '</b><span class="pgk-mc-st st-' + esc(p.st) + '">' + esc(p.text) + "</span><small>" + esc(T("Последнее место")) + " · " + esc(w.d) + "</small></div></div>";
             } else if (p.home) {
+              zoneDraw(p.id, null);
               E.html(p.home, petMk(p, false), { z: 900, click: pick });
               pts.push(p.home);
               c = '<div class="pgk-mc">' + avHtml(p, "md") + "<div><b>" + esc(p.name) + '</b><span class="pgk-mc-st st-home">' + esc(T("Дома")) + "</span><small>" + esc(p.addr || "") + "</small></div></div>";

@@ -172,7 +172,7 @@
     leaflet(el).then(function (L) {
       var m = L.map(el, { zoomControl: false, attributionControl: false });
       tiles(L, m);
-      var pg = L.polygon(poly, { color: "#0d7c6d", weight: 3, fillOpacity: .12 }).addTo(m);
+      var pg = L.polygon(poly, { color: "#2F6FED", weight: 3, fillColor: "#2F6FED", fillOpacity: .16 }).addTo(m);
       m.fitBounds(pg.getBounds(), { padding: [16, 16] });
       var me = null;
       if (!navigator.geolocation) return;

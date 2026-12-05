@@ -1470,3 +1470,54 @@ html.pgk-touring, html.pgk-touring body { overflow: hidden; }
 .pgk-pay-kaspi.pgk-btn, .pgk-pay-kaspi.pgk-btn.pg-b.pg-b { background: var(--k-card2, #eee); color: var(--k-mu); cursor: not-allowed; }
 .pgk-pay-kaspi i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #F14635; color: #fff; font-style: normal; font-size: 13px; font-weight: 800; opacity: .6; }
 .pgk-pay-kaspi small { padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,.07); }
+
+/* ---------- 42.2: заказ по шагам ---------- */
+.pgk-steps-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 10px; font-size: 14px; font-weight: 600; color: var(--k-mu); }
+.pgk-dots { display: flex; gap: 5px; font-style: normal; }
+.pgk-dots b { width: 22px; height: 5px; border-radius: 3px; background: rgba(14, 122, 100, .18); }
+.pgk-dots b.on { background: var(--k-acci, #0E7A64); }
+.pgk-step[hidden] { display: none !important; }
+.pgk-step { animation: pgkStepIn .22s ease-out; }
+@keyframes pgkStepIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.pgk-step-h { margin: 4px 0 4px; font-size: 22px; line-height: 1.2; }
+.pgk-step-p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.4; color: var(--k-mu); }
+.pgk-bk-btns { display: flex; gap: 8px; }
+.pgk-bk-btns > .pgk-btn { flex: 1 1 0; }
+.pgk-bk-btns > .pgk-btn[hidden] { display: none; }
+.pgk-bk-btns > .pgk-bk-back { flex: 0 0 auto; padding: 0 20px; background: var(--k-card2); color: var(--k-tx); }
+
+/* карта зоны: карандаш и «Стереть» лежат на карте внизу; слой рисования — рядом с картой, поэтому карта не уезжает */
+.pgk-zw { position: relative; height: min(58vh, 460px); min-height: 300px; border-radius: 18px; overflow: hidden; background: #e8eee9; isolation: isolate; }
+.pgk-zw.pgk-zw-full { flex: 1; height: auto; min-height: 0; border-radius: 0; }
+.pgk-zw-map { position: absolute; inset: 0; z-index: 0; }
+.pgk-zw .pgk-zed-draw { position: absolute; inset: 0; z-index: 900; touch-action: none; cursor: crosshair; background: rgba(47, 111, 237, .07); box-shadow: inset 0 0 0 3px rgba(47, 111, 237, .55); }
+.pgk-zw-ui { position: absolute; z-index: 950; left: 12px; right: 12px; bottom: 14px; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+.pgk-zw-ui > * { pointer-events: auto; }
+.pgk-zw .pg-b.pg-b.pgk-zw-pen, .pgk-zw .pg-b.pg-b.pgk-zw-clr { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; background: #2F6FED; color: #fff; font: 600 16px/1.1 var(--k-font); box-shadow: 0 8px 22px rgba(20, 50, 120, .3); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pgk-zw .pgk-zw-pen span { font-size: 20px; line-height: 1; }
+.pgk-zw .pg-b.pg-b.pgk-zw-clr { padding: 0 18px; background: #fff; color: #C0392B; box-shadow: 0 6px 18px rgba(0, 0, 0, .16); }
+.pgk-zw .pg-b.pg-b.pgk-zw-clr[hidden] { display: none; }
+.pgk-zw.drawing .pg-b.pg-b.pgk-zw-pen { background: #fff; color: #2F6FED; }
+.pgk-zw .pg-b.pg-b.pgk-zw-pen:active, .pgk-zw .pg-b.pg-b.pgk-zw-clr:active { transform: scale(.97); }
+.pgk-zed-bar { grid-template-columns: 1fr 1.4fr; }
+
+/* адрес: карта открыта в заказе */
+.pgk-aw { display: flex; flex-direction: column; gap: 8px; }
+.pgk-aw-q { display: flex; gap: 8px; }
+.pgk-aw-q input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--k-card); color: var(--k-tx); font: inherit; font-size: 16px; box-shadow: inset 0 0 0 .5px var(--k-line, rgba(0,0,0,.1)); }
+.pgk-aw-q .pgk-btn { flex: none; width: auto; padding: 0 16px; min-height: 46px; }
+.pgk-aw-mapw { position: relative; height: min(46vh, 380px); min-height: 260px; border-radius: 18px; overflow: hidden; background: #e8eee9; isolation: isolate; }
+.pgk-aw-map { position: absolute; inset: 0; z-index: 0; }
+.pgk-aw-mapw .pgk-adr-pin { z-index: 900; }
+.pgk-aw-mapw.mv .pgk-adr-pin { transform: translateY(-10px); }
+.pgk-aw .pg-b.pg-b.pgk-aw-me { position: absolute; z-index: 950; left: 12px; bottom: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #0E7A64; box-shadow: 0 4px 14px rgba(0,0,0,.18); cursor: pointer; }
+.pgk-aw-me .pg-i { width: 22px; height: 22px; }
+.pgk-aw-now { padding: 10px 14px; border-radius: 14px; background: var(--k-card); }
+.pgk-aw-now small { display: block; font-size: 12.5px; color: var(--k-mu); }
+.pgk-aw-now b { display: block; font-size: 16px; line-height: 1.3; color: var(--k-mu); }
+.pgk-aw.ok .pgk-aw-now b { color: var(--k-tx); }
+[data-b-addr] .pgk-adr-more { margin-top: 8px; border-top: 0; }
+
+/* карта в кабинете: кнопка «Зона прогулки» внизу карты */
+.pgk-mzone.pg-b.pg-b { position: absolute; z-index: 600; left: 10px; bottom: 96px; display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: #2F6FED; color: #fff; font: 600 14.5px/1 var(--k-font); box-shadow: 0 4px 14px rgba(20, 50, 120, .28); cursor: pointer; }
+.pgk-mzone span { font-size: 18px; }
