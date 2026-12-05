@@ -244,13 +244,10 @@ function petgo_page_nn_me() {
         echo '<option value="' . $k . '"' . selected($kg, $k, false) . '>до ' . $k . ' кг</option>';
     }
     echo '</select></label>';
-    $br = petgo_nn_breeds($uid);
-    echo '<label class="pgn-l pgn-sw"><span>Все породы</span><input type="checkbox" name="br_all" value="1"' . checked(!$br, true, false) . ' data-pgn-brall></label>';
-    echo '<div class="pgn-br" data-pgn-br' . (!$br ? ' hidden' : '') . '><div class="pgn-tags" data-pgn-tags>';
-    foreach ($br as $b) {
-        echo '<span class="pgn-tag">' . esc_html($b) . '<input type="hidden" name="breeds[]" value="' . esc_attr($b) . '"><button type="button" aria-label="Убрать">×</button></span>';
-    }
-    echo '</div><div class="pgn-add"><input type="text" list="pg-breeds-nn" placeholder="Начните писать породу…" data-pgn-brin><button type="button" class="pgc-btn sec sm" data-pgn-bradd>Добавить</button></div>' . petgo_breeds_datalist('pg-breeds-nn') . '<p class="mu">Клиентам с собаками других пород или тяжелее вас не предложат.</p></div></div>';
+    /* 42.3: породы выбираются из списка (без ввода текста): «хочу гулять» и «не гуляю». Оба поля необязательные */
+    echo petgo_nn_breed_pick('breeds', 'Хочу гулять с породами', petgo_nn_breeds($uid), 'Если выбрать — вам будут предлагать только эти породы. Пусто — любые.');
+    echo petgo_nn_breed_pick('breeds_no', 'Не гуляю с породами', petgo_nn_breeds_no($uid), 'Собак этих пород вам не предложат.');
+    echo '</div>';
 
     echo '<h3 class="pgn-h">Мой адрес <small>— клиентам рядом вы показываетесь первой</small></h3><div class="pgc-card pgn-pad"><div class="pgn-map" data-pgn-map data-js="' . esc_attr($ll['js']) . '" data-css="' . esc_attr($ll['css']) . '"' . ($geo ? ' data-lat="' . esc_attr($geo[0]) . '" data-lng="' . esc_attr($geo[1]) . '"' : '') . '></div>';
     echo '<input type="hidden" name="lat" value="' . esc_attr($geo ? $geo[0] : '') . '"><input type="hidden" name="lng" value="' . esc_attr($geo ? $geo[1] : '') . '">';
@@ -288,7 +285,10 @@ function petgo_page_nn_me() {
         echo '<div class="pgn-day' . ($x['on'] ? '' : ' off') . ($past ? ' past' : '') . '" data-pgn-day><label class="pgn-dn"><input type="checkbox" name="on[' . $i . ']" value="1"' . checked($x['on'], 1, false) . ($past ? ' disabled' : '') . ' data-pgn-on><i></i><span><b>' . esc_html($WD[$i + 1]) . '</b><small>' . esc_html((int) $d->format('j') . ' ' . $M[1][(int) $d->format('n') - 1] . ($ymd === $today ? ' · сегодня' : '')) . '</small></span></label>';
         echo '<div class="pgn-tm"><select name="f[' . $i . ']" aria-label="С"' . ($past ? ' disabled' : '') . '>' . petgo_time_opts($x['f']) . '</select><span>–</span><select name="t[' . $i . ']" aria-label="До"' . ($past ? ' disabled' : '') . '>' . petgo_time_opts($x['t']) . '</select></div><span class="pgn-offt">Выходной</span></div>';
     }
-    echo '</div><label class="pgn-l pgn-sw pgc-card pgn-pad"><span>Повторять каждую неделю<small>Иначе — только для этой недели</small></span><input type="checkbox" name="repeat" value="1"></label></div>';
+    /* 42.3: «Повторять каждую неделю» — внутри того же блока, состояние запоминается (по умолчанию включено) */
+    $rep = get_user_meta($uid, 'petgo_nn_repeat', true);
+    $rep = $rep === '' ? true : (bool) $rep;
+    echo '<label class="pgn-rep"><span><b>Повторять каждую неделю</b><small>Выключено — только для этой недели</small></span><input type="checkbox" name="repeat" value="1"' . checked($rep, true, false) . '></label></div>';
     echo '<button type="submit" class="pgc-btn wide lg">Сохранить график</button><p class="mu pgn-note">Работаем с ' . petgo_hm(petgo_work_open()) . ' до ' . petgo_hm(petgo_work_close()) . '. Уже назначенные заказы график не отменяет.</p></form>';
     echo '</div>';
 }
@@ -305,16 +305,16 @@ add_action('admin_post_petgo_nn_save', function () {
     }
     update_user_meta($uid, 'petgo_bio', mb_substr(sanitize_textarea_field((string) petgo_p('bio')), 0, 400));
     update_user_meta($uid, 'petgo_nn_kg', max(0, min(100, (int) petgo_p('kg'))));
-    $br = array();
-    if (!petgo_p('br_all')) {
-        foreach ((array) petgo_p('breeds', array()) as $b) {
+    foreach (array('breeds' => 'petgo_nn_breeds', 'breeds_no' => 'petgo_nn_breeds_no') as $fld => $meta) {
+        $br = array();
+        foreach ((array) petgo_p($fld, array()) as $b) {
             $b = mb_substr(sanitize_text_field((string) $b), 0, 60);
             if ($b !== '' && !in_array($b, $br, true)) {
                 $br[] = $b;
             }
         }
+        update_user_meta($uid, $meta, array_slice($br, 0, 60));
     }
-    update_user_meta($uid, 'petgo_nn_breeds', array_slice($br, 0, 60));
     $la = petgo_p('lat');
     $lo = petgo_p('lng');
     if (is_numeric($la) && is_numeric($lo) && abs((float) $la) <= 90 && abs((float) $lo) <= 180) {
@@ -343,6 +343,7 @@ add_action('admin_post_petgo_nn_sched', function () {
     $days  = petgo_nn_days($uid);
     $week  = petgo_nn_week($uid);
     $rep   = (bool) petgo_p('repeat');
+    update_user_meta($uid, 'petgo_nn_repeat', $rep ? 1 : 0);
     for ($i = 0; $i < 7; $i++) {
         $d = clone $mon;
         $d->modify('+' . $i . ' day');
@@ -1006,3 +1007,16 @@ add_action('wp_ajax_petgo_zone', function () {
     }
     wp_send_json(array('ok' => true, 'out' => true));
 });
+
+/* 42.3: выбор пород из списка: выбранные — «таблетки» с крестиком, ниже — список (на телефоне открывается колесо выбора, без клавиатуры) */
+function petgo_nn_breed_pick($name, $title, $sel, $note) {
+    $h = '<div class="pgn-br" data-pgn-brbox="' . esc_attr($name) . '"><b class="pgn-brt">' . esc_html($title) . ' <small>— необязательно</small></b><div class="pgn-tags" data-pgn-tags>';
+    foreach ($sel as $b) {
+        $h .= '<span class="pgn-tag">' . esc_html($b) . '<input type="hidden" name="' . esc_attr($name) . '[]" value="' . esc_attr($b) . '"><button type="button" aria-label="Убрать">×</button></span>';
+    }
+    $h .= '</div><select class="pgn-brsel" data-pgn-brsel><option value="">+ Выбрать породу</option>';
+    foreach (petgo_dog_breeds() as $b) {
+        $h .= '<option value="' . esc_attr($b) . '">' . esc_html($b) . '</option>';
+    }
+    return $h . '</select><p class="mu">' . esc_html($note) . '</p></div>';
+}

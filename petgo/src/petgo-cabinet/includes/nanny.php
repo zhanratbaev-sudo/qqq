@@ -114,6 +114,12 @@ function petgo_nn_breeds($uid) {
     return is_array($b) ? array_values(array_filter(array_map('strval', $b))) : array();
 }
 
+/* 42.3: породы, с которыми няня не гуляет */
+function petgo_nn_breeds_no($uid) {
+    $b = get_user_meta((int) $uid, 'petgo_nn_breeds_no', true);
+    return is_array($b) ? array_values(array_filter(array_map('strval', $b))) : array();
+}
+
 function petgo_pet_kg($pid) {
     $w = str_replace(',', '.', (string) get_post_meta((int) $pid, '_pf_weight', true));
     return preg_match('/\d+(\.\d+)?/', $w, $m) ? (float) $m[0] : 0.0;
@@ -132,8 +138,13 @@ function petgo_nn_fits($uid, $pid) {
     if ($kg > 0 && $pkg > $kg) {
         return false;
     }
+    $pb = (string) get_post_meta((int) $pid, '_pf_breed', true);
+    $no = petgo_nn_breeds_no($uid);
+    if ($no && petgo_breed_key($pb) !== '' && petgo_breed_match($pb, $no)) {
+        return false;
+    }
     $br = petgo_nn_breeds($uid);
-    return !$br || petgo_breed_match((string) get_post_meta((int) $pid, '_pf_breed', true), $br);
+    return !$br || petgo_breed_match($pb, $br);
 }
 
 /* место питомца (дом клиента) */

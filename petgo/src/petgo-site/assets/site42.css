@@ -112,5 +112,8 @@ html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
 .pg .pg-rcard.pg-rv-from { animation: pgRvFrom 1.6s ease-out; }
 @keyframes pgRvFrom { 0%, 40% { box-shadow: 0 0 0 3px var(--green); } 100% { box-shadow: 0 0 0 0 transparent; } }
 
-/* страница няни: фото меньше */
-.pg .pg-nnp-ph { width: min(100%, 260px, calc(42svh * .8)); }
+/* 42.3 страница няни: фото крупно, на всю ширину; если не помещается — обрезается только снизу (лицо сверху не трогаем) */
+.pg .pg-nnp-ph { width: 100%; max-width: 480px; aspect-ratio: 4 / 5; overflow: hidden; justify-self: center; }
+.pg .pg-nnp-ph .pg-nn-bg { display: none; }
+.pg .pg-nnp-ph .pg-nn-img { object-fit: cover; object-position: 50% 0; }
+@media (min-width: 720px) { .pg .pg-nnp-top { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); } }

@@ -39,7 +39,15 @@
   D.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches && e.target.matches("[data-pgn-brin]")) { e.preventDefault(); addBreed(e.target.closest("form")); } });
   D.addEventListener("change", function (e) {
     var t = e.target;
-    if (t.matches("[data-pgn-brall]")) { var b = $("[data-pgn-br]", t.closest("form")); if (b) b.hidden = t.checked; }
+    if (t.matches("[data-pgn-brsel]")) {
+      var v = t.value, bx = t.closest("[data-pgn-brbox]"), nm = bx.getAttribute("data-pgn-brbox"), tags = $("[data-pgn-tags]", bx);
+      t.value = "";
+      if (v && !qa("input", tags).some(function (x) { return x.value === v; })) {
+        var g = D.createElement("span"); g.className = "pgn-tag";
+        g.innerHTML = esc(v) + '<input type="hidden" name="' + nm + '[]" value="' + esc(v) + '"><button type="button" aria-label="Убрать">×</button>';
+        tags.appendChild(g);
+      }
+    }
     if (t.matches("[data-pgn-on]")) { var d = t.closest("[data-pgn-day]"); if (d) d.classList.toggle("off", !t.checked); }
     if (t.name === "type" && t.closest(".pgn-nf")) { var o = $("[data-pgn-opts]", t.closest("form")); if (o) o.hidden = t.value !== "poll"; }
   });
