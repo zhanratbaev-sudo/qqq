@@ -1706,3 +1706,98 @@
 	D.addEventListener("scroll", hide, true);
 	D.addEventListener("click", hide, true);
 })(document);
+
+/* 42.12 — порядок сотрудников: на телефоне зажать карточку и тянуть, на компьютере тянуть за ⋮⋮.
+   Порядок сразу сохраняется — в нём же няни стоят на сайте. */
+(function (W, D) {
+	"use strict";
+	var drag = null, lpT = 0, lp = null, blockClick = 0;
+	function cfg() { var n = D.getElementById("pgc-cfg"); try { return n ? JSON.parse(n.textContent) : {}; } catch (e) { return {}; } }
+	function items(box) { return Array.prototype.filter.call(box.children, function (x) { return x.hasAttribute("data-sid"); }); }
+	function renum(box) { items(box).forEach(function (it, i) { var r = it.querySelector(".pgc-rank"); if (r) r.textContent = i + 1; }); }
+	function save(box) {
+		var f = D.querySelector("#pgc input[name=_wpnonce]"), c = cfg();
+		if (!f || !c.aj) return;
+		var fd = new FormData();
+		fd.append("action", "petgo_staff_order");
+		fd.append("_wpnonce", f.value);
+		items(box).forEach(function (it) { fd.append("ids[]", it.getAttribute("data-sid")); });
+		box.classList.add("pgc-saving");
+		fetch(c.aj, { method: "POST", body: fd, credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
+			box.classList.remove("pgc-saving");
+			box.classList.toggle("pgc-saved", !!(j && j.success));
+			/* сохранённая в телефоне копия страницы «Сотрудники» — устарела */
+			if (j && j.success && "caches" in W) caches.open("pgc-pages").then(function (c) { return c.keys().then(function (ks) { ks.forEach(function (k) { if (/[?&]pg=staff/.test(k.url)) c.delete(k); }); }); }).catch(function () {});
+			setTimeout(function () { box.classList.remove("pgc-saved"); }, 1400);
+		}).catch(function () { box.classList.remove("pgc-saving"); });
+	}
+	function start(it) {
+		var box = it.parentNode;
+		if (it.open) return;
+		drag = { it: it, box: box, before: items(box).map(function (x) { return x.getAttribute("data-sid"); }).join(",") };
+		it.classList.add("pgc-dragging");
+		box.classList.add("pgc-sorting");
+		D.documentElement.classList.add("pgc-nosel");
+		try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+	}
+	function move(y) {
+		if (!drag) return;
+		var tgt = null, list = items(drag.box);
+		for (var i = 0; i < list.length; i++) {
+			if (list[i] === drag.it) continue;
+			var r = list[i].getBoundingClientRect();
+			if (y < r.top + r.height / 2) { tgt = list[i]; break; }
+		}
+		if (tgt) { if (drag.it.nextElementSibling !== tgt) drag.box.insertBefore(drag.it, tgt); }
+		else if (list[list.length - 1] !== drag.it) drag.box.insertBefore(drag.it, list[list.length - 1].nextSibling);
+		renum(drag.box);
+		if (y < 90) W.scrollBy(0, -14); else if (y > W.innerHeight - 130) W.scrollBy(0, 14);
+	}
+	function end() {
+		if (!drag) return;
+		var d = drag; drag = null;
+		d.it.classList.remove("pgc-dragging");
+		d.box.classList.remove("pgc-sorting");
+		D.documentElement.classList.remove("pgc-nosel");
+		blockClick = Date.now();
+		if (items(d.box).map(function (x) { return x.getAttribute("data-sid"); }).join(",") !== d.before) save(d.box);
+	}
+	function itemOf(t) { var it = t.closest && t.closest("[data-sortable] > [data-sid]"); return it || null; }
+	/* компьютер (и палец на ⋮⋮): тянем сразу */
+	D.addEventListener("pointerdown", function (e) {
+		var g = e.target.closest && e.target.closest("[data-sortable] .pgc-grip");
+		if (!g || (e.pointerType === "mouse" && e.button !== 0)) return;
+		var it = itemOf(g);
+		if (!it) return;
+		e.preventDefault();
+		start(it);
+	});
+	D.addEventListener("pointermove", function (e) { if (drag && !drag.touch) { e.preventDefault(); move(e.clientY); } });
+	D.addEventListener("pointerup", function () { if (drag && !drag.touch) end(); });
+	D.addEventListener("pointercancel", function () { if (drag && !drag.touch) end(); });
+	/* телефон: зажать карточку (полсекунды) и тянуть */
+	D.addEventListener("touchstart", function (e) {
+		if (e.touches.length !== 1) return;
+		var it = itemOf(e.target);
+		if (!it || it.open || (e.target.closest && e.target.closest(".pgc-grip"))) return;
+		var t = e.touches[0];
+		lp = { x: t.clientX, y: t.clientY, it: it };
+		clearTimeout(lpT);
+		lpT = setTimeout(function () { if (lp) { start(lp.it); if (drag) drag.touch = 1; lp = null; } }, 450);
+	}, { passive: true });
+	/* слушаем раньше всех (на окне, при погружении): пока тянем, «потянуть для обновления» и свайпы страниц не срабатывают */
+	W.addEventListener("touchmove", function (e) {
+		var t = e.touches[0];
+		if (lp && (Math.abs(t.clientX - lp.x) > 8 || Math.abs(t.clientY - lp.y) > 8)) { clearTimeout(lpT); lp = null; }
+		if (drag && drag.touch) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); move(t.clientY); }
+	}, { passive: false, capture: true });
+	function tend(e) { clearTimeout(lpT); lp = null; if (drag && drag.touch) { e.stopPropagation(); end(); } }
+	W.addEventListener("touchend", tend, true);
+	W.addEventListener("touchcancel", tend, true);
+	/* после перетаскивания карточка не открывается; ⋮⋮ не открывает карточку */
+	D.addEventListener("click", function (e) {
+		if (Date.now() - blockClick < 400 && itemOf(e.target)) { e.preventDefault(); e.stopPropagation(); return; }
+		if (e.target.closest && e.target.closest("[data-sortable] .pgc-grip")) { e.preventDefault(); e.stopPropagation(); }
+	}, true);
+	D.addEventListener("contextmenu", function (e) { if (drag || lp) e.preventDefault(); });
+})(window, document);

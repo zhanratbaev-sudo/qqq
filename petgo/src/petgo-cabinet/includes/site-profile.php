@@ -208,3 +208,78 @@ add_action('petgo_app_top', function () {
         echo '<div class="pgc-card pgc-vfycall">' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<span class="pgc-vfycall-t"><b>' . esc_html('Первый заказ выполнен: ' . $u->display_name) . '</b><small>Всё хорошо? Подтвердите няню — на сайте появится синяя галочка. Не подходит — уберём её.</small></span><div class="pgc-vfy-b">' . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'ok'), 'Подтвердить', 'pgc-btn sm') . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'no'), 'Не подходит', 'pgc-btn red sm', 'Няня не подходит? Она будет отключена и пропадёт с сайта.') . '</div></div>';
     }
 });
+
+/* ============================================================
+   42.12 ПОРЯДОК НЯНЬ
+   Владелец или админ перетаскивает сотрудников в «Сотрудниках» (на телефоне — зажать и тянуть,
+   на компьютере — потянуть за ⋮⋮). В том же порядке няни стоят на сайте, по нему же места №1, №2…
+   Пока порядок не задан — как раньше: сначала с фото, потом по заказам и отзывам.
+   ============================================================ */
+function petgo_staff_rank_saved() {
+    $r = get_option('petgo_staff_rank', array());
+    return is_array($r) ? array_values(array_unique(array_map('intval', $r))) : array();
+}
+
+/* пользователи по порядку: сохранённый порядок → порядок на сайте → остальные по выполненным заказам */
+function petgo_staff_ranked($users) {
+    $by = array();
+    foreach ($users as $u) {
+        $by[(int) $u->ID] = $u;
+    }
+    $out = array();
+    foreach (petgo_staff_rank_saved() as $id) {
+        if (isset($by[$id])) {
+            $out[$id] = $by[$id];
+        }
+    }
+    if (function_exists('petgo_site_nannies')) {
+        foreach (petgo_site_nannies() as $n) {
+            if (isset($by[$n['id']]) && !isset($out[$n['id']])) {
+                $out[$n['id']] = $by[$n['id']];
+            }
+        }
+    }
+    $rest = array_diff_key($by, $out);
+    $dc   = petgo_done_counts();
+    uasort($rest, function ($a, $b) use ($dc) {
+        return (isset($dc[$b->ID]) ? $dc[$b->ID] : 0) - (isset($dc[$a->ID]) ? $dc[$a->ID] : 0);
+    });
+    return array_values($out + $rest);
+}
+
+add_action('wp_ajax_petgo_staff_order', function () {
+    check_ajax_referer('petgo_act');
+    if (!petgo_can('admin')) {
+        wp_send_json_error(null, 403);
+    }
+    $vis = array_values(array_filter(array_map('intval', (array) (isset($_POST['ids']) ? wp_unslash($_POST['ids']) : array()))));
+    $all = array();
+    foreach (petgo_staff_ranked(array_merge((array) petgo_staff_users(), (array) get_users(array('role' => 'administrator', 'number' => 20)))) as $u) {
+        $all[] = (int) $u->ID;
+    }
+    /* показанные (например, только «Няни») встают на свои места, остальные не двигаются */
+    $pos = array();
+    foreach ($vis as $id) {
+        $p = array_search($id, $all, true);
+        if ($p !== false) {
+            $pos[] = $p;
+        }
+    }
+    sort($pos);
+    $vis = array_values(array_filter($vis, function ($id) use ($all) {
+        return in_array($id, $all, true);
+    }));
+    foreach ($pos as $i => $p) {
+        if (isset($vis[$i])) {
+            $all[$p] = $vis[$i];
+        }
+    }
+    update_option('petgo_staff_rank', array_values(array_unique($all)), false);
+    if (function_exists('petgo_audit')) {
+        petgo_audit('staff_order', 'Изменил порядок нянь');
+    }
+    if (function_exists('petgo_site_flush_cache')) {
+        petgo_site_flush_cache();
+    }
+    wp_send_json_success();
+});

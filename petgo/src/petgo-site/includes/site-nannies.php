@@ -84,6 +84,21 @@ function petgo_site_nannies() {
         }
         return $x > $y ? 1 : -1;
     });
+    /* 42.12: порядок, который владелец задал в «Сотрудниках» (перетаскиванием), главнее автоматического */
+    if (function_exists('petgo_staff_rank_saved')) {
+        $rk = array_flip(petgo_staff_rank_saved());
+        if ($rk) {
+            $ix = array();
+            foreach ($out as $i => $n) {
+                $ix[$n['id']] = $i;
+            }
+            usort($out, function ($a, $b) use ($rk, $ix) {
+                $x = isset($rk[$a['id']]) ? $rk[$a['id']] : 100000 + $ix[$a['id']];
+                $y = isset($rk[$b['id']]) ? $rk[$b['id']] : 100000 + $ix[$b['id']];
+                return $x - $y;
+            });
+        }
+    }
     /* 42.8: место в рейтинге — №1, №2… Только у тех, у кого есть выполненные заказы или отзывы */
     $place = 0;
     foreach ($out as $i => $n) {

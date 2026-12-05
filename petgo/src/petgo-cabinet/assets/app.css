@@ -1471,3 +1471,19 @@ html:has(.pgc-ov.open) .pgc-nav,html:has(.pgc-ov.open) .pgc-fab{visibility:hidde
 .pgc .pgc-nav{transition:transform .28s var(--e),opacity .2s!important}
 html:has(.pgc-chat.open) .pgc .pgc-nav{opacity:0;transform:translate(-50%,30px)!important;pointer-events:none}
 }
+/* 42.12: порядок сотрудников (перетаскивание) */
+.pgc-rankl{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:12px}
+@media(max-width:1023px){.pgc-rankl{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(min-width:1024px){.pgc-rankl{grid-template-columns:minmax(0,1fr);max-width:900px}}
+.pgc-rankh{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:13.5px}
+.pgc-rankh .pgc-ic{width:18px;height:18px;flex:none}
+.pgc-grip{display:grid;place-items:center;flex:none;width:30px;height:40px;margin:-4px -4px -4px -6px;border-radius:10px;color:var(--mu);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.pgc-grip:hover{background:var(--so);color:var(--tx)}
+.pgc-grip .pgc-ic{width:20px;height:20px}
+details.pgc-scr[open] .pgc-grip{display:none}
+[data-sortable]>[data-sid]>summary{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+[data-sortable]>[data-sid]{transition:box-shadow .15s,transform .15s}
+.pgc-sorting{cursor:grabbing}
+.pgc-dragging{position:relative;z-index:5;transform:scale(1.02);box-shadow:0 14px 34px rgba(15,42,38,.22),0 0 0 2px var(--ac)!important}
+html.pgc-nosel,html.pgc-nosel *{-webkit-user-select:none!important;user-select:none!important}
+.pgc-saved>[data-sid] .pgc-rank{color:var(--ac)}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.11.0
+ * Version: 42.12.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.11.0');
+define('PETGO_VER', '42.12.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -1303,6 +1303,7 @@ function petgo_ic($n) {
         'users'    => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17.5 14c2.5 0 4 1.8 4 4.5"/>',
         'userplus' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M19 8v6M16 11h6"/>',
         'more'     => '<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
+        'drag'     => '<circle cx="9" cy="6" r="1.3" fill="currentColor"/><circle cx="15" cy="6" r="1.3" fill="currentColor"/><circle cx="9" cy="12" r="1.3" fill="currentColor"/><circle cx="15" cy="12" r="1.3" fill="currentColor"/><circle cx="9" cy="18" r="1.3" fill="currentColor"/><circle cx="15" cy="18" r="1.3" fill="currentColor"/>',
         'trash'    => '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/>',
         'edit'     => '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
         'check'    => '<path d="M5 12.5l4.5 4.5L19 7"/>',
@@ -1715,6 +1716,15 @@ function petgo_staff_stats() {
 /* сотрудники: рейтинг по числу выполненных заказов, оценки клиентов, история заказов */
 function petgo_admin_staff() {
     $all = petgo_staff_users();
+    /* 42.12: владелец тоже в списке, если показывается на сайте как няня */
+    if (function_exists('petgo_staff_on_site')) {
+        $dc = petgo_done_counts();
+        foreach (get_users(array('role' => 'administrator', 'number' => 20)) as $a) {
+            if (petgo_staff_on_site($a, isset($dc[$a->ID]) ? $dc[$a->ID] : 0)) {
+                $all[] = $a;
+            }
+        }
+    }
     if (!$all) {
         echo '<p class="mu">—</p>';
         return;
@@ -1727,7 +1737,9 @@ function petgo_admin_staff() {
     $list = array();
     foreach ($all as $u) {
         $r = petgo_role_of($u);
-        $cn[$r]++;
+        if (isset($cn[$r])) {
+            $cn[$r]++;
+        }
         if ($f === 'all' || $f === $r) {
             $list[] = $u;
         }
@@ -1741,11 +1753,19 @@ function petgo_admin_staff() {
     petgo_newcred_show();
     echo '<div class="pgc-bdgbar"><a class="pgc-btn sec sm" href="' . esc_url(petgo_page_url(array('pg' => 'badge'))) . '">' . petgo_ic('idcard') . 'Мой бейдж</a><a class="pgc-btn sec sm" data-ext href="' . esc_url(petgo_badge_print_url('all')) . '">' . petgo_ic('download') . 'Все бейджи: скачать или распечатать</a></div>';
     $S = petgo_staff_stats();
-    usort($list, function ($a, $b) use ($S) {
-        $x = isset($S[$a->ID]) ? $S[$a->ID]['done'] : 0;
-        $y = isset($S[$b->ID]) ? $S[$b->ID]['done'] : 0;
-        return $y - $x;
-    });
+    /* 42.12: порядок — как на сайте; владелец или админ меняет его перетаскиванием */
+    $sort = petgo_can('admin') && function_exists('petgo_staff_ranked');
+    if ($sort) {
+        $list = petgo_staff_ranked($list);
+        echo '<p class="mu pgc-rankh">' . petgo_ic('drag') . 'Порядок как на сайте: первый — лучший. Чтобы поменять — на телефоне зажмите сотрудника и тяните, на компьютере тяните за точки слева</p>';
+    } else {
+        usort($list, function ($a, $b) use ($S) {
+            $x = isset($S[$a->ID]) ? $S[$a->ID]['done'] : 0;
+            $y = isset($S[$b->ID]) ? $S[$b->ID]['done'] : 0;
+            return $y - $x;
+        });
+    }
+    echo '<div class="pgc-rankl"' . ($sort ? ' data-sortable' : '') . '>';
     $i = 0;
     foreach ($list as $u) {
         $i++;
@@ -1754,7 +1774,7 @@ function petgo_admin_staff() {
         $off = (bool) get_user_meta($u->ID, 'petgo_disabled', true);
         $rl  = petgo_role_of($u);
         $ph  = (string) get_user_meta($u->ID, 'petgo_phone', true);
-        echo '<details class="pgc-ord pgc-scr" data-k="s' . (int) $u->ID . '"><summary><span class="pgc-rank">' . $i . '</span>' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($u->display_name) . '</b>' . ($off ? '<span class="pgc-badge cancelled">' . esc_html(petgo_t('st_off')) . '</span>' : '') . '</div>';
+        echo '<details class="pgc-ord pgc-scr" data-k="s' . (int) $u->ID . '" data-sid="' . (int) $u->ID . '"><summary>' . ($sort ? '<span class="pgc-grip" aria-label="Перетащить">' . petgo_ic('drag') . '</span>' : '') . '<span class="pgc-rank">' . $i . '</span>' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($u->display_name) . '</b>' . ($off ? '<span class="pgc-badge cancelled">' . esc_html(petgo_t('st_off')) . '</span>' : '') . '</div>';
         echo '<div class="pgc-l2">' . esc_html(petgo_t('role_' . $rl) . ' · ' . $st['done'] . ' ' . petgo_t('done_cnt')) . ($rv[1] ? ' · ★ ' . esc_html($rv[0]) : '') . '</div></div></summary><div class="pgc-body">';
         echo '<div class="pgc-kv"><span>' . esc_html(petgo_t('login_s')) . '</span><b>' . esc_html($u->user_login) . '</b></div>';
         if (petgo_real_email($u) !== '') {
@@ -1772,7 +1792,7 @@ function petgo_admin_staff() {
             echo '<button type="button" class="pgc-btn sec pgc-dm" data-u="' . (int) $u->ID . '">' . petgo_ic('msg') . esc_html(petgo_t('c_write')) . '</button>';
         }
         echo '<a class="pgc-btn sec" href="' . esc_url(petgo_page_url(array('pg' => 'badge', 'uid' => $u->ID))) . '">' . petgo_ic('idcard') . 'Бейдж</a>';
-        if (petgo_can_manage($u)) {
+        if (petgo_can_manage($u) && $rl !== 'owner') {
             echo '<a class="pgc-btn sec" href="' . esc_url(petgo_page_url(array('pg' => 'staff', 'edit_staff' => $u->ID))) . '">' . petgo_ic('edit') . esc_html(petgo_t('edit')) . '</a>';
             echo petgo_btn_form('staff_del', array('uid' => $u->ID), petgo_t('delete'), 'pgc-btn red', petgo_t('q_delete_staff'), true);
         }
@@ -1789,6 +1809,7 @@ function petgo_admin_staff() {
         }
         echo '</details></div></details>';
     }
+    echo '</div>';
 }
 
 /* ---------- сотрудник: активные заказы по порядку ---------- */
