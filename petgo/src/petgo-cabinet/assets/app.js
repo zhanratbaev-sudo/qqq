@@ -186,11 +186,16 @@
 	}
 
 	/* ---------- сохранённые страницы (для мгновенного открытия и работы без интернета) ---------- */
-	var mem = {}, curRaw = "", busyNav = 0;
+	var mem = {}, memT = {}, curRaw = "", busyNav = 0, navAbort = null, pre = {};
 	function cacheGet(key) {
-		if (mem[key]) return Promise.resolve(mem[key]);
+		/* 42.22: показываем сохранённую страницу, только если она свежая (до 2 минут) — иначе экран загрузки, без «чужого» содержимого */
+		if (mem[key]) return Promise.resolve(Date.now() - (memT[key] || 0) < 120000 ? mem[key] : null);
 		if (!hasCaches()) return Promise.resolve(null);
-		return caches.open(PC).then(function (c) { return c.match(key); }).then(function (r) { return r ? r.text() : null; }).catch(function () { return null; });
+		return caches.open(PC).then(function (c) { return c.match(key); }).then(function (r) {
+			if (!r) return null;
+			var t = +(r.headers.get("X-PetGo-T") || 0);
+			return Date.now() - t < 120000 ? r.text() : null;
+		}).catch(function () { return null; });
 	}
 	function cachePut(key, html) {
 		/* одноразовые сообщения («Сохранено») в память не кладём */
@@ -199,12 +204,12 @@
 		html = html.replace(/<div class="pgc-card pgc-newcred"[\s\S]*?<\/small><\/div>/g, "");
 		/* 42.10: «Добавьте фото и напишите о себе» — только из свежей страницы: заполнили — больше не появляется */
 		html = html.replace(/<div class="pgc-card pgc-spcall"[\s\S]*?<!--\/spcall--><\/div>/g, "");
-		mem[key] = html;
+		mem[key] = html; memT[key] = Date.now();
 		if (!hasCaches()) return;
-		caches.open(PC).then(function (c) { return c.put(key, new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "X-PetGo-App": "1" } })); }).catch(function () { });
+		caches.open(PC).then(function (c) { return c.put(key, new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "X-PetGo-App": "1", "X-PetGo-T": String(Date.now()) } })); }).catch(function () { });
 	}
 	function cacheClear() {
-		mem = {};
+		mem = {}; memT = {};
 		var p = [];
 		if (hasCaches()) { p.push(caches.delete(PC)); p.push(caches.delete(IC)); }
 		return Promise.all(p).catch(function () { });
@@ -213,8 +218,20 @@
 		var a = html.indexOf('id="pgc-in"'), b = html.indexOf('id="pgc-cfg"');
 		return a > -1 && b > a ? html.slice(a, b) : html;
 	}
-	function fetchPage(u) {
-		return fetch(u, { credentials: "same-origin", cache: "no-store", headers: { "X-PGC": "1" } }).then(function (r) {
+	/* 42.22: страница начинает грузиться уже при касании вкладки (до отпускания пальца) */
+	function prefetch(u) {
+		var k = cleanKey(abs(u));
+		if (pre[k] && Date.now() - pre[k].t < 4000) return;
+		pre[k] = { t: Date.now(), p: fetchPage(u) };
+		pre[k].p.catch(function () { delete pre[k]; });
+	}
+	function takePre(u) {
+		var k = cleanKey(u), x = pre[k];
+		delete pre[k];
+		return x && Date.now() - x.t < 4000 ? x.p : null;
+	}
+	function fetchPage(u, sig) {
+		return fetch(u, { credentials: "same-origin", cache: "no-store", headers: { "X-PGC": "1" }, signal: sig }).then(function (r) {
 			if (r.headers.get("X-PetGo-App") === "0") { hardReload(); throw new Error("auth"); }
 			return r.text();
 		});
@@ -233,7 +250,7 @@
 		var keep = opts.keep ? openKeys(cin) : null, y = W.scrollY;
 		cin.innerHTML = nin.innerHTML;
 		if (keep) qa("details[data-k]", cin).forEach(function (e) { if (keep[e.getAttribute("data-k")]) e.open = true; });
-		cin.classList.remove("fresh", "enR", "enL");
+		cin.classList.remove("fresh", "enR", "enL", "pgc-dim");
 		cin.style.transition = ""; cin.style.transform = ""; cin.style.opacity = "";
 		if (!opts.keep) { void cin.offsetWidth; cin.classList.add(navDir > 0 ? "enR" : navDir < 0 ? "enL" : "fresh"); }
 		navDir = 0;
@@ -300,7 +317,15 @@
 		}
 		ind(true);
 	}
-	function loading() { var c = $("pgc-in"); if (c) { var lt = c.querySelector(".pgc-lt"); c.innerHTML = (lt ? lt.outerHTML : "") + '<div class="pgc-load"><i class="pgc-spin"></i></div>'; } }
+	/* 42.22: экран загрузки — заголовок новой страницы и серые «заготовки» карточек */
+	function loading() {
+		var c = $("pgc-in"); if (!c) return;
+		var lt = c.querySelector(".pgc-lt"), sk = "";
+		for (var i = 0; i < 5; i++) sk += '<div class="pgc-skc"><i class="pgc-sk a"></i><div><i class="pgc-sk b"></i><i class="pgc-sk c"></i></div></div>';
+		c.classList.remove("pgc-dim");
+		c.innerHTML = (lt ? lt.outerHTML : "") + '<div class="pgc-skel" aria-busy="true" aria-label="Загрузка">' + sk + "</div>";
+	}
+	function bar(on) { var b = $("pgc-bar"); if (!b) { b = D.createElement("i"); b.id = "pgc-bar"; D.body.appendChild(b); } b.className = on ? "on" : ""; }
 	/* направление перехода: вправо по меню — новая страница въезжает справа, как в iOS */
 	var navDir = 0;
 	function tabs() { return qa("#pgc-nav .pgc-navi a[data-pg]").filter(function (a) { return a.offsetParent !== null; }); }
@@ -317,20 +342,34 @@
 		setActive(u);
 		if (push) history.pushState({ pgc: 1 }, "", u);
 		W.scrollTo(0, 0);
-		var shown = false;
+		var shown = false, skT = 0;
+		/* предыдущая загрузка больше не нужна — отменяем, чтобы она не мешала и не заняла сервер */
+		if (navAbort) try { navAbort.abort(); } catch (_) {}
+		navAbort = W.AbortController ? new AbortController() : null;
+		var sig = navAbort ? navAbort.signal : undefined, pp = takePre(u);
+		bar(true);
 		return (plain ? cacheGet(key) : Promise.resolve(null)).then(function (html) {
 			if (seq !== busyNav) return;
 			if (html) { seen = 0; shown = apply(parse(html), html, {}); }
-			else loading();
-			return fetchPage(u).then(function (fr) {
+			else {
+				/* старая страница сразу гаснет; если новая не пришла за 120 мс — экран загрузки */
+				var cin = $("pgc-in"); if (cin) cin.classList.add("pgc-dim");
+				skT = setTimeout(function () { if (seq === busyNav) loading(); }, 120);
+			}
+			return (pp || fetchPage(u, sig)).then(function (fr) {
+				clearTimeout(skT);
 				if (seq !== busyNav) return;
+				bar(false);
 				if (plain) cachePut(key, fr);
 				seen = Date.now();
 				if (!shown || rawOf(fr) !== curRaw) apply(parse(fr), fr, { keep: shown });
 				else { CFG = readCfg(parse(fr)); tick(); }
 				online(true);
 			}).catch(function (e) {
-				if (seq !== busyNav || (e && e.message === "auth")) return;
+				clearTimeout(skT);
+				if (seq !== busyNav || (e && (e.message === "auth" || e.name === "AbortError"))) return;
+				bar(false);
+				var ci = $("pgc-in"); if (ci) ci.classList.remove("pgc-dim");
 				online(false);
 				if (!shown) { var c = $("pgc-in"); if (c) c.innerHTML = '<div class="pgc-emptyst"><svg class="pgc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0M12 19h.01"/><path d="M3 3l18 18"/></svg><p>' + esc(L.offline) + "</p></div>"; }
 			});
@@ -616,6 +655,11 @@
 		}
 		if (!t.closest(".pgc-menu,.pgc-fabm")) closeMenus();
 	}
+	/* 42.22: касание вкладки — страница уже начинает грузиться */
+	D.addEventListener("pointerdown", function (e) {
+		var a = e.target.closest && e.target.closest("#pgc-nav a[data-pg],#pgc-rail a[data-pg],a.pgc-srow");
+		if (a && a.href && isApp(a.href) && cleanKey(a.href) !== cleanKey(location.href)) prefetch(a.href);
+	}, { passive: true });
 	/* после нажатия в левом меню убираем фокус, чтобы меню свернулось */
 	D.addEventListener("click", function (e) { var n = e.target.closest && e.target.closest("#pgc-nav a,#pgc-nav button,#pgc-rail a,#pgc-rail button"); if (n && n.blur) setTimeout(function () { n.blur(); }, 0); });
 	function onChange(e) {

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Клиент
  * Description: Кабинет клиента на сайте PetGo: вход и регистрация, питомцы, заказ выгула и визитов, карта прогулки, отчёты нянь, отзывы, чат с менеджером и помощником. Своё оформление (стиль iPhone в цветах PetGo, светлая и тёмная тема). Нужны «PetGo Кабинет» и «PetGo Сайт».
- * Version: 42.21.0
+ * Version: 42.22.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 }
 
 define('PETGO_CLIENT_FILE', __FILE__);
-define('PETGO_CLIENT_VER', '42.21.0');
+define('PETGO_CLIENT_VER', '42.22.0');
 
 add_action('plugins_loaded', function () {
     if (!defined('PETGO_VER') || !defined('PETGO_SITE_FILE')) {
@@ -35,7 +35,13 @@ add_action('plugins_loaded', function () {
 }, 20);
 
 function petgo_cl_head() {
-    echo '<link rel="stylesheet" href="' . esc_url(petgo_asset_url('client.css')) . '">';
+    /* 42.22: на страницах сайта стили кабинета не держат отрисовку — они нужны только листам, которые открываются по нажатию */
+    if (function_exists('petgo_site_page_now') && petgo_site_page_now() !== 'account') {
+        $u = esc_url(petgo_asset_url('client.css'));
+        echo '<link rel="preload" as="style" href="' . $u . '" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link rel="stylesheet" href="' . $u . '"></noscript>';
+    } else {
+        echo '<link rel="stylesheet" href="' . esc_url(petgo_asset_url('client.css')) . '">';
+    }
     /* 35.0.2: настоящая видимая высота экрана (--app-h) — листы и кабинет не длиннее экрана на любом телефоне */
     echo '<script>(function(){var d=document.documentElement,w=window;function s(){var h=w.innerHeight||d.clientHeight;if(h)d.style.setProperty("--app-h",h+"px")}s();w.addEventListener("resize",s);w.addEventListener("orientationchange",function(){setTimeout(s,250)});w.addEventListener("pageshow",s)})();</script>';
     if (!function_exists('petgo_site_page_now') || petgo_site_page_now() !== 'account') {

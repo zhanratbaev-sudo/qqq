@@ -1514,3 +1514,17 @@ html.pgc-nosel,html.pgc-nosel *{-webkit-user-select:none!important;user-select:n
 .pgc-qa{flex-wrap:nowrap}
 .pgc-qa select{flex:1 1 auto;width:auto}
 .pgc-og.need .pgc-l1 .pgc-badge{display:none}
+/* 42.22 переход между страницами: полоска загрузки, «заготовки» карточек */
+#pgc-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:99999;pointer-events:none;background:var(--ac);transform:scaleX(0);transform-origin:0 50%;opacity:0;transition:opacity .25s}
+#pgc-bar.on{opacity:1;animation:pgc-bar 2.4s cubic-bezier(.1,.7,.2,1) forwards}
+@keyframes pgc-bar{from{transform:scaleX(0)}to{transform:scaleX(.9)}}
+#pgc-in.pgc-dim{opacity:.45;pointer-events:none;transition:opacity .12s}
+.pgc-skel{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.pgc-skc{display:flex;gap:12px;align-items:center;padding:14px 16px;min-height:52px;border-radius:var(--r,20px);background:var(--cd)}
+.pgc-skc>div{flex:1;display:flex;flex-direction:column;gap:8px}
+.pgc-sk{display:block;border-radius:8px;background:linear-gradient(90deg,rgba(120,120,128,.12) 0%,rgba(120,120,128,.12) 40%,rgba(120,120,128,.04) 50%,rgba(120,120,128,.12) 60%,rgba(120,120,128,.12) 100%);background-size:250% 100%;animation:pgc-sh 1.2s linear infinite}
+.pgc-sk.a{width:48px;height:48px;border-radius:50%;flex:none}
+.pgc-sk.b{height:14px;width:55%}
+.pgc-sk.c{height:12px;width:80%}
+@keyframes pgc-sh{from{background-position:100% 0}to{background-position:-50% 0}}
+@media(prefers-reduced-motion:reduce){.pgc-sk{animation:none}#pgc-bar.on{animation:none;transform:scaleX(.6)}}
