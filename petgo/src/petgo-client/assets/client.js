@@ -1251,6 +1251,34 @@
     if (!b || !K) return;
     e.preventDefault(); zoneEdit(BK.pet);
   });
+  /* 42.33: окно «Проверьте заказ» — день крупно, время, услуга, адрес, няня, сумма */
+  var FWD = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+  function bkConfirm(f, ad) {
+    var old = $(".pgk-bkc"); if (old) old.remove();
+    var sv = K.svcs[BK.kind] || {}, pe = petOf(BK.pet), d = new Date(BK.date + "T00:00:00"), n = almaty();
+    var today = ymd(n), tmr = ymd(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1));
+    var rel = BK.date === today ? T("Сегодня") : BK.date === tmr ? T("Завтра") : "";
+    var day = d.getDate() + " " + T(MON[d.getMonth()]) + ", " + T(FWD[d.getDay()]);
+    var st = BK.h * 60 + BK.m, en = st + BK.dur, tm = pad(BK.h) + ":" + pad(BK.m) + (sv.durs && sv.durs.length ? "–" + pad(Math.floor(en / 60) % 24) + ":" + pad(en % 60) + " · " + durLabel(BK.dur) : "");
+    if (sv.days > 1) tm += " · " + sv.days + " " + T("дней");
+    var nn = BK.nanny ? nnOf(BK.nanny) : null, pr = bkPrice(), ug = bpart("urg");
+    function row(k, v) { return v ? "<div><span>" + esc(k) + "</span><b>" + esc(v) + "</b></div>" : ""; }
+    var o = D.createElement("div"); o.className = "pgk-bkc"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+    o.innerHTML = '<div class="pgk-bkc-in"><h3>' + esc(T("Проверьте заказ")) + "</h3>" +
+      '<div class="pgk-bkc-day">' + (rel ? "<small>" + esc(rel) + "</small>" : "") + "<b>" + esc(day) + "</b><strong>" + esc(tm) + "</strong></div>" +
+      '<div class="pgk-bkc-list">' + row(T("Питомец"), pe ? pe.name : "") + row(T("Услуга"), sv.t || "") + row(T("Адрес"), ad) + row(T("Няня"), nn ? nn.name : T("любая свободная")) + (pr.old > 0 ? row(T("Сумма"), pr.total ? "≈ " + money(pr.total) : "0 ₸") : "") + "</div>" +
+      (ug && !ug.hidden ? '<p class="pgk-bkc-urg">' + esc(T("Срочный заказ: няня может не успеть.")) + "</p>" : "") +
+      '<button type="button" class="pg-b pgk-btn pgk-btn-p" data-cf-ok>' + esc(T("Да, всё верно — заказать")) + "</button>" +
+      '<button type="button" class="pg-b pgk-btn" data-cf-no>' + esc(T("Изменить день или время")) + "</button></div>";
+    (f.closest(".pgk-sheet") || D.body).appendChild(o);
+    requestAnimationFrame(function () { o.classList.add("on"); });
+    function close() { o.classList.remove("on"); setTimeout(function () { o.remove(); }, 200); }
+    o.addEventListener("click", function (e) {
+      if (e.target === o) { close(); return; }
+      if (e.target.closest("[data-cf-no]")) { close(); bkStep(1); return; }
+      if (e.target.closest("[data-cf-ok]")) { close(); f._cfOk = true; if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true })); }
+    });
+  }
   D.addEventListener("submit", function (e) {
     var f = e.target;
     if (!f.matches || !f.matches("[data-k-bookform]") || !K) return;
@@ -1262,6 +1290,9 @@
     if (!BK.date) { formErr(f, T("Выберите день и время."), "", bpart("date")); bkStep(1); return; }
     if (!f.elements.lat.value || !f._street) { formErr(f, T("Передвиньте карту — булавка должна стоять на вашем доме."), "", $("[data-b-addr]", f)); return; }
     var ad = adrFull(f); f.elements.addr.value = ad;
+    /* 42.33: перед отправкой — подтвердить день и время, чтобы не заказать по ошибке */
+    if (!f._cfOk) { bkConfirm(f, ad); return; }
+    f._cfOk = false;
     formErr(f, ""); busyBtn(f, true);
     api("book", { pet: BK.pet, kind: BK.kind, date: BK.date, time: pad(BK.h) + ":" + pad(BK.m), dur: BK.dur, nanny: BK.nanny, note: f.elements.note.value, addr: ad, lat: f.elements.lat.value, lng: f.elements.lng.value, a_street: f._street, a_ent: f.elements.a_ent.value, a_fl: f.elements.a_fl.value, a_apt: f.elements.a_apt.value, a_code: f.elements.a_code.value, pg_src: W.PGSrc ? W.PGSrc() : "" }).then(function (j) { busyEnd(f, function () {
       if (j.ok && W.PGEvent) W.PGEvent("booking", { kind: BK.kind, value: bkPrice().total });

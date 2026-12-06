@@ -1547,3 +1547,22 @@ html.pgk-touring, html.pgk-touring body { overflow: hidden; }
 .pgk-urg { display: flex; flex-direction: column; gap: 4px; margin: 12px 0 0; padding: 12px 16px; border-radius: 16px; background: rgba(229, 72, 77, .1); color: #c2363b; font-size: 14px; line-height: 1.4; }
 .pgk-urg[hidden] { display: none; }
 .pgk-urg b { font-size: 15px; }
+/* 42.33 подтверждение заказа */
+.pgk-bkc { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0); transition: background .2s; }
+.pgk-bkc.on { background: rgba(0, 0, 0, .45); }
+.pgk-bkc-in { width: 100%; max-width: 520px; background: var(--k-bg, #F4F6F3); color: var(--k-tx, #10201d); font-family: var(--k-font); letter-spacing: -.01em; border-radius: 26px 26px 0 0; padding: 24px 16px calc(env(safe-area-inset-bottom) + 16px); display: flex; flex-direction: column; gap: 12px; transform: translateY(100%); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.pgk-bkc.on .pgk-bkc-in { transform: none; }
+@media (min-width: 700px) { .pgk-bkc { align-items: center; } .pgk-bkc-in { border-radius: 26px; } }
+.pgk-bkc h3 { margin: 0 0 4px; font-size: 22px; }
+.pgk-bkc-day { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 18px; background: #024C46; color: #fff; }
+.pgk-bkc-day small { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #7fe0b8; }
+.pgk-bkc-day b { font-size: 22px; line-height: 1.2; }
+.pgk-bkc-day strong { font-size: 17px; font-weight: 600; opacity: .92; }
+.pgk-bkc-list { background: var(--k-card, #fff); box-shadow: 0 0 0 .5px var(--k-line); border-radius: 18px; overflow: hidden; }
+.pgk-bkc-list div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: .5px solid var(--k-line); font-size: 15px; }
+.pgk-bkc-list div:last-child { border-bottom: 0; }
+.pgk-bkc-list span { opacity: .6; flex: none; }
+.pgk-bkc-list b { text-align: right; font-weight: 600; }
+.pgk-bkc-urg { margin: 0; padding: 12px 16px; border-radius: 16px; background: rgba(229, 72, 77, .1); color: #c2363b; font-weight: 600; font-size: 14px; }
+.pgk-bkc .pgk-btn { width: 100%; min-height: 52px; margin: 0; }
+.pgk-bkc .pgk-btn:not(.pgk-btn-p) { background: var(--k-fill2); color: var(--k-acci); }
