@@ -1528,3 +1528,13 @@ html.pgc-nosel,html.pgc-nosel *{-webkit-user-select:none!important;user-select:n
 .pgc-sk.c{height:12px;width:80%}
 @keyframes pgc-sh{from{background-position:100% 0}to{background-position:-50% 0}}
 @media(prefers-reduced-motion:reduce){.pgc-sk{animation:none}#pgc-bar.on{animation:none;transform:scaleX(.6)}}
+/* 42.23: карточка заказа — нормальные внутренние отступы (раньше сверху и снизу был 0) */
+.pgc .pgc-oc{padding:16px 18px;gap:14px;align-items:flex-start}
+.pgc .pgc-oc .pgc-l2{margin-top:4px}
+.pgc .pgc-oc .pgc-l3{margin-top:8px}
+.pgc .pgc-oc .pgc-qa{margin-top:12px}
+/* фильтры: больше воздуха, счётчик не прилипает к краю */
+.pgc .pgc-chip{height:40px;padding:0 18px;gap:8px}
+.pgc .pgc-chip:has(i){padding-right:10px}
+.pgc .pgc-chip i{min-width:24px;height:24px;padding:0 8px}
+.pgc-chips{padding-top:4px;padding-bottom:8px}
