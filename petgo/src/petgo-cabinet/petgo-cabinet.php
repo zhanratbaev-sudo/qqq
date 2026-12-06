@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.26.0
+ * Version: 42.27.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.26.0');
+define('PETGO_VER', '42.27.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -1692,7 +1692,7 @@ function petgo_admin_pets() {
         echo petgo_pet_profile($p->ID, true);
         if (petgo_can('admin')) {
             echo '<div class="pgc-acts"><a class="pgc-btn sec" href="' . esc_url(petgo_page_url(array('pg' => 'pets', 'edit' => $p->ID))) . '">' . petgo_ic('edit') . esc_html(petgo_t('edit')) . '</a>';
-            echo '<a class="pgc-btn sec" href="' . esc_url(petgo_ca_url($p->ID)) . '">' . petgo_icon('map') . 'Адрес на карте</a>';
+            echo '<a class="pgc-btn sec" href="' . esc_url(petgo_ca_url($p->ID)) . '">' . petgo_icon('map') . 'На карте</a>';
             echo petgo_btn_form('pet_del', array('pet_id' => $p->ID), petgo_t('delete'), 'pgc-btn red', petgo_t('q_delete_pet'), true) . '</div>';
         }
         echo '</div></details>';

@@ -98,11 +98,11 @@ background-color:rgba(var(--g-rgb),var(--g-a));-webkit-backdrop-filter:blur(var(
 .pgc-spin{width:32px;height:32px;border-radius:50%;border:3px solid var(--so);border-top-color:var(--mu);animation:pgRot .8s linear infinite;display:block}
 @keyframes pgRot{to{transform:rotate(360deg)}}
 @keyframes pgIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
-.pgc-in.fresh>*{animation:pgIn .35s var(--e) both}
+.pgc-in.fresh>*{animation:pgIn .35s var(--e) backwards}
 @keyframes pgEnR{from{opacity:0;transform:translate3d(36px,0,0)}to{opacity:1;transform:none}}
 @keyframes pgEnL{from{opacity:0;transform:translate3d(-36px,0,0)}to{opacity:1;transform:none}}
-.pgc-in.enR{animation:pgEnR .35s var(--e) both}
-.pgc-in.enL{animation:pgEnL .35s var(--e) both}
+.pgc-in.enR{animation:pgEnR .35s var(--e) backwards}
+.pgc-in.enL{animation:pgEnL .35s var(--e) backwards}
 @media(max-width:1023px){.pgc-in{touch-action:pan-y pinch-zoom}}
 /* телефон: без полосы прокрутки справа */
 @media(max-width:1023px),(pointer:coarse){html,body,.pgc *{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar,.pgc ::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}}
@@ -1608,3 +1608,8 @@ details.pgc-scr[open]>.pgc-body{padding-bottom:calc(var(--sab,0px) + 120px)!impo
 .pgc .pgc-hist>summary{padding:14px 16px;border-radius:var(--r);background:var(--cell);box-shadow:0 0 0 .5px var(--ln);list-style:none}
 .pgc .pgc-ord>.pgc-body>dl.pgc-dl,.pgc .pgc-ord>.pgc-body>.pgc-main{background:var(--so);border-radius:20px;padding:4px 16px;margin:0}
 .pgc .pgc-ord>.pgc-body>.pgc-ph{padding:0 var(--g1)}
+html:has(details.pgc-scr[open]) .pgc-in,html:has(details.pgc-scr[open]) .pgc-in>*{animation:none!important;transform:none!important}
+.pgc .pgc-ord>.pgc-body>.pgc-acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--g2)}
+.pgc .pgc-ord>.pgc-body>.pgc-acts>*{width:100%;min-width:0;margin:0}
+.pgc .pgc-ord>.pgc-body>.pgc-acts>form{display:block;grid-column:1/-1}
+.pgc .pgc-ord>.pgc-body>.pgc-acts .pgc-btn{width:100%;min-height:50px;white-space:nowrap}
