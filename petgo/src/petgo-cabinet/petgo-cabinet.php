@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.23.0
+ * Version: 42.24.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.23.0');
+define('PETGO_VER', '42.24.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -702,7 +702,7 @@ function petgo_pet_gallery($pid, $admin, $newest_first = false) {
     foreach ($ph as $x) {
         $by  = get_userdata((int) $x['by']);
         $isa = $au !== '' && (string) $x['url'] === $au;
-        $h  .= '<figure' . ($isa ? ' class="is-av"' : '') . '><a href="' . esc_url(petgo_media($x['url'])) . '" target="_blank" rel="noopener"><img src="' . esc_url(petgo_media($x['url'])) . '" alt="" loading="lazy" decoding="async"></a>' . ($isa ? '<i class="pgc-avtag">Аватар</i>' : '') . '<figcaption>' . esc_html(($by ? $by->display_name . ' · ' : '') . wp_date('d.m', (int) $x['t'], petgo_tz())) . '</figcaption>';
+        $h  .= '<figure' . ($isa ? ' class="is-av"' : '') . '><a href="' . esc_url(petgo_media($x['url'])) . '" target="_blank" rel="noopener"><img src="' . esc_url(petgo_media($x['url'])) . '" alt="" loading="lazy" decoding="async"></a>' . ($isa ? '<i class="pgc-avtag">Аватар</i>' : '') . '<figcaption>' . esc_html(wp_date('d.m', (int) $x['t'], petgo_tz()) . ($by ? ' · ' . $by->display_name : '')) . '</figcaption>';
         if ($can) {
             $h .= '<div class="pgc-phf" hidden>' . petgo_btn_form('photo_avatar', array('pet_id' => $pid, 'photo' => $x['id']), petgo_t('set_avatar'), 'pgc-btn sec') . petgo_btn_form('photo_del', array('pet_id' => $pid, 'photo' => $x['id']), '×', 'pgc-btn red', petgo_t('q_delete_photo'), true) . '</div>';
         }
