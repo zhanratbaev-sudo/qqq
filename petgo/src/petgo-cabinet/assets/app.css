@@ -1618,3 +1618,5 @@ html:has(details.pgc-scr[open]) .pgc-in,html:has(details.pgc-scr[open]) .pgc-in>
 .pgc .pgc-score .pgc-kv{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;margin:0;border-bottom:.5px solid var(--ln2)}
 .pgc .pgc-score .pgc-kv:last-child{border-bottom:0}
 .pgc .pgc-score b.up{color:#2fbf71}.pgc .pgc-score b.dn{color:#e5484d}
+/* 42.34: карточки внутри действий заказа (зона, трансляция, «Завершить можно в…») — во всю ширину, не колонками */
+.pgc .pgc-acts>.pgc-card,.pgc .pgc-acts>.pgt,.pgc .pgc-acts>.pgc-wa,.pgc .pgc-acts>.pgc-tip,.pgc .pgc-acts>.pgc-qr,.pgc .pgc-acts>div:not(.pgc-inline){flex:0 0 100%;width:100%;min-width:0;grid-column:1/-1;box-sizing:border-box}
