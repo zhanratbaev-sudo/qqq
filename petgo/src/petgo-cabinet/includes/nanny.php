@@ -41,10 +41,10 @@ function petgo_in_work_hours($ts, $dur) {
     return $m >= petgo_work_open() && $m + max(0, (int) $dur) <= petgo_work_close();
 }
 
-/* ---------- 42.15 заказ заранее: минимум за 12 рабочих часов ----------
+/* ---------- 42.31 заказ заранее: минимум за 6 рабочих часов (было 12) ----------
    Считаются только рабочие часы (08:30–20:30): ночь не идёт в счёт, отсчёт начинается с 08:30. */
 function petgo_lead_hours() {
-    return max(0, (int) apply_filters('petgo_lead_hours', (int) get_option('petgo_lead_hours', 12)));
+    return max(0, (int) apply_filters('petgo_lead_hours', (int) get_option('petgo_lead_hours', 6)));
 }
 
 /* самое раннее время, на которое клиент может заказать сейчас */

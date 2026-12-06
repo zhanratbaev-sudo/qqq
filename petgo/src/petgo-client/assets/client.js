@@ -719,7 +719,7 @@
   function almaty() { return new Date(Date.now() + (5 * 60 + new Date().getTimezoneOffset()) * 60000); }
   function earliest(date) {
     var n = almaty();
-    /* 42.15: заказ — минимум за 12 рабочих часов: раньше этого дня и времени выбрать нельзя */
+    /* 42.15: заказ — минимум за 6 рабочих часов: раньше этого дня и времени выбрать нельзя */
     var L = K && K.lead && K.lead.at ? K.lead.at.split(" ") : null;
     if (L) {
       if (date < L[0]) return CLOSE + 60;
