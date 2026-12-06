@@ -1547,3 +1547,20 @@ html.pgc-nosel,html.pgc-nosel *{-webkit-user-select:none!important;user-select:n
 .pgc .pgc-dots>summary{color:var(--mu)}
 .pgc .pgc-sec>.pgc-phs{padding:0 16px 16px}
 .pgc .pgc-sec>.pgc-phs .pgc-phh>b{display:none}
+/* 42.25 адрес клиента — администратор */
+.pgca-c{padding:0!important;overflow:hidden}
+.pgca-who{display:flex;align-items:center;gap:12px;padding:16px 18px}
+.pgca-who>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pgca-sec{padding:16px 18px;border-top:.5px solid var(--ln)}
+.pgca-sec>b{display:block;margin-bottom:10px}
+.pgca-find{display:flex;gap:8px}
+.pgca-find input{flex:1;min-width:0}
+.pgca-find .pgc-btn{flex:none;min-height:44px}
+.pgca-map{height:320px;border-radius:16px;overflow:hidden;margin-top:12px;background:var(--so);z-index:0}
+.pgca-st{margin:10px 0 0;font-size:14px}
+.pgca-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-bottom:12px}
+.pgca-link>span{flex:1;display:flex;flex-direction:column;gap:2px}
+.pgca-link small{color:var(--mu)}
+.pgca-link .pgc-ic:first-child{color:var(--ac);width:22px;height:22px}
+.pgca-link.need{box-shadow:inset 0 0 0 1.5px var(--er)}
+.pgca-link.need .pgc-ic:first-child{color:var(--er)}
