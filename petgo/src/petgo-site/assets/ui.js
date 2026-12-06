@@ -352,6 +352,28 @@
       p.catch(function () { delete cache[n]; });
       return p;
     }
+    /* 42.30: картинки новой страницы — загрузить до показа (не дольше ms), чтобы не было недогруженных фото */
+    function imgsReady(root, ms) {
+        var urls = [], seen = {};
+        function add(src, srcset, sizes) { var k = (srcset || "") + "|" + (src || ""); if ((!src && !srcset) || seen[k] || /^data:/.test(src || "")) return; seen[k] = 1; urls.push([src, srcset, sizes]); }
+        if (root) {
+          Array.prototype.slice.call(root.querySelectorAll("img")).slice(0, 24).forEach(function (i) { add(i.getAttribute("src"), i.getAttribute("srcset"), i.getAttribute("sizes")); });
+          Array.prototype.slice.call(root.querySelectorAll("[style*='url(']")).slice(0, 12).forEach(function (e) { var m = /url\((['"]?)([^'")]+)\1\)/.exec(e.getAttribute("style") || ""); if (m) add(m[2]); });
+        }
+        if (!urls.length) return Promise.resolve();
+        return new Promise(function (done) {
+          var left = urls.length, fin = false;
+          function one() { if (!fin && --left <= 0) { fin = true; done(); } }
+          setTimeout(function () { if (!fin) { fin = true; done(); } }, ms || 4000);
+          urls.forEach(function (x) {
+            var im = new Image();
+            im.onload = im.onerror = function () { if (im.decode) im.decode().then(one, one); else one(); };
+            if (x[2]) im.sizes = x[2];
+            if (x[1]) im.srcset = x[1];
+            if (x[0]) im.src = x[0];
+          });
+        });
+    }
     /* кружок загрузки */
     var spin = doc.createElement("div");
     spin.className = "pg-loader"; spin.setAttribute("aria-hidden", "true"); spin.innerHTML = "<i></i>";
@@ -360,7 +382,7 @@
     function loading(on) {
       clearTimeout(spinT);
       /* кружок — только если страница грузится дольше 300 мс (быстрые переходы не мигают) */
-      if (on) spinT = setTimeout(function () { spin.classList.add("on"); }, 300);
+      if (on) spinT = setTimeout(function () { spin.classList.add("on"); }, 150);
       else spin.classList.remove("on");
     }
     function swap(d, u, push, key) {
@@ -405,6 +427,10 @@
       load(u).then(function (d) {
         if (my !== seq) return;
         if (!d.getElementById("pg")) throw new Error("nopage");
+        /* 42.30: картинки новой страницы загружаются до показа — пока крутится кружок */
+        return imgsReady(d.getElementById("pg"), 4000).then(function () { return d; });
+      }).then(function (d) {
+        if (my !== seq || !d) return;
         /* старая страница успевает плавно погаснуть (до 140 мс), дальше ничего не ждём */
         setTimeout(function () {
           if (my !== seq) return;

@@ -317,13 +317,35 @@
 		}
 		ind(true);
 	}
+	/* 42.30: картинки новой страницы — загрузить до показа (не дольше ms), чтобы не было недогруженных фото */
+	function imgsReady(root, ms) {
+		var urls = [], seen = {};
+		function add(src, srcset, sizes) { var k = (srcset || "") + "|" + (src || ""); if ((!src && !srcset) || seen[k] || /^data:/.test(src || "")) return; seen[k] = 1; urls.push([src, srcset, sizes]); }
+		if (root) {
+			Array.prototype.slice.call(root.querySelectorAll("img")).slice(0, 24).forEach(function (i) { add(i.getAttribute("src"), i.getAttribute("srcset"), i.getAttribute("sizes")); });
+			Array.prototype.slice.call(root.querySelectorAll("[style*='url(']")).slice(0, 12).forEach(function (e) { var m = /url\((['"]?)([^'")]+)\1\)/.exec(e.getAttribute("style") || ""); if (m) add(m[2]); });
+		}
+		if (!urls.length) return Promise.resolve();
+		return new Promise(function (done) {
+			var left = urls.length, fin = false;
+			function one() { if (!fin && --left <= 0) { fin = true; done(); } }
+			setTimeout(function () { if (!fin) { fin = true; done(); } }, ms || 4000);
+			urls.forEach(function (x) {
+				var im = new Image();
+				im.onload = im.onerror = function () { if (im.decode) im.decode().then(one, one); else one(); };
+				if (x[2]) im.sizes = x[2];
+				if (x[1]) im.srcset = x[1];
+				if (x[0]) im.src = x[0];
+			});
+		});
+	}
 	/* 42.22: экран загрузки — заголовок новой страницы и серые «заготовки» карточек */
 	function loading() {
 		var c = $("pgc-in"); if (!c) return;
 		var lt = c.querySelector(".pgc-lt"), sk = "";
-		for (var i = 0; i < 5; i++) sk += '<div class="pgc-skc"><i class="pgc-sk a"></i><div><i class="pgc-sk b"></i><i class="pgc-sk c"></i></div></div>';
+		/* 42.30: экран загрузки — крутящийся кружок по центру */
 		c.classList.remove("pgc-dim");
-		c.innerHTML = (lt ? lt.outerHTML : "") + '<div class="pgc-skel" aria-busy="true" aria-label="Загрузка">' + sk + "</div>";
+		c.innerHTML = (lt ? lt.outerHTML : "") + '<div class="pgc-load" aria-busy="true" aria-label="Загрузка"><i class="pgc-spin"></i></div>';
 	}
 	function bar(on) { var b = $("pgc-bar"); if (!b) { b = D.createElement("i"); b.id = "pgc-bar"; D.body.appendChild(b); } b.className = on ? "on" : ""; }
 	/* направление перехода: вправо по меню — новая страница въезжает справа, как в iOS */
@@ -350,15 +372,20 @@
 		bar(true);
 		return (plain ? cacheGet(key) : Promise.resolve(null)).then(function (html) {
 			if (seq !== busyNav) return;
-			if (html) { seen = 0; shown = apply(parse(html), html, {}); }
-			else {
-				/* старая страница сразу гаснет; если новая не пришла за 120 мс — экран загрузки */
-				var cin = $("pgc-in"); if (cin) cin.classList.add("pgc-dim");
-				skT = setTimeout(function () { if (seq === busyNav) loading(); }, 120);
-			}
+			/* старая страница сразу гаснет; если новая не готова за 120 мс — кружок загрузки */
+			var cin = $("pgc-in"); if (cin) cin.classList.add("pgc-dim");
+			skT = setTimeout(function () { if (seq === busyNav) loading(); }, 120);
+			var cached = html ? (function () { var d = parse(html), ni = d.getElementById("pgc-in"); return imgsReady(ni, 2500).then(function () { if (seq !== busyNav) return; clearTimeout(skT); seen = 0; shown = apply(d, html, {}); }); })() : null;
 			return (pp || fetchPage(u, sig)).then(function (fr) {
+				return Promise.resolve(cached).then(function () {
+					if (seq !== busyNav) return;
+					if (shown && rawOf(fr) === curRaw) return fr;
+					var d = parse(fr);
+					return imgsReady(d.getElementById("pgc-in"), 4000).then(function () { return fr; });
+				});
+			}).then(function (fr) {
 				clearTimeout(skT);
-				if (seq !== busyNav) return;
+				if (seq !== busyNav || fr === undefined) return;
 				bar(false);
 				if (plain) cachePut(key, fr);
 				seen = Date.now();
