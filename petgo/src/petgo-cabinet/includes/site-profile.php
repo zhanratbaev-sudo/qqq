@@ -227,11 +227,7 @@ function petgo_staff_ranked($users) {
         $by[(int) $u->ID] = $u;
     }
     $out = array();
-    foreach (petgo_staff_rank_saved() as $id) {
-        if (isset($by[$id])) {
-            $out[$id] = $by[$id];
-        }
-    }
+    /* 42.29: порядок считается автоматически по очкам рейтинга, ручной порядок больше не используется */
     if (function_exists('petgo_site_nannies')) {
         foreach (petgo_site_nannies() as $n) {
             if (isset($by[$n['id']]) && !isset($out[$n['id']])) {

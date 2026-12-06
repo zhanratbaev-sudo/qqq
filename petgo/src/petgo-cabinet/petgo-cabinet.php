@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.28.0
+ * Version: 42.29.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.28.0');
+define('PETGO_VER', '42.29.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -1769,7 +1769,7 @@ function petgo_admin_staff() {
     $sort = petgo_can('admin') && function_exists('petgo_staff_ranked');
     if ($sort) {
         $list = petgo_staff_ranked($list);
-        echo '<p class="mu pgc-rankh">' . petgo_ic('drag') . 'Порядок как на сайте: первый — лучший. Чтобы поменять — на телефоне зажмите сотрудника и тяните, на компьютере тяните за точки слева</p>';
+        echo '<p class="mu pgc-rankh">' . esc_html('Порядок как на сайте, считается сам: фото +20, «О себе» +15, подтверждена +10, заказы +2 за каждый (до 40), отзывы: 5★ поднимают, 3★ и ниже опускают. Нет отзывов — не минус.') . '</p>';
     } else {
         usort($list, function ($a, $b) use ($S) {
             $x = isset($S[$a->ID]) ? $S[$a->ID]['done'] : 0;
@@ -1777,7 +1777,7 @@ function petgo_admin_staff() {
             return $y - $x;
         });
     }
-    echo '<div class="pgc-rankl"' . ($sort ? ' data-sortable' : '') . '>';
+    echo '<div class="pgc-rankl">';
     $i = 0;
     foreach ($list as $u) {
         $i++;
@@ -1786,7 +1786,7 @@ function petgo_admin_staff() {
         $off = (bool) get_user_meta($u->ID, 'petgo_disabled', true);
         $rl  = petgo_role_of($u);
         $ph  = (string) get_user_meta($u->ID, 'petgo_phone', true);
-        echo '<details class="pgc-ord pgc-scr" data-k="s' . (int) $u->ID . '" data-sid="' . (int) $u->ID . '"><summary>' . ($sort ? '<span class="pgc-grip" aria-label="Перетащить">' . petgo_ic('drag') . '</span>' : '') . '<span class="pgc-rank">' . $i . '</span>' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($u->display_name) . '</b>' . ($off ? '<span class="pgc-badge cancelled">' . esc_html(petgo_t('st_off')) . '</span>' : '') . '</div>';
+        echo '<details class="pgc-ord pgc-scr" data-k="s' . (int) $u->ID . '" data-sid="' . (int) $u->ID . '"><summary>' . '' . '<span class="pgc-rank">' . $i . '</span>' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($u->display_name) . '</b>' . ($off ? '<span class="pgc-badge cancelled">' . esc_html(petgo_t('st_off')) . '</span>' : '') . '</div>';
         echo '<div class="pgc-l2">' . esc_html(petgo_t('role_' . $rl) . ' · ' . $st['done'] . ' ' . petgo_t('done_cnt')) . ($rv[1] ? ' · ★ ' . esc_html($rv[0]) : '') . '</div></div></summary><div class="pgc-body">';
         echo '<div class="pgc-kv"><span>' . esc_html(petgo_t('login_s')) . '</span><b>' . esc_html($u->user_login) . '</b></div>';
         if (petgo_real_email($u) !== '') {
@@ -1796,6 +1796,18 @@ function petgo_admin_staff() {
             echo '<div class="pgc-kv"><span>' . esc_html(petgo_t('phone')) . '</span><a href="tel:' . esc_attr(preg_replace('/[^0-9+]/', '', $ph)) . '">' . esc_html($ph) . '</a></div>';
         }
         echo '<div class="pgc-mstat"><div><b>' . (int) $st['done'] . '</b><span>' . esc_html(petgo_t('done_cnt')) . '</span></div><div><b>' . (int) $st['on'] . '</b><span>' . esc_html(petgo_t('ontime_cnt')) . '</span></div><div><b>' . (int) $st['pend'] . '</b><span>' . esc_html(petgo_t('pend_s')) . '</span></div><div><b>' . esc_html($rv[1] ? $rv[0] : '—') . '</b><span>' . esc_html(petgo_t('rv_avg')) . '</span></div></div>';
+        if ($sort && function_exists('petgo_site_nn_parts')) {
+            foreach (petgo_site_nannies() as $sn) {
+                if ((int) $sn['id'] === (int) $u->ID) {
+                    $pp = '';
+                    foreach (petgo_site_nn_parts($sn) as $pk => $pv) {
+                        $pp .= '<div class="pgc-kv"><span>' . esc_html($pk) . '</span><b class="' . ($pv > 0 ? 'up' : ($pv < 0 ? 'dn' : '')) . '">' . esc_html(($pv > 0 ? '+' : '') . $pv) . '</b></div>';
+                    }
+                    echo '<div class="pgc-score"><div class="pgc-kv"><span><b>Рейтинг на сайте</b></span><b>№' . (int) $sn['place'] . ' · ' . (int) $sn['score'] . ' очк.</b></div>' . $pp . '</div>';
+                    break;
+                }
+            }
+        }
         if ($rl === 'nanny' && function_exists('petgo_verify_box')) {
             echo petgo_verify_box($u);
         }

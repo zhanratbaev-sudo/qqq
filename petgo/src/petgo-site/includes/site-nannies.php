@@ -69,47 +69,42 @@ function petgo_site_nannies() {
         $i = count($out) - 1;
         $out[$i]['lvl'] = function_exists('petgo_nn_level') ? petgo_nn_level($out[$i]['done'], $out[$i]['rate'], $out[$i]['rn']) : 0;
     }
-    /* сначала — с лучшим рейтингом и опытом */
-    usort($out, function ($a, $b) {
-        /* 42.10: сначала — с фото */
-        $pa = $a['img'] !== '' ? 1 : 0;
-        $pb = $b['img'] !== '' ? 1 : 0;
-        if ($pa !== $pb) {
-            return $pb - $pa;
-        }
-        $x = petgo_site_nn_score($b);
-        $y = petgo_site_nn_score($a);
-        if ($x === $y) {
-            return $b['done'] === $a['done'] ? strcmp($a['name'], $b['name']) : ($b['done'] > $a['done'] ? 1 : -1);
-        }
-        return $x > $y ? 1 : -1;
-    });
-    /* 42.12: порядок, который владелец задал в «Сотрудниках» (перетаскиванием), главнее автоматического */
-    if (function_exists('petgo_staff_rank_saved')) {
-        $rk = array_flip(petgo_staff_rank_saved());
-        if ($rk) {
-            $ix = array();
-            foreach ($out as $i => $n) {
-                $ix[$n['id']] = $i;
-            }
-            usort($out, function ($a, $b) use ($rk, $ix) {
-                $x = isset($rk[$a['id']]) ? $rk[$a['id']] : 100000 + $ix[$a['id']];
-                $y = isset($rk[$b['id']]) ? $rk[$b['id']] : 100000 + $ix[$b['id']];
-                return $x - $y;
-            });
-        }
-    }
-    /* 42.8: место в рейтинге — №1, №2… Только у тех, у кого есть выполненные заказы или отзывы */
-    $place = 0;
+    /* 42.29: рейтинг считается сам — фото, «О себе», подтверждение, заказы, отзывы (см. petgo_site_nn_parts) */
     foreach ($out as $i => $n) {
-        $out[$i]['place'] = ($n['done'] > 0 || $n['rn'] > 0) ? ++$place : 0;
+        $out[$i]['score'] = petgo_site_nn_score($n);
+    }
+    usort($out, function ($a, $b) {
+        if ($a['score'] != $b['score']) {
+            return $a['score'] < $b['score'] ? 1 : -1;
+        }
+        return $b['done'] === $a['done'] ? strcmp($a['name'], $b['name']) : ($b['done'] > $a['done'] ? 1 : -1);
+    });
+    foreach ($out as $i => $n) {
+        $out[$i]['place'] = $i + 1;
     }
     return $out;
 }
 
-/* очки рейтинга: отзывы (оценка × количество, до 10 отзывов) + выполненные заказы */
+/* 42.29 ОЧКИ РЕЙТИНГА НЯНИ
+   фото +20 · «О себе» +15 (коротко, меньше 40 знаков, +5) · подтверждена +10
+   заказы: +2 за каждый выполненный, до +40
+   отзывы: (средняя оценка − 4) × число отзывов (до 5) × 15 за хорошие или × 40 за плохие — 5★ поднимают, ниже 4★ сильно опускают.
+   Нет отзывов — 0: такая няня выше той, у кого плохие отзывы, даже если у той всё заполнено. */
+function petgo_site_nn_parts($n) {
+    $bio = (string) $n['bio'];
+    $bl  = function_exists('mb_strlen') ? mb_strlen($bio) : strlen($bio);
+    $rn  = min(5, (int) $n['rn']);
+    return array(
+        'Фото'          => $n['img'] !== '' ? 20 : 0,
+        'О себе'        => $bl >= 40 ? 15 : ($bl > 0 ? 5 : 0),
+        'Подтверждена'  => !empty($n['ok']) ? 10 : 0,
+        'Заказы'        => min(40, 2 * (int) $n['done']),
+        'Отзывы'        => $rn ? (int) round(((float) $n['rate'] - 4) * ((float) $n['rate'] < 4 ? 40 : 15) * $rn) : 0,
+    );
+}
+
 function petgo_site_nn_score($n) {
-    return round((float) $n['rate'] * min(10, (int) $n['rn']) + (int) $n['done'] / 5, 4);
+    return (int) array_sum(petgo_site_nn_parts($n));
 }
 
 /* значок места в рейтинге */
