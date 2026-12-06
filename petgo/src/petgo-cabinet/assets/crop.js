@@ -220,7 +220,7 @@
   function optsFor(inp) {
     var v = inp.getAttribute("data-crop");
     if (v === "site") return { ratio: "free", ratios: [["Оригинал", "free"], ["1:1", "1:1"], ["4:5", "4:5"], ["16:9", "16:9"]], title: "Фото для сайта", max: 2200 };
-    if (v === "4:5") return { ratio: "4:5", title: "Ваше фото", max: 1500 };
+    if (v === "4:5" || v === "sq") return { ratio: "1:1", title: "Фото сотрудника", max: 1500 };
     if (v === "free") return { ratio: "free", ratios: [["Оригинал", "free"], ["1:1", "1:1"], ["4:5", "4:5"]] };
     return { ratio: v || "1:1", round: !v || v === "1:1" };
   }

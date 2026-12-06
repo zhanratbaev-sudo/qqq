@@ -245,3 +245,8 @@ html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
 .pg .pg-tl .pg-tl-fill { transition: none; }
 .pg .pg-tl.rs .pg-tl-fill { transition: transform .6s ease; }
 .pg .pg-tl.rs .pg-num { transition-duration: .5s; }
+/* 42.27: фото сотрудников везде квадратные 1:1 — как режет редактор фото */
+.pg .pg-nn49-ph,.pg a.pg-nanny42,.pg .pg-nnp-ph,.pg .pg-nanny-ph,.pg .pg-nn-row .pg-nanny-ph{aspect-ratio:1/1!important;height:auto}
+@media(min-width:1024px){.pg .pg-nn49-ph{aspect-ratio:1/1!important}}
+@media(max-width:699px){.pg .pg-nn49-ph{aspect-ratio:1/1!important}}
+.pg .pg-nnp-ph img,.pg a.pg-nanny42 img,.pg .pg-nanny-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}

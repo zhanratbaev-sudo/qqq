@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.27.0
+ * Version: 42.28.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.27.0');
+define('PETGO_VER', '42.28.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -1572,7 +1572,7 @@ function petgo_modal_staff() {
     echo petgo_modal_full('pgc-m-staff', petgo_t('add_staff'), $b);
     $eu = isset($_GET['edit_staff']) ? petgo_staff_obj((int) $_GET['edit_staff']) : false;
     if ($eu && petgo_can_manage($eu)) {
-        $e = petgo_form_open('staff_save', 'enctype="multipart/form-data"') . '<input type="hidden" name="uid" value="' . (int) $eu->ID . '"><label class="pgc-avpick">' . petgo_av(petgo_user_avatar_url($eu->ID), $eu->display_name, 'xl') . '<span>' . esc_html(petgo_t('av_change')) . '</span><input class="pgc-vh" type="file" name="avatar" accept="image/*" data-preview data-crop="4:5"></label><div class="pgc-grid">';
+        $e = petgo_form_open('staff_save', 'enctype="multipart/form-data"') . '<input type="hidden" name="uid" value="' . (int) $eu->ID . '"><label class="pgc-avpick">' . petgo_av(petgo_user_avatar_url($eu->ID), $eu->display_name, 'xl') . '<span>' . esc_html(petgo_t('av_change')) . '</span><input class="pgc-vh" type="file" name="avatar" accept="image/*" data-preview data-crop="sq"></label><div class="pgc-grid">';
         $e .= petgo_field('name', petgo_t('name'), 'text', $eu->display_name, array(), true) . petgo_field('phone', petgo_t('phone'), 'tel', (string) get_user_meta($eu->ID, 'petgo_phone', true)) . petgo_field('email', petgo_t('email'), 'email', petgo_real_email($eu));
         if (petgo_is_owner()) {
             $e .= petgo_role_select(petgo_role_of($eu));
