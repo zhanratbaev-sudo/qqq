@@ -640,25 +640,52 @@ function petgo_jobs_open() {
     }
     $c = petgo_orders(array('numberposts' => 100, 'meta_query' => array('relation' => 'AND',
         array('key' => '_status', 'value' => 'new'),
-        array('key' => '_open', 'value' => '1'),
         array('key' => '_ts', 'value' => time(), 'compare' => '>', 'type' => 'NUMERIC'),
     )));
     usort($c, 'petgo_cmp_ts_asc');
     return $c;
 }
 
-/* какие из открытых заказов может взять эта няня (свободна по графику и питомец подходит) */
+/* 42.26: «Взять» — все новые заказы без няни (кроме тех, от которых няня отказалась).
+   Почему заказ нельзя взять: 'kg' — питомец не подходит по весу/породе, 'busy' — в это время уже есть заказ.
+   Вне графика заказ взять можно — только пометка. */
+function petgo_job_why($uid, $oid) {
+    if (!petgo_nn_fits($uid, (int) petgo_o($oid, 'pet'))) {
+        return 'kg';
+    }
+    if (petgo_conflict($uid, (int) petgo_o($oid, 'ts'), max(1, (int) petgo_o($oid, 'dur')), $oid)) {
+        return 'busy';
+    }
+    return '';
+}
+
+function petgo_job_offsched($uid, $oid) {
+    return !petgo_nn_free($uid, (int) petgo_o($oid, 'ts'), (int) petgo_o($oid, 'dur'), $oid);
+}
+
+function petgo_jobs_all($uid) {
+    $o = array();
+    foreach (petgo_jobs_open() as $x) {
+        if ((int) petgo_o($x->ID, 'nanny')) {
+            continue;
+        }
+        if (in_array((string) $uid, array_map('strval', (array) get_post_meta($x->ID, '_nn_declined')), true)) {
+            continue;
+        }
+        $o[] = $x;
+    }
+    return $o;
+}
+
+/* какие заказы няня может взять прямо сейчас */
 function petgo_jobs_for($uid) {
     static $cache = array();
     if (isset($cache[$uid])) {
         return $cache[$uid];
     }
     $o = array();
-    foreach (petgo_jobs_open() as $x) {
-        if ((int) petgo_o($x->ID, 'nanny')) {
-            continue;
-        }
-        if (petgo_nn_fits($uid, (int) petgo_o($x->ID, 'pet')) && petgo_nn_free($uid, (int) petgo_o($x->ID, 'ts'), (int) petgo_o($x->ID, 'dur'), $x->ID)) {
+    foreach (petgo_jobs_all($uid) as $x) {
+        if (petgo_job_why($uid, $x->ID) === '') {
             $o[] = $x;
         }
     }
@@ -667,23 +694,36 @@ function petgo_jobs_for($uid) {
 
 function petgo_page_nn_jobs() {
     $uid  = get_current_user_id();
-    $list = petgo_jobs_for($uid);
+    $all  = petgo_jobs_all($uid);
     $geo  = petgo_nn_geo($uid);
-    echo '<div class="pgn"><p class="mu pgn-note">Здесь заказы, где клиент выбрал «любая свободная няня». Видны только те, что подходят вам по графику, весу и породе. Нажмите «Взять» — заказ сразу станет вашим.</p>';
-    if (!$list) {
+    echo '<div class="pgn"><p class="mu pgn-note">Здесь все заказы без няни. Нажмите «Взять» — заказ сразу станет вашим. Если заказ вне вашего графика, его всё равно можно взять.</p>';
+    if (!$all) {
         echo petgo_empty('jobs', 'Свободных заказов сейчас нет. Мы пришлём уведомление, когда появится новый.');
         echo '</div>';
         return;
     }
-    foreach ($list as $o) {
-        $id  = (int) $o->ID;
-        $pid = (int) petgo_o($id, 'pet');
-        $km  = petgo_km($geo, petgo_pet_geo($pid));
-        $sv  = petgo_o($id, 'service') === 'walk';
-        $br  = (string) get_post_meta($pid, '_pf_breed', true);
-        $kg  = petgo_pet_kg($pid);
-        echo '<div class="pgc-card pgn-job">' . petgo_av(petgo_pet_avatar_url($pid), petgo_pet_name($id), 'md') . '<div class="pgn-jt"><b>' . esc_html(petgo_pet_name($id)) . '</b><small>' . esc_html(petgo_fmt((int) petgo_o($id, 'ts')) . ' · ' . ($sv ? 'выгул ' . (int) petgo_o($id, 'dur') . ' мин' : 'визит')) . '</small><small>' . esc_html(trim(($br !== '' ? $br : '') . ($kg ? ' · ' . str_replace('.', ',', (string) $kg) . ' кг' : '') . ($km !== null ? ' · ' . str_replace('.', ',', (string) $km) . ' км от вас' : ''), ' ·')) . '</small><em>' . esc_html(petgo_money(petgo_order_earn_calc($id))) . '</em></div>';
-        echo petgo_form_open('nn_take', 'class="pgn-take"') . '<input type="hidden" name="order" value="' . $id . '"><button class="pgc-btn" type="submit" onclick="return confirm(\'Взять заказ: ' . esc_js(petgo_pet_name($id) . ', ' . petgo_fmt((int) petgo_o($id, 'ts'))) . '?\')">Взять</button></form></div>';
+    $why_t = array('kg' => 'Не подходит вам по весу или породе', 'busy' => 'В это время у вас уже есть заказ');
+    foreach (array(true, false) as $can) {
+        foreach ($all as $o) {
+            $id  = (int) $o->ID;
+            $why = petgo_job_why($uid, $id);
+            if (($why === '') !== $can) {
+                continue;
+            }
+            $pid = (int) petgo_o($id, 'pet');
+            $km  = petgo_km($geo, petgo_pet_geo($pid));
+            $sv  = petgo_o($id, 'service') === 'walk';
+            $br  = (string) get_post_meta($pid, '_pf_breed', true);
+            $kg  = petgo_pet_kg($pid);
+            $off = $can && petgo_job_offsched($uid, $id);
+            echo '<div class="pgc-card pgn-job' . ($can ? '' : ' off') . '">' . petgo_av(petgo_pet_avatar_url($pid), petgo_pet_name($id), 'md') . '<div class="pgn-jt"><b>' . esc_html(petgo_pet_name($id)) . '</b><small>' . esc_html(petgo_fmt((int) petgo_o($id, 'ts')) . ' · ' . ($sv ? 'выгул ' . (int) petgo_o($id, 'dur') . ' мин' : 'визит')) . '</small><small>' . esc_html(trim(($br !== '' ? $br : '') . ($kg ? ' · ' . str_replace('.', ',', (string) $kg) . ' кг' : '') . ($km !== null ? ' · ' . str_replace('.', ',', (string) $km) . ' км от вас' : ''), ' ·')) . '</small>'
+                . ($why !== '' ? '<small class="pgn-why">' . esc_html($why_t[$why]) . '</small>' : ($off ? '<small class="pgn-why soft">Вне вашего графика</small>' : ''))
+                . '<em>' . esc_html(petgo_money(petgo_order_earn_calc($id))) . '</em></div>';
+            if ($can) {
+                echo petgo_form_open('nn_take', 'class="pgn-take"') . '<input type="hidden" name="order" value="' . $id . '"><button class="pgc-btn" type="submit" onclick="return confirm(\'Взять заказ: ' . esc_js(petgo_pet_name($id) . ', ' . petgo_fmt((int) petgo_o($id, 'ts'))) . '?\')">Взять</button></form>';
+            }
+            echo '</div>';
+        }
     }
     echo '</div>';
 }
@@ -701,8 +741,8 @@ add_action('admin_post_petgo_nn_take', function () {
     if (!add_post_meta($oid, '_taking', $uid, true)) {
         petgo_fail('err_na', 'jobs');
     }
-    $ok = get_post_type($oid) === 'petgo_order' && petgo_o($oid, 'status') === 'new' && petgo_o($oid, 'open') === '1' && !(int) petgo_o($oid, 'nanny')
-        && petgo_nn_fits($uid, (int) petgo_o($oid, 'pet')) && petgo_nn_free($uid, (int) petgo_o($oid, 'ts'), (int) petgo_o($oid, 'dur'), $oid);
+    $ok = get_post_type($oid) === 'petgo_order' && petgo_o($oid, 'status') === 'new' && !(int) petgo_o($oid, 'nanny')
+        && (int) petgo_o($oid, 'ts') > time() && petgo_job_why($uid, $oid) === '';
     if (!$ok) {
         delete_post_meta($oid, '_taking');
         petgo_flash('Этот заказ уже недоступен', false);

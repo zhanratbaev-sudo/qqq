@@ -213,3 +213,8 @@
 .pgn-day.off .pgn-all,.pgn-day.off .pgn-sum{display:none}
 .pgn-day.past .pgn-hr{cursor:default}
 @media (min-width:700px){.pgn-hrs{grid-template-columns:repeat(12,minmax(0,1fr))}}
+/* 42.26 «Взять»: неподходящие заказы видны, но без кнопки */
+.pgn-job{padding:16px;margin:0 0 12px}
+.pgn-job.off{opacity:.55}
+.pgn-why{color:#e5484d!important;font-weight:600}
+.pgn-why.soft{color:#d9a520!important}

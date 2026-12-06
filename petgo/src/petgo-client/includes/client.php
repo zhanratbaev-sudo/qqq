@@ -799,27 +799,28 @@ function petgo_page_clients() {
         if (function_exists('petgo_ct_staff_line') && (petgo_ct_ready() || petgo_ct_get($u->ID))) {
             echo '<div class="pgf-row pgct-row"><span>Договор</span><span>' . petgo_ct_staff_line($u->ID) . '</span></div>';
         }
-        echo '</div>';
+        /* 42.26: питомцы — строкой внутри карточки клиента */
         if ($pets) {
-            echo '<div class="pgcl-pets">';
+            echo '<div class="pgf-row pgcl-petrow"><span>' . esc_html(count($pets) > 1 ? 'Питомцы' : 'Питомец') . '</span><div class="pgcl-pets">';
             foreach ($pets as $p) {
                 echo '<span>' . petgo_av(petgo_pet_avatar_url($p->ID), $p->post_title, 'sm') . esc_html($p->post_title) . '<small>' . esc_html(petgo_pet_code($p->ID)) . '</small></span>';
             }
-            echo '</div>';
+            echo '</div></div>';
         }
+        echo '</div>';
         /* 40.4: активность клиента — когда был, с каких устройств, что открывал и делал */
         if (function_exists('petgo_ca_card')) {
             echo petgo_ca_card($u->ID);
         }
-        echo '<div class="pgi-btns"><a class="pgc-btn sec" href="' . esc_url(petgo_page_url(array('pg' => 'clients', 'c' => $cid ? $cid : petgo_cl_chat($u->ID)))) . '">' . petgo_ic('msg') . '<span>' . esc_html(petgo_t('c_write')) . '</span></a>';
+        echo '<div class="pgi-btns pgcl-btns"><a class="pgc-btn sec" href="' . esc_url(petgo_page_url(array('pg' => 'clients', 'c' => $cid ? $cid : petgo_cl_chat($u->ID)))) . '">' . petgo_ic('msg') . '<span>' . esc_html(petgo_t('c_write')) . '</span></a>';
         echo petgo_btn_form('cl_pass', array('uid' => $u->ID), petgo_t('cl_pw_reset'), 'pgc-btn sec', petgo_t('cl_pw_q'));
         /* 40.0: удалить клиента — два подтверждения, без пароля */
         if (petgo_can('admin')) {
             echo petgo_form_open('cl_delete', 'class="pgc-inline"') . '<input type="hidden" name="uid" value="' . (int) $u->ID . '"><button type="submit" class="pgc-btn sec red" onclick="return confirm(\'' . esc_js('Удалить клиента «' . $u->display_name . '»? Удалятся кабинет, чат и уведомления. Питомцы останутся в базе.') . '\')&&confirm(\'' . esc_js('Точно удалить? Вернуть будет нельзя.') . '\')">' . petgo_ic('trash') . '<span>Удалить клиента</span></button></form>';
         }
         echo '</div>';
-        echo petgo_form_open('cl_ok', 'class="pgcl-ok"') . '<input type="hidden" name="uid" value="' . (int) $u->ID . '"><label class="pgc-ck"><input type="checkbox" name="ok" value="1"' . checked(petgo_cl_confirmed($u->ID), true, false) . ' onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()"> <span>' . esc_html(petgo_t('cl_ok')) . '</span></label></form>';
-        echo petgo_form_open('cl_rec', 'class="pgcl-rec"') . '<input type="hidden" name="uid" value="' . (int) $u->ID . '"><div class="pgf-list"><label class="pgf-row pgf-ra"><span>' . esc_html(petgo_t('cl_rec')) . '</span><textarea name="rec" rows="2" maxlength="1000" placeholder="' . esc_attr(petgo_t('cl_rec_ph')) . '">' . esc_textarea((string) get_user_meta($u->ID, 'petgo_cl_rec', true)) . '</textarea></label></div><button type="submit" class="pgc-btn sec sm">' . esc_html(petgo_t('save')) . '</button></form>';
+        echo petgo_form_open('cl_ok', 'class="pgcl-ok pgf-list"') . '<input type="hidden" name="uid" value="' . (int) $u->ID . '"><label class="pgc-ck"><input type="checkbox" name="ok" value="1"' . checked(petgo_cl_confirmed($u->ID), true, false) . ' onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()"> <span>' . esc_html(petgo_t('cl_ok')) . '</span></label></form>';
+        echo petgo_form_open('cl_rec', 'class="pgcl-rec"') . '<input type="hidden" name="uid" value="' . (int) $u->ID . '"><div class="pgf-list"><label class="pgf-row pgf-ra"><span>' . esc_html(petgo_t('cl_rec')) . '</span><textarea name="rec" rows="2" maxlength="1000" placeholder="' . esc_attr(petgo_t('cl_rec_ph')) . '">' . esc_textarea((string) get_user_meta($u->ID, 'petgo_cl_rec', true)) . '</textarea></label></div><button type="submit" class="pgc-btn sec wide">' . esc_html(petgo_t('save')) . '</button></form>';
         if ($free) {
             echo petgo_form_open('cl_link', 'class="pgcl-link"') . '<input type="hidden" name="uid" value="' . (int) $u->ID . '"><select name="pet"><option value="">' . esc_html(petgo_t('cl_link')) . '</option>';
             foreach ($free as $p) {

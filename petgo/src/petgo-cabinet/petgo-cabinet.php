@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.25.0
+ * Version: 42.26.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.25.0');
+define('PETGO_VER', '42.26.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -1688,7 +1688,7 @@ function petgo_admin_pets() {
     echo '</div>';
     foreach ($pets as $p) {
         $s = petgo_sp($p->ID);
-        echo '<details class="pgc-ord pgc-scr" data-k="p' . (int) $p->ID . '" data-sp="' . esc_attr($s[0]) . '"><summary>' . petgo_av(petgo_pet_avatar_url($p->ID), $p->post_title, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($p->post_title) . '</b><span class="mu">' . esc_html($s[1]) . '</span></div><div class="pgc-l2">' . esc_html(get_post_meta($p->ID, '_pf_owner', true) . ' · ' . get_post_meta($p->ID, '_pf_phone', true)) . '</div></div>' . ((int) get_post_meta($p->ID, '_client', true) ? '<span class="pgc-tag ok pgc-cltag">' . esc_html(petgo_t('cl_has_acc')) . '</span>' : '') . '</summary><div class="pgc-body">';
+        echo '<details class="pgc-ord pgc-scr" data-k="p' . (int) $p->ID . '" data-sp="' . esc_attr($s[0]) . '"><summary>' . petgo_av(petgo_pet_avatar_url($p->ID), $p->post_title, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($p->post_title) . '</b><span class="mu">' . esc_html($s[1]) . '</span></div><div class="pgc-l2">' . esc_html(petgo_pet_ownline($p->ID)) . '</div></div>' . ((int) get_post_meta($p->ID, '_client', true) ? '<span class="pgc-tag ok pgc-cltag">' . esc_html(petgo_t('cl_has_acc')) . '</span>' : '') . '</summary><div class="pgc-body">';
         echo petgo_pet_profile($p->ID, true);
         if (petgo_can('admin')) {
             echo '<div class="pgc-acts"><a class="pgc-btn sec" href="' . esc_url(petgo_page_url(array('pg' => 'pets', 'edit' => $p->ID))) . '">' . petgo_ic('edit') . esc_html(petgo_t('edit')) . '</a>';
@@ -2045,4 +2045,18 @@ function petgo_no_cache_page() {
 add_filter('template_include', 'petgo_template', 99);
 function petgo_template($t) {
     return petgo_is_cabinet_page() ? __DIR__ . '/includes/template.php' : $t;
+}
+
+/* 42.26: строка «хозяин · телефон» без пустых точек; берём из кабинета клиента, если в карточке пусто */
+if (!function_exists('petgo_pet_ownline')) {
+    function petgo_pet_ownline($pid) {
+        $o = (string) get_post_meta($pid, '_pf_owner', true);
+        $t = (string) get_post_meta($pid, '_pf_phone', true);
+        $c = (int) get_post_meta($pid, '_client', true);
+        if ($c && ($u = get_userdata($c))) {
+            if ($o === '') { $o = $u->display_name; }
+            if ($t === '') { $t = (string) get_user_meta($c, 'petgo_phone', true); }
+        }
+        return implode(' · ', array_filter(array(trim($o), trim($t)), 'strlen'));
+    }
 }

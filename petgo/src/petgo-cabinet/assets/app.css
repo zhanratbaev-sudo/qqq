@@ -1564,3 +1564,47 @@ html.pgc-nosel,html.pgc-nosel *{-webkit-user-select:none!important;user-select:n
 .pgca-link .pgc-ic:first-child{color:var(--ac);width:22px;height:22px}
 .pgca-link.need{box-shadow:inset 0 0 0 1.5px var(--er)}
 .pgca-link.need .pgc-ic:first-child{color:var(--er)}
+
+/* ============================================================
+   42.26 ЕДИНЫЙ СТАНДАРТ ОТСТУПОВ (приложение сотрудников)
+   8  — между мелкими элементами (значок и текст, чипы)
+   12 — между кнопками; между карточками в списке
+   16 — внутри карточки от края до текста (по бокам 16–18); между блоками внутри раскрытой карточки
+   24 — между разделами страницы; снизу страницы — 24 + меню
+   ============================================================ */
+:root{--g1:8px;--g2:12px;--g3:16px;--g4:24px}
+/* раскрытая карточка (клиент, питомец, сотрудник): все блоки через 16 */
+.pgc .pgc-ord>.pgc-body{display:flex;flex-direction:column;gap:var(--g3);padding-top:var(--g3);padding-bottom:var(--g3)}
+.pgc .pgc-ord>.pgc-body>*{margin-top:0!important;margin-bottom:0!important}
+details.pgc-scr[open]>.pgc-body{padding-bottom:calc(var(--sab,0px) + 120px)!important}
+/* кнопки: между ними 12, одной высоты */
+.pgc .pgi-btns,.pgc .pgc-btns,.pgc .pgc-acts{gap:var(--g2)}
+.pgc .pgi-btns .pgc-btn{min-height:50px}
+.pgc .pgi-btns>form{display:contents}
+.pgc .pgi-btns>form.pgc-inline{display:block;grid-column:1/-1}
+.pgc .pgi-btns>form.pgc-inline .pgc-btn{width:100%}
+/* карточка клиента: питомцы внутри, галочка и рекомендация — такими же карточками */
+.pgc .pgcl-petrow{align-items:flex-start;padding-top:12px;padding-bottom:12px}
+.pgc .pgcl-petrow .pgcl-pets{margin:0;justify-content:flex-end;flex:1}
+.pgc .pgcl-ok.pgf-list{padding:0}
+.pgc .pgcl-ok .pgc-ck{padding:14px 16px;margin:0}
+.pgc .pgcl-rec{display:flex;flex-direction:column;gap:var(--g2)}
+.pgc .pgcl-rec .pgf-list{margin:0}
+.pgc .pgcl-rec .pgc-btn{margin:0}
+.pgc .pgcl-link{display:flex;gap:var(--g2)}
+.pgc .pgcl-link select{flex:1;min-width:0}
+.pgc .pgcl-btns{grid-template-columns:1fr}
+.pgc .pgcl-btns>*,.pgc .pgcl-btns>form .pgc-btn{grid-column:1/-1;width:100%}
+.pgc .pgcl-ok .pgc-ck{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.35}
+.pgc .pgcl-ok .pgc-ck input{flex:none;width:24px!important;height:24px!important;min-height:0!important;margin:0;padding:0!important;accent-color:var(--ac,#2fbf71)}
+.pgc .pgc-ord>.pgc-body>.pgc-btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--g2)}
+.pgc .pgc-ord>.pgc-body>.pgc-btns>*{width:100%;min-width:0;margin:0}
+.pgc .pgc-ord>.pgc-body>.pgc-btns>form{display:block}
+.pgc .pgc-ord>.pgc-body>.pgc-btns>form .pgc-btn{width:100%}
+.pgc .pgc-ord>.pgc-body>.pgc-btns .pgc-btn{min-height:50px}
+.pgc .pgc-ord>.pgc-body>.pgc-kv{background:var(--cell);border:0;border-radius:var(--r);box-shadow:0 0 0 .5px var(--ln);padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.pgc .pgc-mstat span{word-break:normal;overflow-wrap:normal;hyphens:none;font-size:12px}
+.pgc .pgc-vfy{padding:var(--g3);gap:var(--g2)}
+.pgc .pgc-hist>summary{padding:14px 16px;border-radius:var(--r);background:var(--cell);box-shadow:0 0 0 .5px var(--ln);list-style:none}
+.pgc .pgc-ord>.pgc-body>dl.pgc-dl,.pgc .pgc-ord>.pgc-body>.pgc-main{background:var(--so);border-radius:20px;padding:4px 16px;margin:0}
+.pgc .pgc-ord>.pgc-body>.pgc-ph{padding:0 var(--g1)}
