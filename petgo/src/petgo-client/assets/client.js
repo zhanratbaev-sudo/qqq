@@ -719,7 +719,7 @@
   function almaty() { return new Date(Date.now() + (5 * 60 + new Date().getTimezoneOffset()) * 60000); }
   function earliest(date) {
     var n = almaty();
-    /* 42.15: заказ — минимум за 6 рабочих часов: раньше этого дня и времени выбрать нельзя */
+    /* 42.32: заказ — минимум за 3 рабочих часа (меньше 6 — срочный): раньше этого дня и времени выбрать нельзя */
     var L = K && K.lead && K.lead.at ? K.lead.at.split(" ") : null;
     if (L) {
       if (date < L[0]) return CLOSE + 60;
@@ -926,6 +926,9 @@
     box.innerHTML = "<b>" + esc(when) + "</b>" + (has ? "<strong>" + (price.cut ? "<s>" + money(price.old) + "</s> " : "") + (tot ? "≈ " + money(tot) : "0 ₸") + "</strong>" : "<span>" + esc(T("Цену подтвердит менеджер")) + "</span>");
     /* 38.1: сумма и на кнопке — «Отправить заявку · 3 000 ₸», как в макете */
     var pe = bpart("price"); if (pe) pe.textContent = has ? " · " + (tot ? "≈ " + money(tot) : "0 ₸") : "";
+    /* 42.32: срочный заказ — меньше 6 рабочих часов до начала: предупреждение, что няня может не успеть */
+    var ug = bpart("urg"), soft = K && K.lead && K.lead.soft;
+    if (ug) ug.hidden = !(soft && BK.date && (BK.date + " " + pad(BK.h) + ":" + pad(BK.m)) < soft);
   }
   /* колёса времени: прокручиваются пальцем, колесом мыши, стрелками; выбранное — в середине */
   function wheelBuild() {

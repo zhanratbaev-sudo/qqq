@@ -1543,3 +1543,7 @@ html.pgk-touring, html.pgk-touring body { overflow: hidden; }
 .pgk-addrf .pgk-gt { margin: 6px 0 0; }
 .pgk-addrf .pgk-adr-more { border-top: 0; }
 .pgk-addrf .pgk-go { margin-top: 4px; }
+/* 42.32 срочный заказ */
+.pgk-urg { display: flex; flex-direction: column; gap: 4px; margin: 12px 0 0; padding: 12px 16px; border-radius: 16px; background: rgba(229, 72, 77, .1); color: #c2363b; font-size: 14px; line-height: 1.4; }
+.pgk-urg[hidden] { display: none; }
+.pgk-urg b { font-size: 15px; }

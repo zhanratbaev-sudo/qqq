@@ -716,7 +716,7 @@ function petgo_page_nn_jobs() {
             $br  = (string) get_post_meta($pid, '_pf_breed', true);
             $kg  = petgo_pet_kg($pid);
             $off = $can && petgo_job_offsched($uid, $id);
-            echo '<div class="pgc-card pgn-job' . ($can ? '' : ' off') . '">' . petgo_av(petgo_pet_avatar_url($pid), petgo_pet_name($id), 'md') . '<div class="pgn-jt"><b>' . esc_html(petgo_pet_name($id)) . '</b><small>' . esc_html(petgo_fmt((int) petgo_o($id, 'ts')) . ' · ' . ($sv ? 'выгул ' . (int) petgo_o($id, 'dur') . ' мин' : 'визит')) . '</small><small>' . esc_html(trim(($br !== '' ? $br : '') . ($kg ? ' · ' . str_replace('.', ',', (string) $kg) . ' кг' : '') . ($km !== null ? ' · ' . str_replace('.', ',', (string) $km) . ' км от вас' : ''), ' ·')) . '</small>'
+            echo '<div class="pgc-card pgn-job' . ($can ? '' : ' off') . '">' . petgo_av(petgo_pet_avatar_url($pid), petgo_pet_name($id), 'md') . '<div class="pgn-jt"><b>' . esc_html(petgo_pet_name($id)) . (function_exists('petgo_order_urgent') && petgo_order_urgent($id) ? ' <span class="pgn-urg">Срочно</span>' : '') . '</b><small>' . esc_html(petgo_fmt((int) petgo_o($id, 'ts')) . ' · ' . ($sv ? 'выгул ' . (int) petgo_o($id, 'dur') . ' мин' : 'визит')) . '</small><small>' . esc_html(trim(($br !== '' ? $br : '') . ($kg ? ' · ' . str_replace('.', ',', (string) $kg) . ' кг' : '') . ($km !== null ? ' · ' . str_replace('.', ',', (string) $km) . ' км от вас' : ''), ' ·')) . '</small>'
                 . ($why !== '' ? '<small class="pgn-why">' . esc_html($why_t[$why]) . '</small>' : ($off ? '<small class="pgn-why soft">Вне вашего графика</small>' : ''))
                 . '<em>' . esc_html(petgo_money(petgo_order_earn_calc($id))) . '</em></div>';
             if ($can) {

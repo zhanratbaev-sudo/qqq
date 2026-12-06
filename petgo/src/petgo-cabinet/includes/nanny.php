@@ -41,16 +41,27 @@ function petgo_in_work_hours($ts, $dur) {
     return $m >= petgo_work_open() && $m + max(0, (int) $dur) <= petgo_work_close();
 }
 
-/* ---------- 42.31 заказ заранее: минимум за 6 рабочих часов (было 12) ----------
-   Считаются только рабочие часы (08:30–20:30): ночь не идёт в счёт, отсчёт начинается с 08:30. */
+/* ---------- 42.32 заказ заранее ----------
+   Считаются только рабочие часы (08:30–20:30): ночь не идёт в счёт, отсчёт начинается с 08:30.
+   - минимум — 3 рабочих часа (раньше заказать нельзя);
+   - меньше 6 рабочих часов — СРОЧНЫЙ заказ: уходит всем няням, клиента предупреждаем, что няня может не успеть;
+   - советуем заказывать заранее — за 12 часов. */
 function petgo_lead_hours() {
-    return max(0, (int) apply_filters('petgo_lead_hours', (int) get_option('petgo_lead_hours', 6)));
+    return max(0, (int) apply_filters('petgo_lead_hours', (int) get_option('petgo_lead_min_hours', 3)));
 }
 
-/* самое раннее время, на которое клиент может заказать сейчас */
-function petgo_lead_from($now = 0) {
+function petgo_lead_soft_hours() {
+    return max(petgo_lead_hours(), (int) apply_filters('petgo_lead_soft_hours', 6));
+}
+
+function petgo_lead_reco_hours() {
+    return (int) apply_filters('petgo_lead_reco_hours', 12);
+}
+
+/* самое раннее время, на которое клиент может заказать сейчас (по умолчанию — минимум, 3 рабочих часа) */
+function petgo_lead_from($now = 0, $hours = null) {
     $now  = $now ? (int) $now : time();
-    $need = petgo_lead_hours() * 60;
+    $need = (int) ($hours === null ? petgo_lead_hours() : $hours) * 60;
     $o    = petgo_work_open();
     $c    = petgo_work_close();
     $d    = new DateTime('@' . $now);
@@ -73,6 +84,15 @@ function petgo_lead_from($now = 0) {
         $m = $o;
     }
     return $d->getTimestamp() + $m * 60;
+}
+
+/* срочный заказ: меньше 6 рабочих часов до начала */
+function petgo_lead_urgent($ts, $now = 0) {
+    return (int) $ts < petgo_lead_from($now, petgo_lead_soft_hours()) - 60;
+}
+
+function petgo_order_urgent($oid) {
+    return (string) get_post_meta((int) $oid, '_urgent', true) === '1';
 }
 
 function petgo_lead_ok($ts) {

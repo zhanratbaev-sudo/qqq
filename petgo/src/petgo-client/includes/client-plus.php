@@ -215,7 +215,7 @@ function petgo_cl_book($uid, $pid, $kind, $date, $time, $dur, $nanny, $note, $by
     if (function_exists('petgo_in_work_hours') ? !petgo_in_work_hours($ts, $dur) : ((int) wp_date('G', $ts, petgo_tz()) < 8 || (int) wp_date('G', $ts, petgo_tz()) > 20)) {
         return array('ok' => false, 'msg' => $L('Мы работаем с 8:30 до 20:30: заказ должен закончиться не позже 20:30.'));
     }
-    /* 42.15: заказ — минимум за 6 рабочих часов (ночь не считается, отсчёт с 08:30) */
+    /* 42.32: заказ — минимум за 3 рабочих часа (ночь не считается, отсчёт с 08:30); меньше 6 — срочный */
     if (function_exists('petgo_lead_ok') && !petgo_lead_ok($ts)) {
         $e = petgo_lead_from();
         return array('ok' => false, 'msg' => petgo_site_lf('Заказ принимаем минимум за %s рабочих часов (рабочее время 08:30–20:30, ночь не считается). Ближайшее время для заказа: %s.', petgo_lead_hours(), wp_date('d.m H:i', $e, petgo_tz())));
@@ -293,6 +293,13 @@ function petgo_cl_book($uid, $pid, $kind, $date, $time, $dur, $nanny, $note, $by
         }
         $ids[] = $id;
     }
+    /* 42.32: срочный заказ (меньше 6 рабочих часов) — отметка в заказе */
+    $urg = function_exists('petgo_lead_urgent') && petgo_lead_urgent($ts);
+    if ($urg) {
+        foreach ($ids as $id) {
+            update_post_meta($id, '_urgent', '1');
+        }
+    }
     /* 41.1: неделя визитов — одна запись: оплачивается одним платежом */
     if (count($ids) > 1) {
         foreach ($ids as $id) {
@@ -306,8 +313,12 @@ function petgo_cl_book($uid, $pid, $kind, $date, $time, $dur, $nanny, $note, $by
     petgo_audit('client_book', 'pet=' . $pid . ' ' . $kind . ' ' . $date . ' ' . $time . ' by=' . $by, $uid);
     /* 42.0: подтверждённый клиент + проверенная няня (✓) — всё идёт само, владельцу уведомление не приходит.
        Остальные заказы (новый клиент, «любая свободная», няня без ✓, запись через помощника) — уведомление владельцу */
-    $quiet = $direct && $nanny && petgo_cl_nanny_ok($nanny);
-    if (!$quiet) petgo_push_notify(petgo_push_users(array('owner', 'admin', 'manager')), ($fd ? 'Первый заказ · ' : '') . ($by === 'ai' ? 'Помощник записал клиента' : 'Заказ из кабинета клиента'), get_the_title($pid) . ' · ' . $sv['t'] . ' · ' . $when . ' · ' . $u->display_name . ($nname !== '' ? ' · няня ' . $nname : ''), petgo_page_url(array('pg' => 'orders')));
+    $quiet = $direct && $nanny && petgo_cl_nanny_ok($nanny) && !$urg;
+    /* 42.32: срочный заказ без назначенной няни — уведомление ВСЕМ няням сразу (подтверждён клиент или нет) */
+    if ($urg && !($direct && $nanny) && function_exists('petgo_nn_active')) {
+        petgo_push_notify(array_keys((array) petgo_nn_active()), 'Срочный заказ — нужна няня', get_the_title($pid) . ' · ' . $sv['t'] . ' · ' . $when . ($kind === 'walk' ? ' · ' . $dur . ' мин' : ''), petgo_page_url(array('pg' => 'jobs')));
+    }
+    if (!$quiet) petgo_push_notify(petgo_push_users(array('owner', 'admin', 'manager')), ($urg ? 'Срочный заказ · ' : '') . ($fd ? 'Первый заказ · ' : '') . ($by === 'ai' ? 'Помощник записал клиента' : 'Заказ из кабинета клиента'), get_the_title($pid) . ' · ' . $sv['t'] . ' · ' . $when . ' · ' . $u->display_name . ($nname !== '' ? ' · няня ' . $nname : ''), petgo_page_url(array('pg' => 'orders')));
     if ($direct) {
         if ($nanny) {
             petgo_push_notify(array($nanny), 'Новый заказ для вас', get_the_title($pid) . ' · ' . $sv['t'] . ' · ' . $when . ($kind === 'walk' ? ' · ' . $dur . ' мин' : ''), petgo_page_url(array('pg' => 'orders', 'o' => $ids[0])));
@@ -316,7 +327,7 @@ function petgo_cl_book($uid, $pid, $kind, $date, $time, $dur, $nanny, $note, $by
             }
             $msg = petgo_site_lf('Готово! Заказ передан няне %s — уведомление уже отправлено.', $nname);
         } else {
-            if (function_exists('petgo_jobs_notify')) {
+            if (!$urg && function_exists('petgo_jobs_notify')) {
                 petgo_jobs_notify($ids[0]);
             }
             petgo_cl_sys($uid, sprintf('Заказ отправлен свободным няням рядом: %s для %s, %s. Как только няня возьмёт заказ, мы сообщим её имя.', mb_strtolower($sv['t']), get_the_title($pid), $when));
@@ -325,13 +336,16 @@ function petgo_cl_book($uid, $pid, $kind, $date, $time, $dur, $nanny, $note, $by
         if (function_exists('petgo_event')) {
             petgo_event('booking', array('user' => (int) $uid, 'orders' => $ids, 'kind' => $kind, 'by' => $by));
         }
+        if ($urg && !$nanny) {
+            $msg = $L('Срочный заказ: отправили всем няням. Няня может не успеть — если никто не возьмёт, мы сообщим.');
+        }
         return array('ok' => true, 'msg' => $msg, 'ids' => $ids, 'direct' => 1, 'pay' => function_exists('petgo_pay_on') && petgo_pay_on() ? 1 : 0);
     }
     petgo_cl_sys($uid, sprintf('Заявка принята: %s для %s, %s%s%s. Менеджер подтвердит время или предложит другое.', mb_strtolower($sv['t']), get_the_title($pid), $when, $kind === 'walk' ? sprintf(' (%d мин)', $dur) : '', $nname !== '' ? ', няня ' . $nname : '') . ($fd ? ' ' . petgo_cl_disc_text($fd, 'client') : ''));
     if (function_exists('petgo_event')) {
         petgo_event('booking', array('user' => (int) $uid, 'orders' => $ids, 'kind' => $kind, 'by' => $by));
     }
-    return array('ok' => true, 'msg' => $L('Заявка отправлена. Менеджер подтвердит время.'), 'ids' => $ids, 'pay' => function_exists('petgo_pay_on') && petgo_pay_on() ? 1 : 0);
+    return array('ok' => true, 'msg' => $urg ? $L('Срочный заказ: отправили всем няням. Няня может не успеть — если никто не возьмёт, мы сообщим.') : $L('Заявка отправлена. Менеджер подтвердит время.'), 'ids' => $ids, 'pay' => function_exists('petgo_pay_on') && petgo_pay_on() ? 1 : 0);
 }
 
 /* 42.0: проверенная няня — с галочкой ✓ (от 10 выполненных заказов, рейтинг от 4,5) */
@@ -527,7 +541,7 @@ function petgo_cl_ai_prompt($uid) {
         . "ЧТО ТЫ ДЕЛАЕШЬ:\n"
         . "1. Отвечаешь на любые вопросы о PetGo, услугах, ценах, нянях, прогулках и уходе за питомцами. Ты не ветеринар: при болезни советуй клинику.\n"
         . "2. Записываешь на услугу. Нужно: питомец, услуга (walk — выгул; visit — визит домой; week — неделя визитов, 7 дней подряд), дата, время (с 08:30; заказ заканчивается не позже 20:30), длительность — только для выгула (60/90/120/180 мин, не меньше часа); у визита и недели визитов длительности нет: няня приходит к выбранному времени и кормит, наливает воду, чистит лоток, немного убирает, остальное клиент пишет в комментарии; выгул — только для собак, няня (по желанию, id; 0 — любая свободная).\n"
-        . "   Заказ — минимум за " . (function_exists("petgo_lead_hours") ? petgo_lead_hours() : 6) . " рабочих часов (08:30–20:30, ночь не считается). Ближайшее время для заказа сейчас: " . (function_exists('petgo_lead_from') ? wp_date('d.m H:i', petgo_lead_from(), petgo_tz()) : '') . ". Раньше не записывай.\n"
+        . "   Советуй заказывать заранее, за 12 часов. Минимум — за 3 рабочих часа (08:30–20:30, ночь не считается); меньше 6 рабочих часов — срочный заказ: уходит всем няням, но няня может не успеть — обязательно предупреди клиента. Ближайшее время для заказа сейчас: " . (function_exists('petgo_lead_from') ? wp_date('d.m H:i', petgo_lead_from(), petgo_tz()) : '') . ". Раньше не записывай.\n"
         . "   Нужен адрес (улица, дом, подъезд, квартира): если у питомца ниже нет адреса — спроси его. Пожелания няне (полить цветы и т. п.) передай в note.\n"
         . "   Смотри занятость нянь ниже и предлагай только свободное время. Перед записью перескажи детали и спроси «Записываю?». Как только клиент согласился («да», «записывай», «ок»), добавь в САМЫЙ КОНЕЦ ответа одну метку (одной строкой, без кавычек вокруг и без форматирования):\n"
         . "   [[BOOK:{\"pet\":ID,\"kind\":\"walk\",\"date\":\"ГГГГ-ММ-ДД\",\"time\":\"ЧЧ:ММ\",\"dur\":60,\"nanny\":0,\"addr\":\"адрес или пусто\",\"note\":\"пожелания или пусто\"}]]\n"
