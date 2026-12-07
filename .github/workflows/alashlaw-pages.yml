@@ -1,9 +1,8 @@
 # ALASH LAW — публикация статической версии сайта (сайт + чат) на GitHub Pages.
-# Включите: Settings → Pages → Source: GitHub Actions.
+# Запускается вручную (Actions → alashlaw-pages → Run workflow), после того как
+# включены Settings → Pages → Source: GitHub Actions.
 name: alashlaw-pages
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
