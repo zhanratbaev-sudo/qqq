@@ -33,7 +33,7 @@ function zip(files, out) {
 }
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 for (const p of ['alashlaw-site', 'alashlaw-ai', 'alashlaw-admin', 'alashlaw-community', 'alashlaw-seo']) zip(walk(path.join(ROOT, 'plugins', p), p, []), path.join(OUT, p + '.zip'));
-// Статическая версия (GitHub Pages): сайт + чат; ИИ — через API alashlaw.com (см. config.js), без него — офлайн‑ответы
+// Статическая версия (GitHub Pages): сайт + чат; ИИ — через API alash-law.kz (см. config.js), без него — офлайн‑ответы
 const ST = path.join(OUT, 'static');
 fs.cpSync(path.join(ROOT, 'plugins/alashlaw-site/web'), ST, { recursive: true });
 fs.cpSync(path.join(ROOT, 'plugins/alashlaw-ai/assets'), path.join(ST, 'ai'), { recursive: true });

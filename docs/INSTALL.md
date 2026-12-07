@@ -55,7 +55,7 @@ Node‑сервер (`server/server.js`) собирает то же, что Word
 1. Settings → Pages → Source: **GitHub Actions**.
 2. Actions → `alashlaw-pages` → Run workflow. Workflow: он прогоняет тесты, собирает `dist/static` (сайт + чат) и публикует.
 
-ИИ и кабинет на Pages обращаются к API сайта alashlaw.com. Без него поиск законов и тесты работают, а чат отвечает из базы законов.
+ИИ и кабинет на Pages обращаются к API сайта alash-law.kz. Без него поиск законов и тесты работают, а чат отвечает из базы законов.
 
 Workflow **`alashlaw-ci`** при каждом push прогоняет тесты и собирает zip‑файлы плагинов: Actions → запуск → Artifacts.
 
@@ -120,7 +120,7 @@ Workflow **`alashlaw-ci`** при каждом push прогоняет тест�
 * ИИ даёт информационное разъяснение, а не юридическую консультацию. Предупреждение из ТЗ (п. 6.2) постоянно видно под полем ввода чата.
 * Персональные данные: аккаунт хранит только имя и email (с согласия). IP не сохраняется, вместо него — обезличенный код. Пароли хэширует WordPress.
 
-<sub>ALASHLAW · <a href="https://alashlaw.com">alashlaw.com</a> · GPL‑2.0‑or‑later</sub>
+<sub>ALASHLAW · <a href="https://alash-law.kz">alash-law.kz</a> · GPL‑2.0‑or‑later</sub>
 
 ## Фото на сайте
 
