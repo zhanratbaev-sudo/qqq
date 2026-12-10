@@ -389,6 +389,9 @@ function petgo_site_pages() {
         'account'  => array('slug' => 'lk', 'name' => $l('Кабинет'), 'title' => $l('Кабинет')),
         /* 34.0: анкета питомца (по ссылке из приложения или регистрация с сайта) — в меню не показывается */
         'join'     => array('slug' => 'anketa', 'name' => $l('Анкета питомца'), 'title' => $l('Анкета питомца'), 'hide' => true),
+        /* 42.21: отдельная страница только с заявкой — ссылка для Instagram (petgo.kz/zzayavka), /zayavka тоже ведёт сюда */
+        'apply'    => array('slug' => 'zzayavka', 'name' => $l('Заявка'), 'title' => $l('Оставить заявку'), 'hide' => true),
+        'apply2'   => array('slug' => 'zayavka', 'name' => $l('Заявка'), 'title' => $l('Оставить заявку'), 'hide' => true),
     ));
 }
 
@@ -859,6 +862,11 @@ function petgo_site_content($page, $a = array()) {
             }
             return petgo_site_b_title($L('Анкета питомца'), $L($inv ? 'Заполните анкету — это займёт пару минут. Питомец сразу появится у нас в базе.' : 'Расскажите о питомце: анкета попадёт к нам, мы добавим питомца в базу и свяжемся с вами.'))
                 . '<section class="pg-sec pg-sec-tight"><div class="pg-wrap pg-narrow"><div class="pgw-solo pg-rise">' . petgo_pf_wizard($mode, array('token' => $inv ? $tok : '', 'pre' => $pre)) . '</div></div></section>';
+        case 'apply':
+        case 'apply2':
+            /* только форма заявки: без блоков главной, без FAQ — для перехода из Instagram */
+            return '<section class="pg-sec pg-sec-tight pg-solo-apply"><div class="pg-wrap pg-narrow"><div class="pg-rise"><h1 class="pg-h">' . esc_html($L('Оставьте заявку')) . '</h1><p class="pg-sub">' . esc_html($L('Мы свяжемся с вами и подберём няню для питомца.')) . '</p></div>'
+                . '<div class="pg-apply-form pg-rise" id="form1"><div class="pg-form-card">' . petgo_lead_form('request') . '</div></div></div></section>';
         default:
             $form = !isset($a['form']) || $a['form'] !== '0';
             /* 34.5: блоки главной по порядку; плагины добавляют свои (фильтр petgo_site_home_sections, ключ — порядок) */
