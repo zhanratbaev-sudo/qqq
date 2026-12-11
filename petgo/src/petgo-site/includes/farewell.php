@@ -1,6 +1,6 @@
 <?php
 /**
- * 42.23: «Goodbye for now, Cha» — отдельная страница-книга petgo.kz/for-cha/.
+ * 42.23: «Goodbye for now, Cha» — отдельная страница-книга petgo.kz/?petgo=for-cha (и /for-cha/ при ЧПУ).
  * Статичная страница из папки farewell/ отдаётся как есть, без темы и меню сайта.
  */
 if (!defined('ABSPATH')) {
@@ -8,8 +8,10 @@ if (!defined('ABSPATH')) {
 }
 
 add_action('parse_request', function ($wp) {
+    /* на сайте «простые» ссылки (?petgo=…), поэтому главный адрес — /?petgo=for-cha; /for-cha/ — если включат ЧПУ */
     $req = isset($wp->request) ? trim((string) $wp->request, '/') : '';
-    if ($req !== 'for-cha') {
+    $q   = isset($_GET['petgo']) ? sanitize_key(wp_unslash($_GET['petgo'])) : '';
+    if ($req !== 'for-cha' && $q !== 'for-cha' && !isset($_GET['for-cha'])) {
         return;
     }
     $file = dirname(__DIR__) . '/farewell/index.html';
