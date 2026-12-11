@@ -224,6 +224,55 @@ function petgo_cl_login() {
     petgo_cl_json(true, array('go' => petgo_page_url()));
 }
 
+/* 42.28: восстановление пароля через почту: код из письма → новый пароль → вход */
+add_action('wp_ajax_nopriv_petgo_cl_ereset', 'petgo_cl_ereset');
+add_action('wp_ajax_petgo_cl_ereset', 'petgo_cl_ereset');
+function petgo_cl_ereset() {
+    nocache_headers();
+    petgo_cl_lang_from_post();
+    $L = 'petgo_site_l';
+    if (!petgo_guard_same_origin() || !empty($_POST['pgr_web'])) {
+        petgo_cl_json(false, array('msg' => $L('Обновите страницу и попробуйте ещё раз.')));
+    }
+    $email = strtolower(sanitize_email((string) petgo_p('email')));
+    if ($email === '' || !is_email($email)) {
+        petgo_cl_json(false, array('msg' => $L('Проверьте почту.'), 'field' => 'email'));
+    }
+    $u    = get_user_by('email', $email);
+    $code = preg_replace('/\D/', '', (string) petgo_p('code'));
+    if ($code === '') {
+        if (!petgo_cl_ip_limit('er', 6, HOUR_IN_SECONDS)) {
+            petgo_cl_json(false, array('msg' => $L('Слишком много попыток. Попробуйте позже.')));
+        }
+        if ($u && !get_transient('petgo_cler_' . $u->ID) && function_exists('petgo_mail_code')) {
+            $c = (string) wp_rand(100000, 999999);
+            update_user_meta($u->ID, 'petgo_mcode', array('h' => wp_hash_password($c), 'exp' => time() + 10 * MINUTE_IN_SECONDS, 'n' => 0));
+            set_transient('petgo_cler_' . $u->ID, 1, MINUTE_IN_SECONDS);
+            petgo_mail_code($u->user_email, $c, 'reset');
+        }
+        /* ответ одинаковый: нельзя узнать, есть ли такая почта */
+        petgo_cl_json(false, array('msg' => $L('Если эта почта есть в PetGo, мы отправили на неё код. Введите его и новый пароль.'), 'step2' => 1));
+    }
+    $np = (string) petgo_p('np');
+    $m  = $u ? get_user_meta($u->ID, 'petgo_mcode', true) : false;
+    if (!$u || !is_array($m) || (int) $m['exp'] < time() || (int) $m['n'] >= 5 || strlen($code) !== 6 || !wp_check_password($code, $m['h'], $u->ID)) {
+        if ($u && is_array($m)) {
+            $m['n'] = (int) $m['n'] + 1;
+            update_user_meta($u->ID, 'petgo_mcode', $m);
+        }
+        petgo_cl_json(false, array('msg' => $L('Неверный или устаревший код.'), 'field' => 'code', 'step2' => 1));
+    }
+    if (mb_strlen($np) < 8) {
+        petgo_cl_json(false, array('msg' => $L('Пароль — не короче 8 символов.'), 'field' => 'np', 'step2' => 1));
+    }
+    delete_user_meta($u->ID, 'petgo_mcode');
+    update_user_meta($u->ID, 'petgo_email_ok', time());
+    wp_set_password($np, $u->ID);
+    wp_set_current_user($u->ID);
+    wp_set_auth_cookie($u->ID, true, is_ssl());
+    petgo_cl_json(true, array('go' => petgo_cl_is($u) ? petgo_site_url('account') : petgo_page_url()));
+}
+
 add_action('wp_ajax_nopriv_petgo_cl_forgot', 'petgo_cl_forgot');
 add_action('wp_ajax_petgo_cl_forgot', 'petgo_cl_forgot');
 function petgo_cl_forgot() {
@@ -421,6 +470,16 @@ function petgo_cl_ajax() {
         if ($other && $other !== $uid) {
             petgo_cl_json(false, array('msg' => $L('Этот номер уже привязан к другому кабинету.'), 'field' => 'phone'));
         }
+        /* 42.28: новая почта привязывается только после кода из письма (старые почты не трогаем) */
+        $cur_em = (string) get_userdata($uid)->user_email;
+        $emsg   = '';
+        if ($em !== '' && strtolower($em) !== strtolower($cur_em) && function_exists('petgo_email_verify_step')) {
+            $est = petgo_email_verify_step($uid, $em, (string) petgo_p('ecode'));
+            if ($est !== 'ok') {
+                $emsg = petgo_email_step_msg($est, $em);
+                $em   = $cur_em;
+            }
+        }
         wp_update_user(array('ID' => $uid, 'display_name' => $name, 'first_name' => $name, 'user_email' => $em));
         update_user_meta($uid, 'petgo_phone', $phone);
         update_user_meta($uid, 'petgo_phone_d', petgo_phone_digits($phone));
@@ -442,6 +501,10 @@ function petgo_cl_ajax() {
         }
         if (function_exists('petgo_event')) {
             petgo_event('cl_profile', array('user' => (int) $uid));
+        }
+        if ($emsg !== '') {
+            /* остальное сохранено; почта ждёт код — показываем поле «Код из письма» */
+            petgo_cl_json(false, array('msg' => $emsg, 'field' => 'ecode', 'ecode' => 1));
         }
         petgo_cl_json(true, array('msg' => $L('Сохранено')));
     }

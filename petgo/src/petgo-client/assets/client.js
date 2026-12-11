@@ -197,6 +197,7 @@
         if (j.ok && j.ev && W.PGEvent) W.PGEvent(j.ev, {});
         if (j.ok && j.go) { var go = j.go; setTimeout(function () { location.href = go; }, j.ev ? 350 : 0); return; }
         busyEnd(f, function () {
+          if (j.step2) { qa("[data-step2]", f).forEach(function (x) { x.hidden = false; }); var sb = $("[type=submit] span", f); if (sb) sb.textContent = T("Сохранить пароль и войти"); }
           if (!j.ok) { formErr(f, j.msg || "", j.field, $(".pgk-list", f)); return; }
           if (j.wa) { var dn = f.parentNode.querySelector(".pgk-done"); if (dn) { f.hidden = true; dn.hidden = false; var w = $("[data-wa]", dn); if (w) w.href = j.wa; } }
         });
@@ -230,7 +231,8 @@
       api(f.getAttribute("data-k-op"), d).then(function (j) {
         if (j.ok && j.go) { location.href = j.go; return; }
         busyEnd(f, function () {
-          if (!j.ok) { formErr(f, j.msg || "", j.field, $(".pgk-list", f)); return; }
+          if (!j.ok) { if (j.ecode) { var ec = $("[data-ecode]", f); if (ec) ec.hidden = false; } formErr(f, j.msg || "", j.field, $(".pgk-list", f)); return; }
+          var ec2 = $("[data-ecode]", f); if (ec2) { ec2.hidden = true; if (f.elements.ecode) f.elements.ecode.value = ""; }
           toast(j.msg || T("Сохранено"));
           if (f.getAttribute("data-k-op") === "pass") { f.reset(); var dt = f.closest("details"); if (dt) dt.open = false; }
           /* 38.1: личные данные сохранены — имя и телефон в шапке профиля сразу новые, лист закрывается */

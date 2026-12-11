@@ -36,19 +36,9 @@ function petgo_hire_st_name($s) {
     return isset($n[$s]) ? $n[$s] : $s;
 }
 
-/* ссылка для найма: одна на всех, можно выпустить новую — старая перестанет работать */
-function petgo_hire_key($new = false) {
-    $k = (string) get_option('petgo_hire_key', '');
-    if ($k === '' || $new) {
-        $k = strtolower(wp_generate_password(12, false, false));
-        update_option('petgo_hire_key', $k, false);
-    }
-    return $k;
-}
-
-function petgo_hire_url($with_key = true) {
-    $u = get_option('permalink_structure') ? home_url(user_trailingslashit(PETGO_HIRE_SLUG)) : add_query_arg('petgo_hire', '1', home_url('/'));
-    return $with_key ? add_query_arg('k', petgo_hire_key(), $u) : $u;
+/* одна общая страница для всех кандидатов: /rabota/ (кнопка «Стать няней» на сайте и на входе в приложение) */
+function petgo_hire_url($unused = true) {
+    return get_option('permalink_structure') ? home_url(user_trailingslashit(PETGO_HIRE_SLUG)) : add_query_arg('petgo_hire', '1', home_url('/'));
 }
 
 /* ---------- вопросы анкеты ---------- */
@@ -86,43 +76,19 @@ function petgo_hire_data($uid) {
    ПИСЬМА — в нашем стиле, с адреса нашего домена
    ============================================================ */
 function petgo_hire_domain() {
-    $h = (string) wp_parse_url(home_url('/'), PHP_URL_HOST);
-    return preg_replace('/^www\./', '', $h);
+    return petgo_mail_domain();
 }
 
 function petgo_hire_from() {
-    return 'no-reply@' . petgo_hire_domain();
+    return petgo_mail_from();
 }
 
 function petgo_hire_mail($to, $subj, $title, $html, $btn = '', $url = '') {
-    $logo = function_exists('petgo_asset') ? petgo_asset('icon-192.png') : '';
-    $b  = '<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F4F6F3;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Inter,Roboto,Arial,sans-serif;color:#10302c">';
-    $b .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F3;padding:28px 12px"><tr><td align="center">';
-    $b .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:24px;overflow:hidden">';
-    $b .= '<tr><td style="background:#024C46;padding:22px 28px">' . ($logo ? '<img src="' . esc_url($logo) . '" width="36" height="36" alt="" style="vertical-align:middle;border-radius:10px">' : '') . '<span style="vertical-align:middle;margin-left:10px;color:#FBF9E8;font-size:22px;font-weight:800;letter-spacing:-.3px">petgo</span></td></tr>';
-    $b .= '<tr><td style="padding:30px 28px 8px"><h1 style="margin:0 0 14px;font-size:24px;line-height:1.2;color:#06352f">' . esc_html($title) . '</h1><div style="font-size:16px;line-height:1.55;color:#2c4a46">' . $html . '</div></td></tr>';
-    if ($btn !== '' && $url !== '') {
-        $b .= '<tr><td style="padding:18px 28px 6px"><a href="' . esc_url($url) . '" style="display:inline-block;background:#024C46;color:#FBF9E8;text-decoration:none;font-weight:700;font-size:16px;padding:14px 26px;border-radius:999px">' . esc_html($btn) . '</a></td></tr>';
-    }
-    $b .= '<tr><td style="padding:26px 28px 28px;font-size:13px;line-height:1.5;color:#7a8f8b">PetGo — выгул и уход за собаками в Алматы<br>' . esc_html(petgo_hire_domain()) . '</td></tr>';
-    $b .= '</table></td></tr></table></body></html>';
-    $from = petgo_hire_from();
-    $hdr  = array('Content-Type: text/html; charset=UTF-8', 'From: PetGo <' . $from . '>', 'Reply-To: PetGo <' . $from . '>');
-    return wp_mail($to, $subj, $b, $hdr);
+    return petgo_mail_html($to, $subj, $title, $html, $btn, $url);
 }
 
 function petgo_hire_code_box($label, $value) {
-    return '<div style="margin:6px 0 12px;background:#EEF8F2;border-radius:16px;padding:14px 18px"><div style="font-size:13px;color:#3c6660">' . esc_html($label) . '</div><div style="font-size:22px;font-weight:800;letter-spacing:.5px;color:#024C46;font-family:ui-monospace,Menlo,Consolas,monospace">' . esc_html($value) . '</div></div>';
-}
-
-/* читаемый пароль: без похожих символов (0/O, 1/l) */
-function petgo_hire_pass() {
-    $a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    $p = '';
-    for ($i = 0; $i < 10; $i++) {
-        $p .= $a[wp_rand(0, strlen($a) - 1)];
-    }
-    return substr($p, 0, 5) . '-' . substr($p, 5);
+    return petgo_mail_box($label, $value);
 }
 
 /* ============================================================
@@ -154,15 +120,13 @@ add_action('admin_init', 'petgo_hire_block_admin');
 function petgo_hire_block_admin() {
     global $pagenow;
     if (petgo_hire_is() && !wp_doing_ajax() && $pagenow !== 'admin-post.php') {
-        wp_safe_redirect(petgo_hire_url(false));
+        wp_safe_redirect(petgo_hire_url());
         exit;
     }
 }
 
 function petgo_hire_page() {
     $u   = wp_get_current_user();
-    $key = isset($_GET['k']) ? sanitize_key(wp_unslash($_GET['k'])) : '';
-    $ok_key = $key !== '' && hash_equals(petgo_hire_key(), $key);
     $in  = '';
     if ($u && $u->ID && petgo_role_of($u) !== '') {
         /* уже сотрудник (в том числе только что принятый) */
@@ -170,17 +134,15 @@ function petgo_hire_page() {
     } elseif (petgo_hire_is($u)) {
         $st = petgo_hire_st($u->ID);
         $in = $st === 'form' ? petgo_hire_form($u) : petgo_hire_status($u, $st);
-    } elseif ($ok_key) {
-        $in = petgo_hire_signup($key);
     } else {
-        $in = petgo_hire_card('Ссылка недействительна', '<p>Попросите у PetGo новую ссылку на анкету.</p><p class="mu">Уже отправляли анкету? Войдите с почтой и паролем из письма.</p>', '') . petgo_hire_login_box();
+        $in = petgo_hire_signup();
     }
     $title = 'Работа в PetGo — анкета няни';
     $h  = '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#024C46">';
     $h .= '<title>' . esc_html($title) . '</title><style>' . petgo_hire_css() . '</style></head><body>';
     $h .= '<header class="top"><div class="w"><a class="lg" href="' . esc_url(home_url('/')) . '"><span class="ic"><svg viewBox="0 0 64 64" width="22" height="22" fill="#024C46"><path d="M32 36c-8 0-14 6-14 11 0 5 4 7 8 6 3-1 4-2 6-2s3 1 6 2c4 1 8-1 8-6 0-5-6-11-14-11z"/><ellipse cx="19" cy="30" rx="4.5" ry="6"/><ellipse cx="27" cy="22" rx="4.5" ry="6.5"/><ellipse cx="37" cy="22" rx="4.5" ry="6.5"/><ellipse cx="45" cy="30" rx="4.5" ry="6"/></svg></span>petgo</a><span class="tg">Работа в PetGo</span></div></header>';
     $h .= '<main class="w">' . $in . '</main>';
-    $h .= '<script>window.PGH=' . wp_json_encode(array('aj' => admin_url('admin-ajax.php'), 'n' => wp_create_nonce('petgo_hire'), 'k' => $ok_key ? $key : '')) . ';</script><script>' . petgo_hire_js() . '</script></body></html>';
+    $h .= '<script>window.PGH=' . wp_json_encode(array('aj' => admin_url('admin-ajax.php'), 'n' => wp_create_nonce('petgo_hire'))) . ';</script><script>' . petgo_hire_js() . '</script></body></html>';
     return $h;
 }
 
@@ -188,18 +150,18 @@ function petgo_hire_card($title, $body, $foot) {
     return '<section class="card"><h1>' . esc_html($title) . '</h1>' . $body . ($foot !== '' ? '<div class="ft">' . $foot . '</div>' : '') . '</section>';
 }
 
-/* шаг 1–2: почта → пароль из письма */
-function petgo_hire_signup($key) {
+/* шаг 1–2: почта → код из письма и свой пароль (почта подтверждена) */
+function petgo_hire_signup() {
     $b  = '<p>Мы ищем нянь для собак в Алматы: гибкий график, прогулки рядом с домом, оплата за каждый заказ.</p>';
-    $b .= '<ol class="steps"><li>Укажите почту — пришлём логин и пароль</li><li>Введите пароль из письма — так почта подтвердится</li><li>Заполните анкету, и мы пригласим на собеседование</li></ol>';
-    $b .= '<div class="stp" data-s="mail"><label class="f"><span>Ваша почта</span><input type="email" id="h-mail" autocomplete="email" inputmode="email" placeholder="name@mail.com"></label><button class="b wide" type="button" data-h="send">Получить пароль на почту</button></div>';
-    $b .= '<div class="stp" data-s="pass" hidden><p class="ok-t">Письмо с логином и паролем отправлено на <b id="h-to"></b>. Проверьте «Входящие» и «Спам».</p><label class="f"><span>Пароль из письма</span><input type="text" id="h-pass" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" placeholder="xxxxx-xxxxx"></label><button class="b wide" type="button" data-h="check">Подтвердить почту</button><button class="lnk" type="button" data-h="again">Отправить письмо ещё раз</button></div>';
+    $b .= '<ol class="steps"><li>Укажите почту — пришлём код</li><li>Введите код и придумайте пароль</li><li>Заполните анкету — мы пригласим на собеседование</li></ol>';
+    $b .= '<div class="stp" data-s="mail"><label class="f"><span>Ваша почта</span><input type="email" id="h-mail" autocomplete="email" inputmode="email" placeholder="name@mail.com"></label><button class="b wide" type="button" data-h="send">Получить код</button></div>';
+    $b .= '<div class="stp" data-s="pass" hidden><p class="ok-t">Код отправлен на <b id="h-to"></b>. Проверьте «Входящие» и «Спам».</p><label class="f"><span>Код из письма</span><input type="text" id="h-code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" placeholder="••••••" class="otp"></label><label class="f"><span>Придумайте пароль</span><input type="password" id="h-pass" autocomplete="new-password" minlength="8" placeholder="не короче 8 символов"></label><button class="b wide" type="button" data-h="check">Продолжить</button><button class="lnk" type="button" data-h="again">Отправить код ещё раз</button></div>';
     $b .= '<p class="err" role="alert" hidden></p>';
     return petgo_hire_card('Станьте няней PetGo', $b, '') . petgo_hire_login_box();
 }
 
 function petgo_hire_login_box() {
-    return '<details class="card sm"><summary>Уже отправляли анкету? Войти</summary><label class="f"><span>Почта</span><input type="email" id="l-mail" autocomplete="email"></label><label class="f"><span>Пароль</span><input type="password" id="l-pass" autocomplete="current-password"></label><button class="b wide" type="button" data-h="login">Войти</button><p class="err" role="alert" hidden></p></details>';
+    return '<details class="card sm"><summary>Уже заполняли анкету? Войти</summary><label class="f"><span>Почта</span><input type="email" id="l-mail" autocomplete="email"></label><label class="f"><span>Пароль</span><input type="password" id="l-pass" autocomplete="current-password"></label><button class="b wide" type="button" data-h="login">Войти</button><p class="mu" style="font-size:14px;margin:10px 0 0">Забыли пароль? Укажите почту выше — придёт код, и можно будет задать новый.</p><p class="err" role="alert" hidden></p></details>';
 }
 
 /* шаг 3: анкета */
@@ -249,7 +211,7 @@ function petgo_hire_status($u, $st) {
     } else {
         $b = '<div class="st st-r"><b>Сейчас не можем предложить работу</b></div><p>Спасибо за интерес к PetGo. Мы сохранили анкету и напишем, если появится подходящее место.</p>';
     }
-    return petgo_hire_card('Статус анкеты', $b, '<a class="lnk" href="' . esc_url(wp_logout_url(petgo_hire_url(false))) . '">Выйти</a>');
+    return petgo_hire_card('Статус анкеты', $b, '<a class="lnk" href="' . esc_url(wp_logout_url(petgo_hire_url())) . '">Выйти</a>');
 }
 
 /* ---------- AJAX: письмо с паролем, проверка пароля, вход ---------- */
@@ -257,10 +219,6 @@ add_action('wp_ajax_nopriv_petgo_hire_mail', 'petgo_hire_ajax_mail');
 add_action('wp_ajax_petgo_hire_mail', 'petgo_hire_ajax_mail');
 function petgo_hire_ajax_mail() {
     check_ajax_referer('petgo_hire', 'n');
-    $key = sanitize_key(wp_unslash(isset($_POST['k']) ? $_POST['k'] : ''));
-    if ($key === '' || !hash_equals(petgo_hire_key(), $key)) {
-        wp_send_json(array('ok' => false, 'm' => 'Ссылка устарела. Попросите новую.'));
-    }
     $email = strtolower(sanitize_email(wp_unslash(isset($_POST['email']) ? $_POST['email'] : '')));
     if ($email === '' || !is_email($email)) {
         wp_send_json(array('ok' => false, 'm' => 'Проверьте почту — в адресе ошибка.'));
@@ -268,23 +226,19 @@ function petgo_hire_ajax_mail() {
     $ik = 'petgo_hmi_' . md5(function_exists('petgo_ip') ? petgo_ip() : '');
     $ek = 'petgo_hme_' . md5($email);
     if ((int) get_transient($ik) >= 8 || get_transient($ek)) {
-        wp_send_json(array('ok' => false, 'm' => 'Письмо уже отправлено. Подождите минуту и попробуйте снова.'));
+        wp_send_json(array('ok' => false, 'm' => 'Код уже отправлен. Подождите минуту и попробуйте снова.'));
+    }
+    $o = get_user_by('email', $email);
+    if ($o && !petgo_hire_is($o)) {
+        wp_send_json(array('ok' => false, 'm' => 'Эта почта уже есть в PetGo. Если вы сотрудник — войдите в приложение.'));
     }
     set_transient($ik, (int) get_transient($ik) + 1, HOUR_IN_SECONDS);
     set_transient($ek, 1, MINUTE_IN_SECONDS);
-    $o = get_user_by('email', $email);
-    if ($o && !petgo_hire_is($o)) {
-        wp_send_json(array('ok' => false, 'm' => 'Эта почта уже используется в PetGo. Укажите другую.'));
-    }
-    $pass = petgo_hire_pass();
-    set_transient('petgo_hp_' . md5($email), array('h' => wp_hash_password($pass), 'n' => 0), 2 * HOUR_IN_SECONDS);
-    $html  = '<p>Здравствуйте! Это данные для входа в анкету няни PetGo.</p>';
-    $html .= petgo_hire_code_box('Логин', $email) . petgo_hire_code_box('Пароль', $pass);
-    $html .= '<p>Введите пароль на странице анкеты — так вы подтвердите почту. Этим же паролем потом можно войти и посмотреть статус.</p><p style="font-size:14px;color:#7a8f8b">Если вы не оставляли заявку — просто удалите это письмо.</p>';
-    $sent = petgo_hire_mail($email, 'Логин и пароль для анкеты PetGo', 'Ваш вход в анкету PetGo', $html, 'Открыть анкету', add_query_arg('k', $key, petgo_hire_url(false)));
-    if (!$sent) {
+    $code = (string) wp_rand(100000, 999999);
+    set_transient('petgo_hp_' . md5($email), array('h' => wp_hash_password($code), 'n' => 0), 30 * MINUTE_IN_SECONDS);
+    if (!petgo_mail_code($email, $code, 'register')) {
         delete_transient($ek);
-        wp_send_json(array('ok' => false, 'm' => 'Не удалось отправить письмо. Попробуйте позже или напишите нам.'));
+        wp_send_json(array('ok' => false, 'm' => 'Не удалось отправить письмо. Попробуйте позже или напишите нам в WhatsApp.'));
     }
     wp_send_json(array('ok' => true));
 }
@@ -294,15 +248,19 @@ add_action('wp_ajax_petgo_hire_check', 'petgo_hire_ajax_check');
 function petgo_hire_ajax_check() {
     check_ajax_referer('petgo_hire', 'n');
     $email = strtolower(sanitize_email(wp_unslash(isset($_POST['email']) ? $_POST['email'] : '')));
-    $pass  = trim((string) wp_unslash(isset($_POST['pass']) ? $_POST['pass'] : ''));
+    $code  = preg_replace('/\D/', '', (string) wp_unslash(isset($_POST['code']) ? $_POST['code'] : ''));
+    $pass  = (string) wp_unslash(isset($_POST['pass']) ? $_POST['pass'] : '');
+    if (mb_strlen($pass) < 8) {
+        wp_send_json(array('ok' => false, 'm' => 'Пароль — не короче 8 символов.'));
+    }
     $tk    = 'petgo_hp_' . md5($email);
     $t     = get_transient($tk);
-    if (!is_array($t) || (int) $t['n'] >= 6 || !wp_check_password($pass, $t['h'])) {
+    if (!is_array($t) || (int) $t['n'] >= 6 || strlen($code) !== 6 || !wp_check_password($code, $t['h'])) {
         if (is_array($t)) {
             $t['n'] = (int) $t['n'] + 1;
             set_transient($tk, $t, 2 * HOUR_IN_SECONDS);
         }
-        wp_send_json(array('ok' => false, 'm' => is_array($t) ? 'Пароль не подходит. Скопируйте его из письма целиком.' : 'Пароль устарел. Отправьте письмо ещё раз.'));
+        wp_send_json(array('ok' => false, 'm' => is_array($t) ? 'Код не подходит. Проверьте письмо.' : 'Код устарел. Отправьте код ещё раз.'));
     }
     delete_transient($tk);
     $u = get_user_by('email', $email);
@@ -326,8 +284,11 @@ function petgo_hire_ajax_check() {
         }
         update_user_meta($uid, 'petgo_hire_st', 'form');
         update_user_meta($uid, 'petgo_hire_new', time());
+        /* приветствие: почта подтверждена и привязана к анкете */
+        petgo_mail_html($email, 'Добро пожаловать в PetGo', 'Добро пожаловать!', '<p>Почта подтверждена — теперь она привязана к вашей анкете в PetGo.</p>' . petgo_mail_box('Логин', $email) . '<p>Пароль — тот, что вы придумали. Заполните анкету, и мы пригласим вас на собеседование. Решение придёт на эту почту.</p>', 'Заполнить анкету', petgo_hire_url());
     }
     update_user_meta($uid, 'petgo_hire_mail_ok', time());
+    update_user_meta($uid, 'petgo_email_ok', time());
     wp_clear_auth_cookie();
     wp_set_current_user($uid);
     wp_set_auth_cookie($uid, true, is_ssl());
@@ -360,7 +321,7 @@ function petgo_hire_save() {
     check_admin_referer('petgo_hire_save');
     $u = wp_get_current_user();
     if (!petgo_hire_is($u) || petgo_hire_st($u->ID) !== 'form') {
-        wp_safe_redirect(petgo_hire_url(false));
+        wp_safe_redirect(petgo_hire_url());
         exit;
     }
     $d   = array();
@@ -389,7 +350,7 @@ function petgo_hire_save() {
     }
     update_user_meta($u->ID, 'petgo_hire', $d);
     if ($bad) {
-        wp_safe_redirect(add_query_arg('e', 1, petgo_hire_url(false)));
+        wp_safe_redirect(add_query_arg('e', 1, petgo_hire_url()));
         exit;
     }
     if (isset($_FILES['h_photo']) && function_exists('petgo_save_image')) {
@@ -402,11 +363,11 @@ function petgo_hire_save() {
     update_user_meta($u->ID, 'petgo_hire_st', 'interview');
     update_user_meta($u->ID, 'petgo_hire_at', time());
     $html = '<p>' . esc_html($d['name']) . ', спасибо! Мы получили вашу анкету.</p><div style="margin:6px 0 12px;background:#FFF6E0;border-radius:16px;padding:14px 18px"><div style="font-size:13px;color:#7a6320">Статус</div><div style="font-size:20px;font-weight:800;color:#6b5210">Собеседование</div></div><p>Мы свяжемся с вами по телефону или в WhatsApp и договоримся о встрече. Решение придёт на эту почту.</p>';
-    petgo_hire_mail($u->user_email, 'Анкета получена — PetGo', 'Анкета на рассмотрении', $html, 'Статус анкеты', petgo_hire_url(false));
+    petgo_hire_mail($u->user_email, 'Анкета получена — PetGo', 'Анкета на рассмотрении', $html, 'Статус анкеты', petgo_hire_url());
     if (function_exists('petgo_event')) {
         petgo_event('hire_form', array('uid' => $u->ID, 'name' => $d['name']));
     }
-    wp_safe_redirect(petgo_hire_url(false));
+    wp_safe_redirect(petgo_hire_url());
     exit;
 }
 
@@ -420,7 +381,7 @@ function petgo_hire_count($st = 'interview') {
 
 add_filter('petgo_nav_items', function ($items, $adm) {
     if ($adm && petgo_can('admin')) {
-        $items['hire'] = array('Найм', petgo_page_url(array('pg' => 'hire')), 'staff', 'd');
+        $items['hire'] = array('Найм', petgo_page_url(array('pg' => 'hire')), 'idcard', 'd');
     }
     return $items;
 }, 10, 2);
@@ -441,31 +402,26 @@ add_filter('petgo_app_page', function ($done, $pg) {
     return true;
 }, 10, 2);
 
-/* ссылка на «Найм» со страницы «Сотрудники» */
-add_filter('petgo_settings_rows', function ($rows) {
-    if (petgo_can('admin')) {
-        $rows[] = array('icon' => 'staff', 'title' => 'Найм сотрудников', 'sub' => 'Ссылка на анкету и кандидаты', 'url' => petgo_page_url(array('pg' => 'hire')));
-    }
-    return $rows;
-});
-
 function petgo_hire_admin() {
-    $url = petgo_hire_url(true);
-    $f   = isset($_GET['hs']) ? sanitize_key(wp_unslash($_GET['hs'])) : 'interview';
+    $f = isset($_GET['hs']) ? sanitize_key(wp_unslash($_GET['hs'])) : 'interview';
     if (!in_array($f, array('interview', 'form', 'hired', 'rejected'), true)) {
         $f = 'interview';
     }
     petgo_flash_show();
-    $wa = 'https://wa.me/?text=' . rawurlencode("Анкета для работы няней в PetGo:\n" . $url);
-    echo '<div class="pgc-card pgc-hire-link"><h3>Ссылка на анкету</h3><p class="mu">Отправьте её кандидату. Человек укажет почту, подтвердит её паролем из письма и заполнит анкету — она появится здесь со статусом «Собеседование».</p>';
-    echo '<div class="pgc-kv"><input type="text" readonly value="' . esc_attr($url) . '" onclick="this.select()" style="width:100%"></div>';
-    echo '<div class="pgc-row"><button type="button" class="pgc-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(' . esc_attr(wp_json_encode($url)) . ');this.textContent=\'Скопировано\'">Скопировать</button><a class="pgc-btn sec" data-ext target="_blank" rel="noopener" href="' . esc_url($wa) . '">WhatsApp</a></div>';
-    echo petgo_form_open('hire_newkey') . '<button class="pgc-btn sec sm" type="submit" onclick="return confirm(\'Старая ссылка перестанет работать. Выпустить новую?\')">Выпустить новую ссылку</button></form>';
-    echo '<p class="mu" style="font-size:13px">Письма уходят с адреса ' . esc_html(petgo_hire_from()) . '.</p></div>';
-
-    echo '<div class="pgc-chips">';
-    foreach (array('interview' => 'Собеседование', 'form' => 'Заполняют анкету', 'hired' => 'Приняты', 'rejected' => 'Отказ') as $k => $l) {
-        echo '<a class="pgc-chip' . ($f === $k ? ' on' : '') . '" href="' . esc_url(petgo_page_url(array('pg' => 'hire', 'hs' => $k))) . '">' . esc_html($l) . '<i>' . (int) petgo_hire_count($k) . '</i></a>';
+    echo '<style>'
+        . '.pgh-note{margin:0 0 14px;color:var(--mu);font-size:14px;line-height:1.45}'
+        . '.pgh-qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:4px 0 14px}'
+        . '.pgh-qa div{background:var(--so);border-radius:14px;padding:10px 12px}.pgh-qa small{display:block;font-size:12px;color:var(--mu);margin-bottom:2px}.pgh-qa b{font-weight:600;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}.pgh-qa .w{grid-column:1/-1}'
+        . '.pgh-ct{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.pgh-ct a{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:19px;background:var(--so);color:var(--tx);font-weight:600;font-size:14px;text-decoration:none}'
+        . '.pgh-ph{width:96px;height:96px;border-radius:20px;object-fit:cover;display:block;margin:0 0 12px}'
+        . '.pgh-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pgh-acts form{margin:0;display:block}.pgh-acts .pgc-btn{width:100%;height:48px;justify-content:center;font-size:16px}'
+        . '.pgh-acts .no{background:var(--so);color:var(--tx)}.pgh-acts.one{grid-template-columns:1fr}'
+        . '.pgh-del{margin:12px 0 0;text-align:center}.pgh-del form{display:inline}.pgh-del button{background:none;border:0;color:#d33;font:inherit;font-size:14px;cursor:pointer;padding:6px}'
+        . '</style>';
+    echo '<p class="pgh-note">Кандидаты регистрируются сами: на сайте «Профиль» → «Стать няней». Почта подтверждается кодом, анкета сразу появляется здесь.</p>';
+    echo '<div class="pgc-chips" style="margin-bottom:14px">';
+    foreach (array('interview' => 'Собеседование', 'form' => 'Заполняют', 'hired' => 'Приняты', 'rejected' => 'Отказ') as $k => $l) {
+        echo '<a class="pgc-chip' . ($f === $k ? ' on' : '') . '" href="' . esc_url(petgo_page_url(array('pg' => 'hire', 'hs' => $k))) . '">' . esc_html($l) . ' <i>' . (int) petgo_hire_count($k) . '</i></a>';
     }
     echo '</div>';
     $list = get_users(array('role__in' => array('petgo_candidate', 'petgo_nanny'), 'meta_key' => 'petgo_hire_st', 'meta_value' => $f, 'number' => 200, 'orderby' => 'registered', 'order' => 'DESC'));
@@ -480,48 +436,56 @@ function petgo_hire_admin() {
         $av = is_array($ph) && !empty($ph['url']) ? $ph['url'] : '';
         $nm = isset($d['name']) && $d['name'] !== '' ? $d['name'] : $u->user_email;
         $at = (int) get_user_meta($u->ID, 'petgo_hire_at', true);
-        echo '<details class="pgc-ord pgc-scr"><summary>' . (function_exists('petgo_av') ? petgo_av($av, $nm, 'md') : '') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($nm) . '</b></div><div class="pgc-l2">' . esc_html(petgo_hire_st_name(petgo_hire_st($u->ID)) . ($at ? ' · анкета ' . wp_date('d.m H:i', $at, petgo_tz()) : '') . (isset($d['area']) && $d['area'] !== '' ? ' · ' . $d['area'] : '')) . '</div></div></summary><div class="pgc-body">';
-        echo '<div class="pgc-kv"><span>Почта</span><a href="mailto:' . esc_attr($u->user_email) . '">' . esc_html($u->user_email) . '</a></div>';
+        $sub = array();
+        if (!empty($d['birth']) && ($ts = strtotime($d['birth']))) {
+            $sub[] = (int) floor((time() - $ts) / (365.25 * DAY_IN_SECONDS)) . ' лет';
+        }
+        if (!empty($d['area'])) {
+            $sub[] = $d['area'];
+        }
+        if ($at) {
+            $sub[] = wp_date('d.m', $at, petgo_tz());
+        }
+        echo '<details class="pgc-ord pgc-scr"><summary>' . petgo_av($av, $nm, 'md') . '<div class="pgc-sm"><div class="pgc-l1"><b>' . esc_html($nm) . '</b></div><div class="pgc-l2">' . esc_html(implode(' · ', $sub)) . '</div></div></summary><div class="pgc-body">';
+        if ($av !== '') {
+            echo '<a href="' . esc_url($av) . '" target="_blank" rel="noopener" data-ext><img class="pgh-ph" src="' . esc_url($av) . '" alt=""></a>';
+        }
+        $ct = '';
+        if (!empty($d['phone'])) {
+            $dg  = preg_replace('/\D/', '', $d['phone']);
+            $ct .= '<a href="tel:+' . esc_attr($dg) . '">' . petgo_icon('phone') . esc_html($d['phone']) . '</a>';
+            $wa  = !empty($d['wa']) ? preg_replace('/\D/', '', $d['wa']) : $dg;
+            $ct .= '<a data-ext target="_blank" rel="noopener" href="https://wa.me/' . esc_attr($wa) . '">' . petgo_icon('chat') . 'WhatsApp</a>';
+        }
+        $ct .= '<a href="mailto:' . esc_attr($u->user_email) . '">' . esc_html($u->user_email) . '</a>';
+        echo '<div class="pgh-ct">' . $ct . '</div><div class="pgh-qa">'; // phpcs:ignore
         foreach ($fields as $k => $fl) {
-            if ($k === 'name' || !isset($d[$k]) || $d[$k] === '' || $d[$k] === array()) {
+            if (in_array($k, array('name', 'phone', 'wa'), true) || !isset($d[$k]) || $d[$k] === '' || $d[$k] === array()) {
                 continue;
             }
             $v = is_array($d[$k]) ? implode(', ', $d[$k]) : (string) $d[$k];
-            if ($k === 'birth') {
-                $ts = strtotime($v);
-                $v  = $ts ? wp_date('d.m.Y', $ts) . ' (' . (int) floor((time() - $ts) / (365.25 * DAY_IN_SECONDS)) . ' лет)' : $v;
+            if ($k === 'birth' && ($ts = strtotime($v))) {
+                $v = wp_date('d.m.Y', $ts);
             }
-            if (in_array($k, array('phone', 'wa'), true)) {
-                $dg = preg_replace('/\D/', '', $v);
-                echo '<div class="pgc-kv"><span>' . esc_html($fl['l']) . '</span><a href="' . esc_url(($k === 'wa' ? 'https://wa.me/' : 'tel:+') . $dg) . '">' . esc_html($v) . '</a></div>';
-                continue;
-            }
-            echo '<div class="pgc-kv"><span>' . esc_html($fl['l']) . '</span><b style="white-space:pre-wrap;font-weight:600">' . esc_html($v) . '</b></div>';
+            echo '<div' . ($fl['t'] === 'area' ? ' class="w"' : '') . '><small>' . esc_html($fl['l']) . '</small><b>' . esc_html($v) . '</b></div>';
         }
-        if ($av !== '') {
-            echo '<p><a href="' . esc_url($av) . '" target="_blank" rel="noopener" data-ext><img src="' . esc_url($av) . '" alt="" style="max-width:160px;border-radius:16px"></a></p>';
-        }
+        echo '</div>';
         $st = petgo_hire_st($u->ID);
         if (petgo_hire_is($u) && in_array($st, array('interview', 'rejected'), true)) {
-            echo '<div class="pgc-row">' . petgo_form_open('hire_decide') . '<input type="hidden" name="uid" value="' . (int) $u->ID . '"><input type="hidden" name="dec" value="hire"><button class="pgc-btn" type="submit" onclick="return confirm(\'Принять на работу? Человек станет няней, появится на сайте, а на почту уйдёт письмо.\')">Принять на работу</button></form>';
+            $hid = '<input type="hidden" name="uid" value="' . (int) $u->ID . '">';
+            echo '<div class="pgh-acts' . ($st === 'rejected' ? ' one' : '') . '">';
+            echo petgo_form_open('hire_decide') . $hid . '<input type="hidden" name="dec" value="hire"><button class="pgc-btn" type="submit" onclick="return confirm(\'Принять на работу? Человек станет няней и появится на сайте, на почту уйдёт письмо.\')">Принять</button></form>';
             if ($st === 'interview') {
-                echo petgo_form_open('hire_decide') . '<input type="hidden" name="uid" value="' . (int) $u->ID . '"><input type="hidden" name="dec" value="reject"><button class="pgc-btn sec" type="submit" onclick="return confirm(\'Отказать? Кандидату уйдёт вежливое письмо.\')">Отказать</button></form>';
+                echo petgo_form_open('hire_decide') . $hid . '<input type="hidden" name="dec" value="reject"><button class="pgc-btn no" type="submit" onclick="return confirm(\'Отказать? Кандидату уйдёт вежливое письмо.\')">Отказать</button></form>';
             }
             echo '</div>';
         }
         if (petgo_hire_is($u)) {
-            echo petgo_form_open('hire_del') . '<input type="hidden" name="uid" value="' . (int) $u->ID . '"><button class="pgc-btn sec sm" type="submit" onclick="return confirm(\'Удалить анкету насовсем?\')">Удалить анкету</button></form>';
+            echo '<div class="pgh-del">' . petgo_form_open('hire_del') . '<input type="hidden" name="uid" value="' . (int) $u->ID . '"><button type="submit" onclick="return confirm(\'Удалить анкету насовсем?\')">Удалить анкету</button></form></div>';
         }
         echo '</div></details>';
     }
 }
-
-add_action('admin_post_petgo_hire_newkey', function () {
-    petgo_guard('admin');
-    petgo_hire_key(true);
-    petgo_flash('Новая ссылка готова. Старая больше не работает.');
-    petgo_back('hire');
-});
 
 add_action('admin_post_petgo_hire_del', function () {
     petgo_guard('admin');
@@ -607,7 +571,7 @@ function petgo_hire_css() {
         . '.chk{display:flex;gap:10px;align-items:flex-start;margin:6px 0 16px;font-size:14px;color:#3c6660}.chk input{margin-top:3px;width:18px;height:18px;accent-color:#024C46}'
         . '.b{display:inline-flex;align-items:center;justify-content:center;border:0;background:#024C46;color:#FBF9E8;font-family:inherit;font-weight:700;font-size:16px;line-height:1;padding:16px 24px;border-radius:999px;text-decoration:none;cursor:pointer}.b.wide{width:100%}.b[disabled]{opacity:.6}'
         . '.lnk{display:block;margin:12px auto 0;background:none;border:0;color:#024C46;font-family:inherit;font-weight:600;font-size:15px;text-decoration:underline;cursor:pointer}.ft{margin-top:16px}'
-        . '.err{color:#b3261e;background:#fdecea;border-radius:14px;padding:10px 14px;font-size:14px}.ok-t{background:#EEF8F2;border-radius:14px;padding:12px 14px;font-size:15px}'
+        . '.otp{font-size:24px!important;letter-spacing:8px;font-weight:800;text-align:center}.err{color:#b3261e;background:#fdecea;border-radius:14px;padding:10px 14px;font-size:14px}.ok-t{background:#EEF8F2;border-radius:14px;padding:12px 14px;font-size:15px}'
         . '.st{border-radius:20px;padding:16px 18px;margin:0 0 14px}.st b{display:block;font-size:20px}.st span{font-size:14px;opacity:.8}.st-i{background:#FFF6E0;color:#6b5210}.st-h{background:#EEF8F2;color:#024C46}.st-r{background:#F1F1EF;color:#4a4a48}';
 }
 
@@ -616,8 +580,8 @@ function petgo_hire_js() {
         . 'function err(box,m){var e=box.querySelector(".err")||document.querySelector(".err");if(!e)return;e.textContent=m||"";e.hidden=!m;}'
         . 'function post(a,d){var f=new FormData();f.append("action",a);f.append("n",P.n);for(var k in d)f.append(k,d[k]);return fetch(P.aj,{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).catch(function(){return{ok:false,m:"Нет связи. Попробуйте ещё раз."}})}'
         . 'document.addEventListener("click",function(e){var b=e.target.closest("[data-h]");if(!b)return;var h=b.getAttribute("data-h"),card=b.closest(".card");'
-        . 'if(h==="send"||h==="again"){var m=(q("#h-mail").value||"").trim();if(!/^\S+@\S+\.\S+$/.test(m)){err(card,"Укажите почту, например name@mail.com");return}b.disabled=true;post("petgo_hire_mail",{email:m,k:P.k}).then(function(r){b.disabled=false;if(!r.ok){err(card,r.m);return}err(card,"");q("#h-to").textContent=m;card.querySelector("[data-s=mail]").hidden=true;card.querySelector("[data-s=pass]").hidden=false;q("#h-pass").focus();});}'
-        . 'if(h==="check"){var p=(q("#h-pass").value||"").trim();if(!p){err(card,"Введите пароль из письма");return}b.disabled=true;post("petgo_hire_check",{email:q("#h-mail").value.trim(),pass:p}).then(function(r){b.disabled=false;if(!r.ok){err(card,r.m);return}location.href=location.pathname;});}'
+        . 'if(h==="send"||h==="again"){var m=(q("#h-mail").value||"").trim();if(!/^\S+@\S+\.\S+$/.test(m)){err(card,"Укажите почту, например name@mail.com");return}b.disabled=true;post("petgo_hire_mail",{email:m}).then(function(r){b.disabled=false;if(!r.ok){err(card,r.m);return}err(card,"");q("#h-to").textContent=m;card.querySelector("[data-s=mail]").hidden=true;card.querySelector("[data-s=pass]").hidden=false;q("#h-code").focus();});}'
+        . 'if(h==="check"){var c=(q("#h-code").value||"").replace(/\D/g,""),p=q("#h-pass").value||"";if(c.length!==6){err(card,"Введите 6 цифр из письма");return}if(p.length<8){err(card,"Пароль — не короче 8 символов");return}b.disabled=true;post("petgo_hire_check",{email:q("#h-mail").value.trim(),code:c,pass:p}).then(function(r){b.disabled=false;if(!r.ok){err(card,r.m);return}location.href=location.pathname;});}'
         . 'if(h==="login"){b.disabled=true;post("petgo_hire_login",{email:q("#l-mail").value.trim(),pass:q("#l-pass").value}).then(function(r){b.disabled=false;if(!r.ok){err(card,r.m);return}location.href=location.pathname;});}'
         . '});})();';
 }

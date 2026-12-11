@@ -212,9 +212,13 @@ function petgo_mcode_send() {
     if ($u) {
         $code = (string) wp_rand(100000, 999999);
         update_user_meta($u->ID, 'petgo_mcode', array('h' => wp_hash_password($code), 'exp' => time() + 10 * MINUTE_IN_SECONDS, 'n' => 0));
-        $app  = petgo_app_name();
-        $body = sprintf(petgo_t('mc_mail'), $code, $app) . "\n\n" . petgo_page_url();
-        wp_mail($u->user_email, $code . ' — ' . sprintf(petgo_t('mc_subj'), $app), $body);
+        $why  = isset($_POST['why']) && $_POST['why'] === 'reset' ? 'reset' : 'login';
+        if (function_exists('petgo_mail_code')) {
+            petgo_mail_code($u->user_email, $code, $why);
+        } else {
+            $app = petgo_app_name();
+            wp_mail($u->user_email, $code . ' — ' . sprintf(petgo_t('mc_subj'), $app), sprintf(petgo_t('mc_mail'), $code, $app) . "\n\n" . petgo_page_url());
+        }
     }
     /* ответ одинаковый: нельзя узнать, есть ли такая почта */
     wp_send_json(array('ok' => true));
@@ -240,7 +244,20 @@ function petgo_mcode_check() {
         set_transient($ik, (int) get_transient($ik) + 1, 15 * MINUTE_IN_SECONDS);
         wp_send_json(array('ok' => false, 'm' => petgo_t('mc_bad')));
     }
+    /* 42.36: восстановление пароля — новый пароль задаётся после кода из письма */
+    $np = (string) wp_unslash(isset($_POST['np']) ? $_POST['np'] : '');
+    if ($np !== '' && mb_strlen($np) < 8) {
+        wp_send_json(array('ok' => false, 'm' => petgo_t('mc_np_short')));
+    }
     delete_user_meta($u->ID, 'petgo_mcode');
+    /* код из письма пришёл — значит, почта настоящая */
+    update_user_meta($u->ID, 'petgo_email_ok', time());
+    if ($np !== '') {
+        wp_set_password($np, $u->ID);
+        if (function_exists('petgo_log')) {
+            petgo_log('pass_reset', 0, $u->display_name);
+        }
+    }
     petgo_login_as($u);
     wp_send_json(array('ok' => true, 'to' => petgo_page_url()));
 }

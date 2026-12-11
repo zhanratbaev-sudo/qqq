@@ -560,10 +560,12 @@
 
 	/* вход по коду на почту: шаг 1 — почта, шаг 2 — код из письма */
 	function mstep(f, two) {
-		qa("[data-step2]", f).forEach(function (n) { n.hidden = !two; });
+		var rs = f.getAttribute("data-rs") === "1";
+		qa("[data-step2]", f).forEach(function (n) { n.hidden = !two || (n.hasAttribute("data-np") && !rs); });
+		qa("[data-rs-t]", f).forEach(function (n) { n.hidden = !rs; });
 		f.email.readOnly = two;
 		var b = f.querySelector("[type=submit]");
-		b.textContent = b.getAttribute(two ? "data-l2" : "data-l1");
+		b.textContent = b.getAttribute(two ? (rs ? "data-l3" : "data-l2") : "data-l1");
 		f.setAttribute("data-step", two ? "2" : "1");
 		if (two) setTimeout(function () { f.code.focus(); }, 50);
 	}
@@ -575,6 +577,7 @@
 		fd.append("action", two ? "petgo_mcode_check" : "petgo_mcode_send");
 		fd.append("n", f.n.value); fd.append("email", f.email.value.trim());
 		if (two) fd.append("code", f.code.value);
+		if (f.getAttribute("data-rs") === "1") { fd.append("why", "reset"); if (two) { if ((f.np.value || "").length < 8) { if (m) { m.textContent = f.getAttribute("data-npshort"); m.hidden = false; } f.np.focus(); return; } fd.append("np", f.np.value); } }
 		busy(b, true);
 		fetch(f.getAttribute("data-aj"), { method: "POST", body: fd, credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
 			busy(b, false);
@@ -596,8 +599,19 @@
 			var cm = b.getAttribute("data-lmode") === "code", er = $("pgc-lerr");
 			qa("#pgc-lmode [data-lmode]").forEach(function (x) { x.classList.toggle("on", x === b); });
 			if ($("pgc-lform")) $("pgc-lform").hidden = cm;
-			if ($("pgc-mform")) $("pgc-mform").hidden = !cm;
+			if ($("pgc-mform")) { $("pgc-mform").hidden = !cm; $("pgc-mform").setAttribute("data-rs", "0"); mstep($("pgc-mform"), $("pgc-mform").getAttribute("data-step") === "2"); }
 			if (er) er.hidden = true;
+			return;
+		}
+		b = t.closest("[data-forgot]");
+		if (b) {
+			var ff = $("pgc-mform"), lg = $("pgc-lform");
+			qa("#pgc-lmode [data-lmode]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-lmode") === "code"); });
+			if (lg) lg.hidden = true;
+			ff.hidden = false; ff.setAttribute("data-rs", "1");
+			if (lg && lg.log && lg.log.value.indexOf("@") > 0 && !ff.email.value) ff.email.value = lg.log.value.trim();
+			ff.code.value = ""; mstep(ff, false); ff.email.focus();
+			if ($("pgc-lerr")) $("pgc-lerr").hidden = true;
 			return;
 		}
 		b = t.closest("[data-mreset]");

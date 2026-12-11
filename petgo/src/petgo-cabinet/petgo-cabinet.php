@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.35.0
+ * Version: 42.36.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.35.0');
+define('PETGO_VER', '42.36.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -779,8 +779,15 @@ function petgo_h_profile_save() {
         petgo_fail('err_email');
     }
     $upd = array('ID' => $uid, 'display_name' => $name, 'first_name' => $name);
-    if ($em !== '') {
-        $upd['user_email'] = $em;
+    $emsg = '';
+    if ($em !== '' && strtolower($em) !== strtolower(wp_get_current_user()->user_email)) {
+        /* 42.36: новая почта привязывается только после кода из письма */
+        $est = function_exists('petgo_email_verify_step') ? petgo_email_verify_step($uid, $em, (string) petgo_p('ecode')) : 'ok';
+        if ($est === 'ok') {
+            $upd['user_email'] = $em;
+        } else {
+            $emsg = petgo_email_step_msg($est, $em);
+        }
     }
     wp_update_user($upd);
     update_user_meta($uid, 'petgo_phone', sanitize_text_field((string) petgo_p('phone')));
@@ -803,7 +810,7 @@ function petgo_h_profile_save() {
             petgo_fail($r);
         }
     }
-    petgo_flash(petgo_t('ok_saved'));
+    petgo_flash($emsg !== '' ? $emsg : petgo_t('ok_saved'), $emsg === '' || strpos($emsg, 'отправили') !== false);
     petgo_back(petgo_ref_pg());
 }
 
@@ -934,7 +941,8 @@ function petgo_h_staff_new() {
         petgo_fail('err_login', 'staff');
     }
     $em = petgo_email_check(petgo_p('email'));
-    if ($em === false) {
+    if ($em === false || $em === '') {
+        /* 42.36: почта сотрудника обязательна — на неё приходит приветствие и коды для восстановления пароля */
         petgo_fail('err_email', 'staff');
     }
     $uid = wp_insert_user(array('user_login' => $login, 'user_pass' => $pass, 'user_email' => $em, 'display_name' => $name, 'first_name' => $name, 'role' => 'petgo_' . $rl));
@@ -942,6 +950,9 @@ function petgo_h_staff_new() {
         petgo_fail('err_fields', 'staff', $uid->get_error_message());
     }
     update_user_meta($uid, 'petgo_phone', sanitize_text_field((string) petgo_p('phone')));
+    if (function_exists('petgo_mail_welcome_staff')) {
+        petgo_mail_welcome_staff(get_userdata($uid), $pass);
+    }
     /* 42.5: данные для входа — один раз показываются на странице «Сотрудники» и сразу копируются */
     set_transient('petgo_newcred_' . get_current_user_id(), array('n' => $name, 'l' => $login, 'p' => $pass), 600);
     petgo_flash(petgo_t('ok_staff') . ': ' . $login);
@@ -1566,7 +1577,7 @@ function petgo_modal_pet() {
 }
 
 function petgo_modal_staff() {
-    $b = petgo_form_open('staff_new') . '<div class="pgc-grid">' . petgo_field('name', petgo_t('name'), 'text', '', array(), true) . petgo_field('phone', petgo_t('phone'), 'tel') . petgo_field('email', petgo_t('email'), 'email');
+    $b = petgo_form_open('staff_new') . '<div class="pgc-grid">' . petgo_field('name', petgo_t('name'), 'text', '', array(), true) . petgo_field('phone', petgo_t('phone'), 'tel') . petgo_field('email', petgo_t('email'), 'email', '', array(), true);
     $b .= petgo_field('login', petgo_t('login'), 'text', '', array(), true) . str_replace('name="pass"', 'name="pass" minlength="10" autocomplete="off" placeholder="' . esc_attr(petgo_t('pass_min')) . '"', petgo_field('pass', petgo_t('password'), 'text', '', array(), true));
     $b .= petgo_role_select('nanny') . '</div><button class="pgc-btn wide" type="submit">' . esc_html(petgo_t('add_staff')) . '</button></form>';
     echo petgo_modal_full('pgc-m-staff', petgo_t('add_staff'), $b);
@@ -1893,6 +1904,9 @@ function petgo_settings_page() {
         update_option('petgo_app_name', sanitize_text_field(wp_unslash(isset($_POST['app_name']) ? $_POST['app_name'] : '')), false);
         update_option('petgo_rv_auto', empty($_POST['rv_auto']) ? 0 : 1, false);
         petgo_oauth_settings_save();
+        if (function_exists('petgo_mail_settings_save')) {
+            petgo_mail_settings_save();
+        }
         $pid = isset($_POST['page_id']) ? (int) $_POST['page_id'] : 0;
         if ($pid && get_post_type($pid) === 'page') {
             update_option('petgo_page_id', $pid);
@@ -1911,7 +1925,13 @@ function petgo_settings_page() {
     echo '<tr><th>Отзывы</th><td><label><input type="checkbox" name="rv_auto" value="1"' . checked((int) get_option('petgo_rv_auto'), 1, false) . '> Публиковать новые отзывы сразу, без проверки</label></td></tr>';
     echo '<tr><th>Прокси</th><td><label><input type="checkbox" name="trust_proxy" value="1"' . checked((int) get_option('petgo_trust_proxy'), 1, false) . '> Сайт работает через Cloudflare или другой прокси (брать настоящий IP посетителя)</label></td></tr>';
     echo petgo_oauth_settings_html();
+    if (function_exists('petgo_mail_settings_html')) {
+        echo petgo_mail_settings_html();
+    }
     echo '</table>' . get_submit_button('Сохранить') . '</form>';
+    if (function_exists('petgo_mail_test_html')) {
+        echo petgo_mail_test_html();
+    }
     echo '<h2>Экспорт</h2><p>';
     foreach (array('orders' => 'Заказы', 'requests' => 'Заявки', 'pets' => 'Питомцы', 'reviews' => 'Отзывы', 'log' => 'Журнал действий') as $k => $t) {
         echo '<a class="button" href="' . $exp($k) . '">' . esc_html($t) . ' (CSV)</a> ';
@@ -1963,6 +1983,7 @@ require_once __DIR__ . '/includes/nn-reply.php';
 require_once __DIR__ . '/includes/orders43.php';
 require_once __DIR__ . '/includes/nmap.php';
 require_once __DIR__ . '/includes/caddr.php';
+require_once __DIR__ . '/includes/mail.php';
 require_once __DIR__ . '/includes/hire.php';
 
 /* ============================================================
