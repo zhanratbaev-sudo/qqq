@@ -214,7 +214,11 @@ function petgo_mcode_send() {
         update_user_meta($u->ID, 'petgo_mcode', array('h' => wp_hash_password($code), 'exp' => time() + 10 * MINUTE_IN_SECONDS, 'n' => 0));
         $why  = isset($_POST['why']) && $_POST['why'] === 'reset' ? 'reset' : 'login';
         if (function_exists('petgo_mail_code')) {
-            petgo_mail_code($u->user_email, $code, $why);
+            if (!petgo_mail_code($u->user_email, $code, $why)) {
+                /* 42.37: письмо не ушло — говорим честно, а не «код отправлен» */
+                delete_transient($ek);
+                wp_send_json(array('ok' => false, 'm' => 'Сервер не смог отправить письмо. Напишите администратору PetGo — в WordPress (Настройки → PetGo Кабинет → Проверка почты) видна причина.'));
+            }
         } else {
             $app = petgo_app_name();
             wp_mail($u->user_email, $code . ' — ' . sprintf(petgo_t('mc_subj'), $app), sprintf(petgo_t('mc_mail'), $code, $app) . "\n\n" . petgo_page_url());

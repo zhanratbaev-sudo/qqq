@@ -248,7 +248,10 @@ function petgo_cl_ereset() {
             $c = (string) wp_rand(100000, 999999);
             update_user_meta($u->ID, 'petgo_mcode', array('h' => wp_hash_password($c), 'exp' => time() + 10 * MINUTE_IN_SECONDS, 'n' => 0));
             set_transient('petgo_cler_' . $u->ID, 1, MINUTE_IN_SECONDS);
-            petgo_mail_code($u->user_email, $c, 'reset');
+            if (!petgo_mail_code($u->user_email, $c, 'reset')) {
+                delete_transient('petgo_cler_' . $u->ID);
+                petgo_cl_json(false, array('msg' => $L('Сервер не смог отправить письмо. Напишите нам в WhatsApp — поможем восстановить доступ.')));
+            }
         }
         /* ответ одинаковый: нельзя узнать, есть ли такая почта */
         petgo_cl_json(false, array('msg' => $L('Если эта почта есть в PetGo, мы отправили на неё код. Введите его и новый пароль.'), 'step2' => 1));

@@ -137,8 +137,25 @@ function petgo_nav_data($adm) {
         }
         /* разделы от других плагинов (например, «PetGo ИИ» → «Чаты с сайта») */
         $items = (array) apply_filters('petgo_nav_items', $items, $adm);
+        if (isset($items['clients'])) {
+            $items['clients'][2] = 'user';
+        }
+        $all   = $items;
+        /* 42.37: разделы собраны в группы — в меню один пункт, внутри вкладки (Клиенты, Сотрудники, Настройки сайта) */
+        foreach (petgo_nav_groups() as $par => $kids) {
+            if (!isset($items[$par])) {
+                continue;
+            }
+            foreach ($kids as $kid) {
+                if ($kid !== $par && isset($items[$kid])) {
+                    unset($items[$kid]);
+                }
+            }
+        }
         $pg  = petgo_cur_pg();
-        $cur = isset($items[$pg]) ? $pg : 'home';
+        $par = petgo_nav_parent($pg);
+        $cur = isset($items[$pg]) ? $pg : (($par !== '' && isset($items[$par])) ? $par : 'home');
+        return array($items, $cur, $all);
     } else {
         $items['cur']  = array(petgo_t('cur_orders'), petgo_page_url(array('pg' => 'orders', 'st' => 'cur')), 'cur', 'm');
         $items['done'] = array(petgo_t('fl_done'), petgo_page_url(array('pg' => 'orders', 'st' => 'done')), 'done', 'm');
@@ -150,16 +167,72 @@ function petgo_nav_data($adm) {
     return array($items, $cur);
 }
 
-function petgo_nav_badge($k) {
-    if ($k === 'requests' && petgo_req_new_count() > 0) {
-        return '<i class="pgc-bd">' . (int) petgo_req_new_count() . '</i>';
+/* группы разделов: родитель => вкладки внутри */
+function petgo_nav_groups() {
+    return array(
+        'clients' => array('clients', 'reviews'),
+        'staff'   => array('staff', 'payroll', 'ninfo', 'hire'),
+        'site'    => array('site', 'ads', 'shop', 'tags'),
+    );
+}
+
+function petgo_nav_parent($pg) {
+    foreach (petgo_nav_groups() as $par => $kids) {
+        if (in_array($pg, $kids, true)) {
+            return $par;
+        }
     }
-    if ($k === 'reviews' && petgo_rv_pending() > 0) {
-        return '<i class="pgc-bd">' . (int) petgo_rv_pending() . '</i>';
+    return '';
+}
+
+function petgo_nav_badge_n($k) {
+    if ($k === 'requests') {
+        return (int) petgo_req_new_count();
     }
-    $n = (int) apply_filters('petgo_nav_badge', 0, $k);
+    if ($k === 'reviews') {
+        return (int) petgo_rv_pending();
+    }
+    return (int) apply_filters('petgo_nav_badge', 0, $k);
+}
+
+function petgo_nav_badge($k, $own = false) {
+    $g = petgo_nav_groups();
+    $n = 0;
+    if (!$own && isset($g[$k])) {
+        foreach ($g[$k] as $kid) {
+            $n += petgo_nav_badge_n($kid);
+        }
+    } else {
+        $n = petgo_nav_badge_n($k);
+    }
     return $n > 0 ? '<i class="pgc-bd">' . $n . '</i>' : '';
 }
+
+/* вкладки внутри группы — сверху страницы */
+add_action('petgo_app_top', function ($adm) {
+    if (!$adm) {
+        return;
+    }
+    $pg  = petgo_cur_pg();
+    $par = petgo_nav_parent($pg);
+    if ($par === '') {
+        return;
+    }
+    $d   = petgo_nav_data(true);
+    $all = isset($d[2]) ? $d[2] : array();
+    $tabs = '';
+    $n    = 0;
+    foreach (petgo_nav_groups()[$par] as $kid) {
+        if (!isset($all[$kid])) {
+            continue;
+        }
+        $n++;
+        $tabs .= '<a class="pgc-chip' . ($kid === $pg ? ' on' : '') . '" href="' . esc_url($all[$kid][1]) . '">' . esc_html($all[$kid][0]) . petgo_nav_badge($kid, true) . '</a>';
+    }
+    if ($n > 1) {
+        echo '<nav class="pgc-chips pgc-subnav" aria-label="Вкладки">' . $tabs . '</nav>'; // phpcs:ignore
+    }
+}, 1);
 
 /* меню-таблетка внизу на телефоне и левое меню на ПК (одна разметка) */
 function petgo_bottom_nav($adm) {
@@ -187,7 +260,11 @@ function petgo_bottom_nav($adm) {
 }
 
 function petgo_page_title($adm) {
-    list($items, $cur) = petgo_nav_data($adm);
+    $d = petgo_nav_data($adm);
+    list($items, $cur) = $d;
+    if ($adm && isset($d[2])) {
+        $items = array_merge($d[2], $items);
+    }
     $pg = petgo_cur_pg();
     /* 35.0: заголовок страницы плагина, которой нет в меню (например, «Договор») */
     $t = (string) apply_filters('petgo_app_title', '', $pg);
@@ -214,7 +291,6 @@ function petgo_topbar($adm) {
     echo '<div class="pgc-me"><button type="button" class="pgc-meb" data-menu="pgc-menu" aria-label="' . esc_attr(petgo_t('profile')) . '">' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name) . '<span class="pgc-mn desk">' . esc_html($u->display_name) . '</span></button>';
     echo '<div class="pgc-menu" id="pgc-menu"><div class="pgc-mt">' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<div><b>' . esc_html($u->display_name) . '</b><small>' . esc_html(petgo_t('role_' . petgo_role_of())) . '</small></div></div>';
     echo '<button type="button" class="pgc-mi" data-open="pgc-m-prof">' . petgo_icon('user') . esc_html(petgo_t('profile')) . '</button>';
-    echo function_exists('petgo_badge_menu_item') ? petgo_badge_menu_item() : '';
     echo '<button type="button" class="pgc-mi" data-open="pgc-m-set">' . petgo_icon('gear') . esc_html(petgo_t('settings')) . '</button>';
     $more = '';
     foreach ($items as $k => $it) {
@@ -367,6 +443,10 @@ function petgo_profile_modal() {
     $b .= '<div class="pgc-list">' . petgo_lrow('name', petgo_t('name'), 'text', $u->display_name, ' required autocomplete="name"') . (petgo_is_owner() && function_exists('petgo_staff_no') ? petgo_lrow('staff_no', 'ID сотрудника', 'text', petgo_staff_no($u->ID), ' autocapitalize="characters" maxlength="20"') . petgo_lrow('badge_title', 'Надпись на бейдже', 'text', petgo_badge_title($u), ' maxlength="40" placeholder="Пусто — без надписи"') : '') . petgo_lrow('phone', petgo_t('phone'), 'tel', (string) get_user_meta($u->ID, 'petgo_phone', true), ' autocomplete="tel"') . petgo_lrow('email', petgo_t('email'), 'email', ($pe = (function_exists('petgo_email_pending') ? petgo_email_pending($u->ID) : '')) !== '' ? $pe : petgo_real_email($u), ' autocomplete="email" autocapitalize="none"') . ($pe !== '' ? petgo_lrow('ecode', 'Код из письма', 'text', '', ' inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" style="font-weight:700"') : '') . '</div>' . ($pe !== '' ? '<p class="mu" style="font-size:13px;margin:6px 4px 12px">Код отправлен на ' . esc_html($pe) . '. Введите его и нажмите «' . esc_html(petgo_t('save')) . '» — почта привяжется к кабинету.</p>' : '');
     $b .= petgo_sp_fields($u);
     $b .= '<button class="pgc-btn wide lg" type="submit">' . esc_html(petgo_t('save')) . '</button></form>';
+    /* 42.37: «Мой бейдж» — внутри профиля */
+    if (function_exists('petgo_badge_menu_item')) {
+        $b .= '<a class="pgc-btn wide sec" style="margin-top:10px" href="' . esc_url(petgo_page_url(array('pg' => 'badge'))) . '">' . petgo_icon('idcard') . '<span>Мой бейдж</span></a>';
+    }
     echo petgo_modal('pgc-m-prof', petgo_t('profile'), $b);
 }
 

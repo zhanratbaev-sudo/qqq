@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.36.0
+ * Version: 42.37.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.36.0');
+define('PETGO_VER', '42.37.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -1774,7 +1774,7 @@ function petgo_admin_staff() {
     echo '</div>';
     /* 40.2: бейджи — свой и все сразу (печать или PDF) */
     petgo_newcred_show();
-    echo '<div class="pgc-bdgbar"><a class="pgc-btn sec sm" href="' . esc_url(petgo_page_url(array('pg' => 'badge'))) . '">' . petgo_ic('idcard') . 'Мой бейдж</a><a class="pgc-btn sec sm" data-ext href="' . esc_url(petgo_badge_print_url('all')) . '">' . petgo_ic('download') . 'Все бейджи: скачать или распечатать</a></div>';
+    echo '<div class="pgc-bdgbar"><a class="pgc-btn sec sm" data-ext href="' . esc_url(petgo_badge_print_url('all')) . '">' . petgo_ic('download') . 'Все бейджи: скачать или распечатать</a></div>';
     $S = petgo_staff_stats();
     /* 42.12: порядок — как на сайте; владелец или админ меняет его перетаскиванием */
     $sort = petgo_can('admin') && function_exists('petgo_staff_ranked');

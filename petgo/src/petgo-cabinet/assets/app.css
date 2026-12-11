@@ -1620,3 +1620,18 @@ html:has(details.pgc-scr[open]) .pgc-in,html:has(details.pgc-scr[open]) .pgc-in>
 .pgc .pgc-score b.up{color:#2fbf71}.pgc .pgc-score b.dn{color:#e5484d}
 /* 42.34: карточки внутри действий заказа (зона, трансляция, «Завершить можно в…») — во всю ширину, не колонками */
 .pgc .pgc-acts>.pgc-card,.pgc .pgc-acts>.pgt,.pgc .pgc-acts>.pgc-wa,.pgc .pgc-acts>.pgc-tip,.pgc .pgc-acts>.pgc-qr,.pgc .pgc-acts>div:not(.pgc-inline){flex:0 0 100%;width:100%;min-width:0;grid-column:1/-1;box-sizing:border-box}
+
+/* 42.37: меню профиля на телефоне — боковая панель на всю высоту; нижнее меню и «+» прячутся, пока она открыта */
+@media(max-width:1023px){
+.pgc-top .pgc-me>#pgc-menu{position:fixed;top:0;right:0;bottom:0;left:auto;z-index:300;width:min(86vw,360px);min-width:0;max-width:none;max-height:none;height:100dvh;padding:calc(var(--sat) + 16px) 12px calc(var(--sab) + 20px);border-radius:28px 0 0 28px;transform:translateX(104%);opacity:1;visibility:hidden;transform-origin:right center;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s!important;box-shadow:-20px 0 60px rgba(0,0,0,.25)!important}
+.pgc-top .pgc-me>#pgc-menu.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s!important}
+#pgc-menu .pgc-mt{padding:8px 8px 16px}
+#pgc-menu .pgc-mi{min-height:50px;font-size:17px}
+.pgc:has(#pgc-menu.open) .pgc-nav,.pgc:has(#pgc-menu.open) .pgc-fab{transform:translateY(160%)!important;opacity:0;pointer-events:none}
+.pgc:has(#pgc-menu.open) .pgc-nav{left:12px}
+.pgc:has(#pgc-menu.open)::after{content:"";position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.35);animation:pgcfi .2s}
+.pgc-top:has(#pgc-menu.open){z-index:301}
+}
+@keyframes pgcfi{from{opacity:0}}
+.pgc-subnav{margin-bottom:16px!important}
+.pgc-subnav .pgc-chip .pgc-bd{position:static;display:inline-grid;margin-left:2px}
