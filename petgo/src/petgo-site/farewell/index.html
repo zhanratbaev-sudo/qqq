@@ -7,57 +7,217 @@
 <meta name="theme-color" content="#2e7bcf">
 <title>Goodbye for now, Cha</title>
 <meta property="og:title" content="Goodbye for now, Cha!">
-<meta property="og:description" content="A little book from Nurzhan. Open it and turn the pages.">
-<link rel="preload" href="fonts/pacifico-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/kalam-400.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:description" content="A little page from Nurzhan.">
 <link rel="preload" href="img/photo5.jpg" as="image">
-<link rel="stylesheet" href="assets/style.css?v=2.0.0">
+<style>
+@font-face{font-family:Pacifico;src:url(fonts/pacifico-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Kalam;src:url(fonts/kalam-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Kalam;src:url(fonts/kalam-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Caveat;src:url(fonts/caveat-cyrext.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0460-052F}
+@font-face{font-family:Caveat;src:url(fonts/caveat-cyr.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0400-045F}
+@font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{--blue:#1e66b4;--sun:#fec50c;--red:#ce1126;--ink:#1b2a48;--hand:Kalam,"Segoe Print",cursive;--title:Pacifico,cursive}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;background:linear-gradient(180deg,#2e7bcf 0,#6fb3ea 60vh,#a3d7f5 110vh,#fdf6e7 170vh,#fdf6e7);overflow-x:hidden}
+img{display:block;max-width:100%}
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.cloud{position:absolute;left:0;width:220px;height:70px;background:#fff;border-radius:60px;opacity:.7;animation:cl 60s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:100px;height:100px;left:30px;top:-50px}.cloud::after{width:80px;height:80px;left:110px;top:-35px}
+@keyframes cl{from{transform:translateX(-260px)}to{transform:translateX(110vw)}}
+.heart{position:absolute;bottom:-40px;width:var(--s);color:var(--c);opacity:.8;animation:rise var(--t) linear var(--d) infinite}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+.plane{position:fixed;top:12vh;left:-90px;width:70px;z-index:1;pointer-events:none;animation:fly 14s linear infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+@keyframes fly{0%{transform:translate(0,40px) rotate(-8deg)}50%{transform:translate(55vw,-20px) rotate(0)}100%{transform:translate(calc(100vw + 180px),10px) rotate(6deg)}}
+main{position:relative;z-index:2}
+section{padding:70px 18px;max-width:980px;margin:0 auto}
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding-top:40px}
+.flags{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.flags img{width:78px;border-radius:5px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.flags .dash{width:90px;border-top:3px dashed rgba(255,255,255,.85)}
+h1{font-family:var(--title);font-weight:400;font-size:clamp(46px,11vw,96px);line-height:1.1;margin:0;color:var(--sun);text-shadow:0 5px 0 rgba(8,40,95,.35);-webkit-text-stroke:2px #fff;paint-order:stroke fill;animation:pop 1s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.hero .from{font-family:var(--hand);font-size:24px;margin:10px 0 30px;animation:up 1s .4s both}
+.hero .pol{width:min(300px,70vw);transform:rotate(-4deg);animation:swing 1.2s .2s both}
+@keyframes swing{from{transform:rotate(-25deg) translateY(60px);opacity:0}to{transform:rotate(-4deg)}}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+.down{margin-top:30px;color:#fff;font-weight:800;text-decoration:none;display:flex;flex-direction:column;align-items:center;font-size:15px;animation:bob 1.6s ease-in-out infinite}
+.down span{font-size:28px;line-height:1}
+@keyframes bob{50%{transform:translateY(8px)}}
+.pol{display:block;background:#fff;padding:10px 10px 44px;box-shadow:0 14px 30px rgba(0,0,0,.25);position:relative;border:0;cursor:zoom-in;transition:transform .3s cubic-bezier(.2,1.4,.4,1),box-shadow .3s;color:var(--ink);font:inherit}
+.pol img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%;background:#eee}
+.pol span{position:absolute;left:0;right:0;bottom:9px;font-family:var(--hand);font-size:19px;text-align:center}
+.pol::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;margin-left:-45px;background:rgba(254,197,12,.8);transform:rotate(-3deg);z-index:1}
+.pol::after{content:"🔍";position:absolute;right:16px;top:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:17px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.pol:hover{transform:rotate(0) scale(1.04)!important;box-shadow:0 22px 40px rgba(0,0,0,.3);z-index:3}
+h2{font-family:var(--title);font-weight:400;color:var(--blue);font-size:clamp(34px,7vw,52px);text-align:center;margin:0 0 30px;line-height:1.2}
+.paper{max-width:680px;margin:0 auto;background-color:#fffdf6;padding:46px 26px 40px 58px;border-radius:4px;box-shadow:0 20px 50px rgba(60,40,10,.22),0 2px 0 #eee;position:relative;transform:rotate(-1deg);
+  background-image:linear-gradient(90deg,transparent 40px,rgba(206,17,38,.35) 40px,rgba(206,17,38,.35) 42px,transparent 42px),repeating-linear-gradient(180deg,transparent 0 35px,rgba(30,102,180,.16) 35px 36px);background-position:0 0,0 30px}
+.paper::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:28px;margin-left:-60px;background:rgba(254,197,12,.75);transform:rotate(2deg)}
+.paper p{font-family:var(--hand);font-size:clamp(19px,4.6vw,23px);line-height:36px;margin:0 0 18px}
+.paper .greet{color:var(--red);font-weight:700;font-size:clamp(26px,6vw,32px)}
+.paper .sign{margin-top:26px}.paper .sign b{display:block;font-family:var(--title);font-weight:400;color:var(--blue);font-size:38px;line-height:1.4}
+.paper.reveal{transform:rotate(-1deg) translateY(40px)}.paper.reveal.in{transform:rotate(-1deg)}
+.paper.r2.reveal{transform:rotate(1deg) translateY(40px)}.paper.r2.reveal.in{transform:rotate(1deg)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:46px 30px;padding:10px}
+.card{text-align:center}
+.card .pol{width:100%}
+.card:nth-child(odd) .pol{transform:rotate(-3deg)}.card:nth-child(even) .pol{transform:rotate(3deg)}
+.card h3{font-family:var(--title);font-weight:400;color:var(--blue);font-size:26px;margin:18px 0 0}
+.card .when{font-family:var(--hand);opacity:.65;margin:0}
+.card p{font-family:var(--hand);font-size:19px;margin:6px 0 0}
+.wish{list-style:none;margin:0;padding:0}
+.wish li{display:flex;gap:16px;align-items:center;margin-bottom:22px}
+.wish i{font-style:normal;font-size:30px;width:58px;height:58px;flex:none;border-radius:50%;background:#eaf3fc;display:grid;place-items:center}
+.wish b{display:block;font-family:var(--hand);font-size:24px;line-height:1.2}
+.wish span{font-family:var(--hand);font-size:19px;opacity:.75;line-height:1.3}
+.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:0 auto}
+.clock div{background:var(--blue);color:#fff;border-radius:16px;padding:14px 0 10px;text-align:center;box-shadow:0 6px 0 #144a8a}
+.clock b{display:block;font-size:clamp(28px,8vw,44px);line-height:1;font-variant-numeric:tabular-nums}
+.clock span{font-size:13px;opacity:.85}
+.friends{text-align:center;font-family:var(--hand);font-size:22px;margin-top:30px}
+.friends b{display:block;font-family:Nunito,sans-serif;font-size:64px;color:var(--red);line-height:1}
+.phr{display:grid;gap:22px;text-align:center}
+.phr p{margin:0}
+.phr b{display:block;font-family:var(--title);font-weight:400;font-size:clamp(32px,8vw,48px);line-height:1.25}
+.phr b.cyr{font-family:Caveat,cursive;font-weight:700;font-size:clamp(40px,10vw,60px)}
+.phr span{opacity:.7}
+.end{text-align:center;padding-bottom:120px}
+.end h2{font-size:clamp(44px,10vw,80px);color:var(--sun);-webkit-text-stroke:2px var(--blue);paint-order:stroke fill}
+.end p{font-family:var(--hand);font-size:26px;margin:0}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.music{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;border:0;border-radius:99px;background:var(--sun);color:var(--ink);font:800 15px Nunito,sans-serif;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(6,14,32,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.lb.on{opacity:1;visibility:visible}
+.lb img{max-width:94vw;max-height:76vh;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:scale(.85);transition:transform .4s cubic-bezier(.2,1.2,.4,1)}
+.lb.on img{transform:scale(1)}
+.lb .cap{color:#fff;font-family:var(--hand);font-size:24px;margin-top:14px}
+.lb button{position:absolute;border:0;background:rgba(255,255,255,.18);color:#fff;width:50px;height:50px;border-radius:50%;font-size:26px;line-height:1;cursor:pointer}
+.lb .x{top:calc(14px + env(safe-area-inset-top));right:14px}
+.lb .l{left:10px;top:50%;margin-top:-25px}.lb .r{right:10px;top:50%;margin-top:-25px}
+.lb .n{position:absolute;top:calc(28px + env(safe-area-inset-top));left:20px;color:#fff;font-weight:800;opacity:.8}
+.lb .tip{color:#fff;opacity:.55;font-size:13px;margin-top:6px}
+.burst{position:fixed;z-index:60;pointer-events:none;font-size:22px;animation:b 1.3s ease-out forwards}
+@keyframes b{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
 </head>
 <body>
-  <div class="sky" aria-hidden="true">
-    <svg class="clouds" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
-      <defs><g id="cl"><ellipse cx="0" cy="0" rx="70" ry="28"/><ellipse cx="-45" cy="10" rx="45" ry="22"/><ellipse cx="50" cy="12" rx="52" ry="20"/><ellipse cx="10" cy="-18" rx="40" ry="26"/></g></defs>
-      <g fill="#fff"><use href="#cl" x="140" y="120" opacity=".85"/><use href="#cl" x="1000" y="90" opacity=".8"/><use href="#cl" x="600" y="50" opacity=".5"/><use href="#cl" x="220" y="690" opacity=".55"/><use href="#cl" x="1060" y="640" opacity=".6"/></g>
-    </svg>
-    <svg class="plane" viewBox="-30 -20 60 40"><path d="M-22 0 L18 -3 Q26 0 18 3 Z" fill="#fff"/><path d="M-2 -2 L-12 -18 L-6 -18 L8 -2Z M-2 2 L-12 18 L-6 18 L8 2Z" fill="#eef4fb"/><path d="M-20 -1 L-26 -9 L-22 -9 L-15 -1Z" fill="#ce1126"/></svg>
-    <div class="hearts" id="hearts"></div>
-  </div>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<svg class="plane" viewBox="-30 -20 60 40" aria-hidden="true"><path d="M-22 0 L18 -3 Q26 0 18 3 Z" fill="#fff"/><path d="M-2 -2 L-12 -18 L-6 -18 L8 -2Z M-2 2 L-12 18 L-6 18 L8 2Z" fill="#eef4fb"/><path d="M-20 -1 L-26 -9 L-22 -9 L-15 -1Z" fill="#ce1126"/></svg>
+<button class="music" id="music">♪ Play music</button>
+<main>
+  <section class="hero">
+    <div class="flags"><img src="img/flag-kz.svg" alt="Kazakhstan"><span class="dash"></span><img src="img/flag-ph.svg" alt="Philippines"></div>
+    <h1>Goodbye for now, Cha!</h1>
+    <p class="from">with love, from Nurzhan</p>
+    <button class="pol" data-i="4"><img src="img/photo5.jpg" alt="Nurzhan and Cha"><span>Narxoz, 2026</span></button>
+    <a class="down" href="#letter">scroll down<span>⌄</span></a>
+  </section>
 
-  <button class="music" id="musicBtn" aria-pressed="false" aria-label="Play music" hidden>
-    <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-  </button>
-
-  <main class="stage" id="stage">
-    <div class="book-wrap closed" id="bookWrap">
-      <div class="book" id="book"></div>
-      <div class="floor" aria-hidden="true"></div>
+  <section id="letter">
+    <div class="paper reveal">
+      <p class="greet">Dear Charlie,</p>
+      <p>Today you fly home to the Philippines!</p>
+      <p>I wish you a smooth, easy flight and the best time with your family and everyone you love back home.</p>
+      <p>Eat all the food you missed, sleep a lot, and enjoy every single day.</p>
+      <p>You became like a sister to me, and I am so thankful for all our fun times.</p>
+      <p>Our last meeting at your home was the best: my very first Christmas!</p>
+      <p>Come back to Kazakhstan safe and sound. So many restaurants are still waiting for us.</p>
+      <p class="sign">Your friend,<b>Nurzhan ♡</b></p>
     </div>
-  </main>
+  </section>
 
-  <nav class="nav" id="nav" aria-label="Pages">
-    <button class="btn open" id="openBtn">Open the book</button>
-    <div class="turn" id="turn" hidden>
-      <button class="arrow" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <span class="count" id="count" aria-live="polite"></span>
-      <button class="arrow" id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <section>
+    <h2 class="reveal">Our fun times</h2>
+    <div class="gallery">
+      <div class="card reveal"><button class="pol" data-i="0"><img src="img/photo1.jpg" alt="Terracotta" loading="lazy"><span>Terracotta</span></button><h3>Terracotta</h3><p class="when">2025</p><p>Our first photo together. This is where the fun started!</p></div>
+      <div class="card reveal"><button class="pol" data-i="1"><img src="img/photo2.jpg" alt="Naryn" loading="lazy"><span>Naryn</span></button><h3>Naryn</h3><p class="when">summer 2025</p><p>Finger hearts, peace signs…</p></div>
+      <div class="card reveal"><button class="pol" data-i="2"><img src="img/photo3.jpg" alt="Naryn" loading="lazy"><span>Naryn</span></button><h3>Naryn</h3><p class="when">summer 2025</p><p>…and way too much food.</p></div>
+      <div class="card reveal"><button class="pol" data-i="3"><img src="img/photo4.jpg" alt="Kaganat" loading="lazy"><span>Kaganat</span></button><h3>Kaganat</h3><p class="when">November 2026</p><p>Tea, cake and the famous cheek pose.</p></div>
+      <div class="card reveal"><button class="pol" data-i="4"><img src="img/photo5.jpg" alt="Narxoz" loading="lazy"><span>Narxoz</span></button><h3>Narxoz</h3><p class="when">November 2026</p><p>Front-row selfies.</p></div>
+      <div class="card reveal"><button class="pol" data-i="5"><img src="img/photo6.jpg" alt="Narxoz" loading="lazy"><span>Narxoz</span></button><h3>Narxoz</h3><p class="when">November 2026</p><p>Peace!</p></div>
     </div>
-    <p class="hint" id="hint" hidden>Swipe or drag the page corner to turn</p>
-  </nav>
+    <p class="reveal" style="text-align:center;font-family:var(--hand);font-size:22px;margin-top:50px">🎄 Christmas at your home, December 2026 —<br>my very first Christmas! Thank you for having me.</p>
+  </section>
 
-  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo">
-    <div class="lb-bg" id="lbBg"></div>
-    <div class="lb-frame" id="lbFrame"><img id="lbImg" alt="" draggable="false"></div>
-    <div class="lb-top">
-      <span class="lb-n" id="lbN"></span>
-      <button class="lb-btn" id="lbZoom" aria-label="Zoom"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 L21 21 M10.5 7.5 V13.5 M7.5 10.5 H13.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-      <button class="lb-btn" id="lbClose" aria-label="Close photo"><svg viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <section>
+    <div class="paper r2 reveal">
+      <h2 style="margin-bottom:22px">I wish you</h2>
+      <ul class="wish">
+        <li><i>✈️</i><div><b>A smooth flight</b><span>Good snacks and no turbulence</span></div></li>
+        <li><i>🏠</i><div><b>Fun with family</b><span>Long dinners and lots of hugs</span></div></li>
+        <li><i>🎄</i><div><b>A merry Christmas</b><span>The best one in Manila</span></div></li>
+        <li><i>❤️</i><div><b>A safe way back</b><span>See you in Kazakhstan!</span></div></li>
+      </ul>
     </div>
-    <button class="lb-side l" id="lbPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button class="lb-side r" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="lb-cap"><b class="hand" id="lbCap"></b><span id="lbTip">Pinch or double-tap to zoom · swipe for more</span></div>
-  </div>
+  </section>
+
+  <section>
+    <h2 class="reveal">Until you’re back</h2>
+    <div class="clock reveal"><div><b id="cd-d">00</b><span>days</span></div><div><b id="cd-h">00</b><span>hours</span></div><div><b id="cd-m">00</b><span>min</span></div><div><b id="cd-s">00</b><span>sec</span></div></div>
+    <p class="friends reveal">Friends for<b id="cd-f">0</b>days, and counting</p>
+  </section>
+
+  <section>
+    <div class="phr">
+      <p class="reveal"><b class="cyr" style="color:#1e66b4">Жолың болсын!</b><span>Kazakh for “have a good journey”</span></p>
+      <p class="reveal"><b style="color:#ce1126">Ingat ka!</b><span>Tagalog for “take care”</span></p>
+      <p class="reveal"><b style="color:#1e66b4">Mamimiss kita</b><span>Tagalog for “I’ll miss you”</span></p>
+    </div>
+  </section>
+
+  <section class="end">
+    <h2 class="reveal">See you soon, Cha!</h2>
+    <p class="reveal">Nurzhan</p>
+  </section>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo">
+  <span class="n" id="lbN"></span>
+  <button class="x" id="lbX" aria-label="Close">✕</button>
+  <button class="l" id="lbL" aria-label="Previous">‹</button>
+  <button class="r" id="lbR" aria-label="Next">›</button>
+  <img id="lbImg" alt="">
+  <div class="cap" id="lbCap"></div>
+  <div class="tip">swipe for more · tap outside to close</div>
+</div>
 
 <script src="assets/music.js?v=2.0.0"></script>
-<script src="assets/app.js?v=2.0.0"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var sky=$('sky'),h='',c=['#ce1126','#ff6f91','#fec50c','#fff','#00afca'];
+  for(var i=0;i<4;i++)h+='<div class="cloud" style="top:'+(8+i*22)+'%;animation-delay:'+(-i*15)+'s;animation-duration:'+(50+i*12)+'s"></div>';
+  for(i=0;i<18;i++)h+='<div class="heart" style="left:'+Math.random()*100+'%;--s:'+(14+Math.random()*20)+'px;--c:'+c[i%5]+';--t:'+(9+Math.random()*10)+'s;--d:'+(-Math.random()*18)+'s"><svg viewBox="0 0 24 22"><path d="M12 21C3 14 0 9 3 4.5 5.5 1 10 1.5 12 5c2-3.5 6.5-4 9-.5 3 4.5 0 9.5-9 16.5Z" fill="currentColor"/></svg></div>';
+  sky.innerHTML=h;
+  var els=document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+    els.forEach(function(e){io.observe(e)});
+  } else els.forEach(function(e){e.classList.add('in')});
+  var P=[['img/photo1.jpg','Terracotta, 2025'],['img/photo2.jpg','Naryn, summer 2025'],['img/photo3.jpg','Naryn, summer 2025'],['img/photo4.jpg','Kaganat, November 2026'],['img/photo5.jpg','Narxoz, November 2026'],['img/photo6.jpg','Narxoz, November 2026']];
+  var lb=$('lb'),im=$('lbImg'),cur=0;
+  function show(i){cur=(i+P.length)%P.length;im.src=P[cur][0];im.alt='Nurzhan and Cha, '+P[cur][1];$('lbCap').textContent=P[cur][1];$('lbN').textContent=(cur+1)+' / '+P.length}
+  function open(i){show(i);lb.classList.add('on');document.body.style.overflow='hidden'}
+  function close(){lb.classList.remove('on');document.body.style.overflow=''}
+  document.querySelectorAll('.pol').forEach(function(b){b.addEventListener('click',function(e){burst(e.clientX,e.clientY);open(+b.dataset.i)})});
+  $('lbX').onclick=close;$('lbL').onclick=function(){show(cur-1)};$('lbR').onclick=function(){show(cur+1)};
+  lb.addEventListener('click',function(e){if(e.target===lb)close()});
+  document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+  var sx=0,sy=0;
+  lb.addEventListener('touchstart',function(e){if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+  lb.addEventListener('touchend',function(e){if(e.changedTouches.length!==1||(window.visualViewport&&visualViewport.scale>1.05))return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))show(cur+(dx<0?1:-1));else if(dy>90)close()},{passive:true});
+  function burst(x,y){for(var i=0;i<14;i++){var s=document.createElement('span'),a=Math.random()*6.28,d=80+Math.random()*120;s.className='burst';s.textContent=['❤','💛','💙'][i%3];s.style.cssText='left:'+x+'px;top:'+y+'px;--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px;--r:'+(Math.random()*90-45)+'deg';document.body.appendChild(s);setTimeout(s.remove.bind(s),1300)}}
+  var mb=$('music');
+  mb.onclick=function(){if(!window.ChaMusic)return;if(ChaMusic.isPlaying()){ChaMusic.stop();mb.textContent='♪ Play music'}else{ChaMusic.start();mb.textContent='❚❚ Pause music'}};
+  var back=new Date(2027,0,11),since=new Date(2025,1,1),pad=function(n){return(n<10?'0':'')+n};
+  function tick(){var now=new Date(),ms=Math.max(0,back-now),d=Math.floor(ms/864e5);ms-=d*864e5;var hh=Math.floor(ms/36e5);ms-=hh*36e5;var m=Math.floor(ms/6e4),s=Math.floor((ms-m*6e4)/1e3);
+    $('cd-d').textContent=pad(d);$('cd-h').textContent=pad(hh);$('cd-m').textContent=pad(m);$('cd-s').textContent=pad(s);$('cd-f').textContent=Math.floor((now-since)/864e5)}
+  tick();setInterval(tick,1000);
+})();
+</script>
 </body>
 </html>
