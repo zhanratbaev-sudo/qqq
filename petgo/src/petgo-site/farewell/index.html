@@ -88,7 +88,7 @@ h2{font-family:var(--title);font-weight:400;color:var(--blue);font-size:clamp(34
 .end p{font-family:var(--hand);font-size:26px;margin:0}
 .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
-.music{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;border:0;border-radius:99px;background:var(--sun);color:var(--ink);font:800 15px Nunito,sans-serif;padding:12px 18px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.music{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;border:0;border-radius:99px;background:var(--sun);color:var(--ink);font:800 15px Nunito,sans-serif;width:54px;height:54px;padding:0;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .lb{position:fixed;inset:0;z-index:50;background:rgba(6,14,32,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .lb.on{opacity:1;visibility:visible}
 .lb img{max-width:94vw;max-height:76vh;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:scale(.85);transition:transform .4s cubic-bezier(.2,1.2,.4,1)}
@@ -101,13 +101,35 @@ h2{font-family:var(--title);font-weight:400;color:var(--blue);font-size:clamp(34
 .lb .tip{color:#fff;opacity:.55;font-size:13px;margin-top:6px}
 .burst{position:fixed;z-index:60;pointer-events:none;font-size:22px;animation:b 1.3s ease-out forwards}
 @keyframes b{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.intro{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 35%,#4b97e3,#1f5fae);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;cursor:pointer;color:#fff;text-align:center;transition:opacity .7s .35s,visibility .7s .35s;-webkit-tap-highlight-color:transparent}
+.intro.gone{opacity:0;visibility:hidden}
+.env{position:relative;width:min(300px,76vw);aspect-ratio:1.5;background:#fffdf6;border-radius:10px;box-shadow:0 24px 50px rgba(0,0,0,.35);animation:wob 2.2s ease-in-out infinite}
+.env::before{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(150deg,transparent 49.5%,#f1e7cf 50%) left/50% 100% no-repeat,linear-gradient(210deg,transparent 49.5%,#f1e7cf 50%) right/50% 100% no-repeat}
+.flap{position:absolute;left:0;right:0;top:0;height:62%;background:#f7eed8;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s cubic-bezier(.5,0,.3,1);border-radius:10px 10px 0 0}
+.seal{position:absolute;left:50%;top:62%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:26px;box-shadow:0 4px 10px rgba(0,0,0,.3);transition:transform .4s}
+.intro.gone .flap{transform:rotateX(180deg)}
+.intro.gone .seal{transform:scale(0)}
+.intro.gone .env{animation:none;transform:translateY(-30px) scale(1.1);transition:transform .8s}
+@keyframes wob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-6px)}}
+.intro h2{color:#fff;margin:0;font-size:clamp(34px,9vw,54px)}
+.intro .tap{font-weight:800;background:var(--sun);color:var(--ink);padding:14px 30px;border-radius:99px;font-size:18px;box-shadow:0 6px 0 #c99500;animation:pul 1.4s ease-in-out infinite}
+@keyframes pul{50%{transform:scale(1.07)}}
+.intro small{opacity:.8}
+body:not(.go) .hero h1,body:not(.go) .hero .from,body:not(.go) .hero .pol{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="intro" id="intro" role="button" tabindex="0" aria-label="Open">
+  <div class="env"><div class="flap"></div><div class="seal">❤️</div></div>
+  <h2>For Cha</h2>
+  <span class="tap">Tap to open 💌</span>
+  <small>turn the sound on 🔊</small>
+</div>
+<audio id="bgm" src="assets/tune.mp3" loop preload="auto" playsinline></audio>
 <div class="sky" id="sky" aria-hidden="true"></div>
 <svg class="plane" viewBox="-30 -20 60 40" aria-hidden="true"><path d="M-22 0 L18 -3 Q26 0 18 3 Z" fill="#fff"/><path d="M-2 -2 L-12 -18 L-6 -18 L8 -2Z M-2 2 L-12 18 L-6 18 L8 2Z" fill="#eef4fb"/><path d="M-20 -1 L-26 -9 L-22 -9 L-15 -1Z" fill="#ce1126"/></svg>
-<button class="music" id="music">♪ Play music</button>
+<button class="music" id="music" aria-label="Play music">🔇</button>
 <main>
   <section class="hero">
     <div class="flags"><img src="img/flag-kz.svg" alt="Kazakhstan"><span class="dash"></span><img src="img/flag-ph.svg" alt="Philippines"></div>
@@ -185,7 +207,6 @@ h2{font-family:var(--title);font-weight:400;color:var(--blue);font-size:clamp(34
   <div class="tip">swipe for more · tap outside to close</div>
 </div>
 
-<script src="assets/music.js?v=2.0.0"></script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
@@ -211,8 +232,18 @@ h2{font-family:var(--title);font-weight:400;color:var(--blue);font-size:clamp(34
   lb.addEventListener('touchstart',function(e){if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
   lb.addEventListener('touchend',function(e){if(e.changedTouches.length!==1||(window.visualViewport&&visualViewport.scale>1.05))return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))show(cur+(dx<0?1:-1));else if(dy>90)close()},{passive:true});
   function burst(x,y){for(var i=0;i<14;i++){var s=document.createElement('span'),a=Math.random()*6.28,d=80+Math.random()*120;s.className='burst';s.textContent=['❤','💛','💙'][i%3];s.style.cssText='left:'+x+'px;top:'+y+'px;--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px;--r:'+(Math.random()*90-45)+'deg';document.body.appendChild(s);setTimeout(s.remove.bind(s),1300)}}
-  var mb=$('music');
-  mb.onclick=function(){if(!window.ChaMusic)return;if(ChaMusic.isPlaying()){ChaMusic.stop();mb.textContent='♪ Play music'}else{ChaMusic.start();mb.textContent='❚❚ Pause music'}};
+  /* music: a real audio file (plays on iPhone even in silent mode); starts on the first tap */
+  var mb=$('music'),au=$('bgm'),intro=$('intro');au.volume=.8;
+  function ui(){mb.textContent=au.paused?'🔇':'🎵';mb.setAttribute('aria-label',au.paused?'Play music':'Pause music')}
+  function play(){var pr=au.play();if(pr&&pr.then)pr.then(ui,ui);else ui()}
+  au.addEventListener('play',ui);au.addEventListener('pause',ui);
+  mb.onclick=function(e){e.stopPropagation();if(au.paused)play();else au.pause()};
+  play(); /* works where the browser allows autoplay; elsewhere the first tap starts it */
+  function enter(){if(au.paused)play();if(!intro.classList.contains('gone')){intro.classList.add('gone');document.body.classList.add('go');var r=intro.getBoundingClientRect();burst(r.width/2,r.height/2);setTimeout(function(){intro.remove()},1300)}}
+  intro.addEventListener('click',enter);intro.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')enter()});
+  var first=function(){if(au.paused&&!au.dataset.user)play();document.removeEventListener('touchend',first);document.removeEventListener('click',first)};
+  document.addEventListener('touchend',first);document.addEventListener('click',first);
+  au.addEventListener('pause',function(){au.dataset.user='1'});
   var back=new Date(2027,0,11),since=new Date(2025,1,1),pad=function(n){return(n<10?'0':'')+n};
   function tick(){var now=new Date(),ms=Math.max(0,back-now),d=Math.floor(ms/864e5);ms-=d*864e5;var hh=Math.floor(ms/36e5);ms-=hh*36e5;var m=Math.floor(ms/6e4),s=Math.floor((ms-m*6e4)/1e3);
     $('cd-d').textContent=pad(d);$('cd-h').textContent=pad(hh);$('cd-m').textContent=pad(m);$('cd-s').textContent=pad(s);$('cd-f').textContent=Math.floor((now-since)/864e5)}
