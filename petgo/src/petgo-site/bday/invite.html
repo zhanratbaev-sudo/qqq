@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Для тебя ♡</title>
+<meta name="claude:search" content="Милое розовое приглашение на свидание ко дню рождения: конверт открывается, внутри письмо с вопросом и кнопками Да и Нет. Кнопка Нет убегает по экрану, а кнопка Да растёт и меняет надписи. После Да летят сердечки и появляются обнимающиеся котики. Похоже на валентинку или интерактивную открытку.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pink:#ff8fc0;--rose:#e8336f;--deep:#4a2340;--paper:#fffafc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--deep);font:17px/1.55 Comfortaa,system-ui,sans-serif;overflow:hidden;
+ background:radial-gradient(circle at 20% 15%,#ffd6ea 0,transparent 45%),radial-gradient(circle at 85% 80%,#f7c4ff 0,transparent 50%),linear-gradient(160deg,#ffb6d5,#f6a8e6 55%,#e9b8ff);}
+:root[data-theme=dark] body{background:radial-gradient(circle at 20% 15%,#7a2c5c 0,transparent 45%),radial-gradient(circle at 85% 80%,#5b2a78 0,transparent 50%),linear-gradient(160deg,#4b1d3f,#3d1f4f 55%,#2c1940)}
+main{position:relative;z-index:2;height:100%;display:grid;place-items:center;padding:16px}
+[hidden]{display:none!important}
+.det{margin:16px auto 4px;max-width:380px;text-align:left;background:#fff0f6;border:2px dashed #f6b3cf;border-radius:18px;padding:12px 16px;display:grid;gap:8px}
+.det div{display:flex;gap:10px;align-items:flex-start;line-height:1.35}
+.det i{font-style:normal;flex:none}
+.det a{color:var(--rose);font-weight:700}
+.cd{font:700 22px Caveat,cursive;color:var(--rose);margin:8px 0 0}
+.sign{font:700 26px Caveat,cursive;color:var(--rose);margin-top:6px}
+:root[data-theme=dark] .card{--paper:#fff7fb}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.h{position:absolute;top:-40px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(var(--r))}}
+
+/* envelope */
+#env{position:relative;width:min(84vw,400px);aspect-ratio:1.45;margin-top:18vh;cursor:pointer;border:0;background:none;padding:0;perspective:900px;transition:opacity .6s,transform .8s cubic-bezier(.5,0,.7,.4)}
+#env:focus-visible{outline:3px solid #fff;outline-offset:8px;border-radius:12px}
+#env>*{position:absolute}
+.back{inset:0;background:#c9306a;border-radius:10px;box-shadow:0 20px 50px #a0205a55;z-index:0}
+.letter{left:6%;right:6%;top:5%;height:90%;background:var(--paper);border-radius:6px;z-index:2;box-shadow:0 -2px 10px #0000001a;
+ display:flex;justify-content:center;padding-top:9%;font:700 28px Caveat,cursive;color:var(--rose);
+ background-image:repeating-linear-gradient(#fffafc 0 26px,#f6d3e2 26px 27px);background-position:0 48%;
+ transition:transform 1s .75s cubic-bezier(.25,.8,.25,1)}
+.pocket{inset:0;width:100%;height:100%;z-index:3;filter:drop-shadow(0 -1px 1px #9a1d4a33)}
+.flap{left:0;top:0;width:100%;height:58%;z-index:4;transform-origin:top;transition:transform .7s cubic-bezier(.4,0,.2,1),z-index 0s .35s;filter:drop-shadow(0 2px 2px #9a1d4a44)}
+.seal{left:50%;top:58%;width:58px;height:58px;margin:-34px 0 0 -29px;z-index:5;transition:opacity .25s,transform .25s;filter:drop-shadow(0 3px 4px #8a1a4466)}
+.tap{left:0;right:0;top:calc(100% + 22px);text-align:center;font:700 26px Caveat,cursive;color:#fff;text-shadow:0 2px 8px #b0306a;animation:bob 1.6s ease-in-out infinite;transition:opacity .3s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#env.open .flap{transform:rotateX(180deg);z-index:1}
+#env.open .seal{opacity:0;transform:scale(.6)}
+#env.open .tap{opacity:0}
+#env.open .letter{transform:translateY(-62%)}
+#env.gone{opacity:0;transform:translateY(70vh);pointer-events:none}
+
+/* card */
+.card{position:absolute;width:min(92vw,560px);max-height:calc(100% - 24px);overflow-y:auto;background:var(--paper);border-radius:28px;padding:clamp(24px,6vw,44px) clamp(18px,5vw,40px) 28px;text-align:center;box-shadow:0 24px 60px #9b2d6a44,0 0 0 8px #ffffff66;opacity:0;transform:translateY(30px) scale(.95);transition:.6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.card.show{opacity:1;transform:none;pointer-events:auto}
+h1{margin:0 0 14px;font:700 clamp(34px,8vw,50px)/1.05 Caveat,cursive;color:var(--rose)}
+.card p{margin:0 auto 12px;max-width:42ch}
+.btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;margin-top:22px;min-height:60px}
+button.b{font:700 18px Comfortaa,sans-serif;border:0;border-radius:999px;padding:.7em 1.4em;min-height:44px;cursor:pointer;transition:font-size .35s cubic-bezier(.3,1.6,.5,1),transform .15s,left .35s,top .35s}
+button.b:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+#yes{background:var(--rose);color:#fff;box-shadow:0 6px 0 #a81c4c,0 10px 24px #e8336f66}
+#yes:hover{transform:translateY(-2px)}
+#yes:active{transform:translateY(3px);box-shadow:0 2px 0 #a81c4c}
+#no{background:#f1e4ec;color:#7a5370;z-index:20}
+#no.run{position:fixed}
+.cats{width:min(60vw,230px);margin:6px auto 0;display:block}
+.cats .hrt{animation:beat 1.1s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes beat{30%{transform:scale(1.25)}60%{transform:scale(.95)}}
+.big{font:700 clamp(40px,10vw,62px)/1 Caveat,cursive;color:var(--rose);margin:4px 0 10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<main>
+  <button id="env" aria-label="Открыть конверт">
+    <div class="back"></div>
+    <div class="letter" id="lLetter">для тебя ♡</div>
+    <svg class="pocket" viewBox="0 0 145 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 2Q0 0 2 0L72.5 56 2 100Q0 100 0 98z" fill="#ff86b0"/>
+      <path d="M145 2Q145 0 143 0L72.5 56 143 100Q145 100 145 98z" fill="#ff86b0"/>
+      <path d="M0 98 70 50Q72.5 48 75 50L145 98Q145 100 142 100H3Q0 100 0 98z" fill="#ff9cc0"/>
+    </svg>
+    <svg class="flap" viewBox="0 0 145 58" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M2 0H143Q145 0 143.5 1.5L75 56.5Q72.5 58.5 70 56.5L1.5 1.5Q0 0 2 0z" fill="#ff6f9f"/>
+    </svg>
+    <svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#c8164f"/><circle cx="32" cy="32" r="24" fill="none" stroke="#ff7aa8" stroke-width="2" stroke-dasharray="3 4"/><path d="M32 46 18 32a8 8 0 0 1 14-10 8 8 0 0 1 14 10z" fill="#ffd1e2"/></svg>
+    <div class="tap" id="lTap">нажми, чтобы открыть</div>
+  </button>
+
+  <section class="card" id="ask" aria-live="polite">
+    <h1 id="aTitle">С днём рождения! ♡</h1>
+    <div id="aText"></div>
+    <div class="det" id="aDet" hidden></div>
+    <div class="sign" id="aSign" hidden></div>
+    <div class="btns">
+      <button class="b" id="yes">Да 💗</button>
+      <button class="b" id="no">Нет</button>
+    </div>
+  </section>
+
+  <section class="card" id="done" aria-live="polite">
+    <h1 id="dTitle">Маленький ответ ♡</h1>
+    <div class="big" id="dBig">УРААААААА! ❤️</div>
+    <div id="dText"></div>
+    <div class="det" id="dDet" hidden></div>
+    <p class="cd" id="dCd" hidden></p>
+    <svg class="cats" viewBox="0 0 240 170" aria-label="Два котика обнимаются">
+      <ellipse cx="122" cy="156" rx="100" ry="9" fill="#f3c9dc"/>
+      <!-- grey cat -->
+      <path d="M40 150c-6-40 6-86 52-88 46-2 58 44 50 88z" fill="#a9b4dc"/>
+      <path d="M52 76 46 42l28 22zM118 66l20-26 2 36z" fill="#a9b4dc"/>
+      <path d="M54 72 51 52l14 12zM120 64l13-15 1 19z" fill="#f7b6cf"/>
+      <circle cx="74" cy="102" r="4.5" fill="#3b3150"/><circle cx="104" cy="100" r="4.5" fill="#3b3150"/>
+      <circle cx="66" cy="114" r="7" fill="#f9a8c8" opacity=".7"/>
+      <path d="M86 108q4 5 8 0" fill="none" stroke="#3b3150" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- white cat -->
+      <path d="M112 152c-8-36 6-70 46-70s56 34 46 70z" fill="#fffdf8" stroke="#e7dcd8" stroke-width="2"/>
+      <path d="M126 96 124 66l24 20zM186 88l12-24 4 32z" fill="#fffdf8" stroke="#e7dcd8" stroke-width="2"/>
+      <path d="M130 90 129 74l11 10zM188 86l7-13 2 16z" fill="#ffc4da"/>
+      <path d="M140 118q5-5 10 0M168 116q5-5 10 0" fill="none" stroke="#3b3150" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="140" cy="128" r="7" fill="#ffb0cd" opacity=".75"/><circle cx="182" cy="126" r="7" fill="#ffb0cd" opacity=".75"/>
+      <path d="M157 126q3 4 6 0" fill="none" stroke="#3b3150" stroke-width="2" stroke-linecap="round"/>
+      <!-- paw hug -->
+      <ellipse cx="128" cy="124" rx="14" ry="9" fill="#a9b4dc" transform="rotate(-20 128 124)"/>
+      <path class="hrt" d="M150 46 140 36a6 6 0 0 1 10-7 6 6 0 0 1 10 7z" fill="#e8336f"/>
+    </svg>
+  </section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const env = $('#env'), ask = $('#ask'), done = $('#done'), yes = $('#yes'), no = $('#no'), sky = $('#sky');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* texts come from the editor page (Akos); everything is set as plain text */
+const C = __BDAY_CFG__;
+const T = (el, v) => { el.textContent = v || ''; };
+const paras = (box, text) => { box.textContent = ''; String(text || '').split(/\n\s*\n/).forEach(t => { t = t.trim(); if (!t) return; const p = document.createElement('p'); t.split('\n').forEach((line, i) => { if (i) p.appendChild(document.createElement('br')); p.appendChild(document.createTextNode(line)); }); box.appendChild(p); }); };
+if (C.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+if (C.page_title) document.title = C.page_title;
+T($('#lLetter'), C.letter); T($('#lTap'), C.tap); T($('#aTitle'), C.title); paras($('#aText'), C.text);
+if (C.sign) { T($('#aSign'), C.sign); $('#aSign').hidden = false; }
+T($('#dTitle'), C.done_title); T($('#dBig'), C.done_big); paras($('#dText'), C.done_text);
+const yesTexts = (C.yes_texts && C.yes_texts.length) ? C.yes_texts : ['Ну пожалуйста 🥺'];
+const noTexts = (C.no_texts && C.no_texts.length) ? C.no_texts : ['Нет'];
+const when = (() => { if (!C.date) return null; const [y, m, d] = C.date.split('-').map(Number); const [hh, mm] = (C.time || '00:00').split(':').map(Number); return new Date(y, m - 1, d, hh || 0, mm || 0); })();
+function details(box) {
+  box.textContent = '';
+  const row = (icon, text, link) => { const d = document.createElement('div'), i = document.createElement('i'), s = document.createElement('span'); i.textContent = icon; s.textContent = text; d.append(i, s); if (link) { s.append(' '); const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'на карте →'; s.append(a); } box.appendChild(d); };
+  if (when) { let t = when.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }); row('📅', t.charAt(0).toUpperCase() + t.slice(1)); }
+  if (C.time) row('⏰', C.time);
+  if (C.place || C.map) row('📍', C.place || 'Место', C.map);
+  if (C.note) row('✨', C.note);
+  box.hidden = !box.children.length;
+}
+if (C.details_when === 'before' || C.details_when === 'both') details($('#aDet'));
+if (C.details_when !== 'before') details($('#dDet'));
+function countdown() {
+  if (!when || !C.countdown) return;
+  const el = $('#dCd'), ms = when - new Date();
+  if (ms <= 0) { el.hidden = true; return; }
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+  el.textContent = 'до встречи: ' + (d ? d + ' д ' : '') + h + ' ч ' + m + ' мин ' + s + ' сек';
+  el.hidden = false;
+}
+countdown(); setInterval(countdown, 1000);
+T(yes, C.yes); T(no, C.no);
+let n = 0;
+
+function heart(big){
+  const h = document.createElement('div');
+  h.className = 'h';
+  const s = big ? 18 + Math.random()*26 : 10 + Math.random()*16;
+  h.innerHTML = `<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 21 3.5 12.5A5 5 0 0 1 12 5.6a5 5 0 0 1 8.5 6.9z" fill="${['#e8336f','#ff6fa3','#ffffff','#ff9cc4','#c8164f'][Math.random()*5|0]}" opacity="${.55+Math.random()*.45}"/></svg>`;
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.setProperty('--r', (Math.random()*720-360) + 'deg');
+  h.style.animationDuration = (big ? 2.5 : 6) + Math.random()*4 + 's';
+  sky.appendChild(h);
+  h.addEventListener('animationend', () => h.remove());
+}
+if (!still) setInterval(() => heart(false), 700);
+
+env.addEventListener('click', () => {
+  if (env.classList.contains('open')) return;
+  env.classList.add('open');
+  setTimeout(() => { env.classList.add('gone'); ask.classList.add('show'); }, still ? 0 : 2300);
+});
+
+function runAway(e){
+  if (e) e.preventDefault();
+  n++;
+  const r = no.getBoundingClientRect();
+  if (!no.classList.contains('run')) {
+    no.style.left = r.left + 'px'; no.style.top = r.top + 'px';
+    no.classList.add('run');
+  }
+  no.textContent = noTexts[n % noTexts.length] || C.no;
+  yes.textContent = yesTexts[Math.min(n-1, yesTexts.length-1)];
+  yes.style.fontSize = Math.min(18 + n*4, innerWidth < 500 ? 34 : 50) + 'px';
+  const w = no.offsetWidth, h = no.offsetHeight, y = yes.getBoundingClientRect();
+  let x, t, tries = 0;
+  do {
+    x = 10 + Math.random()*(innerWidth - w - 20);
+    t = 10 + Math.random()*(innerHeight - h - 20);
+    tries++;
+  } while (tries < 40 && (Math.hypot(x - r.left, t - r.top) < 120 ||
+    (x < y.right + 10 && x + w > y.left - 10 && t < y.bottom + 10 && t + h > y.top - 10)));
+  no.style.left = x + 'px'; no.style.top = t + 'px';
+}
+no.addEventListener('mouseenter', runAway);
+no.addEventListener('touchstart', runAway, {passive:false});
+no.addEventListener('click', runAway);
+
+yes.addEventListener('click', () => {
+  try { const f = new FormData(); f.append('bday_answer', 'yes'); f.append('no_clicks', n); fetch(location.href, { method: 'POST', body: f, credentials: 'omit', referrerPolicy: 'no-referrer' }); } catch (e) {}
+  ask.classList.remove('show');
+  no.style.display = 'none';
+  done.classList.add('show');
+  for (let i = 0; i < (still ? 0 : 70); i++) setTimeout(() => heart(true), i*35);
+});
+}
+</script>
+</body>
+</html>
