@@ -4,14 +4,14 @@
  * Открывается внутри кабинета (кабинет → Профиль → «Обучение и тест», ?pg=learn), тест сдаётся там же,
  * результат сохраняется у няни (user meta petgo_learn). Администратор видит результаты:
  * кабинет → Сотрудники → «Обучение» (?pg=tests).
- * Сама страница — training/index.html, отдаётся по ?petgo=obuchenie&in=1 только вошедшим в кабинет.
+ * Сама страница — training/index.html, отдаётся по ?petgo=obuchenie только вошедшим (42.29: обычной страницей, без iframe).
  */
 if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_LEARN_TOTAL', 21);
-define('PETGO_LEARN_NEED', 17);
+define('PETGO_LEARN_TOTAL', 25);
+define('PETGO_LEARN_NEED', 20);
 
 /* значки в стиле приложения (24×24, линия 1.9) */
 function petgo_learn_icons() {
@@ -101,6 +101,11 @@ function petgo_learn_cab_url($args = array()) {
     return function_exists('petgo_page_url') ? petgo_page_url($args) : home_url('/');
 }
 
+/* 42.29: обучение открывается обычной страницей (не в iframe) — иначе в браузере Google на iPhone срезается верх */
+function petgo_learn_deck_url() {
+    return add_query_arg('petgo', 'obuchenie', home_url('/'));
+}
+
 /* сохранить попытку (только вошедший сотрудник) */
 add_action('wp_ajax_petgo_learn_save', function () {
     if (!check_ajax_referer('petgo_learn', 'n', false)) {
@@ -156,8 +161,8 @@ add_action('parse_request', function ($wp) {
         return;
     }
     nocache_headers();
-    /* обучение открывается в кабинете: без входа или не из кабинета — в кабинет (там вход и потом «Обучение») */
-    if (!is_user_logged_in() || empty($_GET['in'])) {
+    /* без входа — в кабинет (там вход, потом «Обучение» снова ведёт сюда) */
+    if (!is_user_logged_in()) {
         if (function_exists('petgo_page_url')) {
             wp_safe_redirect(petgo_page_url(array('pg' => 'learn')));
             exit;
@@ -223,9 +228,10 @@ add_filter('petgo_app_page', function ($done, $pg) {
         return $done;
     }
     if ($pg === 'learn' && petgo_learn_is_staff()) {
-        $src = add_query_arg(array('petgo' => 'obuchenie', 'in' => 1), home_url('/'));
-        echo '<style>html,body{overflow:hidden!important}.pglearn-fs{position:fixed;inset:0;z-index:2147483000;background:#F4F6F3;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.pglearn-fs iframe{width:100%;height:100%;border:0;display:block}</style>';
-        echo '<div class="pglearn-fs"><iframe src="' . esc_url($src) . '" title="Обучение нянь" allow="autoplay; fullscreen"></iframe></div>';
+        $src = petgo_learn_deck_url();
+        echo '<div class="pgc-card pglearn-open"><span class="pgn-ri">' . petgo_learn_svg('learn') . '</span><b>Обучение и тест</b><p>Открываем обучение…</p>'
+            . '<a class="pgc-btn" data-ext href="' . esc_url($src) . '">Открыть обучение</a></div>';
+        echo '<script>location.replace(' . wp_json_encode($src) . ');</script>';
         return true;
     }
     if ($pg === 'tests' && function_exists('petgo_can') && petgo_can('office')) {
@@ -245,13 +251,13 @@ add_action('petgo_app_top', function () {
     $ic = '<span class="pgn-ri">' . petgo_learn_svg('learn') . '</span>';
     if ($pg === 'me') {
         $sub = $b['pass'] ? 'Сдано · ' . $b['best'] . ' из ' . $b['total'] . ' · ' . wp_date('d.m.Y', $b['pass_at'], function_exists('petgo_tz') ? petgo_tz() : null) : ($b['n'] ? 'Не сдано · лучший результат ' . $b['best'] . ' из ' . $b['total'] : 'Как работать в приложении и безопасность · 10 минут');
-        echo '<a class="pgc-card pgn-row pglearn-row" href="' . esc_url(petgo_learn_cab_url(array('pg' => 'learn'))) . '">' . $ic . '<span class="pgn-rt"><b>Обучение и тест</b><small>' . esc_html($sub) . '</small></span>' . ($b['pass'] ? '<span class="pgc-badge ok">Сдан</span>' : '<i class="pgc-bd">1</i>') . (function_exists('petgo_icon') ? petgo_icon('right') : '') . '</a>';
+        echo '<a class="pgc-card pgn-row pglearn-row" data-ext href="' . esc_url(petgo_learn_deck_url()) . '">' . $ic . '<span class="pgn-rt"><b>Обучение и тест</b><small>' . esc_html($sub) . '</small></span>' . ($b['pass'] ? '<span class="pgc-badge ok">Сдан</span>' : '<i class="pgc-bd">1</i>') . (function_exists('petgo_icon') ? petgo_icon('right') : '') . '</a>';
         return;
     }
     if ($b['pass'] || in_array($pg, array('learn', 'ncontract', 'badge'), true)) {
         return;
     }
-    echo '<a class="pgc-card pgn-row pglearn-call" href="' . esc_url(petgo_learn_cab_url(array('pg' => 'learn'))) . '">' . $ic . '<span class="pgn-rt"><b>Пройдите обучение и тест</b><small>Как работать в приложении и правила безопасности · 10 минут</small></span>' . (function_exists('petgo_icon') ? petgo_icon('right') : '') . '</a>';
+    echo '<a class="pgc-card pgn-row pglearn-call" data-ext href="' . esc_url(petgo_learn_deck_url()) . '">' . $ic . '<span class="pgn-rt"><b>Пройдите обучение и тест</b><small>Как работать в приложении и правила безопасности · 10 минут</small></span>' . (function_exists('petgo_icon') ? petgo_icon('right') : '') . '</a>';
 }, 6);
 
 add_filter('petgo_head_extra', function ($h) {
@@ -286,7 +292,7 @@ function petgo_learn_admin() {
     });
     $tz = function_exists('petgo_tz') ? petgo_tz() : null;
     echo '<div class="pgl-top"><p>Няня открывает обучение в своём кабинете: Профиль → «Обучение и тест». В конце — тестовый заказ на экранах приложения (настоящий заказ не создаётся) и тест: ' . PETGO_LEARN_TOTAL . ' вопросов, сдан при ' . PETGO_LEARN_NEED . '+ правильных. Здесь видно каждую попытку и ошибки.</p>'
-        . '<a class="pgc-btn sm sec" href="' . esc_url(petgo_learn_cab_url(array('pg' => 'learn'))) . '">Открыть обучение</a></div>';
+        . '<a class="pgc-btn sm sec" data-ext href="' . esc_url(petgo_learn_deck_url()) . '">Открыть обучение</a></div>';
     echo '<div class="pgc-chips" style="margin-bottom:14px">';
     foreach (array('all' => 'Все', 'pass' => 'Сдали', 'fail' => 'Не сдали', 'none' => 'Не проходили') as $k => $l) {
         echo '<a class="pgc-chip' . ($f === $k ? ' on' : '') . '" href="' . esc_url(petgo_learn_cab_url(array('pg' => 'tests', 'ls' => $k))) . '">' . esc_html($l) . ' <i>' . (int) $cnt[$k] . '</i></a>';

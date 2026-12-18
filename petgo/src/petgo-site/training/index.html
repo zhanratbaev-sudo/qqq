@@ -10,29 +10,29 @@
 :root{--ac:#024C46;--ac2:#0B6B5C;--mint:#3DBE8B;--bg:#F4F6F3;--ink:#17211F;--mut:#5E6B67;--red:#D63B2F;--redbg:#FDECEA;--card:#fff;--r:18px}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ic{display:inline-grid;place-items:center;font-style:normal;line-height:0}
 .ic svg{width:18px;height:18px}
-.app{position:fixed;inset:0;display:flex;flex-direction:column;height:100dvh}
+.app{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 /* шапка */
-.top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;background:var(--bg);z-index:5}
+.top{position:-webkit-sticky;position:sticky;top:0;z-index:10;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:rgba(244,246,243,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(2,76,70,.07)}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.2px;line-height:1.15}
 .logo img{width:32px;height:32px;border-radius:9px;display:block}
 .logo small{font-weight:600;color:var(--mut);font-size:13px}
 .cnt{margin-left:auto;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .sq{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.08);flex:none}
 .sq svg{width:20px;height:20px}
-.bar{flex:none;height:4px;margin:0 16px;border-radius:4px;background:#dfe5e1;overflow:hidden}
+.bar{flex:0 0 100%;height:4px;margin:2px 0 0;border-radius:4px;background:#dfe5e1;overflow:hidden}
 .bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--mint));border-radius:4px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
 /* лента слайдов */
-.view{flex:1;position:relative;overflow:hidden}
-.track{position:absolute;inset:0;display:flex;transition:transform .5s cubic-bezier(.2,.8,.2,1);will-change:transform}
-.track.drag{transition:none}
-.slide{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 24px;display:flex;flex-direction:column;gap:16px}
-.slide>*{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
-.slide.on>*{opacity:1;transform:none}
-.slide.on>*:nth-child(2){transition-delay:.12s}
+.view{flex:1 0 auto;position:relative}
+.slide{display:none;width:100%;padding:14px 16px 24px;flex-direction:column;gap:16px}
+.slide.on{display:flex;animation:sIn .38s cubic-bezier(.2,.8,.2,1)}
+.slide.on.bk{animation-name:sInB}
+@keyframes sIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes sInB{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 .vis{flex:none;position:relative;display:flex;justify-content:center;align-items:center}
 .txt{max-width:620px;width:100%;margin:0 auto}
 .kick{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ac2);background:#E3F1EA;padding:5px 10px;border-radius:8px;margin-bottom:10px}
@@ -66,10 +66,10 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
 .pic img,.pic video{width:100%;height:100%;object-fit:cover;display:block}
 .pic .tag{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
 /* обложки */
-.cover{position:relative;padding:0;justify-content:flex-end}
-.cover>video,.cover>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1!important;transform:none!important}
+.cover{position:relative;padding:0;justify-content:flex-end;width:auto;margin:8px 16px 0;border-radius:var(--r);overflow:hidden;min-height:calc(100vh - 200px);min-height:calc(100svh - 200px);box-shadow:0 16px 36px -18px rgba(0,0,0,.45)}
+.cover>video,.cover>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 25%,rgba(2,30,28,.88) 75%);z-index:1}
-.cover .txt{position:relative;z-index:2;color:#fff;padding:24px 20px calc(28px + env(safe-area-inset-bottom));max-width:680px}
+.cover .txt{position:relative;z-index:2;color:#fff;padding:24px 20px 26px;max-width:680px}
 .cover p{color:rgba(255,255,255,.9)}
 .cover .kick{background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px)}
 .cover.warn .kick{background:var(--red);color:#fff}
@@ -147,17 +147,12 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
 .miss li b{display:block}
 .ghost{margin-top:10px;width:100%;background:#fff;color:var(--ac);font-weight:800;padding:14px;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 /* низ */
-.nav{flex:none;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(244,246,243,0),var(--bg) 30%);z-index:5}
+.nav{position:-webkit-sticky;position:sticky;bottom:0;z-index:10;flex:none;display:flex;gap:10px;padding:12px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(244,246,243,0),var(--bg) 26%)}
 .nav button{height:52px;border-radius:14px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .nav svg{width:20px;height:20px}
 .prev{width:56px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .next{flex:1;background:var(--ac);color:#fff}
 .prev:disabled{opacity:.35}
-.app.dark .nav{background:none;position:absolute;left:0;right:0;bottom:0}
-.app.dark .top{background:transparent;position:absolute;left:0;right:0;top:0}
-.app.dark .top .logo,.app.dark .cnt{color:#fff}.app.dark .logo small{color:rgba(255,255,255,.75)}
-.app.dark .bar{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 58px);z-index:5;background:rgba(255,255,255,.25)}
-.app.dark .cover .txt{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 /* содержание */
 .toc{position:fixed;inset:0;z-index:20;background:rgba(10,20,18,.45);backdrop-filter:blur(4px);display:flex;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .25s}
 .toc.open{opacity:1;pointer-events:auto}
@@ -181,6 +176,7 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
 .demo-done svg{width:18px;height:18px}
 .sim{position:fixed;inset:0;z-index:60;background:#0d1715;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .3s;-webkit-user-select:none;user-select:none;cursor:pointer}
 .sim.open{opacity:1;pointer-events:auto}
+.sim:not(.open) *{pointer-events:none!important}
 .sim-scr{position:absolute;left:0;top:0;transition:top .45s cubic-bezier(.2,.8,.2,1)}
 .sim-scr img{position:absolute;left:0;top:0;width:100%;height:auto;display:block;transition:opacity .3s}
 .sim-hole{position:absolute;border-radius:14px;box-shadow:0 0 0 200vmax rgba(6,18,16,.66);transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
@@ -214,18 +210,17 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
 .sim-end button{width:100%;height:50px;border-radius:14px;font-weight:800;margin-top:8px}
 .sim-end .a{background:var(--ac);color:#fff}.sim-end .b{background:#EEF2EF;color:var(--ac)}
 @media (min-width:900px){
-  .slide{flex-direction:row;align-items:center;justify-content:center;gap:56px;padding:20px 48px 30px}
+  .slide{flex-direction:row;align-items:center;justify-content:center;gap:56px;padding:20px 48px 30px;min-height:calc(100vh - 170px)}
   .slide:not(.cover)>.vis{flex:0 0 auto}
   .shot img{height:min(76vh,700px)}
   .pic,.road{height:min(62vh,560px);width:440px}
   .txt{max-width:560px;margin:0}
   h1{font-size:54px}h2{font-size:36px}
-  .cover{justify-content:flex-end;align-items:flex-end}
-  .cover .txt{padding:40px 56px 120px}
+  .cover{justify-content:flex-end;align-items:flex-end;margin:12px 48px 0;padding:0;min-height:calc(100vh - 190px)}
+  .cover .txt{padding:40px 56px 48px}
   .nav{max-width:560px;width:100%;margin:0 auto}
-  .app.dark .nav{left:50%;transform:translateX(-50%)}
 }
-@media (prefers-reduced-motion:reduce){.track,.slide>*{transition:none!important}.car{animation:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}.car{animation:none}}
 </style>
 </head>
 <body>
@@ -236,13 +231,13 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
     <div class="logo"><img src="img/logo.png" alt="PetGo"><div>PetGo<br><small>Обучение нянь</small></div></div>
     <div class="cnt" id="cnt">1 / 1</div>
     <button class="sq" id="menuB" aria-label="Содержание"><i class="ic" data-ic="list"></i></button>
+    <div class="bar"><b id="bar"></b></div>
   </header>
-  <div class="bar"><b id="bar"></b></div>
 
   <main class="view" id="view">
     <div class="track" id="track">
 
-      <section class="slide cover" data-t="Добро пожаловать" data-dark>
+      <section class="slide cover" data-t="Добро пожаловать">
         <video src="vid/keks2.mp4" poster="vid/keks2.jpg" muted loop playsinline autoplay preload="auto"></video>
         <div class="txt">
           <div class="kick"><i class="ic" data-ic="paw"></i>PetGo · для новых нянь</div>
@@ -567,7 +562,21 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
         </div>
       </section>
 
-      <section class="slide cover warn" data-t="Главное — безопасность" data-dark data-sec="Безопасность">
+      <section class="slide warn" data-t="В доме клиента">
+        <div class="txt">
+          <div class="kick"><i class="ic" data-ic="home"></i>Дом клиента · защитите себя</div>
+          <h2>В доме — только то, о чём просил хозяин</h2>
+          <ul class="pts no">
+            <li><i class="ic" data-ic="door"></i><b>Не заходите в другие комнаты</b>Только туда, где питомец и его вещи.</li>
+            <li><i class="ic" data-ic="hand"></i><b>Ничего не трогайте и не берите</b>Шкафы, холодильник, вещи хозяев — нельзя.</li>
+            <li><i class="ic" data-ic="ban"></i><b>Лишнего не делайте</b>Только то, что хозяин написал в заказе или сказал. Даже «из добрых побуждений» — не надо.</li>
+            <li><i class="ic" data-ic="camera"></i><b>Всё время в квартире — на видео</b>Видео защищает вас, если будет спор.</li>
+          </ul>
+          <div class="tip"><i class="ic" data-ic="chat"></i><b>Не уверены, можно ли?</b>Не делайте. Сначала спросите менеджера в WhatsApp.</div>
+        </div>
+      </section>
+
+      <section class="slide cover warn" data-t="Главное — безопасность" data-sec="Безопасность">
         <img class="bg" src="img/keks3.jpg" alt="" style="object-position:center 35%">
         <div class="txt">
           <div class="kick"><i class="ic" data-ic="alert"></i>Самое важное</div>
@@ -626,6 +635,32 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
         </div>
       </section>
 
+      <section class="slide warn" data-t="Агрессивная собака">
+        <div class="txt">
+          <div class="kick"><i class="ic" data-ic="shield"></i>Защитите себя</div>
+          <h2>Собака рычит или кидается</h2>
+          <p class="note"><i class="ic" data-ic="alert"></i>Признаки: рычит, скалит зубы, шерсть дыбом, замерла и смотрит в упор.</p>
+          <div class="dd">
+            <div class="n"><h4><i class="ic" data-ic="ban"></i>Злит собаку — нельзя</h4><ul><li>Смотреть прямо в глаза</li><li>Наклоняться над ней, обнимать</li><li>Забирать еду, кость, игрушку</li><li>Трогать, когда ест или спит</li><li>Резко двигаться, кричать, бежать</li><li>Загонять в угол, подходить сзади</li><li>Бить и наказывать</li></ul></div>
+            <div class="y"><h4><i class="ic" data-ic="check"></i>Успокаивает</h4><ul><li>Стоять спокойно, боком к собаке</li><li>Двигаться медленно</li><li>Говорить тихо и ровно</li><li>Не смотреть в глаза</li><li>Дать собаке место, отойти</li><li>Сумка или куртка — между вами</li><li>Укусила — не дёргайте руку резко</li></ul></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide warn" data-t="Если собака агрессивная">
+        <div class="txt">
+          <div class="kick"><i class="ic" data-ic="phone"></i>Порядок действий</div>
+          <h2>Собака агрессивная — верните её</h2>
+          <ul class="pts num">
+            <li><b>Сразу верните собаку домой</b>Не догуливайте время и не пытайтесь её «воспитывать».</li>
+            <li><b>Напишите или позвоните менеджеру в WhatsApp</b>Расскажите, что случилось. Укусила — скажите сразу.</li>
+            <li><b>На этом всё</b>Заказ для вас закончен, дальше решает менеджер.</li>
+          </ul>
+          <div class="tip"><i class="ic" data-ic="wallet"></i><b>Оплата</b>Оплачивается время, которое вы провели с питомцем. Были полчаса — оплачиваются полчаса.</div>
+          <div class="tip red"><i class="ic" data-ic="alert"></i><b>Сильный укус</b>Промойте рану водой и обратитесь к врачу (скорая — 103).</div>
+        </div>
+      </section>
+
       <section class="slide warn" data-t="Жара, холод, гололёд">
         <div class="txt">
           <div class="kick">Правило №4 · Погода</div>
@@ -679,8 +714,9 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
             <li><i class="ic" data-ic="hand"></i><b>Нажимайте в любом месте экрана</b>или кнопку «Далее» — откроется следующий шаг.</li>
             <li><i class="ic" data-ic="shield"></i><b>Это тренировка</b>Заказ ненастоящий: хозяину и администратору ничего не приходит.</li>
             <li><i class="ic" data-ic="clock"></i><b>24 шага · около 3 минут</b>На примере выгула.</li>
+            <li><i class="ic" data-ic="done"></i><b>Потом — тест</b>Тест откроется после тестового заказа.</li>
           </ul>
-          <button class="demo-go" id="demoGo"><i class="ic" data-ic="paw"></i>Начать тестовый заказ</button>
+          <button class="ghost" id="demoGo" hidden>Пройти тестовый заказ ещё раз</button>
           <div class="demo-done" id="demoDone" hidden><i class="ic" data-ic="done"></i><span></span></div>
         </div>
       </section>
@@ -717,7 +753,7 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
   var tplIcons = {};
   (function () { var t = $("#icons"); if (!t) return; var els = t.content.querySelectorAll("[data-ic]"); for (var i = 0; i < els.length; i++) tplIcons[els[i].getAttribute("data-ic")] = els[i].outerHTML; })();
   function ic(n) { return tplIcons[n] || ""; }
-  var app = $("#app"), track = $("#track"), view = $("#view");
+  var view = $("#view");
   var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
   var N = slides.length, cur = 0;
   var KEY = "petgo_training_pos" + (L && L.uid ? "_" + L.uid : "");
@@ -727,15 +763,20 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
     bb.onclick = function () { try { (window.top || window).location.href = L.back; } catch (e) { location.href = L.back; } };
   }
 
+  /* 42.29: сначала тестовый заказ, потом тест — к тесту не пускаем, пока тестовый заказ не пройден */
+  var demoLocal = false;
+  try { demoLocal = localStorage.getItem("petgo_training_demo" + (L && L.uid ? "_" + L.uid : "")) === "1"; } catch (e) {}
+  function demoOk() { return demoLocal || !!(L && L.demo); }
   function go(i, instant) {
     i = Math.max(0, Math.min(N - 1, i));
+    var wantSim = false;
+    if (i === N - 1 && !demoOk()) { i = N - 2; wantSim = !instant && cur === N - 2; }
     var changed = i !== cur;
+    var bk = i < cur;
     cur = i;
-    if (instant) track.classList.add("drag");
-    track.style.transform = "translateX(" + (-100 * i) + "%)";
-    if (instant) { void track.offsetWidth; track.classList.remove("drag"); }
     slides.forEach(function (s, k) {
       s.classList.toggle("on", k === i);
+      s.classList.toggle("bk", k === i && bk);
       s.setAttribute("aria-hidden", k === i ? "false" : "true");
       var vids = s.querySelectorAll("video");
       for (var v = 0; v < vids.length; v++) {
@@ -744,19 +785,20 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
         else if (k !== i) vd.pause();
       }
     });
-    if (changed) slides[i].scrollTop = 0;
+    if (changed || instant) window.scrollTo(0, 0);
     $("#cnt").textContent = (i + 1) + " / " + N;
     $("#bar").style.width = ((i + 1) / N * 100) + "%";
     $("#prev").disabled = i === 0;
     $("#next").hidden = i === N - 1;
-    $("#next").textContent = i === 0 ? "Начать обучение" : (i === N - 2 ? "Перейти к тесту" : "Далее");
-    app.classList.toggle("dark", slides[i].hasAttribute("data-dark"));
+    $("#next").textContent = i === 0 ? "Начать обучение" : (i === N - 2 ? (demoOk() ? "Перейти к тесту" : "Начать тестовый заказ") : "Далее");
+    $("#demoGo").hidden = !demoOk();
     try { localStorage.setItem(KEY, String(i)); } catch (e) {}
     renderToc();
+    if (wantSim) simOpen();
   }
 
   $("#prev").onclick = function () { go(cur - 1); };
-  $("#next").onclick = function () { go(cur + 1); };
+  $("#next").onclick = function () { if (cur === N - 2 && !demoOk()) simOpen(); else go(cur + 1); };
   document.addEventListener("keydown", function (e) {
     if (document.getElementById("sim").classList.contains("open")) return;
     if (e.key === "ArrowRight" || e.key === "PageDown") go(cur + 1);
@@ -778,16 +820,12 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
     if (lock === null && (Math.abs(x) > 8 || Math.abs(y) > 8)) lock = Math.abs(x) > Math.abs(y) * 1.3 ? "x" : "y";
     if (lock !== "x") return;
     dx = x;
-    if ((cur === 0 && dx > 0) || (cur === N - 1 && dx < 0)) dx *= 0.3;
-    track.classList.add("drag");
-    track.style.transform = "translateX(calc(" + (-100 * cur) + "% + " + dx + "px))";
   }, { passive: true });
   view.addEventListener("touchend", function () {
     if (!touching) return;
-    touching = false; track.classList.remove("drag");
+    touching = false;
     if (lock !== "x") return;
-    if (Math.abs(dx) > Math.min(80, view.clientWidth * 0.18)) go(cur + (dx < 0 ? 1 : -1));
-    else { track.style.transform = "translateX(" + (-100 * cur) + "%)"; }
+    if (Math.abs(dx) > Math.min(70, view.clientWidth * 0.18)) go(cur + (dx < 0 ? 1 : -1));
   });
 
   /* содержание */
@@ -839,6 +877,10 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
     { q: "Навещение: сколько оно длится и сколько гулять с собакой?", a: ["Около 1 часа, из них 20–30 минут прогулка", "15 минут, гулять не нужно", "3 часа, гулять всё время", "Сколько захочется"], e: "Навещение — около часа: уход по просьбе клиента и прогулка 20–30 минут." },
     { q: "Что отправлять в приложение, а что хранить у себя?", a: ["В приложение — фото; видео хранить у себя и не удалять", "В приложение — видео, фото не нужны", "Ничего не отправлять", "Всё отправить хозяину в WhatsApp и удалить"], e: "В приложение — только фото. Видео храните у себя: оно может понадобиться в спорной ситуации." },
     { q: "Хозяин дома, лапы у собаки чистые. Мыть лапы обязательно?", a: ["Нет — моете, если грязно и хозяин попросил", "Да, всегда с шампунем", "Да, в любой ситуации", "Нет, никогда нельзя"], e: "Когда хозяин дома, мыть лапы не обязательно. Если грязно и хозяин просил — помойте." },
+    { q: "Собака начала рычать и кидаться на вас. Что делаете?", a: ["Сразу возвращаете собаку домой и пишете или звоните менеджеру в WhatsApp", "Догуливаете оставшееся время", "Наказываете собаку, чтобы слушалась", "Отпускаете поводок и уходите"], e: "Агрессивную собаку сразу возвращаете домой и сообщаете менеджеру в WhatsApp. На этом заказ для вас закончен." },
+    { q: "Вы вернули агрессивную собаку через 30 минут. Что оплачивается?", a: ["30 минут — время, которое вы провели с питомцем", "Ничего", "Весь заказ целиком", "Только если хозяин согласится"], e: "Оплачивается время, проведённое с питомцем: полчаса — значит полчаса." },
+    { q: "Что злит собаку и чего делать нельзя?", a: ["Смотреть в глаза, наклоняться над ней, забирать еду или игрушку", "Стоять спокойно, боком", "Говорить тихо и ровно", "Дать собаке место и отойти"], e: "Взгляд в глаза, нависание, отбирание еды и резкие движения собака воспринимает как угрозу." },
+    { q: "Вы в квартире клиента, хозяина нет. Что можно делать?", a: ["Только то, о чём просил хозяин; в другие комнаты не заходить, вещи не трогать", "Осмотреть всю квартиру", "Взять воды из холодильника", "Прибраться, раз уж зашли"], e: "В доме — только то, что попросил хозяин. Лишнего не делайте, это защищает и вас." },
     { q: "Сколько вы получаете за 1 час работы?", a: ["2 600 ₸", "500 ₸", "10 000 ₸", "Зависит от настроения клиента"], e: "2 600 ₸ за час. Выплата — раз в неделю, по понедельникам." }
   ];
   var PASS = 0.8, NEED = Math.ceil(Q.length * PASS), order = [], qi = 0, score = 0, wrong = [], t0 = 0, last = null;
@@ -878,7 +920,7 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
     opts.forEach(function (o, k) { h += '<button class="opt" data-l="' + LT[k] + '" data-ok="' + (o.ok ? 1 : 0) + '">' + esc(o.t) + "</button>"; });
     h += '</div><div id="qx"></div></div>';
     quiz.innerHTML = h;
-    $("#quizSlide").scrollTop = 0;
+    window.scrollTo(0, 0);
     quiz.querySelectorAll(".opt").forEach(function (b) {
       b.onclick = function () {
         var ok = b.getAttribute("data-ok") === "1";
@@ -932,7 +974,7 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
     h += '<button class="qnext" id="qAgain">' + (pass ? "Пройти ещё раз" : "Пройти тест снова") + "</button>" +
       (L && L.back ? '<button class="ghost" id="qHome">Вернуться в кабинет</button>' : '<button class="ghost" id="qBack2">Повторить обучение</button>') + "</div>";
     quiz.innerHTML = h;
-    $("#quizSlide").scrollTop = 0;
+    window.scrollTo(0, 0);
     $("#qAgain").onclick = start;
     if ($("#qHome")) $("#qHome").onclick = function () { $("#backB").click(); };
     if ($("#qBack2")) $("#qBack2").onclick = function () { go(1); };
@@ -1014,10 +1056,13 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
     if (simEnd.classList.contains("on")) return;
     if (si < ST.length - 1) { si++; simShow(); } else simFinish();
   }
-  function simOpen() { simPre(); si = 0; simOn = true; simEnd.classList.remove("on"); sim.classList.add("open"); simShow(); }
-  function simClose() { simOn = false; sim.classList.remove("open"); push.classList.remove("on"); }
+  function simOpen() { simPre(); si = 0; simOn = true; simEnd.classList.remove("on"); sim.classList.add("open"); document.body.classList.add("lock"); simShow(); }
+  function simClose() { simOn = false; sim.classList.remove("open"); document.body.classList.remove("lock"); simEnd.classList.remove("on"); push.classList.remove("on"); }
   function simFinish() {
     simEnd.classList.add("on");
+    demoLocal = true;
+    try { localStorage.setItem("petgo_training_demo" + (L && L.uid ? "_" + L.uid : ""), "1"); } catch (e) {}
+    go(cur, true);
     if (L && L.ajax) {
       var fd = new FormData(); fd.append("action", "petgo_learn_demo"); fd.append("n", L.nonce);
       fetch(L.ajax, { method: "POST", body: fd, credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.success) { L.demo = j.data.at; demoMark(); } }).catch(function () {});
