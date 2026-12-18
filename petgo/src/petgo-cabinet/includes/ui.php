@@ -171,7 +171,7 @@ function petgo_nav_data($adm) {
 function petgo_nav_groups() {
     return array(
         'clients' => array('clients', 'reviews'),
-        'staff'   => array('staff', 'payroll', 'ninfo', 'hire'),
+        'staff'   => array('staff', 'payroll', 'ninfo', 'hire', 'tests'),
         'site'    => array('site', 'ads', 'shop', 'tags'),
     );
 }

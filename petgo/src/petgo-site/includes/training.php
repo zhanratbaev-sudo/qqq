@@ -1,13 +1,143 @@
 <?php
 /**
- * 42.25: обучение нянь — презентация «как пользоваться приложением» + безопасность + тест.
- * Отдельная страница petgo.kz/?petgo=obuchenie (также ?petgo=training и /obuchenie/ при ЧПУ).
- * Статичная страница из папки training/ отдаётся как есть, без темы и меню сайта.
+ * 42.25–42.26: обучение нянь — презентация «как пользоваться приложением» + безопасность + тест.
+ * Открывается внутри кабинета (кабинет → Профиль → «Обучение и тест», ?pg=learn), тест сдаётся там же,
+ * результат сохраняется у няни (user meta petgo_learn). Администратор видит результаты:
+ * кабинет → Сотрудники → «Обучение» (?pg=tests).
+ * Сама страница — training/index.html, отдаётся по ?petgo=obuchenie&in=1 только вошедшим в кабинет.
  */
 if (!defined('ABSPATH')) {
     exit;
 }
 
+define('PETGO_LEARN_TOTAL', 16);
+define('PETGO_LEARN_NEED', 13);
+
+/* значки в стиле приложения (24×24, линия 1.9) */
+function petgo_learn_icons() {
+    return array(
+        'paw'      => '<circle cx="6" cy="11" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14.5" cy="6.5" r="1.8"/><circle cx="18.5" cy="11" r="1.8"/><path d="M12.2 12c-3 0-5.2 3-5.2 5 0 1.8 1.8 2.6 5.2 2.6s5.2-.8 5.2-2.6c0-2-2.2-5-5.2-5z"/>',
+        'clock'    => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'install'  => '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7.5v7M9 12l3 3 3-3"/>',
+        'shield'   => '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+        'done'     => '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+        'check'    => '<path d="M5 12.5l4.5 4.5L19 7"/>',
+        'map'      => '<path d="M9 4L3 6.5v13L9 17l6 2.5 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v12.5"/>',
+        'star'     => '<path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6 6.8 19.4l1-5.9L3.5 9.4l5.9-.8z"/>',
+        'play'     => '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
+        'jobs'     => '<rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/>',
+        'idcard'   => '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/>',
+        'pin'      => '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+        'qr'       => '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h3v3M20.5 14v.01M14 20.5h3M20.5 17.5v3h-3"/>',
+        'route'    => '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/>',
+        'edit'     => '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+        'home'     => '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+        'link'     => '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+        'key'      => '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/>',
+        'bell'     => '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+        'ban'      => '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+        'camera'   => '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+        'cal'      => '<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+        'scale'    => '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',
+        'chat'     => '<path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.8A8.5 8.5 0 1 1 21 11.5z"/>',
+        'wallet'   => '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/><path d="M6 6l9-3 1.5 3"/>',
+        'user'     => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+        'info'     => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+        'alert'    => '<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.01"/>',
+        'hash'     => '<path d="M5 9h15M4 15h15M10 3.5 8 20.5M16 3.5l-2 17"/>',
+        'door'     => '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M3.5 21h17"/><path d="M14.5 12v.01"/>',
+        'hand'     => '<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13M17 11a1.5 1.5 0 0 1 3 0v3a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4 14.5a1.6 1.6 0 0 1 2.6-1.8L8 14"/>',
+        'zone'     => '<path d="M4 7l5-3 6 3 5-3v13l-5 3-6-3-5 3z" stroke-dasharray="2.5 2.5"/>',
+        'lock'     => '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+        'smile'    => '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.01M15 9.5v.01"/>',
+        'leash'    => '<circle cx="6.5" cy="17.5" r="3"/><path d="M8.7 15.3 18 6"/><path d="M15 4.5h4.5V9"/>',
+        'swap'     => '<path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/>',
+        'phoneoff' => '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M3 3l18 18"/>',
+        'sun'      => '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+        'snow'     => '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/>',
+        'phone'    => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+        'battery'  => '<rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M22 10.5v3M6 10.5v3M9.5 10.5v3M13 10.5v3"/>',
+        'drop'     => '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+        'back'     => '<path d="M15 5l-7 7 7 7"/>',
+        'list'     => '<path d="M4 6h16M4 12h16M4 18h16"/>',
+        'zoom'     => '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/>',
+        'close'    => '<path d="M6 6l12 12M18 6 6 18"/>',
+        'learn'    => '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3V11M21.5 9v5"/>',
+    );
+}
+
+function petgo_learn_svg($n) {
+    $P = petgo_learn_icons();
+    if (!isset($P[$n])) {
+        return '';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $P[$n] . '</svg>';
+}
+
+/* ---------- результаты ---------- */
+function petgo_learn_attempts($uid) {
+    $r = get_user_meta((int) $uid, 'petgo_learn', true);
+    return is_array($r) ? $r : array();
+}
+
+function petgo_learn_best($uid) {
+    $a    = petgo_learn_attempts($uid);
+    $best = array('n' => count($a), 'best' => 0, 'total' => PETGO_LEARN_TOTAL, 'pass' => false, 'pass_at' => 0, 'last_at' => 0);
+    foreach ($a as $x) {
+        $best['last_at'] = max($best['last_at'], (int) $x['at']);
+        if ((int) $x['score'] > $best['best']) {
+            $best['best']  = (int) $x['score'];
+            $best['total'] = (int) $x['total'];
+        }
+        if (!empty($x['pass']) && !$best['pass']) {
+            $best['pass']    = true;
+            $best['pass_at'] = (int) $x['at'];
+        }
+    }
+    return $best;
+}
+
+function petgo_learn_cab_url($args = array()) {
+    return function_exists('petgo_page_url') ? petgo_page_url($args) : home_url('/');
+}
+
+/* сохранить попытку (только вошедший сотрудник) */
+add_action('wp_ajax_petgo_learn_save', function () {
+    if (!check_ajax_referer('petgo_learn', 'n', false)) {
+        wp_send_json_error('nonce', 403);
+    }
+    $uid   = get_current_user_id();
+    $total = isset($_POST['total']) ? (int) $_POST['total'] : 0;
+    $score = isset($_POST['score']) ? (int) $_POST['score'] : -1;
+    if ($total !== PETGO_LEARN_TOTAL || $score < 0 || $score > $total) {
+        wp_send_json_error('bad', 400);
+    }
+    $wrong = array();
+    if (isset($_POST['wrong']) && is_array($_POST['wrong'])) {
+        foreach (array_slice(wp_unslash($_POST['wrong']), 0, $total) as $w) {
+            $wrong[] = mb_substr(sanitize_text_field((string) $w), 0, 240);
+        }
+    }
+    if (count($wrong) !== $total - $score) {
+        wp_send_json_error('bad', 400);
+    }
+    $a   = petgo_learn_attempts($uid);
+    $a[] = array(
+        'at'    => time(),
+        'score' => $score,
+        'total' => $total,
+        'pass'  => $score >= PETGO_LEARN_NEED,
+        'secs'  => max(0, min(86400, isset($_POST['secs']) ? (int) $_POST['secs'] : 0)),
+        'wrong' => $wrong,
+    );
+    if (count($a) > 30) {
+        $a = array_slice($a, -30);
+    }
+    update_user_meta($uid, 'petgo_learn', $a);
+    wp_send_json_success(array('best' => petgo_learn_best($uid)));
+});
+
+/* ---------- сама страница обучения ---------- */
 add_action('parse_request', function ($wp) {
     $req = isset($wp->request) ? trim((string) $wp->request, '/') : '';
     $q   = isset($_GET['petgo']) ? sanitize_key(wp_unslash($_GET['petgo'])) : '';
@@ -15,19 +145,176 @@ add_action('parse_request', function ($wp) {
     if (!in_array($req, $ok, true) && !in_array($q, $ok, true)) {
         return;
     }
+    nocache_headers();
+    /* обучение открывается в кабинете: без входа или не из кабинета — в кабинет (там вход и потом «Обучение») */
+    if (!is_user_logged_in() || empty($_GET['in'])) {
+        if (function_exists('petgo_page_url')) {
+            wp_safe_redirect(petgo_page_url(array('pg' => 'learn')));
+            exit;
+        }
+    }
     $file = dirname(__DIR__) . '/training/index.html';
     if (!is_readable($file)) {
         return;
     }
     $html = (string) file_get_contents($file);
-    $base = plugins_url('training/', PETGO_SITE_FILE);
     $ver  = rawurlencode(PETGO_SITE_VER);
     $html = preg_replace('/((?:src|poster)="(?:img|vid)\/[^"?]+)"/', '$1?v=' . $ver . '"', $html);
-    $html = preg_replace('/<head>/', '<head>' . "\n" . '<base href="' . esc_url($base) . '">', $html, 1);
+    $html = preg_replace_callback('/<i class="ic([^"]*)" data-ic="([a-z]+)"><\/i>/', function ($m) {
+        return '<i class="ic' . $m[1] . '" data-ic="' . $m[2] . '">' . petgo_learn_svg($m[2]) . '</i>';
+    }, $html);
+    $cfg = null;
+    if (is_user_logged_in()) {
+        $u   = wp_get_current_user();
+        $cfg = array(
+            'uid'   => (int) $u->ID,
+            'name'  => $u->display_name,
+            'ajax'  => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('petgo_learn'),
+            'back'  => petgo_learn_cab_url(array('pg' => 'me')),
+            'best'  => petgo_learn_best($u->ID),
+        );
+    }
+    $html = str_replace('/*__LEARN__*/null', wp_json_encode($cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE), $html);
+    $html = preg_replace('/<head>/', '<head>' . "\n" . '<base href="' . esc_url(plugins_url('training/', PETGO_SITE_FILE)) . '">', $html, 1);
     status_header(200);
     header('Content-Type: text/html; charset=utf-8');
     header('X-Robots-Tag: noindex, nofollow');
-    header('Cache-Control: public, max-age=600');
-    echo $html;
+    header('Cache-Control: private, no-store, max-age=0');
+    echo $html; // phpcs:ignore
     exit;
 }, 0);
+
+/* ============================================================
+   В КАБИНЕТЕ
+   ============================================================ */
+function petgo_learn_is_staff() {
+    return function_exists('petgo_can') && (petgo_can('worker') || petgo_can('office'));
+}
+
+/* меню администратора: Сотрудники → «Обучение» */
+add_filter('petgo_nav_items', function ($items, $adm) {
+    if ($adm && function_exists('petgo_can') && petgo_can('office')) {
+        $items['tests'] = array('Обучение', petgo_learn_cab_url(array('pg' => 'tests')), 'reviews', 'd');
+    }
+    return $items;
+}, 10, 2);
+
+add_filter('petgo_app_title', function ($t, $pg) {
+    if ($pg === 'learn') {
+        return 'Обучение';
+    }
+    return $pg === 'tests' ? 'Обучение нянь' : $t;
+}, 10, 2);
+
+add_filter('petgo_app_page', function ($done, $pg) {
+    if ($done) {
+        return $done;
+    }
+    if ($pg === 'learn' && petgo_learn_is_staff()) {
+        $src = add_query_arg(array('petgo' => 'obuchenie', 'in' => 1), home_url('/'));
+        echo '<style>html,body{overflow:hidden!important}.pglearn-fs{position:fixed;inset:0;z-index:2147483000;background:#F4F6F3;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.pglearn-fs iframe{width:100%;height:100%;border:0;display:block}</style>';
+        echo '<div class="pglearn-fs"><iframe src="' . esc_url($src) . '" title="Обучение нянь" allow="autoplay; fullscreen"></iframe></div>';
+        return true;
+    }
+    if ($pg === 'tests' && function_exists('petgo_can') && petgo_can('office')) {
+        petgo_learn_admin();
+        return true;
+    }
+    return false;
+}, 10, 2);
+
+/* строка в «Профиле» няни и напоминание, пока тест не сдан */
+add_action('petgo_app_top', function () {
+    if (!function_exists('petgo_is_nanny') || !petgo_is_nanny()) {
+        return;
+    }
+    $pg = isset($_GET['pg']) ? sanitize_key(wp_unslash($_GET['pg'])) : '';
+    $b  = petgo_learn_best(get_current_user_id());
+    $ic = '<span class="pgn-ri">' . petgo_learn_svg('learn') . '</span>';
+    if ($pg === 'me') {
+        $sub = $b['pass'] ? 'Сдано · ' . $b['best'] . ' из ' . $b['total'] . ' · ' . wp_date('d.m.Y', $b['pass_at'], function_exists('petgo_tz') ? petgo_tz() : null) : ($b['n'] ? 'Не сдано · лучший результат ' . $b['best'] . ' из ' . $b['total'] : 'Как работать в приложении и безопасность · 10 минут');
+        echo '<a class="pgc-card pgn-row pglearn-row" href="' . esc_url(petgo_learn_cab_url(array('pg' => 'learn'))) . '">' . $ic . '<span class="pgn-rt"><b>Обучение и тест</b><small>' . esc_html($sub) . '</small></span>' . ($b['pass'] ? '<span class="pgc-badge ok">Сдан</span>' : '<i class="pgc-bd">1</i>') . (function_exists('petgo_icon') ? petgo_icon('right') : '') . '</a>';
+        return;
+    }
+    if ($b['pass'] || in_array($pg, array('learn', 'ncontract', 'badge'), true)) {
+        return;
+    }
+    echo '<a class="pgc-card pgn-row pglearn-call" href="' . esc_url(petgo_learn_cab_url(array('pg' => 'learn'))) . '">' . $ic . '<span class="pgn-rt"><b>Пройдите обучение и тест</b><small>Как работать в приложении и правила безопасности · 10 минут</small></span>' . (function_exists('petgo_icon') ? petgo_icon('right') : '') . '</a>';
+}, 6);
+
+add_filter('petgo_head_extra', function ($h) {
+    return $h . '<style>.pglearn-row .pgn-ri svg,.pglearn-call .pgn-ri svg{width:22px;height:22px}.pglearn-call{border:1.5px solid var(--ac,#024C46)}.pglearn-row .pgc-badge{margin-left:auto}'
+        . '.pgl-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.pgl-top p{flex:1 1 260px;margin:0;color:var(--mu);font-size:14px;line-height:1.45}'
+        . '.pgl-card{display:block}.pgl-h{display:flex;align-items:center;gap:12px}.pgl-h>div{flex:1;min-width:0}.pgl-h b{display:block}.pgl-h small{color:var(--mu);font-size:13px}'
+        . '.pgl-sc{font-weight:800;font-size:18px;white-space:nowrap}.pgl-card details{margin-top:10px}.pgl-card summary{cursor:pointer;color:var(--ac);font-weight:600;font-size:14px}'
+        . '.pgl-at{background:var(--so);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}.pgl-at ul{margin:6px 0 0 18px;color:var(--mu)}.pgl-at .r{font-weight:700}'
+        . '</style>';
+});
+
+/* страница администратора: кто как сдал тест */
+function petgo_learn_admin() {
+    $f = isset($_GET['ls']) ? sanitize_key(wp_unslash($_GET['ls'])) : 'all';
+    $users = get_users(array('role__in' => array('petgo_nanny'), 'number' => 500, 'orderby' => 'display_name'));
+    $extra = get_users(array('meta_key' => 'petgo_learn', 'number' => 500, 'fields' => 'all'));
+    $seen  = array();
+    $rows  = array();
+    foreach (array_merge($users, $extra) as $u) {
+        if (isset($seen[$u->ID])) {
+            continue;
+        }
+        $seen[$u->ID] = 1;
+        $rows[]       = array($u, petgo_learn_best($u->ID));
+    }
+    $cnt = array('all' => count($rows), 'pass' => 0, 'fail' => 0, 'none' => 0);
+    foreach ($rows as $r) {
+        $cnt[$r[1]['pass'] ? 'pass' : ($r[1]['n'] ? 'fail' : 'none')]++;
+    }
+    usort($rows, function ($a, $b) {
+        return $b[1]['last_at'] - $a[1]['last_at'];
+    });
+    $tz = function_exists('petgo_tz') ? petgo_tz() : null;
+    echo '<div class="pgl-top"><p>Няня открывает обучение в своём кабинете: Профиль → «Обучение и тест». Тест — ' . PETGO_LEARN_TOTAL . ' вопросов, сдан при ' . PETGO_LEARN_NEED . '+ правильных. Здесь видно каждую попытку и ошибки.</p>'
+        . '<a class="pgc-btn sm sec" href="' . esc_url(petgo_learn_cab_url(array('pg' => 'learn'))) . '">Открыть обучение</a></div>';
+    echo '<div class="pgc-chips" style="margin-bottom:14px">';
+    foreach (array('all' => 'Все', 'pass' => 'Сдали', 'fail' => 'Не сдали', 'none' => 'Не проходили') as $k => $l) {
+        echo '<a class="pgc-chip' . ($f === $k ? ' on' : '') . '" href="' . esc_url(petgo_learn_cab_url(array('pg' => 'tests', 'ls' => $k))) . '">' . esc_html($l) . ' <i>' . (int) $cnt[$k] . '</i></a>';
+    }
+    echo '</div>';
+    $any = false;
+    foreach ($rows as $r) {
+        list($u, $b) = $r;
+        $k = $b['pass'] ? 'pass' : ($b['n'] ? 'fail' : 'none');
+        if ($f !== 'all' && $f !== $k) {
+            continue;
+        }
+        $any = true;
+        $av  = function_exists('petgo_av') && function_exists('petgo_user_avatar_url') ? petgo_av(petgo_user_avatar_url($u->ID), $u->display_name) : '';
+        $bd  = $b['pass'] ? '<span class="pgc-badge ok">Сдал(а)</span>' : ($b['n'] ? '<span class="pgc-badge late">Не сдал(а)</span>' : '<span class="pgc-badge">Не проходил(а)</span>');
+        $sub = $b['n'] ? ('Попыток: ' . $b['n'] . ' · последняя ' . wp_date('d.m.Y H:i', $b['last_at'], $tz) . ($b['pass'] ? ' · сдан ' . wp_date('d.m.Y', $b['pass_at'], $tz) : '')) : 'Ещё не открывал(а) тест';
+        echo '<div class="pgc-card pgl-card"><div class="pgl-h">' . $av . '<div><b>' . esc_html($u->display_name) . '</b><small>' . esc_html($sub) . '</small><div style="margin-top:4px">' . $bd . '</div></div>' . ($b['n'] ? '<span class="pgl-sc">' . (int) $b['best'] . '/' . (int) $b['total'] . '</span>' : '') . '</div>';
+        $at = array_reverse(petgo_learn_attempts($u->ID));
+        if ($at) {
+            echo '<details><summary>Все попытки и ошибки</summary>';
+            foreach ($at as $x) {
+                $m = (int) floor($x['secs'] / 60);
+                echo '<div class="pgl-at"><span class="r" style="color:' . (!empty($x['pass']) ? '#0B6B5C' : '#D63B2F') . '">' . (int) $x['score'] . ' из ' . (int) $x['total'] . (!empty($x['pass']) ? ' — сдан' : ' — не сдан') . '</span> · ' . esc_html(wp_date('d.m.Y H:i', (int) $x['at'], $tz)) . ($x['secs'] ? ' · ' . $m . ' мин ' . ((int) $x['secs'] % 60) . ' с' : '');
+                if (!empty($x['wrong'])) {
+                    echo '<ul>';
+                    foreach ((array) $x['wrong'] as $w) {
+                        echo '<li>' . esc_html($w) . '</li>';
+                    }
+                    echo '</ul>';
+                } else {
+                    echo '<br><small class="mu">Без ошибок</small>';
+                }
+                echo '</div>';
+            }
+            echo '</details>';
+        }
+        echo '</div>';
+    }
+    if (!$any) {
+        echo '<p class="mu">Пока никого.</p>';
+    }
+}
