@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#024C46">
+<title>PetGo · Обучение нянь</title>
+<style>
+:root{--ac:#024C46;--ac2:#0B6B5C;--mint:#3DBE8B;--bg:#F4F6F3;--ink:#17211F;--mut:#5E6B67;--red:#D63B2F;--redbg:#FDECEA;--card:#fff;--r:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;height:100dvh}
+/* шапка */
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;background:var(--bg);z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.2px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--ac);display:grid;place-items:center;font-style:normal;font-size:17px}
+.logo small{font-weight:600;color:var(--mut);font-size:13px}
+.cnt{margin-left:auto;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.menu-b{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.menu-b span,.menu-b span::before,.menu-b span::after{display:block;width:16px;height:2px;border-radius:2px;background:var(--ink);position:relative;content:""}
+.menu-b span::before{position:absolute;top:-5px}.menu-b span::after{position:absolute;top:5px}
+.bar{flex:none;height:4px;margin:0 16px;border-radius:4px;background:#dfe5e1;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--mint));border-radius:4px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+/* лента слайдов */
+.view{flex:1;position:relative;overflow:hidden}
+.track{position:absolute;inset:0;display:flex;transition:transform .5s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.track.drag{transition:none}
+.slide{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 24px;display:flex;flex-direction:column;gap:16px}
+.slide>*{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.slide.on>*{opacity:1;transform:none}
+.slide.on>*:nth-child(2){transition-delay:.12s}
+.vis{flex:none;position:relative;display:flex;justify-content:center;align-items:center}
+.txt{max-width:620px;width:100%;margin:0 auto}
+.kick{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ac2);background:#E3F1EA;padding:5px 10px;border-radius:99px;margin-bottom:10px}
+.warn .kick{color:var(--red);background:var(--redbg)}
+h1{font-size:34px;line-height:1.08;letter-spacing:-.8px}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.5px;margin-bottom:10px}
+p{color:#2c3835;margin-bottom:10px}
+p.lead{font-size:17px}
+.pts{list-style:none;display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.pts li{background:var(--card);border-radius:16px;padding:11px 14px 11px 44px;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.pts li::before{content:attr(data-i);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:#E3F1EA}
+.pts li b{display:block}
+.pts.no li::before{background:var(--redbg)}
+.tip{margin-top:12px;border-radius:16px;padding:12px 14px;background:#FFF6DB;border:1px solid #F3DF9E;font-size:15px}
+.tip.red{background:var(--redbg);border-color:#F5C2BC;color:#7A1E16}
+.tip b{display:block;margin-bottom:2px}
+.ui{display:inline-block;background:var(--ac);color:#fff;font-weight:700;font-size:14px;padding:2px 9px;border-radius:8px;white-space:nowrap}
+.ui.g{background:#E3F1EA;color:var(--ac)}
+/* телефон со скриншотом */
+.phone{position:relative;height:min(40vh,430px);aspect-ratio:9/17;border-radius:34px;padding:7px;background:#111;box-shadow:0 18px 40px -14px rgba(2,76,70,.45),0 0 0 1px rgba(0,0,0,.2)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:28px;display:block;background:#fff}
+.phone::after{content:"";position:absolute;top:12px;left:50%;width:30%;height:16px;margin-left:-15%;border-radius:10px;background:#111}
+.phone .zoom{position:absolute;right:-6px;bottom:14px;background:#fff;border-radius:99px;font-size:12px;font-weight:700;padding:5px 9px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.pic{width:100%;max-width:520px;height:min(36vh,420px);border-radius:var(--r);overflow:hidden;position:relative;box-shadow:0 18px 40px -16px rgba(0,0,0,.35)}
+.pic img,.pic video{width:100%;height:100%;object-fit:cover;display:block}
+.pic .tag{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700}
+/* обложки */
+.cover{position:relative;padding:0;justify-content:flex-end}
+.cover>video,.cover>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1!important;transform:none!important}
+.cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 25%,rgba(2,30,28,.88) 75%);z-index:1}
+.cover .txt{position:relative;z-index:2;color:#fff;padding:24px 20px calc(28px + env(safe-area-inset-bottom));max-width:680px}
+.cover p{color:rgba(255,255,255,.9)}
+.cover .kick{background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px)}
+.cover.warn .kick{background:var(--red);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chips span{background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--mint);color:#04241f;font-weight:800;font-size:17px;padding:15px 26px;border-radius:16px;box-shadow:0 10px 24px -8px rgba(61,190,139,.7)}
+/* путь заказа */
+.flow{display:grid;grid-template-columns:1fr;gap:0;margin:8px 0}
+.flow div{display:flex;gap:12px;align-items:flex-start;padding:0 0 14px;position:relative}
+.flow div::after{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:#cfe1d8}
+.flow div:last-child::after{display:none}
+.flow i{flex:none;width:40px;height:40px;border-radius:13px;background:var(--ac);color:#fff;display:grid;place-items:center;font-style:normal;font-size:19px}
+.flow b{display:block}
+.flow span{color:var(--mut);font-size:14px}
+/* дорога */
+.road{width:100%;max-width:520px;height:min(34vh,380px);border-radius:var(--r);background:#3b4442;position:relative;overflow:hidden;box-shadow:0 18px 40px -16px rgba(0,0,0,.35)}
+.road .walk{position:absolute;left:0;right:0;top:0;height:30%;background:#d9dcd5}
+.road .walk2{position:absolute;left:0;right:0;bottom:0;height:24%;background:#d9dcd5}
+.road .curb{position:absolute;left:0;right:0;top:30%;height:6px;background:#a9ada6}
+.road .zebra{position:absolute;left:38%;width:24%;top:31%;bottom:24%;background:repeating-linear-gradient(90deg,#f4f4f4 0 14px,transparent 14px 28px);opacity:.9;transform:rotate(90deg) scale(1.6,.62);transform-origin:center}
+.road .line{position:absolute;left:0;right:0;top:57%;height:4px;background:repeating-linear-gradient(90deg,#f2c94c 0 26px,transparent 26px 46px)}
+.road .car{position:absolute;top:40%;font-size:40px;animation:car 3.6s linear infinite;left:-20%}
+.road .car.b{top:62%;animation-duration:4.4s;animation-direction:reverse;animation-delay:-1.5s}
+@keyframes car{to{left:110%}}
+.road .dog{position:absolute;top:8%;left:46%;font-size:34px}
+.road .me{position:absolute;top:6%;left:56%;font-size:38px}
+.road .lab{position:absolute;right:10px;top:10px;background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:800;color:var(--red)}
+.road .ok{position:absolute;left:10px;bottom:10px;background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:800;color:var(--ac)}
+/* ряды «да / нет» */
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.dd>div{background:#fff;border-radius:16px;padding:12px}
+.dd h4{font-size:14px;margin-bottom:6px}
+.dd .y h4{color:var(--ac2)}.dd .n h4{color:var(--red)}
+.dd ul{list-style:none;font-size:14px;display:flex;flex-direction:column;gap:5px}
+/* тест */
+.quiz{max-width:620px;width:100%;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin-bottom:8px}
+.qbar{height:6px;border-radius:6px;background:#dfe5e1;overflow:hidden;margin-bottom:16px}
+.qbar b{display:block;height:100%;background:var(--ac);width:0;transition:width .4s}
+.q h3{font-size:21px;line-height:1.25;margin-bottom:14px;letter-spacing:-.3px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{text-align:left;background:#fff;border:2px solid transparent;border-radius:16px;padding:13px 14px 13px 46px;position:relative;font-size:16px;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:border-color .2s,background .2s,transform .1s}
+.opt:active{transform:scale(.99)}
+.opt::before{content:attr(data-l);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:8px;background:#EEF2EF;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--mut)}
+.opt.ok{border-color:var(--mint);background:#EAF8F1}
+.opt.ok::before{content:"✓";background:var(--mint);color:#fff}
+.opt.bad{border-color:var(--red);background:var(--redbg)}
+.opt.bad::before{content:"✕";background:var(--red);color:#fff}
+.opt[disabled]{cursor:default}
+.expl{margin-top:12px;border-radius:16px;padding:12px 14px;font-size:15px}
+.expl.y{background:#EAF8F1;color:#0c4d38}.expl.n{background:var(--redbg);color:#7A1E16}
+.qnext{margin-top:14px;width:100%;background:var(--ac);color:#fff;font-weight:800;padding:15px;border-radius:16px}
+.res{text-align:center}
+.res .ring{width:150px;height:150px;margin:6px auto 14px;border-radius:50%;display:grid;place-items:center;position:relative}
+.res .ring b{font-size:40px;letter-spacing:-1px}
+.res .ring small{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.cert{background:#fff;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 10px 30px -16px rgba(0,0,0,.25);border:2px dashed #cfe1d8}
+.cert input{width:100%;border:0;border-bottom:2px solid #cfe1d8;font:inherit;font-size:20px;font-weight:800;text-align:center;padding:6px;margin:6px 0 4px;outline:none;background:transparent}
+.cert .d{font-size:13px;color:var(--mut)}
+.miss{text-align:left;margin-top:12px}
+.miss li{background:var(--redbg);border-radius:14px;padding:10px 12px;margin-bottom:8px;list-style:none;font-size:14px}
+.miss li b{display:block}
+.ghost{margin-top:10px;width:100%;background:#fff;color:var(--ac);font-weight:800;padding:14px;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* низ */
+.nav{flex:none;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(244,246,243,0),var(--bg) 30%);z-index:5}
+.nav button{height:52px;border-radius:16px;font-weight:800;font-size:16px}
+.prev{width:56px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.next{flex:1;background:var(--ac);color:#fff}
+.prev:disabled{opacity:.35}
+.app.dark .nav{background:none;position:absolute;left:0;right:0;bottom:0}
+.app.dark .top{background:transparent;position:absolute;left:0;right:0;top:0}
+.app.dark .top .logo,.app.dark .cnt{color:#fff}.app.dark .logo small{color:rgba(255,255,255,.75)}
+.app.dark .bar{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 58px);z-index:5;background:rgba(255,255,255,.25)}
+.app.dark .cover .txt{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.more{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;background:rgba(23,33,31,.82);color:#fff;font-size:13px;font-weight:700;padding:7px 14px;border-radius:99px;pointer-events:none;transition:opacity .3s;animation:bob 1.6s ease-in-out infinite}
+.more.off{opacity:0}
+@keyframes bob{50%{transform:translate(-50%,-4px)}}
+/* содержание */
+.toc{position:fixed;inset:0;z-index:20;background:rgba(10,20,18,.45);backdrop-filter:blur(4px);display:flex;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .25s}
+.toc.open{opacity:1;pointer-events:auto}
+.toc .pane{width:min(360px,88vw);height:100%;background:var(--bg);padding:calc(env(safe-area-inset-top) + 16px) 12px 20px;overflow-y:auto;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.toc.open .pane{transform:none}
+.toc h3{padding:4px 8px 10px;font-size:18px}
+.toc button{display:flex;gap:10px;width:100%;text-align:left;padding:10px;border-radius:12px;font-size:15px}
+.toc button i{font-style:normal;color:var(--mut);width:22px;flex:none;font-variant-numeric:tabular-nums}
+.toc button.cur{background:#fff;font-weight:800}
+.toc .sec{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);padding:14px 10px 4px}
+/* просмотр скриншота */
+.lb{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.lb.open{opacity:1;pointer-events:auto}
+.lb img{max-width:100%;max-height:100%;border-radius:18px}
+.lb button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:22px}
+@media (min-width:900px){
+  .slide{flex-direction:row;align-items:center;justify-content:center;gap:56px;padding:20px 48px 30px}
+  .slide:not(.cover)>.vis{flex:0 0 auto}
+  .phone{height:min(70vh,620px)}
+  .pic,.road{height:min(62vh,560px);width:440px}
+  .txt{max-width:560px;margin:0}
+  h1{font-size:54px}h2{font-size:36px}
+  .cover{justify-content:flex-end;align-items:flex-end}
+  .cover .txt{padding:40px 56px 120px}
+  .nav{max-width:560px;width:100%;margin:0 auto}
+  .app.dark .nav{left:50%;transform:translateX(-50%)}
+  .quiz{max-width:640px}
+}
+@media (prefers-reduced-motion:reduce){.track,.slide>*{transition:none!important}.road .car{animation:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="logo"><i>🐾</i><div>PetGo<br><small>Обучение нянь</small></div></div>
+    <div class="cnt" id="cnt">1 / 1</div>
+    <button class="menu-b" id="menuB" aria-label="Содержание"><span></span></button>
+  </header>
+  <div class="bar"><b id="bar"></b></div>
+
+  <main class="view" id="view">
+    <div class="track" id="track">
+
+      <!-- 1. Обложка -->
+      <section class="slide cover" data-t="Добро пожаловать" data-dark>
+        <video src="vid/keks2.mp4" poster="vid/keks2.jpg" muted loop playsinline autoplay preload="auto"></video>
+        <div class="txt">
+          <div class="kick">🐾 PetGo · для новых нянь</div>
+          <h1>Как работать в&nbsp;приложении и&nbsp;гулять безопасно</h1>
+          <p class="lead">Короткое обучение на примере нашего Кекса. Листайте влево или нажимайте «Далее».</p>
+          <div class="chips"><span>⏱ ~10 минут</span><span>📱 Приложение</span><span>🚦 Безопасность</span><span>✅ Тест в конце</span></div>
+        </div>
+      </section>
+
+      <!-- 2. Что такое PetGo -->
+      <section class="slide" data-t="Что такое PetGo">
+        <div class="vis"><div class="pic"><video src="vid/promo.mp4" poster="vid/promo.jpg" controls playsinline preload="none"></video></div></div>
+        <div class="txt">
+          <div class="kick">Знакомство</div>
+          <h2>PetGo — няни для собак и&nbsp;кошек</h2>
+          <p class="lead">Хозяин заказывает прогулку или визит в приложении. Вы приходите, гуляете и отправляете отчёт. Хозяин всё время видит прогулку на карте.</p>
+          <ul class="pts">
+            <li data-i="🗺"><b>Хозяин видит вас онлайн</b>Где вы гуляете, статусы и фото — в реальном времени.</li>
+            <li data-i="⭐"><b>Вы — лицо PetGo</b>От вашей прогулки зависит, вернётся ли клиент.</li>
+          </ul>
+          <p style="font-size:14px;color:var(--mut)">▶ Посмотрите ролик — его видят наши клиенты.</p>
+        </div>
+      </section>
+
+      <!-- 3. Путь заказа -->
+      <section class="slide" data-t="Как проходит заказ">
+        <div class="txt">
+          <div class="kick">Весь заказ за 1 минуту</div>
+          <h2>Как проходит один заказ</h2>
+          <div class="flow">
+            <div><i>📥</i><p><b>Берёте или принимаете заказ</b><span>«Взять» — свободные заказы, «Принять» — если заказ назначили вам.</span></p></div>
+            <div><i>🪪</i><p><b>За 15 минут — бейдж</b><span>Приложение напомнит, покажете ID-карту хозяину.</span></p></div>
+            <div><i>📍</i><p><b>«Я пришёл»</b><span>Нажимаете у двери — отправляется ваше место.</span></p></div>
+            <div><i>🔳</i><p><b>Забираете питомца по QR</b><span>Сканируете QR хозяина.</span></p></div>
+            <div><i>🦮</i><p><b>Прогулка</b><span>Трансляция, зона, статусы, фото хозяину.</span></p></div>
+            <div><i>📝</i><p><b>Отчёт + фото</b><span>Настроение, что сделали, фото обязательно.</span></p></div>
+            <div><i>🏠</i><p><b>Возвращаете по QR</b><span>Заказ завершён — деньги в «Доходе».</span></p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Вход -->
+      <section class="slide" data-t="Вход и установка" data-sec="Приложение">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_login.jpg" alt="Экран входа"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 1 · Вход</div>
+          <h2>Вход в приложение</h2>
+          <ul class="pts">
+            <li data-i="🔗"><b>Откройте petgo.kz/?page_id=8</b>Ссылку даст администратор.</li>
+            <li data-i="🔑"><b>Логин или почта + пароль</b>Забыли пароль — «Забыли пароль?», код придёт на почту.</li>
+            <li data-i="📲"><b>Добавьте на экран «Домой»</b>iPhone: Safari → «Поделиться» → «На экран Домой». Android: Chrome → ⋮ → «Установить приложение».</li>
+            <li data-i="🔔"><b>Разрешите уведомления и геолокацию</b>Без геолокации не работают «Я пришёл», трансляция и зона.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 5. Договор -->
+      <section class="slide" data-t="Договор через eGov">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_me.jpg" alt="Договор в профиле"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 2 · Договор</div>
+          <h2>Сначала — подпишите договор</h2>
+          <p class="lead">Сверху появится плашка «Подпишите договор с PetGo». Подписание через eGov — около 2 минут.</p>
+          <div class="tip red"><b>⛔ Без договора нельзя работать</b>Пока договор не подписан, вы не сможете брать, принимать и начинать заказы.</div>
+          <p style="margin-top:12px">После подписи в «Профиле» видно: <span class="ui g">Подписан через eGov</span></p>
+        </div>
+      </section>
+
+      <!-- 6. Анкета -->
+      <section class="slide" data-t="Анкета няни">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_me2.jpg" alt="Профиль"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 3 · Профиль</div>
+          <h2>Заполните анкету</h2>
+          <p>Клиенты видят её на сайте, а приложение подбирает вам заказы по ней.</p>
+          <ul class="pts">
+            <li data-i="📸"><b>Фото, имя, телефон</b>Настоящее фото лица, хорошо освещённое.</li>
+            <li data-i="🗓"><b>График</b>Когда вы готовы гулять.</li>
+            <li data-i="🏠"><b>Адрес</b>Чтобы предлагать заказы рядом.</li>
+            <li data-i="⚖️"><b>Вес собак и породы</b>С какими собаками вы справитесь. Честно!</li>
+            <li data-i="💬"><b>«О себе»</b>Опыт, свои животные — пару предложений.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 7. Меню -->
+      <section class="slide" data-t="Главный экран">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_home.jpg" alt="Текущие заказы"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Навигация</div>
+          <h2>5 вкладок внизу</h2>
+          <ul class="pts">
+            <li data-i="🕐"><b>Текущие</b>Ваши заказы на сегодня и вперёд.</li>
+            <li data-i="✔️"><b>Выполнено</b>История завершённых заказов.</li>
+            <li data-i="📥"><b>Взять</b>Свободные заказы без няни.</li>
+            <li data-i="💰"><b>Доход</b>Сколько вы заработали.</li>
+            <li data-i="👤"><b>Профиль</b>Анкета, договор, бейдж, «Для нянь».</li>
+          </ul>
+          <p style="font-size:14px;color:var(--mut)">🔔 сверху — уведомления, 💬 — чат с поддержкой.</p>
+        </div>
+      </section>
+
+      <!-- 8. Взять -->
+      <section class="slide" data-t="Взять заказ">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_jobs.jpg" alt="Взять заказ"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 4 · Заказы</div>
+          <h2>«Взять заказ»</h2>
+          <p class="lead">Здесь все заказы без няни. Нажмите <span class="ui">Взять</span> — заказ сразу станет вашим.</p>
+          <ul class="pts">
+            <li data-i="⚖️"><b>Серый заказ «Не подходит по весу или породе»</b>Собака не подходит под вашу анкету.</li>
+            <li data-i="⏰"><b>«В это время у вас уже есть заказ»</b>Два заказа одновременно — нельзя.</li>
+            <li data-i="🗓"><b>«Вне вашего графика»</b>Только подсказка — взять можно.</li>
+          </ul>
+          <div class="tip"><b>💡 Берите только то, что точно сделаете</b>Взяли — значит, придёте вовремя.</div>
+        </div>
+      </section>
+
+      <!-- 9. Принять / отказаться -->
+      <section class="slide" data-t="Принять или отказаться">
+        <div class="vis"><div class="pic"><img src="img/keks2.jpg" alt="Кекс"><span class="tag">Кекс ждёт свою няню 🐶</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 5 · Назначенный заказ</div>
+          <h2>Вам назначили заказ</h2>
+          <p class="lead">Если заказ дал администратор или выбрал клиент — откройте его и нажмите <span class="ui">Принять заказ</span> или <span class="ui g">Отказаться</span>.</p>
+          <div class="tip red"><b>⏳ Правило 12 часов</b>Отказаться самому можно не позже чем за 12 часов до начала. Потом — только через администратора.</div>
+          <p style="margin-top:12px">Перед заказом откройте «О питомце» и «Адрес на карте» — там кличка, порода, вес, особенности и куда идти.</p>
+        </div>
+      </section>
+
+      <!-- 10. Бейдж -->
+      <section class="slide" data-t="Бейдж за 15 минут">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_home.jpg" alt="Уведомление-бейдж" style="object-position:top"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 6 · Перед заказом</div>
+          <h2>Бейдж PetGo</h2>
+          <p class="lead">За 15 минут до заказа сверху появится карточка <b>«PetGo · бейдж — вы почти на месте»</b>.</p>
+          <ul class="pts">
+            <li data-i="🪪"><b>Нажмите на неё у двери</b>Покажите хозяину ID-карту: фото, имя, ID, QR.</li>
+            <li data-i="👤"><b>Ещё бейдж есть в «Профиле» → «Мой бейдж»</b></li>
+            <li data-i="⏱"><b>Приходите за 5–10 минут</b>Опоздание видно хозяину и администратору.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 11. Я пришёл -->
+      <section class="slide" data-t="«Я пришёл»">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_o_soon.jpg" alt="Я пришёл"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 7 · На месте</div>
+          <h2>Нажмите «Я пришёл»</h2>
+          <p class="lead">Когда стоите у двери клиента — нажмите <span class="ui">Я пришёл (отправить местоположение)</span>. Приложение проверит, что вы правда на адресе.</p>
+          <div class="tip"><b>😬 Опоздали?</b>Приложение покажет «опоздал на N мин» и попросит объяснительную: «Почему опоздали?» → «Отправить объяснительную». Если видите, что опаздываете — заранее напишите хозяину.</div>
+        </div>
+      </section>
+
+      <!-- 12. QR -->
+      <section class="slide" data-t="Забрать питомца по QR">
+        <div class="vis"><div class="pic"><img src="img/keks1.jpg" alt="Кекс на поводке" style="object-position:center 30%"><span class="tag">Сначала проверьте шлейку 👆</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 8 · Забрали</div>
+          <h2>Заберите питомца по QR</h2>
+          <ul class="pts">
+            <li data-i="🔳"><b>Хозяин дома</b><span class="ui">Сканировать QR хозяина</span> — QR у хозяина в его приложении.</li>
+            <li data-i="🔢"><b>Камера не работает</b>Введите 6 цифр под QR-кодом.</li>
+            <li data-i="🚪"><b>Хозяина нет дома</b><span class="ui g">Хозяина нет дома — без QR</span> — отправится ваше место.</li>
+          </ul>
+          <div class="tip"><b>✋ До выхода из квартиры</b>Ошейник/шлейка: между ремнём и шеей проходят 2 пальца, не больше. Карабин защёлкнут. Пакеты и вода с собой.</div>
+        </div>
+      </section>
+
+      <!-- 13. Трансляция -->
+      <section class="slide" data-t="Прогулка и трансляция">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_o_status.jpg" alt="Трансляция прогулки"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 9 · Прогулка</div>
+          <h2>Хозяин видит прогулку</h2>
+          <p class="lead">После QR начинается <b>трансляция</b>: хозяин видит на карте, где вы.</p>
+          <ul class="pts">
+            <li data-i="📱"><b>Не закрывайте приложение</b>Иначе трансляция прервётся. Телефон заряжен (лучше 50%+).</li>
+            <li data-i="🐕"><b>Статусы</b>Нажимайте «Гуляем», «Играем», «Пьём водичку», «Сделали дела» — хозяину приятно.</li>
+            <li data-i="📸"><b>«Фото хозяину»</b>Пара фото за прогулку — появятся у хозяина на карте.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 14. Зона -->
+      <section class="slide" data-t="Зона прогулки">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_o_zone.jpg" alt="Зона прогулки"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 10 · Зона</div>
+          <h2>Гуляйте внутри зоны</h2>
+          <p class="lead">Хозяин может нарисовать на карте, где гулять (синий контур).</p>
+          <div class="tip red"><b>🚧 Вышли за границу</b>Приложение предупредит вас, а хозяину придёт сообщение. Сразу возвращайтесь в зону.</div>
+          <p style="margin-top:12px">Зона нет — гуляйте во дворах и парках рядом с домом, подальше от дорог.</p>
+        </div>
+      </section>
+
+      <!-- 15. Завершение -->
+      <section class="slide" data-t="Когда можно завершить">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_o_lock.jpg" alt="Завершить можно в"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 11 · Время</div>
+          <h2>Гуляйте всё оплаченное время</h2>
+          <p class="lead">Кнопки отчёта и возврата откроются только когда пройдёт время, которое заказал клиент: <b>«Завершить можно в 18:40»</b>.</p>
+          <ul class="pts">
+            <li data-i="⏱"><b>Время считается с момента, как забрали питомца</b></li>
+            <li data-i="🔒"><b>Раньше завершить нельзя</b>Даже если собака устала — отдохните на лавочке, попейте воды.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 16. Отчёт -->
+      <section class="slide" data-t="Отчёт хозяину">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_o_rep.jpg" alt="Отчёт"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 12 · Отчёт</div>
+          <h2>Отчёт для хозяина</h2>
+          <p>За несколько минут до конца появится «Скоро возврат. Напишите хозяину» — напишите в WhatsApp, что подходите.</p>
+          <ul class="pts">
+            <li data-i="😊"><b>Настроение</b>Грустил · Скучал · Спокоен · Доволен · Счастлив.</li>
+            <li data-i="✅"><b>Что сделано</b>Сделал дела · Вода · Поиграли · Помыли лапы.</li>
+            <li data-i="✍️"><b>Пара слов хозяину</b>Например: «Кекс отлично погулял, познакомился с овчаркой».</li>
+            <li data-i="📸"><b>Фото питомца — обязательно</b>Без фото заказ не завершить.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 17. Возврат -->
+      <section class="slide" data-t="Вернуть питомца">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_o_ret.jpg" alt="Вернул — QR"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Шаг 13 · Возврат</div>
+          <h2>Верните питомца по QR</h2>
+          <ul class="pts">
+            <li data-i="🔳"><b>Хозяин дома</b><span class="ui">Вернул(а) — сканировать QR хозяина</span> — заказ завершится сразу.</li>
+            <li data-i="🚪"><b>Хозяина нет</b><span class="ui g">Хозяина нет дома — завершить без QR</span> — заказ подтвердит администратор.</li>
+          </ul>
+          <div class="tip"><b>🏠 Перед уходом</b>Снимите поводок, помойте лапы (если просили), проверьте воду в миске, закройте дверь.</div>
+        </div>
+      </section>
+
+      <!-- 18. Доход -->
+      <section class="slide" data-t="Доход">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_earn.jpg" alt="Доход"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Деньги</div>
+          <h2>2 600 ₸ за каждый час</h2>
+          <p class="lead">Во вкладке «Доход» видно, сколько вы заработали сегодня, за неделю и за месяц.</p>
+          <ul class="pts">
+            <li data-i="📅"><b>Выплата раз в неделю, по понедельникам</b>За завершённые и подтверждённые заказы.</li>
+            <li data-i="⭐"><b>Больше заказов и хороших отзывов</b>Тем выше вы в списке у клиентов.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 19. Для нянь -->
+      <section class="slide" data-t="«Для нянь»">
+        <div class="vis"><div class="phone" data-zoom><img src="img/s_me.jpg" alt="Для нянь"><span class="zoom">🔍</span></div></div>
+        <div class="txt">
+          <div class="kick">Новости</div>
+          <h2>Раздел «Для нянь»</h2>
+          <p class="lead">Профиль → «Для нянь»: объявления и опросы от PetGo. Заглядывайте туда каждый день.</p>
+          <p>Вопросы — в чат 💬 (сверху справа) или администратору.</p>
+        </div>
+      </section>
+
+      <!-- 20. Безопасность обложка -->
+      <section class="slide cover warn" data-t="Главное — безопасность" data-dark data-sec="Безопасность">
+        <img class="bg" src="img/keks3.jpg" alt="" style="object-position:center 35%">
+        <div class="txt">
+          <div class="kick">⚠️ Самое важное</div>
+          <h1>Безопасность питомца</h1>
+          <p class="lead">Это чужая собака, и мы отвечаем за её жизнь. Эти правила нарушать нельзя.</p>
+        </div>
+      </section>
+
+      <!-- 21. Дорога -->
+      <section class="slide warn" data-t="🚦 Дорога">
+        <div class="vis">
+          <div class="road" aria-hidden="true">
+            <div class="walk"></div><div class="walk2"></div><div class="curb"></div><div class="zebra"></div><div class="line"></div>
+            <div class="car">🚗</div><div class="car b">🚙</div><div class="dog">🐕</div><div class="me">🚶</div>
+            <div class="lab">Стоп у бордюра</div><div class="ok">Только по зебре</div>
+          </div>
+        </div>
+        <div class="txt">
+          <div class="kick">🚦 Правило №1</div>
+          <h2>Не подходите к дороге</h2>
+          <p class="lead">Гуляйте во дворах, парках и внутри зоны. К дороге — только если без этого никак.</p>
+          <ul class="pts no">
+            <li data-i="🦓"><b>Только по пешеходному переходу, на зелёный</b></li>
+            <li data-i="✋"><b>Перед бордюром — остановка</b>Собака стоит или сидит рядом, потом идёте вместе.</li>
+            <li data-i="🔗"><b>Поводок коротко, в руке намотан</b>Рулетку — зафиксировать на короткой длине.</li>
+            <li data-i="↔️"><b>Собака с вашей стороны, дальней от машин</b></li>
+            <li data-i="📵"><b>Без телефона в руке на переходе</b></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 22. Поводок -->
+      <section class="slide warn" data-t="Поводок и амуниция">
+        <div class="vis"><div class="pic"><video src="vid/keks1.mp4" muted loop playsinline preload="none"></video><span class="tag">Поводок — всегда в руке</span></div></div>
+        <div class="txt">
+          <div class="kick">🦮 Правило №2</div>
+          <h2>Собака всегда на поводке</h2>
+          <ul class="pts no">
+            <li data-i="⛔"><b>Не отпускайте с поводка — никогда</b>Даже в парке и даже «она послушная».</li>
+            <li data-i="🖐"><b>Петля поводка — на запястье</b>И держите той же рукой.</li>
+            <li data-i="🔍"><b>Проверка перед выходом</b>Шлейка/ошейник — 2 пальца; карабин и застёжки целые.</li>
+            <li data-i="😨"><b>Собака испугалась (салют, сигнал)</b>Держите крепко, присядьте рядом, уведите в спокойное место.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 23. Люди, собаки, еда -->
+      <section class="slide warn" data-t="Другие собаки и еда">
+        <div class="vis"><div class="pic"><img src="img/keks3.jpg" alt="Кекс на траве" style="object-position:center 40%"><span class="tag">Кекс: «Можно мне это?» — Нет 🙂</span></div></div>
+        <div class="txt">
+          <div class="kick">🍖 Правило №3</div>
+          <h2>Чужие собаки и находки</h2>
+          <div class="dd">
+            <div class="y"><h4>✅ Можно</h4><ul><li>Вода из своей бутылки</li><li>Лакомства хозяина</li><li>Обходить других собак</li><li>Убирать за собакой</li></ul></div>
+            <div class="n"><h4>⛔ Нельзя</h4><ul><li>Подбирать с земли — кости, еду, мусор</li><li>Кормить своим</li><li>Подпускать к незнакомым собакам</li><li>Давать гладить чужим без контроля</li></ul></div>
+          </div>
+          <div class="tip"><b>🐕‍🦺 Если подбежала чужая собака</b>Не кричите и не беритесь за неё руками. Спокойно уводите своего питомца, держите поводок коротко.</div>
+        </div>
+      </section>
+
+      <!-- 24. Погода -->
+      <section class="slide warn" data-t="Жара, холод, гололёд">
+        <div class="txt">
+          <div class="kick">🌡 Правило №4</div>
+          <h2>Погода</h2>
+          <div class="dd">
+            <div class="y"><h4>☀️ Жара</h4><ul><li>Гуляйте в тени</li><li>Вода каждые 15–20 мин</li><li>Асфальт горячий? Приложите ладонь на 5 сек — если горячо, лапам тоже</li><li>Тяжело дышит — в тень, отдых, вода</li></ul></div>
+            <div class="y"><h4>❄️ Холод</h4><ul><li>Короткошёрстные (как Кекс) мёрзнут — короче, но активнее</li><li>Реагенты: после прогулки помыть лапы</li><li>Гололёд — медленно, обходите лёд</li><li>Не давайте есть снег</li></ul></div>
+          </div>
+          <div class="tip red"><b>🚫 Никогда</b>Не оставляйте собаку одну и не привязывайте у магазина. Свои дела — не во время прогулки.</div>
+        </div>
+      </section>
+
+      <!-- 25. ЧП -->
+      <section class="slide warn" data-t="Если что-то случилось">
+        <div class="txt">
+          <div class="kick">🆘 Экстренно</div>
+          <h2>Если что-то случилось</h2>
+          <p class="lead">Собака убежала, поранилась, укусила или её укусили, стало плохо:</p>
+          <ul class="pts no">
+            <li data-i="1"><b>Сохраняйте спокойствие</b>Не кричите на собаку, не бегите за ней — зовите спокойно, присядьте.</li>
+            <li data-i="2"><b>Сразу звоните администратору и хозяину</b>Не ждите, не скрывайте — так быстрее помочь.</li>
+            <li data-i="3"><b>Оставайтесь на месте, приложение не закрывайте</b>Мы видим ваше местоположение.</li>
+            <li data-i="4"><b>Потом опишите всё в отчёте</b>Честно и подробно.</li>
+          </ul>
+          <div class="tip"><b>🏠 Дом клиента</b>Ключи храните надёжно, не приводите посторонних и своих собак, уходя — проверьте, что дверь закрыта.</div>
+        </div>
+      </section>
+
+      <!-- 26. Чек-лист -->
+      <section class="slide" data-t="Чек-лист перед выходом">
+        <div class="vis"><div class="pic"><img src="img/keks1.jpg" alt="Кекс" style="object-position:center 35%"><span class="tag">Готовы? Тогда гулять! 🦮</span></div></div>
+        <div class="txt">
+          <div class="kick">Запомните</div>
+          <h2>Чек-лист перед прогулкой</h2>
+          <ul class="pts">
+            <li data-i="🔋"><b>Телефон заряжен, интернет и геолокация включены</b></li>
+            <li data-i="🔳"><b>«Я пришёл» → QR хозяина</b></li>
+            <li data-i="🦺"><b>Шлейка — 2 пальца, карабин защёлкнут</b></li>
+            <li data-i="🛍"><b>Пакеты и вода</b></li>
+            <li data-i="🚦"><b>Маршрут — подальше от дорог, внутри зоны</b></li>
+            <li data-i="📸"><b>Статусы, фото, отчёт, QR при возврате</b></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 27. Тест -->
+      <section class="slide" data-t="Тест" data-sec="Тест" id="quizSlide">
+        <div class="quiz" id="quiz"></div>
+      </section>
+
+    </div>
+    <div class="more off" id="more">↓ Листайте вниз</div>
+  </main>
+
+  <nav class="nav" id="nav">
+    <button class="prev" id="prev" aria-label="Назад">←</button>
+    <button class="next" id="next">Далее →</button>
+  </nav>
+</div>
+
+<div class="toc" id="toc"><div class="pane"><h3>Содержание</h3><div id="tocList"></div></div></div>
+<div class="lb" id="lb"><img alt=""><button aria-label="Закрыть">✕</button></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var app = $("#app"), track = $("#track"), view = $("#view");
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var N = slides.length, cur = 0;
+  var KEY = "petgo_training_pos";
+
+  function go(i, instant) {
+    i = Math.max(0, Math.min(N - 1, i));
+    cur = i;
+    if (instant) track.classList.add("drag");
+    track.style.transform = "translateX(" + (-100 * i) + "%)";
+    if (instant) { void track.offsetWidth; track.classList.remove("drag"); }
+    slides.forEach(function (s, k) {
+      s.classList.toggle("on", k === i);
+      s.setAttribute("aria-hidden", k === i ? "false" : "true");
+      var vids = s.querySelectorAll("video");
+      for (var v = 0; v < vids.length; v++) {
+        var vd = vids[v];
+        if (k === i && !vd.controls) { var pr = vd.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else if (k !== i) vd.pause();
+      }
+    });
+    slides[i].scrollTop = 0;
+    $("#cnt").textContent = (i + 1) + " / " + N;
+    $("#bar").style.width = ((i + 1) / N * 100) + "%";
+    $("#prev").disabled = i === 0;
+    var last = i === N - 1;
+    $("#next").hidden = last;
+    $("#next").textContent = i === 0 ? "Начать обучение →" : (i === N - 2 ? "Перейти к тесту →" : "Далее →");
+    app.classList.toggle("dark", slides[i].hasAttribute("data-dark"));
+    try { localStorage.setItem(KEY, String(i)); } catch (e) {}
+    renderToc();
+    setTimeout(moreHint, 650);
+  }
+  function moreHint() {
+    var s = slides[cur];
+    $("#more").classList.toggle("off", !(s.scrollHeight - s.clientHeight > 40 && s.scrollTop < 30) || s.id === "quizSlide");
+  }
+  slides.forEach(function (s) { s.addEventListener("scroll", function () { if (s === slides[cur]) moreHint(); }, { passive: true }); });
+
+  $("#prev").onclick = function () { go(cur - 1); };
+  $("#next").onclick = function () { go(cur + 1); };
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") go(cur + 1);
+    if (e.key === "ArrowLeft" || e.key === "PageUp") go(cur - 1);
+    if (e.key === "Escape") { closeLb(); toc.classList.remove("open"); }
+  });
+
+  /* свайп: только явный горизонтальный жест */
+  var sx = 0, sy = 0, dx = 0, lock = null, touching = false;
+  view.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    if (e.target.closest && e.target.closest(".quiz,video[controls]")) { touching = false; return; }
+    touching = true; lock = null; dx = 0;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, { passive: true });
+  view.addEventListener("touchmove", function (e) {
+    if (!touching) return;
+    var x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+    if (lock === null && (Math.abs(x) > 8 || Math.abs(y) > 8)) lock = Math.abs(x) > Math.abs(y) * 1.3 ? "x" : "y";
+    if (lock !== "x") return;
+    dx = x;
+    if ((cur === 0 && dx > 0) || (cur === N - 1 && dx < 0)) dx *= 0.3;
+    track.classList.add("drag");
+    track.style.transform = "translateX(calc(" + (-100 * cur) + "% + " + dx + "px))";
+  }, { passive: true });
+  view.addEventListener("touchend", function () {
+    if (!touching) return;
+    touching = false; track.classList.remove("drag");
+    if (lock === "x" && Math.abs(dx) > Math.min(80, view.clientWidth * 0.18)) go(cur + (dx < 0 ? 1 : -1));
+    else go(cur);
+  });
+
+  /* содержание */
+  var toc = $("#toc");
+  $("#menuB").onclick = function () { toc.classList.add("open"); };
+  toc.onclick = function (e) { if (e.target === toc) toc.classList.remove("open"); };
+  function renderToc() {
+    var h = '<div class="sec">Начало</div>';
+    slides.forEach(function (s, k) {
+      if (s.getAttribute("data-sec")) h += '<div class="sec">' + s.getAttribute("data-sec") + "</div>";
+      h += '<button data-k="' + k + '"' + (k === cur ? ' class="cur"' : "") + "><i>" + (k + 1) + "</i>" + s.getAttribute("data-t") + "</button>";
+    });
+    $("#tocList").innerHTML = h;
+  }
+  $("#tocList").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    toc.classList.remove("open"); go(+b.getAttribute("data-k"));
+  };
+
+  /* скриншот на весь экран */
+  var lb = $("#lb");
+  function closeLb() { lb.classList.remove("open"); }
+  document.addEventListener("click", function (e) {
+    var ph = e.target.closest && e.target.closest("[data-zoom]");
+    if (!ph) return;
+    $("img", lb).src = $("img", ph).src; lb.classList.add("open");
+  });
+  lb.onclick = closeLb;
+
+  /* ===================== ТЕСТ ===================== */
+  var Q = [
+    { q: "Без чего няня не может брать и принимать заказы?", a: ["Без подписанного договора через eGov", "Без 10 отзывов", "Без фирменной футболки", "Без своей собаки"], e: "Пока договор не подписан через eGov, приложение не даст взять, принять или начать заказ." },
+    { q: "Вам назначили заказ, но вы не сможете прийти. До какого момента можно отказаться самому?", a: ["Не позже чем за 12 часов до начала", "За 1 час до начала", "В любой момент, даже у двери", "Отказываться нельзя никогда"], e: "Отказаться самому — не позже чем за 12 часов. Потом — только через администратора." },
+    { q: "Вы пришли к двери клиента. Что нажать в приложении?", a: ["«Я пришёл» — отправить местоположение", "Ничего, просто позвонить в дверь", "«Завершить заказ»", "«Отказаться»"], e: "«Я пришёл» отправляет ваше место — хозяин и администратор видят, что вы на адресе вовремя." },
+    { q: "Хозяин дома. Как правильно забрать питомца?", a: ["Отсканировать QR хозяина", "Сфотографировать дверь", "Просто забрать и уйти", "Написать в чат «забрала»"], e: "QR хозяина подтверждает, что питомца передали вам. Камера не работает — введите 6 цифр под QR." },
+    { q: "Камера телефона не сканирует QR. Что делать?", a: ["Ввести 6 цифр под QR-кодом", "Нажать «Хозяина нет дома»", "Уйти без отметки", "Перезагрузить телефон 3 раза"], e: "Под каждым QR есть 6 цифр — введите их вручную." },
+    { q: "Можно ли закрыть приложение во время прогулки?", a: ["Нет — идёт трансляция, приложение должно быть открыто", "Да, оно само всё запишет", "Да, если хозяин не звонит", "Да, после 10 минут прогулки"], e: "Если закрыть приложение, хозяин перестанет видеть прогулку на карте." },
+    { q: "Вы вышли за синюю границу зоны прогулки. Что будет?", a: ["Приложение предупредит, хозяину придёт сообщение — нужно вернуться в зону", "Ничего, зона — просто картинка", "Заказ автоматически завершится", "Деньги удвоятся"], e: "Зону рисует хозяин. Выход за неё видно — сразу возвращайтесь." },
+    { q: "Нужно перейти дорогу. Как правильно?", a: ["По переходу на зелёный: остановка у бордюра, поводок коротко, собака с вашей стороны — дальней от машин", "Где удобно, главное быстро", "Отпустить собаку — она сама перейдёт", "Отпустить рулетку на всю длину"], e: "К дороге подходим только при необходимости и переходим только по переходу, держа собаку коротко и дальше от машин." },
+    { q: "Можно ли отпустить собаку с поводка в парке, если она «послушная»?", a: ["Нет, никогда", "Да, если рядом нет машин", "Да, если хозяин не видит", "Да, на 5 минут"], e: "Собака всегда на поводке. Петля поводка — на запястье." },
+    { q: "Собака нашла на земле кость. Что делаете?", a: ["Не даёте её съесть и уводите собаку", "Пусть грызёт — это же собака", "Забираете кость домой хозяину", "Фотографируете для отчёта"], e: "С земли ничего брать нельзя: кости, еда и мусор могут быть опасны или отравлены." },
+    { q: "Собака сорвалась с поводка и убежала. Первое действие?", a: ["Спокойно звать её и сразу звонить администратору и хозяину", "Ничего не говорить и искать самому", "Закрыть приложение и уйти", "Ждать до вечера"], e: "Сразу сообщите администратору и хозяину, не закрывайте приложение — мы видим ваше место и поможем." },
+    { q: "Клиент заказал 1 час, а собака устала через 30 минут. Что делать?", a: ["Гулять спокойно и отдыхать — завершить можно только после оплаченного времени", "Сразу вести домой и завершить заказ", "Оставить собаку дома одну и уйти", "Написать «гуляли 1 час»"], e: "Кнопки отчёта и возврата откроются, когда пройдёт оплаченное время. Можно отдохнуть в тени, попить воды." },
+    { q: "Что обязательно должно быть в отчёте?", a: ["Фото питомца", "Ваше селфи", "Фото чека", "Ничего не нужно"], e: "Без фото питомца заказ не завершить." },
+    { q: "Возвращаете питомца, а хозяина нет дома. Что нажать?", a: ["«Хозяина нет дома — завершить без QR» — заказ подтвердит администратор", "Ничего, просто уйти", "Отдать собаку соседу", "Ждать хозяина у двери 3 часа"], e: "Без QR заказ завершится после подтверждения администратора." },
+    { q: "По дороге нужно в магазин. Как поступить?", a: ["Не заходить — свои дела не во время прогулки, собаку нельзя оставлять или привязывать", "Привязать собаку у входа на 2 минуты", "Зайти с собакой", "Оставить собаку с прохожим"], e: "Собаку нельзя оставлять одну ни на минуту." },
+    { q: "Сколько вы получаете за 1 час работы?", a: ["2 600 ₸", "500 ₸", "10 000 ₸", "Зависит от настроения клиента"], e: "2 600 ₸ за час. Выплата — раз в неделю, по понедельникам." }
+  ];
+  var PASS = 0.8, order = [], qi = 0, score = 0, wrong = [];
+  var quiz = $("#quiz");
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function intro() {
+    quiz.innerHTML =
+      '<div class="kick">✅ Финал</div><h2>Тест</h2>' +
+      '<p class="lead">' + Q.length + ' вопросов по приложению и безопасности. Чтобы пройти, нужно ' + Math.ceil(Q.length * PASS) + ' правильных ответов.</p>' +
+      '<ul class="pts"><li data-i="💡"><b>После каждого ответа — пояснение</b>Ошиблись — прочитайте и запомните.</li><li data-i="🔁"><b>Можно пересдать</b>Сколько угодно раз.</li></ul>' +
+      '<button class="qnext" id="qStart">Начать тест</button>' +
+      '<button class="ghost" id="qBack">← Повторить обучение</button>';
+    $("#qStart").onclick = start;
+    $("#qBack").onclick = function () { go(1); };
+  }
+  function start() {
+    order = shuffle(Q.map(function (_, i) { return i; }));
+    qi = 0; score = 0; wrong = [];
+    ask();
+  }
+  function ask() {
+    var it = Q[order[qi]];
+    var opts = shuffle(it.a.map(function (t, i) { return { t: t, ok: i === 0 }; }));
+    var L = "АБВГ";
+    var h = '<div class="qhead"><span>Вопрос ' + (qi + 1) + " из " + Q.length + '</span><span>✓ ' + score + '</span></div>' +
+      '<div class="qbar"><b style="width:' + (qi / Q.length * 100) + '%"></b></div>' +
+      '<div class="q"><h3>' + esc(it.q) + '</h3><div class="opts">';
+    opts.forEach(function (o, k) { h += '<button class="opt" data-l="' + L[k] + '" data-ok="' + (o.ok ? 1 : 0) + '">' + esc(o.t) + "</button>"; });
+    h += '</div><div id="qx"></div></div>';
+    quiz.innerHTML = h;
+    $("#quizSlide").scrollTop = 0;
+    quiz.querySelectorAll(".opt").forEach(function (b) {
+      b.onclick = function () {
+        var ok = b.getAttribute("data-ok") === "1";
+        quiz.querySelectorAll(".opt").forEach(function (x) {
+          x.disabled = true;
+          if (x.getAttribute("data-ok") === "1") x.classList.add("ok");
+        });
+        if (ok) score++; else { b.classList.add("bad"); wrong.push(order[qi]); }
+        if (navigator.vibrate) try { navigator.vibrate(ok ? 15 : [30, 40, 30]); } catch (e) {}
+        $("#qx").innerHTML = '<div class="expl ' + (ok ? "y" : "n") + '"><b>' + (ok ? "Верно! " : "Неверно. ") + "</b>" + esc(it.e) + "</div>" +
+          '<button class="qnext" id="qn">' + (qi === Q.length - 1 ? "Посмотреть результат" : "Следующий вопрос →") + "</button>";
+        $("#qn").onclick = function () { qi++; if (qi < Q.length) ask(); else result(); };
+        setTimeout(function () { var n = $("#qn"); if (n && n.scrollIntoView) n.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
+      };
+    });
+  }
+  function result() {
+    var pct = Math.round(score / Q.length * 100), pass = score / Q.length >= PASS;
+    var col = pass ? "var(--mint)" : "var(--red)";
+    var nm = ""; try { nm = localStorage.getItem("petgo_training_name") || ""; } catch (e) {}
+    var d = new Date(), ds = ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + d.getFullYear() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    var h = '<div class="res">' +
+      '<div class="ring" style="background:conic-gradient(' + col + " " + pct + '%,#dfe5e1 0)"><div style="width:122px;height:122px;border-radius:50%;background:var(--bg);display:grid;place-items:center"><div><b>' + score + "/" + Q.length + "</b><small>" + pct + "%</small></div></div></div>" +
+      "<h2>" + (pass ? "Тест пройден! 🎉" : "Пока не пройден") + "</h2>" +
+      "<p>" + (pass ? "Отлично! Вы готовы к первым заказам. Покажите этот экран администратору или отправьте скриншот." : "Нужно " + Math.ceil(Q.length * PASS) + " правильных ответов. Посмотрите ошибки ниже и попробуйте ещё раз.") + "</p>";
+    if (pass) h += '<div class="cert"><div class="d">Обучение нянь PetGo пройдено</div><input id="qName" placeholder="Ваше имя и фамилия" maxlength="60" value="' + esc(nm) + '"><div class="d">Результат ' + score + " из " + Q.length + " · " + ds + "</div></div>";
+    if (wrong.length) {
+      h += '<ul class="miss">';
+      wrong.forEach(function (w) { h += "<li><b>" + esc(Q[w].q) + "</b>✓ " + esc(Q[w].a[0]) + "</li>"; });
+      h += "</ul>";
+    }
+    h += '<button class="qnext" id="qAgain">' + (pass ? "Пройти ещё раз" : "Пройти тест снова") + "</button>" +
+      '<button class="ghost" id="qBack2">← Повторить обучение</button></div>';
+    quiz.innerHTML = h;
+    $("#quizSlide").scrollTop = 0;
+    $("#qAgain").onclick = start;
+    $("#qBack2").onclick = function () { go(1); };
+    var inp = $("#qName");
+    if (inp) inp.oninput = function () { try { localStorage.setItem("petgo_training_name", inp.value); } catch (e) {} };
+  }
+  intro();
+
+  var start0 = 0;
+  try { start0 = parseInt(localStorage.getItem(KEY) || "0", 10) || 0; } catch (e) {}
+  var sm = location.search.match(/[?&]s=(\d+)/); if (sm) start0 = parseInt(sm[1], 10) - 1;
+  go(start0, true);
+})();
+</script>
+</body>
+</html>
