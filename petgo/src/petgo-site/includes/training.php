@@ -137,6 +137,16 @@ add_action('wp_ajax_petgo_learn_save', function () {
     wp_send_json_success(array('best' => petgo_learn_best($uid)));
 });
 
+/* тестовый заказ (тренажёр) пройден — только отметка времени, настоящий заказ не создаётся и никому ничего не отправляется */
+add_action('wp_ajax_petgo_learn_demo', function () {
+    if (!check_ajax_referer('petgo_learn', 'n', false)) {
+        wp_send_json_error('nonce', 403);
+    }
+    $t = time();
+    update_user_meta(get_current_user_id(), 'petgo_learn_demo', $t);
+    wp_send_json_success(array('at' => $t));
+});
+
 /* ---------- сама страница обучения ---------- */
 add_action('parse_request', function ($wp) {
     $req = isset($wp->request) ? trim((string) $wp->request, '/') : '';
@@ -159,7 +169,7 @@ add_action('parse_request', function ($wp) {
     }
     $html = (string) file_get_contents($file);
     $ver  = rawurlencode(PETGO_SITE_VER);
-    $html = preg_replace('/((?:src|poster)="(?:img|vid)\/[^"?]+)"/', '$1?v=' . $ver . '"', $html);
+    $html = preg_replace('/((?:src|poster)="(?:img|vid|sim)\/[^"?]+)"/', '$1?v=' . $ver . '"', $html);
     $html = preg_replace_callback('/<i class="ic([^"]*)" data-ic="([a-z]+)"><\/i>/', function ($m) {
         return '<i class="ic' . $m[1] . '" data-ic="' . $m[2] . '">' . petgo_learn_svg($m[2]) . '</i>';
     }, $html);
@@ -173,9 +183,10 @@ add_action('parse_request', function ($wp) {
             'nonce' => wp_create_nonce('petgo_learn'),
             'back'  => petgo_learn_cab_url(array('pg' => 'me')),
             'best'  => petgo_learn_best($u->ID),
+            'demo'  => (int) get_user_meta($u->ID, 'petgo_learn_demo', true),
         );
     }
-    $html = str_replace('/*__LEARN__*/null', wp_json_encode($cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE), $html);
+    $html = str_replace('/*__LEARN__*/null', wp_json_encode($cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) . '; window.LEARN_V = "?v=' . $ver . '"', $html);
     $html = preg_replace('/<head>/', '<head>' . "\n" . '<base href="' . esc_url(plugins_url('training/', PETGO_SITE_FILE)) . '">', $html, 1);
     status_header(200);
     header('Content-Type: text/html; charset=utf-8');
@@ -274,7 +285,7 @@ function petgo_learn_admin() {
         return $b[1]['last_at'] - $a[1]['last_at'];
     });
     $tz = function_exists('petgo_tz') ? petgo_tz() : null;
-    echo '<div class="pgl-top"><p>Няня открывает обучение в своём кабинете: Профиль → «Обучение и тест». Тест — ' . PETGO_LEARN_TOTAL . ' вопросов, сдан при ' . PETGO_LEARN_NEED . '+ правильных. Здесь видно каждую попытку и ошибки.</p>'
+    echo '<div class="pgl-top"><p>Няня открывает обучение в своём кабинете: Профиль → «Обучение и тест». В конце — тестовый заказ на экранах приложения (настоящий заказ не создаётся) и тест: ' . PETGO_LEARN_TOTAL . ' вопросов, сдан при ' . PETGO_LEARN_NEED . '+ правильных. Здесь видно каждую попытку и ошибки.</p>'
         . '<a class="pgc-btn sm sec" href="' . esc_url(petgo_learn_cab_url(array('pg' => 'learn'))) . '">Открыть обучение</a></div>';
     echo '<div class="pgc-chips" style="margin-bottom:14px">';
     foreach (array('all' => 'Все', 'pass' => 'Сдали', 'fail' => 'Не сдали', 'none' => 'Не проходили') as $k => $l) {
@@ -292,6 +303,8 @@ function petgo_learn_admin() {
         $av  = function_exists('petgo_av') && function_exists('petgo_user_avatar_url') ? petgo_av(petgo_user_avatar_url($u->ID), $u->display_name) : '';
         $bd  = $b['pass'] ? '<span class="pgc-badge ok">Сдал(а)</span>' : ($b['n'] ? '<span class="pgc-badge late">Не сдал(а)</span>' : '<span class="pgc-badge">Не проходил(а)</span>');
         $sub = $b['n'] ? ('Попыток: ' . $b['n'] . ' · последняя ' . wp_date('d.m.Y H:i', $b['last_at'], $tz) . ($b['pass'] ? ' · сдан ' . wp_date('d.m.Y', $b['pass_at'], $tz) : '')) : 'Ещё не открывал(а) тест';
+        $dm  = (int) get_user_meta($u->ID, 'petgo_learn_demo', true);
+        $bd .= ' ' . ($dm ? '<span class="pgc-badge ok">Тестовый заказ ' . esc_html(wp_date('d.m', $dm, $tz)) . '</span>' : '<span class="pgc-badge">Тестовый заказ — нет</span>');
         echo '<div class="pgc-card pgl-card"><div class="pgl-h">' . $av . '<div><b>' . esc_html($u->display_name) . '</b><small>' . esc_html($sub) . '</small><div style="margin-top:4px">' . $bd . '</div></div>' . ($b['n'] ? '<span class="pgl-sc">' . (int) $b['best'] . '/' . (int) $b['total'] . '</span>' : '') . '</div>';
         $at = array_reverse(petgo_learn_attempts($u->ID));
         if ($at) {
