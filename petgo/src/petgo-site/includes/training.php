@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_LEARN_TOTAL', 16);
-define('PETGO_LEARN_NEED', 13);
+define('PETGO_LEARN_TOTAL', 21);
+define('PETGO_LEARN_NEED', 17);
 
 /* значки в стиле приложения (24×24, линия 1.9) */
 function petgo_learn_icons() {
