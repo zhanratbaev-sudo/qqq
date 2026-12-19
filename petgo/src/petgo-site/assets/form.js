@@ -270,17 +270,48 @@
     try { sessionStorage.setItem("pg_lang_anim", "1"); localStorage.setItem("pg_lang", a.getAttribute("data-lang")); localStorage.setItem("pgkb_lang", a.getAttribute("data-lang")); } catch (x) {}
     var href = a.href;
     if (reduce) { location.href = href; return; }
-    setTimeout(function () { D.documentElement.classList.add("pg-lang-out"); }, 160);
-    setTimeout(function () { location.href = href; }, 380);
+    /* 42.34: зелёная волна расходится от нажатой кнопки и закрывает страницу, по центру — название языка */
+    var r = a.getBoundingClientRect(), x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2);
+    var lbl = LANG_NAME[a.getAttribute("data-lang")] || a.textContent;
+    try { sessionStorage.setItem("pg_lang_xy", x + "," + y); sessionStorage.setItem("pg_lang_lbl", lbl); } catch (x2) {}
+    var w = wipe(x, y, lbl);
+    void w.offsetWidth;
+    w.classList.add("on");
+    setTimeout(function () { location.href = href; }, 560);
   });
+  var LANG_NAME = { ru: "Русский", kz: "Қазақша", en: "English" };
+  function wipe(x, y, lbl) {
+    var w = D.createElement("div");
+    w.className = "pg-lang-wipe";
+    w.setAttribute("aria-hidden", "true");
+    w.style.setProperty("--x", x + "px");
+    w.style.setProperty("--y", y + "px");
+    var b = D.createElement("b"); b.textContent = lbl;
+    w.appendChild(b);
+    w.appendChild(D.createElement("i"));
+    D.body.appendChild(w);
+    return w;
+  }
   (function () {
     var on = false;
     try { on = sessionStorage.getItem("pg_lang_anim") === "1"; sessionStorage.removeItem("pg_lang_anim"); } catch (x) {}
+    var html = D.documentElement;
     if (on && !reduce) {
-      D.documentElement.classList.add("pg-lang-in");
-      setTimeout(function () { D.documentElement.classList.remove("pg-lang-in"); }, 600);
+      /* новая страница: волна сворачивается обратно в кнопку языка */
+      var xy = [innerWidth / 2, 40], lbl = "";
+      try { xy = (sessionStorage.getItem("pg_lang_xy") || "").split(",").map(Number); lbl = sessionStorage.getItem("pg_lang_lbl") || ""; } catch (x) {}
+      var cur = D.querySelector(".pg-langs a.on");
+      if (cur && cur.offsetWidth) { var cr = cur.getBoundingClientRect(); xy = [Math.round(cr.left + cr.width / 2), Math.round(cr.top + cr.height / 2)]; }
+      var w = wipe(xy[0] || innerWidth / 2, xy[1] || 40, lbl);
+      w.classList.add("on", "now");
+      html.classList.remove("pg-lang-cover");
+      html.classList.add("pg-lang-in");
+      void w.offsetWidth;
+      setTimeout(function () { w.classList.remove("now"); w.classList.add("back"); w.classList.remove("on"); }, 260);
+      setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); html.classList.remove("pg-lang-in"); }, 1000);
     }
-    W.addEventListener("pageshow", function () { D.documentElement.classList.remove("pg-lang-out"); qa(".pg-lang-to").forEach(function (x) { x.classList.remove("pg-lang-to"); }); langAll(); });
+    html.classList.remove("pg-lang-cover");
+    W.addEventListener("pageshow", function (ev) { if (ev && ev.persisted) qa(".pg-lang-wipe").forEach(function (x) { x.parentNode.removeChild(x); }); D.documentElement.classList.remove("pg-lang-out"); qa(".pg-lang-to").forEach(function (x) { x.classList.remove("pg-lang-to"); }); langAll(); });
   })();
   W.addEventListener("resize", langAll);
 

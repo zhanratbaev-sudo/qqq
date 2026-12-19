@@ -30,10 +30,21 @@ function petgo_ct_sigex() {
     return rtrim((string) apply_filters('petgo_ct_sigex', 'https://sigex.kz'), '/');
 }
 
-/* подписанный (принятый) договор клиента или null */
+/* подписанный (принятый) договор клиента в ТЕКУЩЕЙ редакции или null */
 function petgo_ct_get($uid) {
+    $r = petgo_ct_raw($uid);
+    return ($r && (!function_exists('petgo_ctx_fresh') || petgo_ctx_fresh('client', $r))) ? $r : null;
+}
+
+/* 42.30: последний подписанный договор, даже если вышла новая редакция */
+function petgo_ct_raw($uid) {
     $r = get_user_meta((int) $uid, 'petgo_ct', true);
     return (is_array($r) && !empty($r['st'])) ? $r : null;
+}
+
+/* подписан, но в старой редакции — нужно подписать заново */
+function petgo_ct_old($uid) {
+    return !petgo_ct_get($uid) && petgo_ct_raw($uid) ? petgo_ct_raw($uid) : null;
 }
 
 function petgo_ct_date($ts) {
@@ -49,7 +60,7 @@ function petgo_ct_iin_mask($iin) {
 /* версия текста: шаблон + реквизиты исполнителя */
 function petgo_ct_ver() {
     $c = petgo_ct_cfg();
-    return PETGO_CT_TPL . '-' . substr(md5($c['name'] . '|' . $c['idt'] . '|' . $c['id'] . '|' . $c['addr'] . '|' . $c['phone']), 0, 6);
+    return PETGO_CT_TPL . '-' . substr(md5($c['name'] . '|' . $c['idt'] . '|' . $c['id'] . '|' . $c['addr'] . '|' . $c['phone']), 0, 6) . (function_exists('petgo_ctx_ver') ? '-' . petgo_ctx_ver('client') : '');
 }
 
 /* данные для договора конкретного клиента */
@@ -163,7 +174,8 @@ function petgo_ct_blocks($d) {
     } else {
         $B[] = array('p', '**Подпись Заказчика:** электронная цифровая подпись (ЭЦП) в приложении eGov mobile. Подпись хранится вместе с договором в файле .cms; её можно проверить в сервисе проверки ЭЦП (НУЦ РК или sigex.kz).');
     }
-    return $B;
+    /* 42.30: текст, изменённый администратором */
+    return function_exists('petgo_ctx_apply') ? petgo_ctx_apply('client', $B, $d) : $B;
 }
 
 function petgo_ct_md($s) {
@@ -278,7 +290,9 @@ function petgo_ct_download() {
         status_header(403);
         exit('403');
     }
-    $r = petgo_ct_get($uid);
+    /* 42.30: old / oldcms — договор прежней редакции */
+    $r = in_array($f, array('old', 'oldcms'), true) ? petgo_ct_raw($uid) : petgo_ct_get($uid);
+    $f = $f === 'old' ? 'pdf' : ($f === 'oldcms' ? 'cms' : $f);
     if (!$r || !in_array($f, array('pdf', 'cms'), true) || empty($r[$f])) {
         status_header(404);
         exit('404');
@@ -633,7 +647,8 @@ function petgo_ct_ops($op, $uid) {
 }
 
 function petgo_ct_save($uid, $rec) {
-    $old = petgo_ct_get($uid);
+    $rec['rev'] = function_exists('petgo_ctx_rev') ? petgo_ctx_rev('client') : 0;
+    $old = petgo_ct_raw($uid);
     if ($old) {
         $hist   = (array) get_user_meta($uid, 'petgo_ct_hist', true);
         $hist[] = $old;
@@ -703,7 +718,13 @@ function petgo_ct_sheet_html($uid) {
     if ($r) {
         $h .= petgo_ct_done_html($uid, $r);
     }
+    $old = petgo_ct_old($uid);
     $h .= '<form class="pgk-ct-f" data-k-ctform novalidate' . ($r ? ' hidden' : '') . '>';
+    if ($old) {
+        $cx = function_exists('petgo_ctx') ? petgo_ctx('client') : array('at' => 0, 'note' => '');
+        $h .= '<div class="pgk-ct-new" role="status"><b>' . esc_html($L('Договор обновлён')) . '</b><p>' . esc_html($L('Подпишите новую редакцию договора.') . ($cx['note'] !== '' ? ' ' . $L('Что изменилось') . ': ' . $cx['note'] . '.' : '')) . '</p><a class="pgk-link" data-ext target="_blank" rel="noopener" href="' . esc_url(petgo_ct_file_url($uid, 'old')) . '">' . esc_html($L('Прежний договор от') . ' ' . wp_date('d.m.Y', (int) $old['at'], petgo_tz())) . '</a></div>'
+            . '<style>.pgk-ct-new{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:#FFF6E5;box-shadow:inset 0 0 0 1.5px #F0C36D}.pgk-ct-new b{display:block;font-size:16px}.pgk-ct-new p{margin:4px 0 6px;font-size:14px;line-height:1.4}.pgk-ct-new a{font-size:14px;font-weight:600}</style>';
+    }
     $h .= '<div class="pgk-ct-hd"><span class="pgk-ct-ic">' . petgo_ct_icon('doc') . '</span><div><b>' . esc_html($L('Договор оказания услуг')) . '</b><small>' . esc_html($L('Один раз — для всех прогулок и визитов')) . '</small></div></div>';
     $h .= '<div class="pgk-list">' . petgo_cl_field('name', $L('Фамилия и имя'), 'text', $d['name'], ' maxlength="80" autocomplete="name" autocapitalize="words" required');
     $h .= '<div class="pgk-row pgk-ct-r"><span class="pgk-row-t"><small>' . esc_html($L('Телефон')) . '</small><b>' . esc_html($d['phone'] !== '' ? $d['phone'] : '—') . '</b></span></div>';
@@ -729,8 +750,9 @@ add_filter('petgo_cl_home_first', function ($h, $uid) {
     if (!petgo_ct_ready() || petgo_ct_get($uid)) {
         return $h;
     }
-    $L = 'petgo_site_l';
-    return '<div class="pgk-card pgk-ctcard" data-k-ctcard><span class="pgk-ct-ic">' . petgo_ct_icon('doc') . '</span><div class="pgk-ctcard-t"><b>' . esc_html($L('Договор с PetGo')) . '</b><p>' . esc_html($L('Подпишите один раз — через eGov или прямо здесь. Займёт минуту.')) . '</p></div><button type="button" class="pg-b pgk-btn pgk-btn-p pgk-btn-sm" data-k-ct>' . esc_html($L('Открыть договор')) . '</button></div>' . $h;
+    $L   = 'petgo_site_l';
+    $upd = petgo_ct_old($uid);
+    return '<div class="pgk-card pgk-ctcard" data-k-ctcard><span class="pgk-ct-ic">' . petgo_ct_icon('doc') . '</span><div class="pgk-ctcard-t"><b>' . esc_html($upd ? $L('Договор обновлён') : $L('Договор с PetGo')) . '</b><p>' . esc_html($upd ? $L('Подпишите новую редакцию — через eGov или прямо здесь. Займёт минуту.') : $L('Подпишите один раз — через eGov или прямо здесь. Займёт минуту.')) . '</p></div><button type="button" class="pg-b pgk-btn pgk-btn-p pgk-btn-sm" data-k-ct>' . esc_html($L('Открыть договор')) . '</button></div>' . $h;
 }, 5, 2);
 
 /* «Аккаунт»: строка «Договор» */
@@ -740,7 +762,7 @@ add_filter('petgo_cl_account_html', function ($h, $uid) {
     }
     $L = 'petgo_site_l';
     $r = petgo_ct_get($uid);
-    $s = $r ? ($r['st'] === 'egov' ? $L('Подписан через eGov') : $L('Подписан в кабинете')) . ' · ' . wp_date('d.m.Y', (int) $r['at'], petgo_tz()) : $L('Не подписан');
+    $s = $r ? ($r['st'] === 'egov' ? $L('Подписан через eGov') : $L('Подписан в кабинете')) . ' · ' . wp_date('d.m.Y', (int) $r['at'], petgo_tz()) : (petgo_ct_old($uid) ? $L('Договор обновлён — подпишите заново') : $L('Не подписан'));
     return $h . '<h4 class="pgk-gt">' . esc_html($L('Документы')) . '</h4><div class="pgk-list"><button type="button" class="pg-b pgk-row" data-k-ct><span class="pgk-row-i">' . petgo_ct_icon('doc') . '</span><span class="pgk-row-t"><b>' . esc_html($L('Договор оказания услуг')) . '</b><small class="pgk-ct-st' . ($r ? ' ok' : '') . '" data-k-ct-st>' . esc_html($s) . '</small></span>' . petgo_cl_icon('right', 'pg-i pgk-chev') . '</button></div>';
 }, 10, 2);
 
@@ -821,6 +843,10 @@ function petgo_ct_page() {
         echo '<div class="pgc-card pgct-warn" style="cursor:default;flex-direction:row;margin-bottom:14px"><span class="pgct-wi">!</span><span class="pgct-wt"><b>Клиенты пока не видят договор</b><small>Заполните ниже ФИО, ИИН и адрес, оставьте галочку «Предлагать договор клиентам» и нажмите «Сохранить». Договор сразу появится у клиентов в «Для вас».</small></span></div><style>.pgct-warn{display:flex;align-items:center;gap:12px;padding:14px 16px;box-shadow:inset 0 0 0 1.5px var(--wn,#E8A33C)}.pgct-wi{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--wn,#E8A33C);color:#fff}.pgct-wt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pgct-wt small{color:var(--mu);line-height:1.35}</style>';
     }
     echo '<div class="pgc-card"><b>Подписано</b><div class="pgct-n"><div><b>' . (int) $n['egov'] . '</b><small>через eGov (ЭЦП)</small></div><div><b>' . (int) $n['click'] . '</b><small>в кабинете, без eGov</small></div></div>';
+    if (function_exists('petgo_ctx_count') && petgo_ctx_rev('client') > 0) {
+        $cn = petgo_ctx_count('client');
+        echo '<p class="mu"><b>Новую редакцию подписали: ' . (int) $cn['fresh'] . '</b> · ждём подпись: ' . (int) $cn['old'] . '</p>';
+    }
     echo '<p class="mu">Договор каждого клиента — в «Клиентах» и в окне заказа: PDF и файл подписи .cms.</p></div>';
     echo petgo_form_open('ct_save');
     echo '<div class="pgc-card"><b>Исполнитель</b><p class="mu">Эти данные попадают в договор. Пока они не заполнены, клиенты договор не видят.</p><div class="pgf-list">';
@@ -839,6 +865,9 @@ function petgo_ct_page() {
         echo '<a class="pgc-btn sec" target="_blank" rel="noopener" data-ext href="' . esc_url(petgo_ct_file_url(0, 'sample')) . '">Образец договора (PDF)</a>';
     }
     echo '</div>';
+    if (function_exists('petgo_ctx_editor')) {
+        echo petgo_ctx_editor('client');
+    }
     echo '<div class="pgc-card"><b>Как клиент подписывает</b><ul><li><b>Через eGov</b> — на телефоне открывается eGov mobile, на компьютере — QR-код для eGov mobile. Подпись ЭЦП равна подписи на бумаге. Подписание идёт через сервис SIGEX (sigex.kz).</li><li><b>Без eGov</b> — галочка «согласен» и кнопка. В договор записываются дата, время, телефон и IP.</li><li>Цены в договоре не указаны: стоимость — по прайсу на сайте на день заказа.</li></ul></div>';
     echo '<div class="pgct-save"><button type="submit" class="pgc-btn wide lg">Сохранить</button></div></form></div>';
 }
@@ -863,7 +892,8 @@ function petgo_h_ct_save() {
 function petgo_ct_staff_line($uid) {
     $r = petgo_ct_get($uid);
     if (!$r) {
-        return '<span class="pgc-badge late">Договор не подписан</span>';
+        $o = petgo_ct_old($uid);
+        return $o ? '<span class="pgc-badge late">Подписан старый договор</span> <small class="mu">' . esc_html('от ' . wp_date('d.m.Y', (int) $o['at'], petgo_tz()) . ' · ждём подпись новой редакции') . '</small> <a href="' . esc_url(petgo_ct_file_url($uid, 'old')) . '" target="_blank" rel="noopener" data-ext>PDF</a>' : '<span class="pgc-badge late">Договор не подписан</span>';
     }
     $adm = function_exists('petgo_can') && petgo_can('admin');
     $t   = ($r['st'] === 'egov' ? 'ЭЦП eGov' : 'в кабинете, без eGov') . ' · ' . wp_date('d.m.Y H:i', (int) $r['at'], petgo_tz());

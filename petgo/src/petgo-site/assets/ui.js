@@ -346,7 +346,7 @@
       var n = clean(u), c = cache[n];
       if (c && Date.now() - c.t < 300000) return c.p;
       var p = fetch(same(u), { credentials: "same-origin" })
-        .then(function (r) { if (!r.ok) throw new Error("http"); return r.text(); })
+        .then(function (r) { if (!r.ok || r.redirected) throw new Error("http"); return r.text(); })
         .then(function (t) { return new DOMParser().parseFromString(t, "text/html"); });
       cache[n] = { t: Date.now(), p: p };
       p.catch(function () { delete cache[n]; });

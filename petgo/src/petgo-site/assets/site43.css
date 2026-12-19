@@ -1,0 +1,120 @@
+/* ============================================================
+   42.34 ПК-ВЕРСИЯ: плитки на первом экране, «Как это работает» с живыми иконками,
+   прозрачные места под фото, смена языка «волной».
+   Телефон не меняется: всё, что меняет вид, — только для экранов от 861 px.
+   ============================================================ */
+
+/* иконки нужны только компьютеру */
+.pg .pg-f-ic, .pg .pg-how-ic { display: none; }
+
+/* ---------- смена языка: волна от кнопки ---------- */
+html.pg-lang-cover::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #024C46; animation: pgCoverOff .4s 2.5s ease forwards; }
+@keyframes pgCoverOff { to { opacity: 0; visibility: hidden; } }
+.pg-lang-wipe { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; position: fixed; inset: 0; z-index: 2147483001; display: grid; place-items: center; align-content: center; gap: 18px; pointer-events: none;
+  background: radial-gradient(120% 120% at var(--x, 50%) var(--y, 0), #0a6158 0%, #024C46 45%, #013a35 100%); color: #fff;
+  clip-path: circle(0 at var(--x, 50%) var(--y, 0)); transition: clip-path .56s cubic-bezier(.7, 0, .2, 1); }
+.pg-lang-wipe.on { clip-path: circle(150vmax at var(--x, 50%) var(--y, 0)); pointer-events: auto; }
+.pg-lang-wipe.back { transition: clip-path .62s cubic-bezier(.65, 0, .25, 1); }
+.pg-lang-wipe.now, .pg-lang-wipe.now * { transition: none !important; }
+.pg-lang-wipe b { font-size: clamp(30px, 5vw, 60px); font-weight: 700; letter-spacing: -.025em; line-height: 1; opacity: 0; transform: translateY(18px) scale(.96);
+  transition: opacity .3s .22s ease, transform .55s .22s cubic-bezier(.2, .9, .25, 1.15); }
+.pg-lang-wipe.on b { opacity: 1; transform: none; }
+.pg-lang-wipe.back b { transition: opacity .2s ease, transform .3s ease; opacity: 0; transform: translateY(-10px); }
+.pg-lang-wipe i { justify-self: center; width: 44px; height: 6px; border-radius: 3px; opacity: 0; transition: opacity .3s .35s;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .25) 0 30%, #fff 30% 55%, rgba(255, 255, 255, .25) 55%); background-size: 200% 100%; animation: pgLangBar 1s linear infinite; }
+.pg-lang-wipe.on i { opacity: 1; }
+.pg-lang-wipe.back i { opacity: 0; transition: opacity .15s; }
+@keyframes pgLangBar { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+@media (min-width: 861px) {
+  /* ---------- фото: пока грузится — прозрачно, без зелёных и серых пустых блоков ---------- */
+  .pg .pg-ph, .pg .pg-nn49-ph, .pg .pg-nn-ph { background: transparent !important; }
+  .pg .pg-hero-media { background: transparent !important; }
+  .pg .pg-ph img, .pg .pg-nn49-ph img, .pg .pg-hero-media img { animation: pgImgIn .35s ease both; }
+  @keyframes pgImgIn { from { opacity: 0; } }
+
+  /* ---------- первый экран: цифры одной аккуратной полосой ---------- */
+  .pg .pg-hero41-facts { display: flex; gap: 0; padding: 6px; border-radius: 22px; background: #fff; border: 1px solid rgba(2, 76, 70, .08);
+    box-shadow: 0 1px 2px rgba(2, 76, 70, .05), 0 12px 32px -14px rgba(2, 76, 70, .22); }
+  .pg .pg-hero41-facts li, .pg .pg-hero41-facts li.pg-f-free { position: relative; flex: 1 1 0; display: grid; grid-template-columns: 42px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 11px; row-gap: 1px; align-items: center;
+    padding: 12px 14px; border: 0; border-radius: 17px; background: transparent; min-width: 0; transition: background-color .25s ease, transform .3s cubic-bezier(.2, .8, .3, 1.3); }
+  .pg .pg-hero41-facts li + li::before { content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 1px; background: rgba(2, 76, 70, .1); }
+  .pg .pg-hero41-facts li:hover { background: #F4F6EE; }
+  .pg .pg-hero41-facts li:hover + li::before, .pg .pg-hero41-facts li:hover::before { opacity: 0; }
+  .pg .pg-f-ic { display: grid; place-items: center; grid-row: 1 / span 2; width: 42px; height: 42px; border-radius: 13px; background: #E6F0EA; color: var(--green); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+  .pg .pg-f-ic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .pg .pg-hero41-facts li:hover .pg-f-ic { transform: rotate(-8deg) scale(1.08); }
+  .pg .pg-hero41-facts li.pg-f-free .pg-f-ic { background: var(--green); color: #fff; box-shadow: 0 6px 14px -6px rgba(2, 76, 70, .6); }
+  .pg .pg-hero41-facts li.pg-f-rate .pg-f-ic { background: #FFF3DC; color: #E49A12; }
+  .pg .pg-hero41-facts li.pg-f-rate .pg-f-ic svg { fill: currentColor; stroke-width: 1.2; }
+  .pg .pg-hero41-facts b, .pg .pg-hero41-facts li.pg-f-free b { grid-column: 2; font-size: 19px; font-weight: 700; line-height: 1.15; letter-spacing: -.015em; color: var(--green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pg .pg-hero41-facts li.pg-f-rate b .pg-i, .pg .pg-hero41-facts li.pg-f-ok b .pg-i { display: none; }
+  .pg .pg-hero41-facts span, .pg .pg-hero41-facts li.pg-f-free span { grid-column: 2; font-size: 13px; line-height: 1.25; color: var(--muted); }
+  .pg .pg-hero41-facts li.pg-f-free b { color: var(--green); }
+
+  /* ---------- «Как это работает»: карточки одной высоты, живые иконки ---------- */
+  .pg .pg-steps41.pg-tl { align-items: stretch; }
+  .pg .pg-tl li { height: 100%; }
+  .pg .pg-tl li > div { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 216px; padding: 22px 22px 24px; border-radius: 24px;
+    transition: border-color .35s ease, box-shadow .35s ease, transform .4s cubic-bezier(.2, .8, .3, 1.2); }
+  .pg .pg-tl li > div:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -18px rgba(2, 76, 70, .3); }
+  .pg .pg-tl li b { font-size: 20px; margin-top: 6px; }
+  .pg .pg-tl li p { font-size: 15px; max-width: 260px; }
+  .pg .pg-how-ic { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 28px; background: radial-gradient(circle at 50% 40%, #EEF5EF 0, #E2EEE6 100%); margin-bottom: 6px; }
+  .pg .pg-hi { width: 64px; height: 64px; overflow: visible; }
+  .pg .pg-hi .o { fill: none; stroke: var(--green); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .pg .pg-hi .o.fill { fill: #fff; }
+  .pg .pg-hi .ok { fill: var(--green); }
+  .pg .pg-hi .okc { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 1 — заявка: строки сами «печатаются», потом галочка «отправлено» */
+  .pg .pg-hi-req .l { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 20; stroke-dashoffset: 20; opacity: .55; animation: pgHiType 3.6s ease-in-out infinite; }
+  .pg .pg-hi-req .l2 { animation-delay: .25s; }
+  .pg .pg-hi-req .l3 { animation-delay: .5s; }
+  @keyframes pgHiType { 0%, 8% { stroke-dashoffset: 20; } 30%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  .pg .pg-hi-req .hb { transform-box: fill-box; transform-origin: center; animation: pgHiPop 3.6s cubic-bezier(.3, 1.6, .5, 1) infinite; }
+  @keyframes pgHiPop { 0%, 34% { transform: scale(0); } 46%, 88% { transform: scale(1); } 100% { transform: scale(0); } }
+
+  /* 2 — няня: «поиск рядом» расходящимися кругами, затем галочка «подобрали» */
+  .pg .pg-hi-nn .pulse { fill: none; stroke: var(--green); stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: center; animation: pgHiPulse 3s ease-out infinite; }
+  .pg .pg-hi-nn .pulse.p2 { animation-delay: 1.5s; }
+  @keyframes pgHiPulse { 0% { transform: scale(.45); opacity: .5; } 100% { transform: scale(1.15); opacity: 0; } }
+  .pg .pg-hi-nn .hb { transform-box: fill-box; transform-origin: center; animation: pgHiBadge 3s cubic-bezier(.3, 1.6, .5, 1) infinite; }
+  @keyframes pgHiBadge { 0%, 30% { transform: scale(0) rotate(-30deg); } 42%, 90% { transform: scale(1) rotate(0); } 100% { transform: scale(0); } }
+
+  /* 3 — прогулка: точка идёт по маршруту к флажку, флажок подпрыгивает */
+  .pg .pg-hi-walk .route { fill: none; stroke: var(--green); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1 6; opacity: .55; animation: pgHiRoute 1.2s linear infinite; }
+  @keyframes pgHiRoute { to { stroke-dashoffset: -14; } }
+  .pg .pg-hi-walk .dot { fill: var(--green); stroke: #fff; stroke-width: 2; }
+  .pg .pg-hi-walk .pin { transform-box: fill-box; transform-origin: 50% 100%; animation: pgHiPin 3s cubic-bezier(.3, 1.4, .5, 1) infinite; }
+  @keyframes pgHiPin { 0%, 78% { transform: none; } 86% { transform: translateY(-5px) scale(1.06, .96); } 94% { transform: scale(.96, 1.04); } 100% { transform: none; } }
+
+  .pg .pg-tl li.on .pg-how-ic { background: radial-gradient(circle at 50% 40%, #E3F1E7 0, #D3E8DB 100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg .pg-hi *, .pg .pg-hi { animation: none !important; }
+  .pg .pg-hi-req .l { stroke-dashoffset: 0; }
+  .pg .pg-hi .hb { transform: none; }
+  .pg-lang-wipe { display: none; }
+}
+
+/* ---------- помощник (ИИ): на компьютере «вырастает» из нижнего меню той же ширины; телефон — отдельная страница снизу ---------- */
+@media (min-width: 861px) {
+  html .pg-layer .pga-chat { padding: 24px 24px 18px; grid-template-columns: minmax(0, 460px); justify-content: center; align-items: end; background: rgba(1, 40, 36, .16); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+  html .pg-layer .pga-chat__panel { height: min(640px, calc(100vh - 48px)); border-radius: 28px; transform-origin: 50% 100%; animation: pgAiGrow .6s cubic-bezier(.32, .72, 0, 1) both; }
+  html .pg-layer .pga-chat__panel > * { animation: pgAiIn .45s .18s ease both; }
+  html .pg-layer .pga-chat.is-closing .pga-chat__panel { animation: pgAiShrink .32s cubic-bezier(.5, 0, .75, 0) forwards; }
+  html .pg-layer .pga-chat.is-closing .pga-chat__panel > * { animation: pgAiOut .15s ease forwards; }
+}
+@media (max-width: 860px) {
+  html .pg-layer .pga-chat__panel { animation: pgAiUp .5s cubic-bezier(.32, .72, 0, 1); }
+  html .pg-layer .pga-chat.is-closing .pga-chat__panel { animation: pgAiDown .3s cubic-bezier(.5, 0, .75, 0) forwards; }
+}
+@keyframes pgAiGrow { 0% { transform: translateY(14px); clip-path: inset(calc(100% - 66px) 0 0 0 round 33px); } 100% { transform: none; clip-path: inset(0 0 0 0 round 28px); } }
+@keyframes pgAiShrink { 0% { transform: none; clip-path: inset(0 0 0 0 round 28px); opacity: 1; } 100% { transform: translateY(14px); clip-path: inset(calc(100% - 66px) 0 0 0 round 33px); opacity: .6; } }
+@keyframes pgAiIn { from { opacity: 0; transform: translateY(10px); } }
+@keyframes pgAiOut { to { opacity: 0; } }
+@keyframes pgAiUp { from { transform: translateY(100%); } }
+@keyframes pgAiDown { to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { html .pg-layer .pga-chat, html .pg-layer .pga-chat * { animation: none !important; } }

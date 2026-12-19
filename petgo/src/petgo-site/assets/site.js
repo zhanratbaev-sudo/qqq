@@ -130,7 +130,7 @@
     if (ART[u]) return ART[u]();
     if (String(u).indexOf("art:") === 0) return "";
     if (isVideo(u)) return '<video src="' + esc(u) + '" muted playsinline preload="' + (eager ? "auto" : "metadata") + '"></video>';
-    return '<img src="' + esc(u) + '" alt="" decoding="async"' + (eager ? ' fetchpriority="high"' : ' loading="lazy"') + ">";
+    return '<img src="' + esc(u) + '" alt="" decoding="async"' + (eager ? ' fetchpriority="high"' : "") + ">";
   }
   window.PGSite = { media: mediaHtml, isVideo: isVideo, qa: qa, esc: esc, reduce: reduce };
 

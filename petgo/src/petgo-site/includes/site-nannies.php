@@ -73,6 +73,9 @@ function petgo_site_nannies() {
     foreach ($out as $i => $n) {
         $out[$i]['score'] = petgo_site_nn_score($n);
     }
+    if (function_exists('petgo_site_nanny_pub_prune')) {
+        petgo_site_nanny_pub_prune(wp_list_pluck($out, 'id'));
+    }
     usort($out, function ($a, $b) {
         if ($a['score'] != $b['score']) {
             return $a['score'] < $b['score'] ? 1 : -1;
@@ -126,6 +129,13 @@ function petgo_site_nanny_img($uid) {
         return '';
     }
     $f = basename((string) $a['file']);
+    /* 42.34: обычный файл — грузится сразу, без запуска WordPress на каждое фото */
+    if (function_exists('petgo_site_nanny_pub')) {
+        $pub = petgo_site_nanny_pub($uid, $f, petgo_site_nanny_sig($uid, $f));
+        if ($pub !== '') {
+            return petgo_rel_url($pub);
+        }
+    }
     return petgo_rel_url(add_query_arg(array('action' => 'petgo_nimg', 'u' => (int) $uid, 's' => petgo_site_nanny_sig($uid, $f)), admin_url('admin-post.php')));
 }
 
@@ -214,7 +224,7 @@ function petgo_site_nanny_card($n) {
     /* 42.9: карточка-анкета — портретное фото сверху, имя с галочкой «проверено» и местом в рейтинге рядом, затем «О себе» */
     $h  = '<article class="pg-card pg-nn43 pg-nn49" data-nanny="' . (int) $n['id'] . '">';
     $h .= '<a class="pg-nn49-ph" href="' . esc_url($url) . '" tabindex="-1" aria-hidden="true">';
-    $h .= $n['img'] !== '' ? '<img src="' . esc_url($n['img']) . '" alt="" loading="lazy" decoding="async">' : '<span class="pg-nn49-noav">' . esc_html(mb_strtoupper(mb_substr($n['name'] !== '' ? $n['name'] : '?', 0, 1))) . '</span>';
+    $h .= $n['img'] !== '' ? '<img src="' . esc_url($n['img']) . '" alt="" decoding="async">' : '<span class="pg-nn49-noav">' . esc_html(mb_strtoupper(mb_substr($n['name'] !== '' ? $n['name'] : '?', 0, 1))) . '</span>';
     $h .= petgo_site_nn_place($n, 'pg-nn49-place') . '</a>';
     $h .= '<a class="pg-nn49-who" href="' . esc_url($url) . '"><span class="pg-nn49-nm"><b class="pg-nn-name">' . esc_html($n['name']) . '</b>' . ($n['ok'] ? '<span class="pg-nn49-ok" title="' . esc_attr($L('Проверено PetGo')) . '">' . petgo_site_icon('check') . '</span>' : '') . '</span>';
     $h .= '<span class="pg-nn-meta">' . petgo_site_nanny_meta($n) . '</span></a>';
@@ -239,7 +249,7 @@ function petgo_site_nanny_photo($n, $cls = 'pg-nn-ph') {
     if ($n['img'] === '') {
         return '<span class="' . $cls . ' pg-nn-noph"><b aria-hidden="true">' . esc_html(mb_strtoupper(mb_substr($n['name'] !== '' ? $n['name'] : '?', 0, 1))) . '</b></span>';
     }
-    return '<span class="' . $cls . '"><img class="pg-nn-bg" src="' . esc_url($n['img']) . '" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="pg-nn-img" src="' . esc_url($n['img']) . '" alt="' . esc_attr($n['name']) . '" loading="lazy" decoding="async"></span>';
+    return '<span class="' . $cls . '"><img class="pg-nn-bg" src="' . esc_url($n['img']) . '" alt="" aria-hidden="true" decoding="async"><img class="pg-nn-img" src="' . esc_url($n['img']) . '" alt="' . esc_attr($n['name']) . '" decoding="async"></span>';
 }
 
 function petgo_site_nanny_meta($n) {

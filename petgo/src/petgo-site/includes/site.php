@@ -538,7 +538,7 @@ function petgo_site_b_hero() {
     $rv = petgo_site_reviews();
     $media = array();
     foreach ($c['hero_media'] as $m) {
-        $media[] = array('u' => $m['u'], 's' => (int) $m['s']);
+        $media[] = array('u' => function_exists('petgo_site_fast') ? petgo_site_fast($m['u'], 1600) : $m['u'], 's' => (int) $m['s']);
     }
     $h  = '<header class="pg-hero" id="pg-top"><div class="pg-hero-stage" id="pg-hero-stage" data-sec="' . (int) $c['hero_sec'] . '" data-media="' . esc_attr(wp_json_encode($media, JSON_UNESCAPED_SLASHES)) . '">';
     $h .= '<div class="pg-hero-media" id="pg-hero-media" role="img" aria-label="' . esc_attr(petgo_site_l('Няня гуляет с собакой')) . '"></div>';
@@ -617,12 +617,12 @@ function petgo_site_b_hero42() {
     $off = (int) $c['off'];
     $f = '';
     if ($off >= 100) {
-        $f .= '<li class="pg-f-free"><b>' . esc_html($L('Бесплатно')) . '</b><span>' . esc_html($L('первый заказ')) . '</span></li>';
+        $f .= '<li class="pg-f-free"><i class="pg-f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.600 13.400l-7.200 7.200a2 2 0 0 1-2.800 0L3 13V3h10l7.600 7.600a2 2 0 0 1 0 2.800z"/><circle cx="7.500" cy="7.500" r="1.500"/></svg></i><b>' . esc_html($L('Бесплатно')) . '</b><span>' . esc_html($L('первый заказ')) . '</span></li>';
     } elseif ($off > 0) {
-        $f .= '<li class="pg-f-free"><b>−' . $off . '%</b><span>' . esc_html($L('первый заказ')) . '</span></li>';
+        $f .= '<li class="pg-f-free"><i class="pg-f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.600 13.400l-7.200 7.200a2 2 0 0 1-2.800 0L3 13V3h10l7.600 7.600a2 2 0 0 1 0 2.800z"/><circle cx="7.500" cy="7.500" r="1.500"/></svg></i><b>−' . $off . '%</b><span>' . esc_html($L('первый заказ')) . '</span></li>';
     }
     if ($wp > 0) {
-        $f .= '<li><b>' . esc_html(petgo_site_money($wp)) . ' ₸</b><span>' . esc_html($L('1 час выгула')) . '</span></li>';
+        $f .= '<li class="pg-f-price"><i class="pg-f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.200 2"/></svg></i><b>' . esc_html(petgo_site_money($wp)) . ' ₸</b><span>' . esc_html($L('1 час выгула')) . '</span></li>';
     }
     $rv = petgo_site_reviews();
     if ($rv) {
@@ -630,13 +630,23 @@ function petgo_site_b_hero42() {
         foreach ($rv as $x) {
             $avg += $x['r'];
         }
-        $f .= '<li><b>' . petgo_site_icon('star') . esc_html(number_format($avg / count($rv), 1, ',', '')) . '</b><span>' . esc_html(count($rv) . ' ' . petgo_site_n(count($rv), array('отзыв', 'отзыва', 'отзывов'))) . '</span></li>';
+        $f .= '<li class="pg-f-rate"><i class="pg-f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800L3.500 9.700l5.900-.9z"/></svg></i><b>' . petgo_site_icon('star') . esc_html(number_format($avg / count($rv), 1, ',', '')) . '</b><span>' . esc_html(count($rv) . ' ' . petgo_site_n(count($rv), array('отзыв', 'отзыва', 'отзывов'))) . '</span></li>';
     } elseif (!empty($c['checks'][0])) {
-        $f .= '<li class="pg-f-ok"><b>' . petgo_site_icon('shield') . '</b><span>' . esc_html($L($c['checks'][0])) . '</span></li>';
+        $f .= '<li class="pg-f-ok"><i class="pg-f-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.500c0 4.400-3 8-7 9.500-4-1.500-7-5.100-7-9.500V6z"/><path d="M9 12l2.200 2.200L15.500 10"/></svg></i><b>' . petgo_site_icon('shield') . '</b><span>' . esc_html($L($c['checks'][0])) . '</span></li>';
     }
     /* вместо «чипсов» старого экрана — три плитки с ценой */
     $h = preg_replace('~<ul class="pg-chips">.*?</ul>~s', '', $h);
     return str_replace('</div></header>', ($f !== '' ? '<ul class="pg-hero41-facts">' . $f . '</ul>' : '') . '</div></header>', $h);
+}
+
+/* 42.34 анимированные иконки шагов (видны на компьютере): заявка с телефона, подбор няни рядом, прогулка по маршруту */
+function petgo_site_how_icon($i) {
+    $I = array(
+        '<svg viewBox="0 0 64 64" class="pg-hi pg-hi-req"><rect class="o" x="15" y="5" width="30" height="52" rx="7"/><path class="o" d="M26 10h8"/><path class="l l1" d="M21 22h18"/><path class="l l2" d="M21 29h12"/><path class="l l3" d="M21 36h15"/><g class="hb"><circle class="ok" cx="45" cy="47" r="10"/><path class="okc" d="M40.500 47.200l3 3 5.500-6"/></g></svg>',
+        '<svg viewBox="0 0 64 64" class="pg-hi pg-hi-nn"><circle class="pulse" cx="29" cy="34" r="22"/><circle class="pulse p2" cx="29" cy="34" r="22"/><circle class="o fill" cx="29" cy="24" r="8.500"/><path class="o fill" d="M13 52c1.800-9.500 8.300-14.500 16-14.500S43.200 42.500 45 52z"/><g class="hb"><circle class="ok" cx="47" cy="18" r="9"/><path class="okc" d="M42.800 18.300l2.800 2.800 5-5.500"/></g></svg>',
+        '<svg viewBox="0 0 64 64" class="pg-hi pg-hi-walk"><path class="route" d="M8 54c10 0 9-16 20-16s12 10 22-12"/><circle class="dot" r="4.500"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .55 1" path="M8 54c10 0 9-16 20-16s12 10 22-12"/></circle><g class="pin"><path class="ok" d="M50 4c-5.500 0-9 3.800-9 8.700C41 19.200 50 27 50 27s9-7.800 9-14.300C59 7.800 55.500 4 50 4z"/><circle cx="50" cy="12.500" r="3" fill="#fff"/></g></svg>',
+    );
+    return isset($I[$i]) ? '<span class="pg-how-ic" aria-hidden="true">' . $I[$i] . '</span>' : '';
 }
 
 /* 41.0 «Как это работает» — три шага сразу видны, без раскрывашек */
@@ -648,7 +658,7 @@ function petgo_site_b_how41() {
         array('Няня', 'Подберём свободную няню рядом с вами или выберите сами.'),
         array('Прогулка', 'Приход по геолокации, маршрут на карте, фото в конце.'),
     ) as $i => $x) {
-        $h .= '<li><span class="pg-num">' . ($i + 1) . '</span><div><b>' . esc_html($L($x[0])) . '</b><p>' . esc_html($L($x[1])) . '</p></div></li>';
+        $h .= '<li><span class="pg-num">' . ($i + 1) . '</span><div>' . petgo_site_how_icon($i) . '<b>' . esc_html($L($x[0])) . '</b><p>' . esc_html($L($x[1])) . '</p></div></li>';
     }
     return $h . '</ol></div></section>';
 }
@@ -689,7 +699,13 @@ function petgo_site_b_services($head = true, $pet = '', $home = false) {
         $msg   = petgo_site_lf('Хочу заказать: %s', $title . ' (' . $pet . ')');
         $h    .= '<article class="pg-card pg-rise"' . ($both && $s['pet'] !== 'all' ? ' data-only="' . esc_attr($s['pet']) . '"' : '') . '>';
         if ($s['media']) {
-            $h .= '<div class="pg-ph pg-slider" data-media="' . esc_attr(wp_json_encode(array_values($s['media']), JSON_UNESCAPED_SLASHES)) . '"></div>';
+            $sm = array_values($s['media']);
+            if (function_exists('petgo_site_fast')) {
+                foreach ($sm as $mi => $mu) {
+                    $sm[$mi] = is_string($mu) ? petgo_site_fast($mu, 900) : $mu;
+                }
+            }
+            $h .= '<div class="pg-ph pg-slider" data-media="' . esc_attr(wp_json_encode($sm, JSON_UNESCAPED_SLASHES)) . '"></div>';
         }
         $h .= $s['tag'] !== '' ? '<span class="pg-tag">' . esc_html($L($s['tag'])) . '</span>' : '';
         $h .= '<h3 class="pg-h3">' . esc_html($title) . '</h3>' . ($s['text'] !== '' ? '<p class="pg-p">' . esc_html($L($s['text'])) . '</p>' : '');
@@ -917,7 +933,7 @@ function petgo_site_render($page, $a = array()) {
     $h = '';
     if (!petgo_site_is_front()) {
         /* шорткод внутри темы: стили подключаем сами (на своих страницах они уже в <head>) */
-        $h .= '<link rel="stylesheet" href="' . esc_url(petgo_asset_url('site.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site41.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site42.css')) . '">' . petgo_site_hook('petgo_site_head');
+        $h .= '<link rel="stylesheet" href="' . esc_url(petgo_asset_url('site.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site41.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site42.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site43.css')) . '">' . petgo_site_lang_cover() . petgo_site_hook('petgo_site_head');
     }
     $h .= petgo_site_layer($page);
     $h .= '<div class="pg pg-p-' . esc_attr($page) . '" id="pg"><main>' . petgo_site_content($page, $a) . '</main>' . petgo_site_b_foot() . '</div>';

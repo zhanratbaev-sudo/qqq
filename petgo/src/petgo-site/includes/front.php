@@ -61,6 +61,23 @@ function petgo_site_wp() {
     status_header(200);
 }
 
+/* 42.34: «Кабинет» для вошедшего сотрудника сразу открывает приложение сотрудников (клиент видит свой кабинет на этой же странице) */
+add_action('template_redirect', 'petgo_site_staff_cab', 2);
+function petgo_site_staff_cab() {
+    if (petgo_site_route() !== 'account' || !is_user_logged_in() || !function_exists('petgo_role_of') || !function_exists('petgo_page_url')) {
+        return;
+    }
+    if (function_exists('petgo_cl_uid') && petgo_cl_uid()) {
+        return;
+    }
+    if (petgo_role_of() === '') {
+        return;
+    }
+    nocache_headers();
+    wp_safe_redirect(petgo_page_url());
+    exit;
+}
+
 /* адрес нашей страницы не «исправлять» на похожий */
 add_filter('redirect_canonical', 'petgo_site_no_canon', 10, 1);
 function petgo_site_no_canon($url) {
@@ -152,7 +169,7 @@ function petgo_site_head($page = 'home') {
     $h .= '<meta name="twitter:card" content="summary_large_image">';
     $h .= '<meta name="theme-color" content="#FBF9E8"><meta name="color-scheme" content="light"><meta name="format-detection" content="telephone=no">';
     $h .= '<link rel="icon" href="' . esc_url(petgo_asset('icon-192.png')) . '"><link rel="apple-touch-icon" href="' . esc_url(petgo_asset('apple-touch-icon.png')) . '">';
-    $h .= '<link rel="stylesheet" href="' . esc_url(petgo_asset_url('site.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site41.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site42.css')) . '">';
+    $h .= '<link rel="stylesheet" href="' . esc_url(petgo_asset_url('site.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site41.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site42.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site43.css')) . '">' . petgo_site_lang_cover();
     $graph = array();
     if ($page === 'home') {
         $graph[] = array(
