@@ -112,7 +112,7 @@ function petgo_learn_deck_url() {
 /* ============================================================
    42.30: КОНТРОЛЬ ТЕСТА
    - перед тестом согласие + доступ к камере; без камеры тест не начать
-   - в случайные моменты фото с камеры -> чат «Няни» (видят только админ/владелец; у самой няни сообщение скрыто)
+   - 42.31: кадр с камеры каждые 30 с и снимок экрана теста каждые 20 с -> чат «Няни» (видят только админ/владелец; у самой няни скрыто)
    - выход со страницы фиксируется, на 3-й раз попытка аннулируется
    - автоматический браузер / ИИ-агент / нет фото с камеры -> попытка не засчитывается, уходит «на проверку» администратору
    ============================================================ */
@@ -161,7 +161,7 @@ add_action('wp_ajax_petgo_learn_start', function () {
     $uid = get_current_user_id();
     $old = petgo_learn_cur($uid);
     if ($old && (!empty($old['shots']) || !empty($old['lv']))) {
-        petgo_learn_push_attempt($uid, array('at' => (int) $old['at'], 'score' => 0, 'total' => PETGO_LEARN_TOTAL, 'pass' => false, 'secs' => max(0, time() - (int) $old['at']), 'wrong' => array(), 'shots' => (array) $old['shots'], 'lv' => (int) $old['lv'], 'flags' => array('abort')));
+        petgo_learn_push_attempt($uid, array('at' => (int) $old['at'], 'score' => 0, 'total' => PETGO_LEARN_TOTAL, 'pass' => false, 'secs' => max(0, time() - (int) $old['at']), 'wrong' => array(), 'shots' => (array) $old['shots'], 'scr' => isset($old['scr']) ? (array) $old['scr'] : array(), 'lv' => (int) $old['lv'], 'flags' => array('abort')));
     }
     $tok = strtolower(wp_generate_password(24, false));
     update_user_meta($uid, 'petgo_learn_cur', array('tok' => $tok, 'at' => time(), 'shots' => array(), 'lv' => 0, 'last' => 0));
@@ -178,23 +178,30 @@ add_action('wp_ajax_petgo_learn_shot', function () {
     if (!$c || !function_exists('petgo_save_image') || empty($_FILES['photo'])) {
         wp_send_json_error('bad', 400);
     }
-    if (count($c['shots']) >= 14 || time() - (int) $c['last'] < 8) {
+    $type = (isset($_POST['type']) && $_POST['type'] === 'scr') ? 'scr' : 'cam';
+    $key  = $type === 'scr' ? 'scr' : 'shots';
+    $lk   = $type === 'scr' ? 'last_s' : 'last';
+    if (!isset($c[$key]) || !is_array($c[$key])) {
+        $c[$key] = array();
+    }
+    /* потолок ~30 минут теста: камера 60 кадров, экран 90 снимков */
+    if (count($c[$key]) >= ($type === 'scr' ? 90 : 60) || time() - (int) (isset($c[$lk]) ? $c[$lk] : 0) < 5) {
         wp_send_json_success(array('skip' => 1));
     }
-    $r = petgo_save_image($_FILES['photo'], 640, 70);
+    $r = petgo_save_image($_FILES['photo'], $type === 'scr' ? 900 : 640, $type === 'scr' ? 62 : 70);
     if (!is_array($r)) {
         wp_send_json_error('photo', 400);
     }
-    $c['shots'][] = $r['url'];
-    $c['last']    = time();
+    $c[$key][] = $r['url'];
+    $c[$lk]    = time();
     $c['lv']      = max((int) $c['lv'], min(99, isset($_POST['lv']) ? (int) $_POST['lv'] : 0));
     update_user_meta($uid, 'petgo_learn_cur', $c);
     $u  = wp_get_current_user();
     $q  = isset($_POST['q']) ? (int) $_POST['q'] : 0;
     $why = isset($_POST['why']) ? sanitize_key(wp_unslash($_POST['why'])) : '';
-    $t  = 'Тест · ' . $u->display_name . ' · ' . ($q > 0 ? 'вопрос ' . min($q, PETGO_LEARN_TOTAL) . ' из ' . PETGO_LEARN_TOTAL : 'начало') . ($why === 'back' ? ' · вернулся(ась) на страницу после выхода' : '') . ($why === 'end' ? ' · конец теста' : '');
+    $t  = ($type === 'scr' ? 'Экран' : 'Камера') . ' · тест · ' . $u->display_name . ' · ' . ($q > 0 ? 'вопрос ' . min($q, PETGO_LEARN_TOTAL) . ' из ' . PETGO_LEARN_TOTAL : 'начало') . ($why === 'back' ? ' · вернулся(ась) на страницу после выхода' : '') . ($why === 'end' ? ' · конец теста' : '');
     petgo_learn_chat($t, $r['url']);
-    wp_send_json_success(array('n' => count($c['shots'])));
+    wp_send_json_success(array('n' => count($c[$key])));
 });
 
 /* сохранить попытку (только вошедший сотрудник, с токеном попытки) */
@@ -225,6 +232,7 @@ add_action('wp_ajax_petgo_learn_save', function () {
     $secs  = max(0, time() - (int) $c['at']);
     $lv    = max((int) $c['lv'], min(99, isset($_POST['lv']) ? (int) $_POST['lv'] : 0));
     $shots = (array) $c['shots'];
+    $scr   = isset($c['scr']) ? (array) $c['scr'] : array();
     $flags = array();
     if ($annul || $lv >= 3) {
         $flags[] = 'leave3';
@@ -247,7 +255,7 @@ add_action('wp_ajax_petgo_learn_save', function () {
     $ok     = !$annul && $score >= PETGO_LEARN_NEED;
     $review = $ok && array_diff($flags, array('leave3')) ? true : false;
     $pass   = $ok && !$flags;
-    $x      = array('at' => time(), 'score' => $annul ? 0 : $score, 'total' => $total, 'pass' => $pass, 'secs' => $secs, 'wrong' => $wrong, 'shots' => $shots, 'lv' => $lv, 'flags' => $flags, 'review' => $review);
+    $x      = array('at' => time(), 'score' => $annul ? 0 : $score, 'total' => $total, 'pass' => $pass, 'secs' => $secs, 'wrong' => $wrong, 'shots' => $shots, 'scr' => $scr, 'lv' => $lv, 'flags' => $flags, 'review' => $review);
     if ($annul) {
         $x['raw'] = $score;
     }
@@ -257,7 +265,7 @@ add_action('wp_ajax_petgo_learn_save', function () {
     $st = $pass ? 'СДАН' : ($review ? 'НА ПРОВЕРКЕ' : ($annul ? 'АННУЛИРОВАН (3 выхода со страницы)' : 'не сдан'));
     $fl = array_diff($flags, array('leave3'));
     petgo_learn_chat('Тест · ' . $u->display_name . ' · ' . ($annul ? $score . ' верных до аннулирования' : $score . ' из ' . $total) . ' · ' . $st
-        . "\nВремя: " . floor($secs / 60) . ' мин ' . ($secs % 60) . ' с · выходов со страницы: ' . $lv . ' · фото с камеры: ' . count($shots)
+        . "\nВремя: " . floor($secs / 60) . ' мин ' . ($secs % 60) . ' с · выходов со страницы: ' . $lv . ' · кадров с камеры: ' . count($shots) . ' · снимков экрана: ' . count($scr)
         . ($fl ? "\nПроверьте: " . implode('; ', array_map('petgo_learn_flag_label', $fl)) . '. Засчитать можно в «Сотрудники → Обучение».' : ''));
     wp_send_json_success(array('best' => petgo_learn_best($uid), 'pass' => $pass, 'review' => $review, 'annul' => $annul));
 });
@@ -267,7 +275,7 @@ function petgo_learn_flag_label($f) {
         'auto'   => 'похоже на автоматический браузер / ИИ-агента',
         'synth'  => 'ответы нажаты программно, не рукой',
         'camoff' => 'камера отключалась',
-        'noshot' => 'нет фото с камеры',
+        'noshot' => 'нет кадров с камеры',
         'fast'   => 'слишком быстро (меньше ' . PETGO_LEARN_MIN_SECS . ' с)',
         'leave3' => '3 выхода со страницы',
         'abort'  => 'тест брошен на середине',
@@ -418,7 +426,7 @@ add_action('petgo_app_top', function () {
 
 add_filter('petgo_head_extra', function ($h) {
     return $h . '<style>.pglearn-row .pgn-ri svg,.pglearn-call .pgn-ri svg{width:22px;height:22px}.pglearn-call{border:1.5px solid var(--ac,#024C46)}.pglearn-row .pgc-badge{margin-left:auto}'
-        . '.pgl-sh{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pgl-sh img{width:84px;height:63px;object-fit:cover;border-radius:8px;display:block}.pgl-fl{margin:4px 0;display:flex;flex-wrap:wrap;gap:4px}.pgl-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.pgl-top p{flex:1 1 260px;margin:0;color:var(--mu);font-size:14px;line-height:1.45}'
+        . '.pgl-sh{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pgl-sh img{width:84px;height:63px;object-fit:cover;border-radius:8px;display:block}.pgl-sh.s img{width:auto;height:110px;max-width:160px;object-fit:contain;background:#eee}.pgl-fl{margin:4px 0;display:flex;flex-wrap:wrap;gap:4px}.pgl-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.pgl-top p{flex:1 1 260px;margin:0;color:var(--mu);font-size:14px;line-height:1.45}'
         . '.pgl-card{display:block}.pgl-h{display:flex;align-items:center;gap:12px}.pgl-h>div{flex:1;min-width:0}.pgl-h b{display:block}.pgl-h small{color:var(--mu);font-size:13px}'
         . '.pgl-sc{font-weight:800;font-size:18px;white-space:nowrap}.pgl-card details{margin-top:10px}.pgl-card summary{cursor:pointer;color:var(--ac);font-weight:600;font-size:14px}'
         . '.pgl-at{background:var(--so);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}.pgl-at ul{margin:6px 0 0 18px;color:var(--mu)}.pgl-at .r{font-weight:700}'
@@ -447,7 +455,7 @@ function petgo_learn_admin() {
         return $b[1]['last_at'] - $a[1]['last_at'];
     });
     $tz = function_exists('petgo_tz') ? petgo_tz() : null;
-    echo '<div class="pgl-top"><p>Няня открывает обучение в своём кабинете: Профиль → «Обучение и тест». В конце — тестовый заказ на экранах приложения (настоящий заказ не создаётся) и тест: ' . PETGO_LEARN_TOTAL . ' вопросов, сдан при ' . PETGO_LEARN_NEED . '+ правильных. Перед тестом няня даёт согласие и включает камеру: фото в случайные моменты приходят в чат «Няни» (няни их не видят) и видны здесь. Выход со страницы фиксируется, 3 выхода — попытка аннулируется. Если похоже на ИИ-агента или нет фото с камеры — попытка «на проверке», засчитать можно кнопкой.</p>'
+    echo '<div class="pgl-top"><p>Няня открывает обучение в своём кабинете: Профиль → «Обучение и тест». В конце — тестовый заказ на экранах приложения (настоящий заказ не создаётся) и тест: ' . PETGO_LEARN_TOTAL . ' вопросов, сдан при ' . PETGO_LEARN_NEED . '+ правильных. Перед тестом няня даёт согласие и включает камеру. Кадр с камеры каждые 30 с и снимок экрана теста каждые 20 с приходят в чат «Няни» (няни их не видят) и видны здесь. Выход со страницы фиксируется, 3 выхода — попытка аннулируется. Если похоже на ИИ-агента или нет кадров с камеры — попытка «на проверке», засчитать можно кнопкой.</p>'
         . '<a class="pgc-btn sm sec" data-ext href="' . esc_url(petgo_learn_deck_url()) . '">Открыть обучение</a></div>';
     echo '<div class="pgc-chips" style="margin-bottom:14px">';
     foreach (array('all' => 'Все', 'pass' => 'Сдали', 'fail' => 'Не сдали', 'none' => 'Не проходили') as $k => $l) {
@@ -478,7 +486,7 @@ function petgo_learn_admin() {
                 $sc = in_array('leave3', $fl, true) ? (isset($x['raw']) ? (int) $x['raw'] : 0) . ' верных — аннулирован' : (in_array('abort', $fl, true) ? 'брошен' : (int) $x['score'] . ' из ' . (int) $x['total'] . (!empty($x['pass']) ? ' — сдан' : ($rv ? ' — на проверке' : ' — не сдан')));
                 echo '<div class="pgl-at"><span class="r" style="color:' . (!empty($x['pass']) ? '#0B6B5C' : ($rv ? '#9A6B00' : '#D63B2F')) . '">' . esc_html($sc) . '</span> · ' . esc_html(wp_date('d.m.Y H:i', (int) $x['at'], $tz)) . ($x['secs'] ? ' · ' . $m . ' мин ' . ((int) $x['secs'] % 60) . ' с' : '');
                 if (isset($x['lv']) || isset($x['shots'])) {
-                    echo '<br><small class="mu">Выходов со страницы: ' . (int) (isset($x['lv']) ? $x['lv'] : 0) . ' · фото с камеры: ' . count(isset($x['shots']) ? (array) $x['shots'] : array()) . '</small>';
+                    echo '<br><small class="mu">Выходов со страницы: ' . (int) (isset($x['lv']) ? $x['lv'] : 0) . ' · кадров с камеры: ' . count(isset($x['shots']) ? (array) $x['shots'] : array()) . ' · снимков экрана: ' . count(isset($x['scr']) ? (array) $x['scr'] : array()) . '</small>';
                 }
                 if ($fl) {
                     echo '<div class="pgl-fl">';
@@ -491,12 +499,15 @@ function petgo_learn_admin() {
                     $ok = wp_nonce_url(add_query_arg(array('action' => 'petgo_learn_ok', 'u' => (int) $u->ID, 'at' => (int) $x['at']), admin_url('admin-post.php')), 'petgo_learn_ok_' . (int) $u->ID . '_' . (int) $x['at']);
                     echo '<div style="margin:6px 0"><a class="pgc-btn sm" data-ext href="' . esc_url($ok) . '">Засчитать — проверил(а) фото</a></div>';
                 }
-                if (!empty($x['shots']) && function_exists('petgo_media')) {
-                    echo '<div class="pgl-sh">';
-                    foreach ((array) $x['shots'] as $sh) {
+                foreach (array('shots' => 'Камера', 'scr' => 'Экран') as $sk => $sl) {
+                    if (empty($x[$sk]) || !function_exists('petgo_media')) {
+                        continue;
+                    }
+                    echo '<small class="mu">' . $sl . '</small><div class="pgl-sh' . ($sk === 'scr' ? ' s' : '') . '">';
+                    foreach ((array) $x[$sk] as $sh) {
                         $mu = petgo_media($sh);
                         if ($mu) {
-                            echo '<a href="' . esc_url($mu) . '"><img loading="lazy" src="' . esc_url($mu) . '" alt="Фото с камеры"></a>';
+                            echo '<a href="' . esc_url($mu) . '"><img loading="lazy" src="' . esc_url($mu) . '" alt="' . $sl . '"></a>';
                         }
                     }
                     echo '</div>';

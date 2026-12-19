@@ -780,9 +780,9 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
 </div>
 
 <div class="pop" id="recSt"><div><div class="cam"><video id="recBig" muted playsinline autoplay></video></div><h3>Запись началась</h3>
-  <div class="rows"><div class="row"><i></i>Камера включена — фото в случайные моменты</div><div class="row"><i></i>Экран под контролем — выход со страницы фиксируется</div><div class="row"><i></i>Тест начинается…</div></div></div></div>
+  <div class="rows"><div class="row"><i></i>Камера включена, запись идёт</div><div class="row"><i></i>Запись экрана идёт</div><div class="row"><i></i>Тест начинается…</div></div></div></div>
 <div class="pop" id="lvPop"><div><div class="big-ic r"><i class="ic" data-ic="alert"></i></div><h3>Вы вышли со страницы</h3><p id="lvTxt"></p><button class="qnext" id="lvOk">Продолжить тест</button></div></div>
-<div class="pop" id="camPop"><div><div class="big-ic r"><i class="ic" data-ic="camera"></i></div><h3>Камера отключилась</h3><p>Без камеры тест продолжить нельзя. Включите камеру снова.</p><button class="qnext" id="camOk">Включить камеру</button><p class="mut" id="camErr2"></p></div></div>
+<div class="pop" id="camPop"><div><div class="big-ic r"><i class="ic" data-ic="camera"></i></div><h3>Камера отключилась</h3><p>Без камеры тест продолжить нельзя. Включите камеру — запись продолжится.</p><button class="qnext" id="camOk">Включить камеру</button><p class="mut" id="camErr2"></p></div></div>
 <div class="toc" id="toc"><div class="pane"><h3>Содержание</h3><div id="tocList"></div></div></div>
 <div class="lb" id="lb"><img alt=""><span class="x"><i class="ic" data-ic="close"></i></span></div>
 <div class="sim" id="sim" aria-live="polite">
@@ -965,29 +965,50 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
     if (n === "NotReadableError") return "Камера занята другим приложением (Zoom, WhatsApp…). Закройте его и нажмите кнопку ещё раз.";
     return "Нет доступа к камере. Разрешите её: iPhone — «аА» в адресной строке → Настройки веб-сайта → Камера → Разрешить; Android и компьютер — значок замка слева от адреса → Камера → Разрешить. Потом нажмите кнопку ещё раз. Если открыли из WhatsApp или Instagram — откройте ссылку в Safari или Chrome.";
   }
+  function upload(c, type, why) {
+    var pr = new Promise(function (ok) {
+      c.toBlob(function (b) {
+        if (!b) return ok();
+        var fd = new FormData();
+        fd.append("photo", b, type + ".jpg"); fd.append("type", type);
+        fd.append("q", order.length && qi < Q.length ? qi + 1 : (why === "end" ? Q.length : 0)); fd.append("why", why || ""); fd.append("lv", P.lv);
+        ajax("petgo_learn_shot", fd).then(ok, ok);
+      }, "image/jpeg", type === "scr" ? 0.6 : 0.72);
+    });
+    P.ups.push(pr);
+    return pr;
+  }
+  /* кадр с камеры */
   function snap(why) {
     var v = $("#recVid");
     if (!P.on || !P.stream || !v.videoWidth) return Promise.resolve();
     var w = 480, h = Math.round(w * v.videoHeight / v.videoWidth), c = document.createElement("canvas");
     c.width = w; c.height = h;
     try { c.getContext("2d").drawImage(v, 0, 0, w, h); } catch (e) { return Promise.resolve(); }
-    var pr = new Promise(function (ok) {
-      c.toBlob(function (b) {
-        if (!b) return ok();
-        var fd = new FormData();
-        fd.append("photo", b, "shot.jpg"); fd.append("q", order.length && qi < Q.length ? qi + 1 : (why === "end" ? Q.length : 0)); fd.append("why", why || ""); fd.append("lv", P.lv);
-        ajax("petgo_learn_shot", fd).then(ok, ok);
-      }, "image/jpeg", 0.72);
-    });
-    P.ups.push(pr);
-    return pr;
+    return upload(c, "cam", why);
+  }
+  /* снимок экрана теста (то, что видит няня) */
+  var h2c = null;
+  function h2cLoad() {
+    if (window.html2canvas) return Promise.resolve();
+    if (!h2c) h2c = new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "js/html2canvas.min.js" + (window.LEARN_V || ""); sc.onload = ok; sc.onerror = function () { h2c = null; no(); }; document.head.appendChild(sc); });
+    return h2c;
+  }
+  function scr() {
+    if (!P.on || document.hidden) return Promise.resolve();
+    return h2cLoad().then(function () {
+      return window.html2canvas(document.body, { scale: Math.min(1, 720 / Math.max(1, window.innerWidth)), x: window.scrollX, y: window.scrollY, width: window.innerWidth, height: window.innerHeight, windowWidth: window.innerWidth, windowHeight: window.innerHeight, backgroundColor: "#F4F6F3", logging: false, useCORS: true,
+        ignoreElements: function (el) { return el.tagName === "VIDEO"; },
+        onclone: function (d) { var st = d.createElement("style"); st.textContent = "*,*::before,*::after{animation:none!important;transition:none!important}"; d.head.appendChild(st); } });
+    }).then(function (c) { return P.on ? upload(c, "scr", "") : null; }).catch(function () {});
   }
   function plan(first) {
-    clearTimeout(P.timer);
-    P.timer = setTimeout(function () { snap(""); plan(); }, first ? 2500 + Math.random() * 4000 : 30000 + Math.random() * 45000);
+    clearTimeout(P.timer); if (first) clearTimeout(P.timer2);
+    P.timer = setTimeout(function () { snap(""); plan(false); }, first ? 3000 : 30000);
+    if (first) { var loop = function (d) { P.timer2 = setTimeout(function () { scr(); loop(20000); }, d); }; loop(5000); }
   }
   function recStop() {
-    P.on = false; clearTimeout(P.timer);
+    P.on = false; clearTimeout(P.timer); clearTimeout(P.timer2);
     if (P.stream) P.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); });
     P.stream = null;
     document.body.classList.remove("rec-on"); quiz.classList.remove("run");
@@ -1021,13 +1042,13 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
     h += '<p class="lead">' + Q.length + " вопросов по приложению и безопасности. Чтобы сдать, нужно " + NEED + " правильных ответов. Сдали — появятся заказы (нужен ещё подписанный договор).</p>" +
       '<h3 style="font-size:18px;margin-top:6px">Правила теста</h3>' +
       '<ul class="pts rules">' +
-      "<li>" + ic("camera") + "<b>Камера включена весь тест</b>В случайные моменты делается фото. Лицо в кадре, не оглядывайтесь по сторонам, рядом никого.</li>" +
-      "<li>" + ic("lock") + "<b>Нельзя выходить со страницы</b>Переход в другое приложение или вкладку фиксируется. 3 раза — тест аннулируется.</li>" +
+      "<li>" + ic("camera") + "<b>Камера включена, запись идёт</b>Лицо в кадре, не оглядывайтесь по сторонам, рядом никого.</li>" +
+      "<li>" + ic("lock") + "<b>Экран тоже записывается</b>Нельзя выходить со страницы и переключаться на другие приложения. 3 раза — тест аннулируется.</li>" +
       "<li>" + ic("ban") + "<b>Без подсказок и без ИИ</b>Не пользуйтесь ChatGPT и другими помощниками, не ищите ответы в интернете. Отвечайте сами.</li>" +
       "<li>" + ic("zoom") + "<b>Лучше — с ноутбука</b>Большой экран, камера сверху. С телефона тоже можно.</li>" +
       "<li>" + ic("check") + "<b>После каждого ответа — пояснение</b>Ошиблись — прочитайте и запомните.</li></ul>";
     if (!L) h += '<div class="tip red">' + ic("alert") + "<b>Вы не вошли в кабинет</b>Откройте обучение из кабинета (Профиль → «Обучение и тест»), чтобы сдать тест.</div>";
-    h += '<label class="agree" id="qAgree"><input type="checkbox" id="qOk"><span>Даю согласие: во время теста включается камера и делаются фото, выход со страницы фиксируется. Разрешаю PetGo обрабатывать эти данные для проверки теста. Фото видит только администрация PetGo.</span></label>' +
+    h += '<label class="agree" id="qAgree"><input type="checkbox" id="qOk"><span>Даю согласие на запись с камеры и запись экрана во время теста. Разрешаю PetGo обрабатывать эти данные для проверки теста. Записи видит только администрация PetGo.</span></label>' +
       '<div id="qCamErr"></div>' +
       '<button class="qnext qstart" id="qStart">' + ic("camera") + "Разрешить камеру и начать тест</button>" +
       '<p class="camhint">Браузер спросит доступ к камере — нажмите «Разрешить».</p>' +
@@ -1051,6 +1072,7 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
       P.on = true; P.lv = 0; P.away = false; P.ut = 0; P.cam = 0; P.ups = [];
       document.body.classList.add("rec-on");
       pop("#recSt", true);
+      h2cLoad().catch(function () {});
       setTimeout(function () { pop("#recSt", false); quiz.classList.add("run"); start(); plan(true); }, 2600);
     }).catch(function (e) {
       bt.disabled = false;
@@ -1095,7 +1117,7 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
   function finish(annul) {
     if (!P.on) return;
     last = { score: score, total: Q.length, secs: Math.round((Date.now() - t0) / 1000), wrong: wrong.slice(), annul: annul };
-    clearTimeout(P.timer);
+    clearTimeout(P.timer); clearTimeout(P.timer2);
     quiz.innerHTML = '<div class="res"><h2>' + (annul ? "Тест аннулирован" : "Завершаем тест…") + "</h2>" + (annul ? "<p>Вы 3 раза вышли со страницы во время теста.</p>" : "") + '<div class="save wait" id="qSave">Сохраняем результат…</div></div>';
     window.scrollTo(0, 0);
     var fin = annul ? Promise.resolve() : snap("end");
