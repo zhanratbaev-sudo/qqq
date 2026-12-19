@@ -15,7 +15,7 @@ body.lock{overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ic{display:inline-grid;place-items:center;font-style:normal;line-height:0}
 .ic svg{width:18px;height:18px}
-.app{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-top:var(--th,76px);padding-bottom:var(--nh,76px)}
+.app{min-height:calc(var(--vh,1vh)*100);min-height:calc(var(--vh,1vh)*100);display:flex;flex-direction:column;padding-top:var(--th,76px);padding-bottom:var(--nh,76px)}
 /* шапка */
 /* 42.32: шапка и низ — position:fixed со сплошным фоном. sticky + размытие на iPhone при прокрутке мигали и пропадали */
 .top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:#F4F6F3;box-shadow:0 1px 0 rgba(2,76,70,.08);-webkit-transform:translateZ(0);transform:translateZ(0)}
@@ -28,7 +28,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 .bar{flex:0 0 100%;height:4px;margin:2px 0 0;border-radius:4px;background:#dfe5e1;overflow:hidden}
 .bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--mint));border-radius:4px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
 /* лента слайдов */
-.view{flex:1 0 auto;position:relative}
+/* 42.33: слайд въезжает сбоку (translateX) — без обрезки страница на миг становилась шире экрана, и iPhone её дёргал/масштабировал */
+.view{flex:1 0 auto;position:relative;overflow:hidden}
 .slide{display:none;width:100%;padding:14px 16px 24px;flex-direction:column;gap:16px}
 .slide.on{display:flex;animation:sIn .38s cubic-bezier(.2,.8,.2,1)}
 .slide.on.bk{animation-name:sInB}
@@ -62,12 +63,12 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
 .ui.g{background:#E3F1EA;color:var(--ac)}
 /* скриншот приложения целиком, без рамки и без обрезки */
 .shot{line-height:0;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 14px 34px -14px rgba(2,76,70,.38),0 0 0 1px rgba(2,76,70,.08);cursor:zoom-in}
-.shot img{display:block;height:min(62vh,600px);width:auto;max-width:100%}
-.pic{width:100%;max-width:520px;height:min(36vh,420px);border-radius:var(--r);overflow:hidden;position:relative;box-shadow:0 16px 36px -16px rgba(0,0,0,.35)}
+.shot img{display:block;height:min(calc(var(--vh,1vh)*62),600px);width:auto;max-width:100%}
+.pic{width:100%;max-width:520px;height:min(calc(var(--vh,1vh)*36),420px);border-radius:var(--r);overflow:hidden;position:relative;box-shadow:0 16px 36px -16px rgba(0,0,0,.35)}
 .pic img,.pic video{width:100%;height:100%;object-fit:cover;display:block}
 .pic .tag{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
 /* обложки */
-.cover{position:relative;padding:0;justify-content:flex-end;width:auto;margin:8px 16px 0;border-radius:var(--r);overflow:hidden;min-height:calc(100vh - 200px);min-height:calc(100svh - 200px);box-shadow:0 16px 36px -18px rgba(0,0,0,.45)}
+.cover{position:relative;padding:0;justify-content:flex-end;width:auto;margin:8px 16px 0;border-radius:var(--r);overflow:hidden;min-height:calc(calc(var(--vh,1vh)*100) - 200px);min-height:calc(calc(var(--vh,1vh)*100) - 200px);box-shadow:0 16px 36px -18px rgba(0,0,0,.45)}
 .cover>video,.cover>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 25%,rgba(2,30,28,.88) 75%);z-index:1}
 .cover .txt{position:relative;z-index:2;color:#fff;padding:24px 20px 26px;max-width:680px}
@@ -87,7 +88,7 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
 .flow b{display:block}
 .flow span{color:var(--mut);font-size:14px}
 /* дорога */
-.road{width:100%;max-width:520px;height:min(34vh,380px);border-radius:var(--r);background:#3b4442;position:relative;overflow:hidden;box-shadow:0 16px 36px -16px rgba(0,0,0,.35)}
+.road{width:100%;max-width:520px;height:min(calc(var(--vh,1vh)*34),380px);border-radius:var(--r);background:#3b4442;position:relative;overflow:hidden;box-shadow:0 16px 36px -16px rgba(0,0,0,.35)}
 .road .sw{position:absolute;left:0;right:0;top:0;height:30%;background:#dcdfd8}
 .road .sw2{position:absolute;left:0;right:0;bottom:0;height:22%;background:#dcdfd8}
 .road .curb{position:absolute;left:0;right:0;top:30%;height:5px;background:#a9ada6}
@@ -214,7 +215,7 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .quiz.run,.quiz.run *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rec{display:none;align-items:center;gap:7px;margin-left:auto;background:#fff;border-radius:22px;padding:3px 11px 3px 3px;box-shadow:0 1px 4px rgba(0,0,0,.12);font-size:12px;font-weight:800;color:var(--red);letter-spacing:.6px}
-.rec video{width:32px;height:32px;border-radius:50%;object-fit:cover;transform:scaleX(-1);display:block;background:#222;animation:recRing 1.6s ease-out infinite}
+.rec video{width:32px;height:32px;border-radius:50%;object-fit:cover;transform:scaleX(-1);display:block;background:#222;box-shadow:0 0 0 2px var(--red)}
 .rec i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:recBlink 1.1s ease-in-out infinite}
 body.cam-on .rec{display:flex}
 body.cam-on:not(.rec-on) .rec{margin-left:0;padding-right:9px}
@@ -264,18 +265,18 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
 .big-ic.r svg{width:30px;height:30px}
 .pop .qnext{margin-top:14px}
 @media (min-width:900px){
-  .slide{flex-direction:row;align-items:center;justify-content:center;gap:56px;padding:20px 48px 30px;min-height:calc(100vh - 170px)}
+  .slide{flex-direction:row;align-items:center;justify-content:center;gap:56px;padding:20px 48px 30px;min-height:calc(calc(var(--vh,1vh)*100) - 170px)}
   .slide:not(.cover)>.vis{flex:0 0 auto}
-  .shot img{height:min(76vh,700px)}
+  .shot img{height:min(calc(var(--vh,1vh)*76),700px)}
   #quizSlide{align-items:flex-start;padding-top:36px}
   .quiz{max-width:720px}
   .q h3{font-size:26px}
   .opt{font-size:17px;padding:15px 16px 15px 52px}
   .opt::before{top:13px}
-  .pic,.road{height:min(62vh,560px);width:440px}
+  .pic,.road{height:min(calc(var(--vh,1vh)*62),560px);width:440px}
   .txt{max-width:560px;margin:0}
   h1{font-size:54px}h2{font-size:36px}
-  .cover{justify-content:flex-end;align-items:flex-end;margin:12px 48px 0;padding:0;min-height:calc(100vh - 190px)}
+  .cover{justify-content:flex-end;align-items:flex-end;margin:12px 48px 0;padding:0;min-height:calc(calc(var(--vh,1vh)*100) - 190px)}
   .cover .txt{padding:40px 56px 48px}
   .nav{padding-left:max(16px,calc(50% - 280px));padding-right:max(16px,calc(50% - 280px))}
 }
@@ -283,6 +284,20 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
 </style>
 </head>
 <body>
+<script>
+/* 42.33: высота экрана фиксируется один раз (и при повороте). В браузере Google/Safari на iPhone «vh» меняется,
+   когда при прокрутке прячется панель браузера — картинки росли и страница дёргалась */
+(function () {
+  var w = 0, r = document.documentElement;
+  function set() { if (window.innerWidth === w) return; w = window.innerWidth; r.style.setProperty("--vh", (window.innerHeight / 100) + "px"); }
+  set();
+  function again() { w = 0; set(); }
+  document.addEventListener("DOMContentLoaded", again);
+  window.addEventListener("load", again);
+  window.addEventListener("resize", set);
+  window.addEventListener("orientationchange", function () { w = 0; setTimeout(set, 350); });
+})();
+</script>
 <script>window.LEARN = /*__LEARN__*/null;</script>
 <div class="app" id="app">
   <header class="top">
@@ -1351,10 +1366,14 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
   demoMark();
 
   /* высота шапки и нижней панели -> отступы страницы */
+  var barsV = "";
   function bars() {
+    var th = $(".top").offsetHeight, nh = $("#nav").hidden ? 0 : $("#nav").offsetHeight, k = th + "|" + nh;
+    if (k === barsV) return; /* при прокрутке ничего не пересчитываем, если размеры не изменились */
+    barsV = k;
     var r = document.documentElement.style;
-    r.setProperty("--th", $(".top").offsetHeight + "px");
-    r.setProperty("--nh", ($("#nav").hidden ? 0 : $("#nav").offsetHeight) + "px");
+    r.setProperty("--th", th + "px");
+    r.setProperty("--nh", nh + "px");
   }
   window.addEventListener("resize", bars);
   if (window.ResizeObserver) { var ro = new ResizeObserver(bars); ro.observe($(".top")); ro.observe($("#nav")); }
