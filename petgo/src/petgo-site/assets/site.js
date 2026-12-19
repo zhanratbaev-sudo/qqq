@@ -296,9 +296,12 @@
     var tl = document.querySelector("[data-pg-tl]");
     if (!tl) return;
     var li = qa("li", tl), line = tl.querySelector(".pg-tl-line"), fill = tl.querySelector(".pg-tl-fill"), raf = 0;
-    function horiz() { return window.matchMedia("(min-width: 761px)").matches; }
+    /* 42.37: линия горизонтальная, если кружки стоят в один ряд (на телефоне теперь тоже) */
+    var H = true;
+    function horiz() { return H; }
     function place() {
       var n0 = li[0].querySelector(".pg-num"), n1 = li[li.length - 1].querySelector(".pg-num"), r = tl.getBoundingClientRect(), a = n0.getBoundingClientRect(), b = n1.getBoundingClientRect();
+      H = Math.abs(a.top - b.top) < a.height / 2;
       if (horiz()) { line.style.cssText = "left:" + (a.left - r.left + a.width / 2) + "px;width:" + (b.left - a.left) + "px;top:" + (a.top - r.top + a.height / 2 - 1.5) + "px;height:3px"; }
       else { line.style.cssText = "top:" + (a.top - r.top + a.height / 2) + "px;height:" + (b.top - a.top) + "px;left:" + (a.left - r.left + a.width / 2 - 1.5) + "px;width:3px"; }
     }

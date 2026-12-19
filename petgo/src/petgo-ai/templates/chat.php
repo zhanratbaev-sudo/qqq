@@ -21,6 +21,6 @@ $pga_r    = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke=
 				<button type="button" class="pga-chat__mic" aria-label="<?php echo esc_attr( pga_l( 'Голосовое сообщение' ) ); ?>"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
 				<button type="submit" class="pga-chat__send" aria-label="<?php echo esc_attr( pga_l( 'Отправить' ) ); ?>"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 			</form>
-			<p class="pga-chat__disc"><?php echo esc_html( pga_l( 'ИИ может ошибаться. Точные детали уточняйте у нас' ) ); ?><?php echo function_exists( 'petgo_site_phone_fmt' ) ? ': ' . esc_html( petgo_site_phone_fmt() ) : ''; ?></p>
+			<p class="pga-chat__disc"><?php echo esc_html( pga_l( 'ИИ может ошибаться. Наш номер' ) ); ?><?php echo function_exists( 'petgo_site_phone_fmt' ) ? ': ' . esc_html( petgo_site_phone_fmt() ) : ''; ?></p>
 		</div>
 	</div>

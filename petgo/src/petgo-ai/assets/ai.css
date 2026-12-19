@@ -1,6 +1,6 @@
 /* PetGo ИИ — стили чата (в фирменном стиле сайта PetGo: кремовый, зелёный, матовое стекло) */
 .pg-layer .pga-chat {
-	--pga-g: #024C46; --pga-g2: #013a35; --pga-bg: #FBF9E8; --pga-mu: #5f8480; --pga-line: rgba(2, 76, 70, .12); --pga-star: #f5a623;
+	--pga-g: #024C46; --pga-g2: #013a35; --pga-bg: #F7F6F0; --pga-mu: #5f8480; --pga-line: rgba(2, 76, 70, .12); --pga-star: #024C46;
 	--pga-ease: cubic-bezier(.32, .72, 0, 1); --pga-spring: cubic-bezier(.34, 1.36, .64, 1);
 	position: fixed; z-index: 9997; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; justify-items: stretch;
 	background: rgba(1, 40, 36, .3); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
@@ -13,7 +13,7 @@
 .pg-layer .pga-chat__panel {
 	min-width: 0; max-width: 100%; overflow: hidden; width: 100%; height: min(88dvh, 720px);
 	display: flex; flex-direction: column; border-radius: 26px 26px 0 0;
-	background: rgba(251, 249, 232, .92); -webkit-backdrop-filter: blur(30px) saturate(150%); backdrop-filter: blur(30px) saturate(150%);
+	background: rgba(247, 246, 240, .92); -webkit-backdrop-filter: blur(30px) saturate(150%); backdrop-filter: blur(30px) saturate(150%);
 	box-shadow: inset 0 0 0 .5px rgba(2, 76, 70, .12), inset 0 1px 0 rgba(255, 255, 255, .9), 0 -20px 60px -20px rgba(1, 40, 36, .35);
 	padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
 	animation: pga-up .5s var(--pga-ease);
@@ -22,7 +22,7 @@
 /* 34.6 компьютер: помощник выезжает снизу и стоит вплотную к низу экрана, ширина как у нижнего меню (460 px), снизу без скруглений; сайт за ним сильно размыт */
 @media (min-width: 861px) {
 	.pg-layer .pga-chat { padding: 0; grid-template-columns: minmax(0, 460px); justify-content: center; align-items: end; background: rgba(1, 40, 36, .2); -webkit-backdrop-filter: blur(18px) saturate(.85); backdrop-filter: blur(18px) saturate(.85); }
-	.pg-layer .pga-chat__panel { height: min(780px, calc(100vh - 64px)); border-radius: 26px 26px 0 0; padding-bottom: 0; background: #FBF9E8; animation: pga-up .55s var(--pga-ease) both; box-shadow: inset 0 0 0 .5px rgba(2, 76, 70, .12), 0 -24px 70px -20px rgba(1, 40, 36, .45); }
+	.pg-layer .pga-chat__panel { height: min(780px, calc(100vh - 64px)); border-radius: 26px 26px 0 0; padding-bottom: 0; background: #F7F6F0; animation: pga-up .55s var(--pga-ease) both; box-shadow: inset 0 0 0 .5px rgba(2, 76, 70, .12), 0 -24px 70px -20px rgba(1, 40, 36, .45); }
 	.pg-layer .pga-chat__panel > * { animation: pga-in .4s .2s ease both; }
 	.pg-layer .pga-chat.is-closing .pga-chat__panel { animation: pga-down .32s cubic-bezier(.5, 0, .75, 0) forwards; }
 }
@@ -73,7 +73,7 @@ html.pga-lock, html.pga-lock body { overflow: hidden; }
 .pg-layer .pga-msg--me { align-self: flex-end; color: #fff; background: var(--pga-g); border-bottom-right-radius: 6px; }
 .pg-layer .pga-msg--err { align-self: flex-start; background: #FFF1EC; color: #9A3412; border-bottom-left-radius: 6px; }
 .pg-layer .pga-msg--sys { align-self: center; max-width: 92%; padding: 6px 12px; border-radius: 999px; background: rgba(2, 76, 70, .06); color: var(--pga-mu); font-size: 12.5px; text-align: center; }
-.pg-layer .pga-msg--mgr { align-self: flex-start; background: #fff; border-bottom-left-radius: 6px; box-shadow: inset 0 0 0 1.5px rgba(245, 166, 35, .55); }
+.pg-layer .pga-msg--mgr { align-self: flex-start; background: #fff; border-bottom-left-radius: 6px; box-shadow: inset 0 0 0 1.5px rgba(2, 76, 70, .3); }
 .pg-layer .pga-msg__who { display: block; font-size: 11.5px; font-weight: 700; color: #b26b00; margin-bottom: 3px; }
 .pg-layer .pga-msg__cta { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
 .pg-layer .pga-btn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .3s var(--pga-spring); -webkit-tap-highlight-color: transparent; }

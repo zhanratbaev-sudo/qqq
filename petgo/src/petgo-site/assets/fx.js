@@ -99,7 +99,7 @@
   W.PGBusy = function (b, on) { if (b) b.classList.toggle("pg-fx-busy", !!on); };
 })();
 
-/* ---------- 42.36 тарифы: «День / Неделя / Месяц» ---------- */
+/* ---------- 42.37 тарифы: «День / Неделя»; на телефоне карточки листаются вбок ---------- */
 (function () {
   "use strict";
   var D = document;
@@ -110,6 +110,19 @@
     ind.style.transform = "translateX(" + on.offsetLeft + "px)";
   }
   function all() { Array.prototype.forEach.call(D.querySelectorAll(".pg-pr"), place); }
+  /* точки под карточками: какая карточка сейчас на экране */
+  var tk = 0;
+  D.addEventListener("scroll", function (e) {
+    var g = e.target;
+    if (tk || !g || !g.classList || !g.classList.contains("pg-pr-grid")) return;
+    tk = requestAnimationFrame(function () {
+      tk = 0;
+      var sec = g.closest(".pg-pr"), dots = sec ? sec.querySelectorAll(".pg-pr-dots i") : [], max = g.scrollWidth - g.clientWidth;
+      if (!dots.length || max <= 0) return;
+      var i = Math.round(g.scrollLeft / max * (dots.length - 1));
+      Array.prototype.forEach.call(dots, function (d, j) { d.classList.toggle("on", j === i); });
+    });
+  }, true);
   D.addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest(".pg-pr-tab") : null;
     if (!t) return;

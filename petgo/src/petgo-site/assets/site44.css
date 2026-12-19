@@ -92,61 +92,73 @@ html { background: #F7F6F0; }
 }
 
 /* ============================================================
-   9. ТАРИФЫ (42.36): переключатель «День / Неделя / Месяц», три карточки, «Выгул собак» — популярная
-   Цвета 60-30-10: фон сайта (60%), зелёный PetGo (30%), жёлтый акцент (10%) — только бейдж и кнопка популярной.
+   9. ТАРИФЫ (42.37): «День / Неделя», три карточки, «Выгул собак» — тёмно-зелёная.
+   Без оранжевого: зелёный PetGo, светло-шалфейный фон плашек и мятный акцент на тёмной карточке.
+   Каждая строка — в одну линию. Телефон: карточки листаются вбок (как няни), под ними точки.
    ============================================================ */
-.pg .pg-pr .pg-pr-head { text-align: center; max-width: 640px; margin: 0 auto 22px; }
-.pg .pg-pr .pg-pr-head .pg-sub { margin-left: auto; margin-right: auto; }
-.pg .pg-pr-tabs { position: relative; display: flex; width: max-content; max-width: 100%; margin: 0 auto 30px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 1px 0 rgba(2, 76, 70, .06), 0 10px 30px -18px rgba(2, 76, 70, .35); }
-.pg .pg-pr-tab { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; font: inherit; font-weight: 600; font-size: 15px; color: var(--green); cursor: pointer; transition: color .25s ease; }
-.pg .pg-pr-tab em { font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: #FFF1D6; color: #8a5a00; transition: background .25s, color .25s; }
-.pg .pg-pr-tab[aria-selected="true"] { color: #fff; }
-.pg .pg-pr-tab[aria-selected="true"] em { background: var(--star); color: #2b1d00; }
-.pg .pg-pr-ind { position: absolute; z-index: 0; top: 5px; left: 0; height: calc(100% - 10px); border-radius: 999px; background: var(--green); transition: transform .45s cubic-bezier(.32, .72, 0, 1), width .45s cubic-bezier(.32, .72, 0, 1); }
-.pg .pg-pr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
-.pg .pg-pr-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 28px 24px 26px; border-radius: 26px; background: #fff; color: var(--green); box-shadow: 0 1px 0 rgba(2, 76, 70, .05), 0 20px 50px -34px rgba(2, 76, 70, .45); }
-.pg .pg-pr-pop { background: var(--green); color: #fff; transform: translateY(-14px); box-shadow: 0 30px 60px -30px rgba(2, 76, 70, .75); }
-.pg .pg-pr-badge { position: absolute; top: 20px; right: 20px; padding: 5px 11px; border-radius: 999px; background: var(--star); color: #2b1d00; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; }
-.pg .pg-pr-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: #E8F0EC; }
-.pg .pg-pr-pop .pg-pr-ic { background: rgba(255, 255, 255, .12); }
-.pg .pg-pr-ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.pg .pg-pr-card .pg-h3 { margin: 6px 0 0; font-size: 21px; color: inherit; }
-.pg .pg-pr-d { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); min-height: 2.9em; }
-.pg .pg-pr-pop .pg-pr-d { color: rgba(255, 255, 255, .72); }
-.pg .pg-pr-prices { position: relative; min-height: 92px; margin: 6px 0 4px; }
-.pg .pg-pr-v { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .3s ease, transform .4s cubic-bezier(.32, .72, 0, 1); }
-.pg .pg-pr[data-per="day"] .pg-pr-v[data-per="day"], .pg .pg-pr[data-per="week"] .pg-pr-v[data-per="week"], .pg .pg-pr[data-per="month"] .pg-pr-v[data-per="month"] { position: relative; opacity: 1; transform: none; pointer-events: auto; }
-.pg .pg-pr-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
-.pg .pg-pr-big b { font-size: clamp(38px, 4.2vw, 50px); line-height: 1; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pg .pg-pr { --pr-sage: #E8EFEA; --pr-sage2: #DCE8E1; --pr-mint: #CDEBDD; --pr-bl: 20px; }
+.pg .pg-pr-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; margin: 0 0 24px; }
+.pg .pg-pr-ttl { min-width: 0; }
+.pg .pg-pr-ttl .pg-sub { margin-top: 8px; }
+.pg .pg-pr-tabs { position: relative; display: inline-flex; flex: none; padding: 4px; border-radius: 999px; background: var(--pr-sage); }
+.pg .pg-b.pg-pr-tab, .pg .pg-b.pg-pr-tab:hover, .pg .pg-b.pg-pr-tab:focus { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; height: 40px; min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 15px; font-weight: 600; line-height: 1; color: var(--green); white-space: nowrap; cursor: pointer; }
+.pg .pg-pr-tab em { font-style: normal; font-size: 12px; font-weight: 700; line-height: 1; padding: 4px 7px; border-radius: 999px; background: var(--pr-mint); color: var(--green); }
+.pg .pg-pr-ind { position: absolute; z-index: 0; top: 4px; left: 0; width: 0; height: calc(100% - 8px); border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(2, 76, 70, .08), 0 6px 14px -6px rgba(2, 76, 70, .25); transition: transform .45s var(--e), width .45s var(--e); }
+.pg .pg-pr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.pg .pg-pr-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 24px; border-radius: 24px; background: #fff; color: var(--green); border: 1px solid rgba(2, 76, 70, .07); box-shadow: 0 1px 2px rgba(2, 76, 70, .04), 0 18px 40px -30px rgba(2, 76, 70, .35); }
+.pg .pg-pr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.pg .pg-pr-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--pr-sage); color: var(--green); }
+.pg .pg-pr-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pg .pg-pr-card .pg-h3 { margin: 16px 0 0; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: inherit; text-wrap: balance; }
+.pg .pg-pr-badge { flex: none; margin-left: auto; padding: 5px 10px; border-radius: 999px; background: var(--pr-mint); color: var(--green); font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.pg .pg-pr-d { margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
+/* обе цены лежат друг на друге: высота не прыгает при переключении */
+.pg .pg-pr-prices { display: grid; margin: 18px 0 20px; }
+.pg .pg-pr-v { grid-area: 1 / 1; min-width: 0; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .2s ease, transform .3s var(--e), visibility 0s linear .3s; }
+.pg .pg-pr[data-per="day"] .pg-pr-v[data-per="day"], .pg .pg-pr[data-per="week"] .pg-pr-v[data-per="week"] { opacity: 1; visibility: visible; transform: none; transition: opacity .3s ease .05s, transform .4s var(--e) .05s, visibility 0s; }
+.pg .pg-pr-big { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.pg .pg-pr-big b { font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .pg .pg-pr-big span { font-size: 15px; font-weight: 600; color: var(--muted); }
-.pg .pg-pr-pop .pg-pr-big span { color: rgba(255, 255, 255, .7); }
-.pg .pg-pr-sm { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.pg .pg-pr-sm { margin: 8px 0 0; font-size: 14px; line-height: 1.35; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pg .pg-pr-sm b { color: var(--green); font-weight: 700; }
-.pg .pg-pr-pop .pg-pr-sm { color: rgba(255, 255, 255, .75); }
-.pg .pg-pr-pop .pg-pr-sm b { color: var(--star); }
-.pg .pg-pr-sm s { opacity: .7; }
-.pg .pg-pr-card .pg-btn.pg-btn { width: 100%; margin-top: 4px; }
-.pg .pg-btn.pg-btn-accent { background: var(--star); color: #2b1d00; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
-.pg .pg-btn.pg-btn-accent:hover { background: #f7b23f; }
-.pg .pg-pr-li { list-style: none; margin: 10px 0 0; padding: 16px 0 0; border-top: 1px solid rgba(2, 76, 70, .08); display: grid; gap: 10px; }
+.pg .pg-pr-card .pg-btn.pg-btn { width: 100%; min-height: 48px; height: 48px; margin: 0; padding: 0 18px; border-radius: 14px; font-size: 15px; font-weight: 600; white-space: nowrap; box-shadow: none; }
+.pg .pg-pr-card .pg-btn.pg-btn-second { background: var(--pr-sage); color: var(--green); }
+.pg .pg-pr-card .pg-btn.pg-btn-second:hover, .pg .pg-pr-card .pg-btn.pg-btn-second:focus { background: var(--pr-sage2); color: var(--green); }
+.pg .pg-pr-card .pg-btn.pg-btn-inv, .pg .pg-pr-card .pg-btn.pg-btn-inv:focus { background: #fff; color: var(--green); }
+.pg .pg-pr-card .pg-btn.pg-btn-inv:hover { background: #EEF5F1; color: var(--green); }
+.pg-btn-inv .pg-fx-rip { background: radial-gradient(circle, rgba(2, 76, 70, .18) 0, rgba(2, 76, 70, .07) 45%, rgba(2, 76, 70, 0) 70%); }
+.pg .pg-pr-li { list-style: none; display: grid; gap: 10px; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(2, 76, 70, .08); }
+.pg .pg-pr-li li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 15px; line-height: 1.3; }
+.pg .pg-pr-li svg { flex: none; width: 20px; height: 20px; padding: 4px; border-radius: 50%; background: var(--pr-sage); color: var(--green); }
+/* популярная — тёмно-зелёная, мятный акцент */
+.pg .pg-pr-pop { background: var(--green); color: #fff; border-color: var(--green); box-shadow: 0 24px 50px -30px rgba(2, 76, 70, .85); }
+.pg .pg-pr-pop .pg-pr-ic { background: rgba(255, 255, 255, .1); color: var(--pr-mint); }
+.pg .pg-pr-pop .pg-pr-d, .pg .pg-pr-pop .pg-pr-big span, .pg .pg-pr-pop .pg-pr-sm { color: rgba(255, 255, 255, .72); }
+.pg .pg-pr-pop .pg-pr-sm b { color: #fff; }
 .pg .pg-pr-pop .pg-pr-li { border-color: rgba(255, 255, 255, .14); }
-.pg .pg-pr-li li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
-.pg .pg-pr-li svg { flex: none; width: 20px; height: 20px; margin-top: 1px; padding: 3px; border-radius: 50%; background: #E8F0EC; color: var(--green); }
-.pg .pg-pr-pop .pg-pr-li svg { background: rgba(245, 166, 35, .2); color: var(--star); }
-.pg .pg-pr-refund { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 26px auto 0; max-width: 640px; text-align: center; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
-.pg .pg-pr-refund svg { flex: none; width: 18px; height: 18px; color: var(--green); }
-.pg .pg-pr-refund a { color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pg .pg-pr-pop .pg-pr-li svg { background: rgba(205, 235, 221, .16); color: var(--pr-mint); }
+.pg .pg-pr-dots { display: none; }
+.pg .pg-pr-refund { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 20px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.pg .pg-pr-refund svg { flex: none; width: 17px; height: 17px; color: var(--green); }
+.pg .pg-pr-refund a { color: var(--green); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; white-space: nowrap; }
 @media (max-width: 860px) {
-  .pg .pg-pr-grid { grid-template-columns: 1fr; gap: 14px; }
-  .pg .pg-pr-pop { order: -1; transform: none; }
-  .pg .pg-pr-tabs { width: 100%; }
-  .pg .pg-pr-tab { flex: 1 1 0; justify-content: center; padding: 0 10px; font-size: 14px; gap: 5px; }
-  .pg .pg-pr-tab em { font-size: 11px; padding: 2px 6px; }
-  .pg .pg-pr-d { min-height: 0; }
-  .pg .pg-pr-prices { min-height: 78px; }
-  .pg .pg-pr-refund { align-items: flex-start; text-align: left; }
+  .pg .pg-pr-head { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+  .pg .pg-pr-grid { display: flex; gap: 12px; margin: 0 calc(var(--pr-bl) * -1); padding: 4px var(--pr-bl) 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pr-bl); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .pg .pg-pr-grid::-webkit-scrollbar { display: none; }
+  .pg .pg-pr-card { flex: 0 0 84%; max-width: 340px; padding: 20px; border-radius: 22px; scroll-snap-align: start; }
+  .pg .pg-pr-pop { order: -1; }
+  .pg .pg-pr-card .pg-h3 { margin-top: 14px; font-size: 19px; }
+  .pg .pg-pr-prices { margin: 16px 0 18px; }
+  .pg .pg-pr-big b { font-size: 36px; }
+  .pg .pg-pr-li { margin-top: 18px; padding-top: 16px; }
+  .pg .pg-pr-dots { display: flex; justify-content: center; gap: 6px; margin: 0; }
+  .pg .pg-pr-dots i { width: 6px; height: 6px; border-radius: 999px; background: rgba(2, 76, 70, .2); transition: width .3s var(--e), background-color .3s ease; }
+  .pg .pg-pr-dots i.on { width: 18px; background: var(--green); }
+  .pg .pg-pr-refund { margin-top: 14px; font-size: 13px; }
 }
-.pg.pg-skel .pg-pr-pop { background: #fff !important; }
+@media (max-width: 600px) { .pg .pg-pr { --pr-bl: 16px; } }
+@media (prefers-reduced-motion: reduce) { .pg .pg-pr-v, .pg .pg-pr-ind, .pg .pg-pr-dots i { transition: none !important; } }
+.pg.pg-skel .pg-pr-pop { background: #fff !important; border-color: rgba(2, 76, 70, .07) !important; }
 .pg.pg-skel :is(.pg-pr-big, .pg-pr-tab, .pg-pr-ic, .pg-pr-li li, .pg-pr-badge, .pg-f-ic) { background: linear-gradient(110deg, var(--sk) 38%, var(--sk2) 50%, var(--sk) 62%) fixed !important; background-size: 220vw 100% !important; animation: pgSkel 1.25s linear infinite !important; border-radius: 12px; }
 .pg.pg-skel .pg-pr-ind { opacity: 0; }
 
@@ -256,3 +268,144 @@ html { background: #F7F6F0; }
 .pg .pg-owner-note { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--sab, 0px) + 14px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 24px); padding: 8px 8px 8px 14px; border-radius: 999px; background: rgba(2, 76, 70, .92); color: #fff; font-size: 13px; line-height: 1.3; box-shadow: 0 12px 30px -12px rgba(2, 76, 70, .6); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .pg .pg-owner-note .pg-i { width: 18px; height: 18px; flex: none; }
 .pg .pg-owner-note a { flex: none; padding: 7px 12px; border-radius: 999px; background: #fff; color: #024C46; font-weight: 600; text-decoration: none; }
+
+/* ============================================================
+   17. ВЕСЬ САЙТ (42.37): без оранжевого; тексты и кнопки — в одну строку; на телефоне блоки — в ряд
+   ============================================================ */
+/* без оранжевого: звёзды, значки и фон — зелёный PetGo и светлый шалфей */
+.pg, .pg-layer { --star: #024C46; }
+.pg .pg-rv-blob.a { background: rgba(143, 191, 181, .5); }
+.pg .pg-hero41-facts li.pg-f-rate .pg-f-ic { background: #E6F0EA; color: var(--green); }
+.pg .pg-nn50 .pg-stars i { background: linear-gradient(90deg, #fff var(--f), rgba(255, 255, 255, .35) var(--f)); }
+.pg .pg-nn-place, .pg .pg-nn-place.pg-top2, .pg .pg-nn-place.pg-top3 { background: rgba(255, 255, 255, .92); color: var(--green); box-shadow: 0 1px 2px rgba(1, 40, 36, .14); }
+.pg .pg-nn-place.pg-top1 { background: var(--green); color: #fff; }
+.pg .pg-nnp-nm .pg-nn-place:not(.pg-top1), .pg .pg-nnp-place .pg-nn-place:not(.pg-top1) { background: #E8EFEA; box-shadow: none; }
+/* кнопки — надпись всегда в одну строку */
+.pg-btn.pg-btn { white-space: nowrap; }
+/* «Все няни» и число рядом */
+.pg .pg-more { gap: 6px; white-space: nowrap; }
+.pg .pg-more-n { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #E8EFEA; font-size: 13px; font-weight: 700; line-height: 1; }
+/* номер телефона в «Оставьте заявку»: на компьютере — номер, на телефоне — «Позвонить» */
+.pg .pg-tel-t { display: none; }
+/* подпись под формой заявки */
+.pg .pg-form-note a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+@media (max-width: 860px) {
+  /* первый экран: две кнопки в ряд */
+  .pg .pg-hero-cta .pg-row, .pg .pg-apply-copy .pg-row, .pg .pg-cta .pg-row { flex-wrap: nowrap; gap: 10px; }
+  .pg .pg-hero-cta .pg-row .pg-btn, .pg .pg-apply-copy .pg-row .pg-btn, .pg .pg-cta .pg-row .pg-btn { flex: 1 1 0; width: auto; min-width: 0; padding: 0 12px; }
+  .pg .pg-apply-copy .pg-tel-n { display: none; }
+  .pg .pg-apply-copy .pg-tel-t { display: inline; }
+  /* заголовок раздела: «Все няни» — в одной строке с заголовком, подпись под ними на всю ширину */
+  .pg .pg-sec-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+  .pg .pg-sec-row > div { display: contents; }
+  .pg .pg-sec-row > div > .pg-h { grid-column: 1; grid-row: 1; }
+  .pg .pg-sec-row > div > .pg-sub { grid-column: 1 / -1; grid-row: 2; }
+  .pg .pg-sec-row > .pg-more { grid-column: 2; grid-row: 1; align-self: center; padding: 6px 0; font-size: 15px; }
+  /* подвал: ссылки строками, а не столбиком */
+  .pg .pg-foot-in { flex-direction: column; align-items: flex-start; gap: 22px; }
+  .pg .pg-foot-links { flex-direction: row; flex-wrap: wrap; gap: 10px 20px; }
+}
+@media (max-width: 760px) {
+  /* «Как это работает»: три шага в ряд, линия сверху — как на компьютере */
+  .pg .pg-steps41.pg-tl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pg .pg-tl li { flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .pg .pg-tl li > div { flex: 1 1 auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 8px 14px; border-radius: 18px; }
+  .pg .pg-tl .pg-num { width: 34px; height: 34px; font-size: 15px; }
+  .pg .pg-tl li b { font-size: 15px; line-height: 1.2; }
+  .pg .pg-tl li p { margin: 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); text-wrap: balance; }
+  .pg .pg-how-ic { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 0 6px; border-radius: 16px; background: #E8EFEA; }
+  /* иконки шагов — те же, что на компьютере, но спокойные (без анимации) */
+  .pg .pg-how-ic .pg-hi { width: 36px; height: 36px; overflow: visible; }
+  .pg .pg-hi .o { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .pg .pg-hi .o.fill { fill: #fff; }
+  .pg .pg-hi .ok { fill: var(--green); }
+  .pg .pg-hi .okc { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .pg .pg-hi-req .l { fill: none; stroke: var(--green); stroke-width: 3.2; stroke-linecap: round; opacity: .55; }
+  .pg .pg-hi-nn .pulse { fill: none; stroke: var(--green); stroke-width: 1.8; opacity: .22; }
+  .pg .pg-hi-nn .pulse.p2 { display: none; }
+  .pg .pg-hi-walk .route { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 6; opacity: .55; }
+  .pg .pg-hi-walk .dot { fill: var(--green); stroke: #fff; stroke-width: 2; }
+  /* отзывы на главной: карточки листаются вбок */
+  .pg .pg-rv-panel .pg-rlist:not(.pg-rlist-all) { display: flex; gap: 12px; margin: 0 -20px; padding: 2px 20px 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; }
+  .pg .pg-rv-panel .pg-rlist:not(.pg-rlist-all)::-webkit-scrollbar { display: none; }
+  .pg .pg-rv-panel .pg-rlist:not(.pg-rlist-all) .pg-rcard { flex: 0 0 82%; max-width: 320px; scroll-snap-align: start; }
+}
+@media (max-width: 600px) {
+  .pg .pg-rv-panel .pg-rlist:not(.pg-rlist-all) { margin: 0 -16px; padding: 2px 16px 14px; scroll-padding: 0 16px; }
+}
+/* ссылки «Выгул собак в Алматы», «Няня для кошек в Алматы» — в одну строку, листаются вбок */
+.pg .pg-land-links a { white-space: nowrap; }
+@media (max-width: 860px) {
+  .pg .pg-land-links { flex-wrap: nowrap; margin: 0 -20px; padding: 2px 20px 8px; overflow-x: auto; scrollbar-width: none; }
+  .pg .pg-land-links::-webkit-scrollbar { display: none; }
+  .pg .pg-land-links a { flex: none; }
+}
+@media (max-width: 600px) { .pg .pg-land-links { margin: 0 -16px; padding: 2px 16px 8px; } }
+/* язык в подвале: на тёмном фоне не выбранные языки — светлые */
+.pg .pg-foot-lang a:not(.on) { color: rgba(255, 255, 255, .78); }
+/* «6 отзывов · Смотреть дальше»: кнопка по ширине надписи, не шире строки */
+.pg .pg-rv-more .pg-btn.pg-btn-second { width: auto; max-width: 100%; }
+@media (max-width: 699px) {
+  /* страница «Няни»: две карточки в ряд, на карточке — имя и оценка */
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn43-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50 { border-radius: 20px; }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50-in { aspect-ratio: 3 / 4; }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50-glass { height: 40%; }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50-info { gap: 4px; padding: 12px 12px 12px; }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50 .pg-nn-name { font-size: 15.5px; }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50 .pg-nn49-ok { transform: scale(.85); }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50-rate { gap: 5px; font-size: 12.5px; white-space: nowrap; }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50-rate small { font-size: 12px; }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-stars i { width: 11px; height: 11px; }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50-bio, .pg .pg-nn41:not(.pg-nn-row) .pg-nn50-more { display: none; }
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50 .pg-nn49-place { top: 8px; left: 8px; }
+}
+@media (max-width: 370px) {
+  .pg .pg-hero-cta .pg-row .pg-btn, .pg .pg-apply-copy .pg-row .pg-btn, .pg .pg-cta .pg-row .pg-btn { padding: 0 8px; font-size: 14px; }
+}
+
+/* 42.37: окна (заявка, анкета, помощник) — тот же спокойный фон, что у страницы, без жёлтого оттенка */
+.pg-layer .pg-sheet-in, .pg-layer .pg-sheet-in.pg-glass { background: #F7F6F0; }
+html .pg-layer .pga-chat__panel { background: #F7F6F0 !important; }
+.pg-layer .pg-net .pg-i { color: #8FD1B5; }
+
+/* 42.37: «Наши няни» на главной (компьютер) — одна строка до 4 карточек, без «висящей» карточки внизу */
+@media (min-width: 861px) {
+  .pg .pg-nn-row .pg-nannies.pg-nn43-list { display: flex; gap: 16px; }
+  .pg .pg-nn-row .pg-nn43-list .pg-nn50 { flex: 1 1 0; min-width: 0; max-width: 360px; }
+  .pg .pg-nn-row .pg-nn50-in { aspect-ratio: 3 / 4; }
+  .pg .pg-nn-row .pg-nn50-glass { height: 42%; }
+  .pg .pg-nn-row .pg-nn50-info { gap: 4px; padding: 14px 16px 16px; }
+  .pg .pg-nn-row .pg-nn50 .pg-nn-name { font-size: 18px; }
+  .pg .pg-nn-row .pg-nn50-bio { font-size: 13.5px; -webkit-line-clamp: 1; }
+  .pg .pg-nn-row .pg-nn50-more { height: 34px; margin-top: 6px; font-size: 14px; }
+}
+/* первые «факты» в шапке — подписи в одну строку */
+.pg .pg-hero41-facts span { white-space: nowrap; }
+/* компьютер: блоки по одной левой линии с шапкой и первым экраном */
+@media (min-width: 1200px) { .pg .pg-wrap { padding-left: 0; padding-right: 0; } }
+/* казахский: длинные подписи кнопок — кнопки по ширине текста, шрифт чуть меньше, всё в одну строку */
+@media (max-width: 860px) {
+  html[lang="kk"] .pg .pg-hero-cta .pg-row .pg-btn, html[lang="kk"] .pg .pg-apply-copy .pg-row .pg-btn, html[lang="kk"] .pg .pg-cta .pg-row .pg-btn { flex: 1 1 auto; padding: 0 12px; font-size: 15px; }
+}
+/* «Как это работает» на телефоне: подписи короткие — в одну строку */
+@media (max-width: 760px) {
+  .pg .pg-tl li > div { padding-left: 6px; padding-right: 6px; }
+  .pg .pg-tl li p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+}
+/* телефон: плитки под кнопками делят ширину по тексту, подписи не обрезаются ни на одном языке */
+@media (max-width: 860px) { .pg .pg-hero41-facts { grid-template-columns: repeat(3, minmax(max-content, 1fr)); } }
+@media (max-width: 370px) {
+  html[lang="kk"] .pg .pg-hero-cta .pg-row .pg-btn, html[lang="kk"] .pg .pg-apply-copy .pg-row .pg-btn, html[lang="kk"] .pg .pg-cta .pg-row .pg-btn { padding: 0 8px; font-size: 13.5px; }
+  .pg .pg-hero41-facts li { padding: 10px 8px; }
+  .pg .pg-hero41-facts span { font-size: 12px; }
+}
+/* блок «Не нашли услугу?» и похожие: кнопки по ширине текста */
+@media (max-width: 860px) { .pg .pg-cta .pg-row .pg-btn { flex: 1 1 auto; } }
+/* компьютер: плитки «2 600 ₸ / 3 500 ₸ / 4,5» делят ширину по тексту — подписи в одну строку на любом языке */
+@media (min-width: 861px) { .pg .pg-hero41-facts li, .pg .pg-hero41-facts li.pg-f-free { flex: 1 1 auto; } }
+/* имена нянь: на узких карточках — целиком, в две строки при необходимости */
+@media (max-width: 699px) {
+  .pg .pg-nn41:not(.pg-nn-row) .pg-nn50 .pg-nn-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 15px; line-height: 1.2; }
+}
+@media (max-width: 370px) { .pg .pg-nn-row .pg-nn50 .pg-nn-name { font-size: 19px; } }

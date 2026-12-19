@@ -54,7 +54,7 @@ function petgo_lead_form($kind = 'request') {
         $h .= petgo_lead_row($L('Кличка'), '<input type="text" name="pet" maxlength="60" placeholder="' . esc_attr($L('Как зовут питомца')) . '" required>');
     }
     /* 41.0: порода собаки обязательна — пишут сами или выбирают из списка всех пород */
-    $h  .= petgo_lead_row($L('Порода собаки'), '<input type="text" name="breed" maxlength="80" list="pg-breeds-' . ($pet ? 'p' : 'r') . '" autocomplete="off" placeholder="' . esc_attr($L('Начните писать или «Метис»')) . '">', 'pg-fl-breed');
+    $h  .= petgo_lead_row($L('Порода'), '<input type="text" name="breed" maxlength="80" list="pg-breeds-' . ($pet ? 'p' : 'r') . '" autocomplete="off" placeholder="' . esc_attr($L('Например, корги')) . '">', 'pg-fl-breed');
     $h  .= function_exists('petgo_breeds_datalist') ? petgo_breeds_datalist('pg-breeds-' . ($pet ? 'p' : 'r')) : '';
     if ($pet) {
         $h .= petgo_lead_row($L('Возраст'), '<input type="text" name="age" maxlength="30" placeholder="' . esc_attr($L('Например, 3 года')) . '">');
@@ -64,7 +64,7 @@ function petgo_lead_form($kind = 'request') {
     }
     $h  .= '</div>';
 
-    $h  .= '<div class="pg-fg">' . petgo_lead_row($L($pet ? 'Особенности' : 'Комментарий'), '<textarea name="note" rows="3" maxlength="1000" placeholder="' . esc_attr($L($pet ? 'Характер, здоровье, привычки, что любит' : 'Что важно знать о питомце и когда нужна няня')) . '"></textarea>', 'pg-fl-area') . '</div>';
+    $h  .= '<div class="pg-fg">' . petgo_lead_row($L($pet ? 'Особенности' : 'Комментарий'), '<textarea name="note" rows="3" maxlength="1000" placeholder="' . esc_attr($L($pet ? 'Характер, здоровье, привычки, что любит' : 'Дата, время и пожелания')) . '"></textarea>', 'pg-fl-area') . '</div>';
 
     if ($pet) {
         $h .= '<label class="pg-consent"><input type="checkbox" name="consent" value="1" required><i aria-hidden="true">' . petgo_site_icon('check') . '</i><span>' . esc_html($L('Согласен на обработку персональных данных')) . '</span></label>';
@@ -74,7 +74,7 @@ function petgo_lead_form($kind = 'request') {
     }
     $h  .= '<p class="pg-form-err" role="alert" hidden></p>';
     $h  .= '<button type="submit" class="pg-b pg-btn pg-btn-primary pg-form-go"><span>' . esc_html($L($pet ? 'Зарегистрировать питомца' : 'Отправить заявку')) . '</span><i class="pg-spin" aria-hidden="true"></i></button>';
-    $h  .= $pet ? '' : '<p class="pg-form-note">' . esc_html($L('Отправляя заявку, вы соглашаетесь на обработку персональных данных. Ответим в WhatsApp в течение 15 минут.')) . '</p>';
+    $h  .= $pet ? '' : '<p class="pg-form-note">' . esc_html($L('Ответим в WhatsApp за 15 минут.')) . '<br>' . sprintf($L('Это согласие на %s.'), '<a href="' . esc_url(function_exists('petgo_site_url') ? petgo_site_url('privacy') : home_url('/')) . '" target="_blank" rel="noopener">' . esc_html($L('обработку данных')) . '</a>') . '</p>';
     $h  .= '</div>';
 
     /* состояние «отправлено»: галочка рисуется, форма сворачивается */

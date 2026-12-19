@@ -55,7 +55,7 @@ function petgo_pf_wizard($mode = 'site', $args = array()) {
     $go = $mode === 'site' ? 'Отправить анкету' : ($pid ? 'Сохранить' : 'Добавить питомца');
     $h .= '<div class="pgw-nav"><button type="button" class="pg-b pgw-back" data-w="back" aria-label="' . esc_attr($L('Назад')) . '">' . petgo_pf_icon('left') . '</button>';
     $h .= '<button type="button" class="pg-b pgw-next" data-w="next"><span class="pgw-nl">' . esc_html($L('Далее')) . '</span><span class="pgw-gl">' . esc_html($L($go)) . '</span><i class="pg-spin" aria-hidden="true"></i></button></div>';
-    $h .= '<p class="pgw-skip">' . esc_html($L('Необязательные поля можно пропустить — заполним вместе позже.')) . '</p>';
+    $h .= '<p class="pgw-skip">' . esc_html($L('Необязательное можно пропустить.')) . '</p>';
     /* готово */
     $ok_t = $mode === 'site' ? 'Анкета отправлена' : ($pid ? 'Сохранено' : 'Питомец добавлен');
     $ok_s = $mode === 'site' ? 'Спасибо! Мы проверим анкету, добавим питомца в базу и свяжемся с вами.' : ($mode === 'invite' ? 'Спасибо! Питомец уже в нашей базе. До встречи на прогулке!' : 'Питомец уже в вашем кабинете.');

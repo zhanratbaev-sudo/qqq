@@ -202,8 +202,8 @@ function petgo_site_b_nannies($list, $limit = 0, $head = false) {
     $book = function_exists('petgo_cl_uid') && petgo_cl_uid() > 0;
     $h = '<section class="pg-sec pg-sec-tight pg-nn41' . ($head ? ' pg-nn-row' : '') . '" id="pg-nannies"><div class="pg-wrap">';
     if ($head) {
-        $h .= '<div class="pg-sec-head pg-sec-row"><div><h2 class="pg-h">' . esc_html($L('Наши няни')) . '</h2><p class="pg-sub">' . esc_html($L('Выберите няню сами или доверьте выбор нам.')) . '</p></div>';
-        $h .= $limit && $all > $limit ? '<a class="pg-more" href="' . esc_url(petgo_site_url('nannies')) . '">' . esc_html(petgo_site_lf('Все няни · %d', $all)) . petgo_site_icon('right') . '</a>' : '';
+        $h .= '<div class="pg-sec-head pg-sec-row"><div><h2 class="pg-h">' . esc_html($L('Наши няни')) . '</h2><p class="pg-sub">' . esc_html($L('Выберите няню или доверьте выбор нам.')) . '</p></div>';
+        $h .= $limit && $all > $limit ? '<a class="pg-more" href="' . esc_url(petgo_site_url('nannies')) . '">' . esc_html($L('Все няни')) . '<span class="pg-more-n">' . (int) $all . '</span>' . petgo_site_icon('right') . '</a>' : '';
         $h .= '</div>';
     }
     $h .= '<div class="pg-nannies pg-nn43-list">';

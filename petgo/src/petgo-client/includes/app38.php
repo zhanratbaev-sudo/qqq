@@ -264,7 +264,7 @@ function petgo_cl_about_html() {
         }
         $h .= '</div>';
     }
-    $tel = preg_replace('/\D/', '', (string) ($c['phone'] !== '' ? $c['phone'] : $c['wa']));
+    $tel = function_exists('petgo_site_phone') ? petgo_site_phone() : preg_replace('/\D/', '', (string) ($c['phone'] !== '' ? $c['phone'] : $c['wa']));
     $h  .= '<h4 class="pgk-gt">' . esc_html($L('Связаться')) . '</h4><div class="pgk-list">';
     $h  .= '<button type="button" class="pg-b pgk-row pgk-mrow" data-k-open="chat"><span class="pgk-mrow-i">' . petgo_cl_icon('chat') . '</span><span class="pgk-row-t">' . esc_html($L('Написать менеджеру')) . '</span>' . petgo_cl_icon('right', 'pg-i pgk-chev') . '</button>';
     $h  .= '<a class="pgk-row pgk-mrow" data-ext target="_blank" rel="noopener" href="https://wa.me/' . esc_attr(petgo_site_wa()) . '"><span class="pgk-mrow-i">' . petgo_cl_icon('wa') . '</span><span class="pgk-row-t">WhatsApp</span>' . petgo_cl_icon('right', 'pg-i pgk-chev') . '</a>';

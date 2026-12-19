@@ -1988,10 +1988,17 @@
     if (!guest || guest._i) return;
     guest._i = 1;
     var ly = D.getElementById("pg-layer"), fs = D.getElementById("pgk-forgot");
-    if (fs && ly && fs.parentNode !== ly) ly.appendChild(fs);
+    /* 42.32: окна «Забыли пароль?» и «Вход по коду из почты» — поверх страницы, а не внизу формы */
+    if (ly) ["pgk-forgot", "pgk-ecode"].forEach(function (id) {
+      var all = qa("#" + id), s = all.filter(function (x) { return x.parentNode !== ly; })[0];
+      if (!s) return;
+      all.forEach(function (x) { if (x !== s) x.remove(); });
+      ly.appendChild(s);
+    });
+    fs = D.getElementById("pgk-forgot");
     qa('input[type="tel"]', guest).concat(fs ? qa('input[type="tel"]', fs) : []).forEach(phoneMask);
     /* 36.1: экран входа «My PetGo» — отдельно от сайта, в теме телефона */
-    if (D.getElementById("pgk-gate")) { D.documentElement.classList.add("pgk-on", "pgk-gate-on"); themeApply(); arts(); }
+    if (D.getElementById("pgk-gate")) { D.documentElement.classList.add("pgk-on", "pgk-gate-on"); themeApply(); arts(); if (!W._pgkArtR) { W._pgkArtR = 1; W.addEventListener("resize", function () { if (D.getElementById("pgk-gate")) arts(); }); } }
     requestAnimationFrame(function () { authSeg(guest, "in"); });
   }
   function initCabinet() {
@@ -2534,6 +2541,8 @@
   function arts() {
     qa("[data-k-art]").forEach(function (el) {
       if (el._a) return;
+      /* 42.32: на экране входа картинка грузится, только когда её видно (фото слева — только на компьютере) */
+      if (el.closest("#pgk-gate") && !el.getClientRects().length) return;
       var u = el.getAttribute("data-k-art"), h = W.PGSite && W.PGSite.media ? W.PGSite.media(u, true) : "";
       if (h) { el._a = 1; el.innerHTML = h; }
     });
@@ -2543,6 +2552,7 @@
     var g = D.getElementById("pgk-gate"); if (!g) return;
     kbHide();
     g.setAttribute("data-gv", v === "hi" ? "hi" : "form");
+    arts();
     if (v !== "hi") { var a = $(".pgk-auth", g); if (a) requestAnimationFrame(function () { authSeg(a, v); }); }
     scrollToY(0, false);
   }

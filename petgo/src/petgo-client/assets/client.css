@@ -219,7 +219,7 @@ html.pgk-dark .pgk-sgi { background: #636366; box-shadow: none; }
 .pgk-strip img { width: 100%; height: 100%; object-fit: cover; }
 .pgk-wacts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .pgk-myrv { display: flex; align-items: center; gap: 2px; margin-top: 10px; color: var(--k-fill2); }
-.pgk-myrv .pg-i { width: 17px; height: 17px; fill: currentColor; stroke: none; } .pgk-myrv .pg-i.on { color: #F5A623; }
+.pgk-myrv .pg-i { width: 17px; height: 17px; fill: currentColor; stroke: none; } .pgk-myrv .pg-i.on { color: var(--k-star); }
 .pgk-myrv small { margin-left: 6px; color: var(--k-mu); font-size: 13px; }
 .pgk-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 20px; text-align: center; }
 .pgk-empty-i { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--k-fill2); color: var(--k-acci); }
@@ -343,7 +343,7 @@ html.pgkb-open .pg-layer .pgk-tabbar { transform: translateY(110%); transition: 
 .pgk-nrow.on .pgk-ok { opacity: 1; transform: none; filter: none; }
 .pgk-nrow.busy { opacity: .45; cursor: default; }
 .pgk-nrow.busy small { color: var(--k-err); }
-.pgk-nrow small .pg-i { width: 13px; height: 13px; fill: #F5A623; stroke: none; vertical-align: -1px; }
+.pgk-nrow small .pg-i { width: 13px; height: 13px; fill: var(--k-star); stroke: none; vertical-align: -1px; }
 .pgk-nany { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--k-fill2); color: var(--k-acci); flex: none; }
 .pgk-nany .pg-i { width: 20px; height: 20px; }
 .pgk-bk-bar { position: sticky; bottom: calc(-20px - var(--sab)); z-index: 2; display: flex; flex-direction: column; gap: 10px; margin: 22px -16px calc(-20px - var(--sab)); padding: 12px 16px calc(14px + var(--sab)); background: var(--k-card); border-top: .5px solid var(--k-line); }
@@ -403,7 +403,7 @@ html.pgkb-open:has(#pgk-chat.on) .pgkb { box-shadow: none; }
 .pgk-stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .pgk-stars label { cursor: pointer; color: var(--k-fill2); transition: color .15s ease; }
 .pgk-stars .pg-i { width: 42px; height: 42px; fill: currentColor; stroke: none; }
-.pgk-stars input:checked ~ label, .pgk-stars input:checked + label { color: #F5A623; }
+.pgk-stars input:checked ~ label, .pgk-stars input:checked + label { color: var(--k-star); }
 .pgk-post { color: var(--k-tx); }
 .pgk-post-img { display: block; width: 100%; max-height: 300px; object-fit: cover; border-radius: var(--k-r); margin: 0 0 12px; }
 .pgk-post small { color: var(--k-mu); font-size: 13px; } .pgk-post h3 { margin: 4px 0 10px; font: 700 24px/1.2 var(--k-font); letter-spacing: -.02em; }
@@ -906,7 +906,7 @@ html.pgk-on .pgkb-pop::after { content: ""; position: absolute; left: 50%; top: 
   --k-r: 20px;
   --k-sh: 0 1px 2px rgba(15, 42, 38, .04), 0 8px 24px rgba(15, 42, 38, .06);
   --k-glass2: rgba(244, 246, 243, .9);
-  --k-star: #F5A623; --k-heart: #FF4D67;
+  --k-star: #024C46; --k-heart: #FF4D67;
 }
 html.pgk-dark .pgk, html.pgk-dark .pgk-auth, html.pgk-dark .pgk-auth-alt, html.pgk-dark .pgk-sheet, html.pgk-dark .pgk-tabbar, html.pgk-dark .pgk-toast, html.pgk-dark .pgk-topbar, html.pgk-dark .pgk-tour, html.pgk-dark .pgk-zed {
   --k-bg: #0B0D0C; --k-card: #171A19; --k-card2: #202423; --k-tx: #F1F4F2; --k-mu: #8D9893; --k-mu2: #56605C;
@@ -916,6 +916,7 @@ html.pgk-dark .pgk, html.pgk-dark .pgk-auth, html.pgk-dark .pgk-auth-alt, html.p
   --k-feed: transparent; --k-feed-card: #171A19;
   --k-sh: 0 1px 0 rgba(255, 255, 255, .03) inset;
   --k-glass2: rgba(11, 13, 12, .9);
+  --k-star: #3DCB8F;
 }
 
 /* фон: ровный, с едва заметными лапками (без «плавающих» пятен 38.0) */
@@ -1315,7 +1316,7 @@ html.pgk-dark .pgk-nts .pgk-nt.new { background: rgba(76, 195, 138, .08); }
 .pgk-nt-i.ic-walk, .pgk-nt-i.ic-pin { background: rgba(14, 122, 100, .13); color: #0E7A64; }
 .pgk-nt-i.ic-home { background: rgba(232, 163, 60, .16); color: #B4730F; }
 .pgk-nt-i.ic-x { background: rgba(214, 69, 58, .12); color: #C63A2E; }
-.pgk-nt-i.ic-star { background: rgba(245, 166, 35, .16); color: #E39A12; }
+.pgk-nt-i.ic-star { background: var(--k-mint); color: var(--k-mint-tx); }
 .pgk-nt-i.ic-star svg { fill: currentColor; stroke: none; }
 html.pgk-dark .pgk-nt-i.ic-cal { color: #8AB2FF; } html.pgk-dark .pgk-nt-i.ic-check, html.pgk-dark .pgk-nt-i.ic-done { color: #4CC38A; }
 html.pgk-dark .pgk-nt-i.ic-walk, html.pgk-dark .pgk-nt-i.ic-pin { color: #4FD6B4; } html.pgk-dark .pgk-nt-i.ic-home { color: #F0B04D; } html.pgk-dark .pgk-nt-i.ic-x { color: #FF8A7E; }
@@ -1606,3 +1607,46 @@ html.pgk-dark .pgk-pwr li.ok { color: var(--k-ok); }
 .pgk-pwr li.ok > i { background: #024C46; box-shadow: none; opacity: 1; color: #fff; }
 html.pgk-dark .pgk-pwr li.ok > i { background: var(--k-ok); }
 .pgk-pwr li.ok > i .pg-i { opacity: 1; transform: none; }
+
+/* ============================================================
+   42.32 ВХОД: логотип PetGo целиком, подписи и кнопки — в одну строку, без пустоты посередине;
+   спокойный фон без лапок. На компьютере — фото с главной слева, форма справа.
+   ============================================================ */
+html.pgk-gate-on:not(.pgk-dark), html.pgk-gate-on:not(.pgk-dark) body.pg-body { background: #F7F6F0; }
+html.pgk-gate-on:not(.pgk-dark) body.pg-body::before { display: none; }
+.pgk-gate51 .pgk-gart { display: none; }
+.pgk-gate51 .pgk-gform .pgk-gate-top { margin: 0 0 24px; text-align: left; }
+.pgk-glogo { display: inline-flex; color: var(--k-acc); text-decoration: none; }
+.pgk-glogo svg { display: block; width: auto; height: 38px; }
+html.pgk-dark .pgk-glogo svg circle:first-child { fill: #F7F6F0; }
+html.pgk-dark .pgk-glogo svg g:nth-of-type(1) { fill: #024C46; }
+html.pgk-dark .pgk-glogo svg g:nth-of-type(2) { stroke: #F7F6F0; }
+.pgk-gate51 .pgk-auth50 .pgk-auth-h { margin-bottom: 10px; }
+.pgk-gate51 .pgk-auth50 .pgk-auth-h h2 { margin-bottom: 4px; font-size: 30px; }
+.pgk-gate51 .pgk-auth50 .pgk-auth-h p { font-size: 15.5px; }
+/* одна строка: кнопки, строки списка, «Нет аккаунта? Регистрация», согласие, правила пароля */
+.pgk-gate51 .pgk-btn, .pgk-gate51 .pgk-switch, .pgk-gate51 .pgk-check span, .pgk-gate51 .pgk-auth-h p, .pgk-gate51 .pgk-note { white-space: nowrap; }
+.pgk-gate51 .pgk-row-t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pgk-gate51 .pgk-pwr { flex-wrap: nowrap; gap: 6px 12px; overflow: hidden; }
+.pgk-gate51 .pgk-pwr li { flex: none; white-space: nowrap; }
+.pgk-gate51 .pgk-note { overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.pgk-gate51 .pgk-check a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* «или», вход по коду и «Регистрация» — сразу под формой, без пустого места */
+.pgk-gate51 .pgk-auth-p[data-auth-p="in"].on .pgk-auth-in { min-height: 0; }
+.pgk-gate51 .pgk-alt50 { margin-top: 20px; padding-top: 0; gap: 12px; }
+.pgk-gate51 .pgk-auth-alt { margin: 22px 0 0; width: 100%; max-width: none; align-self: stretch; }
+.pgk-gate51 .pgk-gate-foot { padding-top: 22px; }
+@media (max-width: 360px) {
+  .pgk-gate51 .pgk-pwr { gap: 6px 8px; }
+  .pgk-gate51 .pgk-pwr li { font-size: 12.5px; }
+}
+/* компьютер: фото слева, форма справа */
+@media (min-width: 961px) {
+  .pgk.pgk-gate.pgk-gate51 { justify-content: center; padding: 24px 32px; }
+  .pgk-gate51 .pgk-gate-in { max-width: 1160px; }
+  .pgk-gate51[data-gv="form"] .pgk-gform { display: grid; grid-template-columns: minmax(0, 1fr) 420px; align-items: center; gap: clamp(40px, 6vw, 96px); }
+  .pgk-gate51 .pgk-gart { display: block; position: relative; height: min(720px, calc(100vh - 48px)); min-height: 520px; border-radius: 32px; overflow: hidden; background: #E6EEE9; }
+  .pgk-gate51 .pgk-gart img, .pgk-gate51 .pgk-gart svg, .pgk-gate51 .pgk-gart video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pgk-gate51 .pgk-gcol { display: flex; flex-direction: column; min-width: 0; }
+  .pgk-gate51 .pgk-gate-foot { justify-content: flex-start; }
+}
