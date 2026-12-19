@@ -197,7 +197,7 @@
         if (j.ok && j.ev && W.PGEvent) W.PGEvent(j.ev, {});
         if (j.ok && j.go) { var go = j.go; setTimeout(function () { location.href = go; }, j.ev ? 350 : 0); return; }
         busyEnd(f, function () {
-          if (j.step2) { qa("[data-step2]", f).forEach(function (x) { x.hidden = false; }); var sb = $("[type=submit] span", f); if (sb) sb.textContent = T("Сохранить пароль и войти"); }
+          if (j.step2) { qa("[data-step2]", f).forEach(function (x) { x.hidden = false; }); var sb = $("[type=submit] span", f); if (sb) sb.textContent = f.getAttribute("data-step2-btn") || T("Сохранить пароль и войти"); var cf = f.elements.code; if (cf && !cf.value) setTimeout(function () { try { cf.focus(); } catch (x) {} }, 60); }
           if (!j.ok) { formErr(f, j.msg || "", j.field, $(".pgk-list", f)); return; }
           if (j.wa) { var dn = f.parentNode.querySelector(".pgk-done"); if (dn) { f.hidden = true; dn.hidden = false; var w = $("[data-wa]", dn); if (w) w.href = j.wa; } }
         });
@@ -273,6 +273,44 @@
     }
     if (f.matches("[data-k-send]")) { e.preventDefault(); sendMsg(f); }
   });
+
+  /* 42.31: требования к паролю — сразу видны, выполненные отмечаются зелёной галочкой */
+  function pwRules(inp) {
+    var f = inp.form, ul = f && $("[data-pwr]", f);
+    if (!ul) return;
+    var v = inp.value || "", r = { len: v.length >= 8, abc: /\p{L}/u.test(v), num: /\d/.test(v) };
+    qa("li[data-r]", ul).forEach(function (li) { li.classList.toggle("ok", !!r[li.getAttribute("data-r")]); });
+  }
+  D.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t && t.name && (t.name === "pass" || t.name === "np") && t.form && $("[data-pwr]", t.form)) pwRules(t);
+  });
+  /* 42.31: «Войти через Google» — кнопка Google появляется, когда владелец указал Client ID */
+  function gInit() {
+    var box = $(".pgk-gbtn");
+    if (!box || box._g) return;
+    box._g = 1;
+    var cid = box.getAttribute("data-gcid");
+    function draw() {
+      if (!W.google || !google.accounts || !google.accounts.id) return;
+      google.accounts.id.initialize({ client_id: cid, ux_mode: "popup", callback: function (resp) {
+        var fd = new FormData();
+        fd.append("action", "petgo_cl_google"); fd.append("credential", resp.credential || "");
+        fd.append("lang", (C && C.lang) || "ru");
+        fetch(C.ajax || "/wp-admin/admin-ajax.php", { method: "POST", body: fd, credentials: "same-origin" }).then(json).then(function (j) {
+          if (j.ok && j.go) { location.href = j.go; return; }
+          var f = box.closest("form"); if (f) formErr(f, j.msg || T("Не получилось войти через Google."));
+        }).catch(function () { var f = box.closest("form"); if (f) formErr(f, T("Не получилось — проверьте интернет.")); });
+      } });
+      google.accounts.id.renderButton(box, { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "center", width: Math.min(400, Math.max(220, box.offsetWidth || 320)), locale: box.getAttribute("data-glang") || "ru" });
+    }
+    if (W.google && W.google.accounts) { draw(); return; }
+    var sc = D.createElement("script");
+    sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.defer = true; sc.onload = draw;
+    sc.onerror = function () { box.hidden = true; };
+    D.head.appendChild(sc);
+  }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", gInit); else setTimeout(gInit, 0);
 
   /* вход / регистрация */
   function authSeg(box, to) {

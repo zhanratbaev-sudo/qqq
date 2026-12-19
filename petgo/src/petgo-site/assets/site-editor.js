@@ -165,6 +165,12 @@
     }],
     services: ["Услуги и цены", function () {
       return [
+        group("Тарифы на сайте", [list([
+          lrow("Час (выгул или визит), ₸", inp(S, "pr_hour", "3500", "number")),
+          lrow("Первый заказ, ₸ за час", inp(S, "pr_first", "2600", "number")),
+          lrow("Скидка за неделю, %", inp(S, "pr_week", "10", "number")),
+          lrow("Скидка за месяц, %", inp(S, "pr_month", "15", "number"))
+        ])], "Блок «Услуги и цены»: неделя — 7 визитов подряд, месяц — 5 дней в неделю (20 визитов), для отпуска — каждый день (30). Суммы считаются сами и округляются вниз до 100 ₸."),
         group("Скидка на первый заказ", [list([lrow("Скидка, %", inp(S, "off", "30", "number", updPrices))])], "Цена со скидкой считается сама, старая зачёркивается. 0 — без скидки, 100 — первый заказ бесплатно."),
         group("Услуги", [cards(S.services, function (s, i) {
           if (!s.list) s.list = [];
@@ -193,7 +199,8 @@
     more: ["Прочее", function () {
       var r = [
         group("Частые вопросы", [field("Каждая строка: «Вопрос | Ответ»", area(S, "faq", 9), "Цены подставляются: {walk}, {walk_old}, {week}, {week_old}, {off}. Эти же ответы помощник (ИИ) знает сам.")]),
-        group("Поиск", [field("Описание для Google и соцсетей", area(S, "seo", 2), "Пусто — первый текст первого экрана.")])
+        group("Поиск", [field("Описание для Google и соцсетей", area(S, "seo", 2), "Пусто — первый текст первого экрана.")]),
+        group("Вход через Google", [list([lrow("Client ID", inp(S, "g_client", "123…apps.googleusercontent.com"))])], "Google Cloud → APIs & Services → Credentials → OAuth client ID (Web). В «Authorized JavaScript origins» добавьте адрес сайта. Пусто — кнопки «Войти через Google» нет. Client ID не секретный, секретный ключ не нужен.")
       ];
       if (head) { head.hidden = false; r.push(group("Счётчики", [head])); }
       return r;

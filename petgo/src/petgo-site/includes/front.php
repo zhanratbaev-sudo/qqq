@@ -73,6 +73,10 @@ function petgo_site_staff_cab() {
     if (petgo_role_of() === '') {
         return;
     }
+    /* 42.36: владелец остаётся на сайте и видит кабинет глазами клиента */
+    if (current_user_can('manage_options')) {
+        return;
+    }
     nocache_headers();
     wp_safe_redirect(petgo_page_url());
     exit;
@@ -105,6 +109,9 @@ function petgo_site_page_now() {
     $r = petgo_site_route();
     if ($r !== '') {
         return $r;
+    }
+    if (did_action('wp') && function_exists('petgo_site_is_404_page') && petgo_site_is_404_page()) {
+        return 'e404';
     }
     return (did_action('wp') && petgo_site_takeover()) ? 'home' : '';
 }
@@ -167,9 +174,10 @@ function petgo_site_head($page = 'home') {
     $h .= '<meta property="og:title" content="' . esc_attr($full) . '"><meta property="og:description" content="' . esc_attr($desc) . '">';
     $h .= '<meta property="og:url" content="' . esc_url($url) . '"><meta property="og:image" content="' . esc_url($img) . '">';
     $h .= '<meta name="twitter:card" content="summary_large_image">';
+    $h .= $page === 'e404' ? '<meta name="robots" content="noindex">' : '';
     $h .= '<meta name="theme-color" content="#FBF9E8"><meta name="color-scheme" content="light"><meta name="format-detection" content="telephone=no">';
     $h .= '<link rel="icon" href="' . esc_url(petgo_asset('icon-192.png')) . '"><link rel="apple-touch-icon" href="' . esc_url(petgo_asset('apple-touch-icon.png')) . '">';
-    $h .= '<link rel="stylesheet" href="' . esc_url(petgo_asset_url('site.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site41.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site42.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site43.css')) . '">' . petgo_site_lang_cover();
+    $h .= '<link rel="stylesheet" href="' . esc_url(petgo_asset_url('site.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site41.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site42.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site43.css')) . '"><link rel="stylesheet" href="' . esc_url(petgo_asset_url('site44.css')) . '">' . petgo_site_lang_cover();
     $graph = array();
     if ($page === 'home') {
         $graph[] = array(

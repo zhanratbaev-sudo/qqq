@@ -142,5 +142,75 @@ function petgo_site_nanny_pub_prune($ids) {
 
 /* 42.34: смена языка — новая страница сразу закрыта зелёной «шторкой» (без мигания), form.js её плавно открывает */
 function petgo_site_lang_cover() {
-    return '<script>try{if(sessionStorage.getItem("pg_lang_anim")==="1")document.documentElement.classList.add("pg-lang-cover")}catch(e){}</script>';
+    /* 42.36: волны больше нет — новая страница открывается скелетоном, как любая другая */
+    return '';
+}
+
+/* ============================================================
+   42.36 РАЗМЫТОЕ ПРЕВЬЮ: крошечная копия фото (32 px) прямо в странице.
+   Если интернет слабый и фото ещё грузится — видно размытое фото, потом оно становится чётким.
+   ============================================================ */
+function petgo_site_lqip($u) {
+    static $map = array();
+    $u = (string) $u;
+    if ($u === '' || isset($map[$u]) || !preg_match('~\.(png|jpe?g|webp)(\?.*)?$~i', $u)) {
+        return $map;
+    }
+    $ud   = wp_upload_dir();
+    $path = (string) wp_parse_url($u, PHP_URL_PATH);
+    $bp   = rtrim((string) wp_parse_url($ud['baseurl'], PHP_URL_PATH), '/');
+    if ($bp === '' || strpos($path, $bp . '/') !== 0) {
+        return $map;
+    }
+    $rel = rawurldecode(substr($path, strlen($bp) + 1));
+    if (strpos($rel, '..') !== false || strpos($rel, 'petgo/') === 0) {
+        return $map;
+    }
+    $src = wp_normalize_path($ud['basedir'] . '/' . $rel);
+    if (!is_file($src)) {
+        return $map;
+    }
+    list($dir) = petgo_site_fast_dir('petgo-fast');
+    $lq = $dir . '/' . substr(md5($rel . '|' . filemtime($src)), 0, 12) . '.lq';
+    if (is_file($lq)) {
+        $d = (string) @file_get_contents($lq); // phpcs:ignore
+        if (strpos($d, 'data:image/') === 0) {
+            $map[$u] = $d;
+        }
+        return $map;
+    }
+    if (!petgo_site_fast_budget()) {
+        return $map;
+    }
+    if (!is_dir($dir)) {
+        wp_mkdir_p($dir);
+    }
+    $ed = wp_get_image_editor($src);
+    if (is_wp_error($ed)) {
+        return $map;
+    }
+    $ed->resize(32, null, false);
+    $ed->set_quality(40);
+    $mime = petgo_site_fast_editor_mime();
+    $tmp  = $lq . '.' . ($mime === 'image/webp' ? 'webp' : 'jpg');
+    $r    = $ed->save($tmp, $mime);
+    if (is_wp_error($r) || !is_file($tmp)) {
+        return $map;
+    }
+    $d = 'data:' . $mime . ';base64,' . base64_encode((string) file_get_contents($tmp)); // phpcs:ignore
+    @unlink($tmp); // phpcs:ignore
+    if (strlen($d) < 3000) {
+        @file_put_contents($lq, $d); // phpcs:ignore
+        $map[$u] = $d;
+    }
+    return $map;
+}
+
+/* все превью страницы — одним скриптом после содержимого */
+function petgo_site_lqip_js() {
+    $m = petgo_site_lqip('');
+    if (!$m) {
+        return '';
+    }
+    return '<script>window.PG_LQ=' . wp_json_encode($m, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) . ';</script>';
 }

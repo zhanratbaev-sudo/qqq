@@ -352,45 +352,13 @@
       p.catch(function () { delete cache[n]; });
       return p;
     }
-    /* 42.30: картинки новой страницы — загрузить до показа (не дольше ms), чтобы не было недогруженных фото */
-    function imgsReady(root, ms) {
-        var urls = [], seen = {};
-        function add(src, srcset, sizes) { var k = (srcset || "") + "|" + (src || ""); if ((!src && !srcset) || seen[k] || /^data:/.test(src || "")) return; seen[k] = 1; urls.push([src, srcset, sizes]); }
-        if (root) {
-          Array.prototype.slice.call(root.querySelectorAll("img")).slice(0, 24).forEach(function (i) { add(i.getAttribute("src"), i.getAttribute("srcset"), i.getAttribute("sizes")); });
-          Array.prototype.slice.call(root.querySelectorAll("[style*='url(']")).slice(0, 12).forEach(function (e) { var m = /url\((['"]?)([^'")]+)\1\)/.exec(e.getAttribute("style") || ""); if (m) add(m[2]); });
-        }
-        if (!urls.length) return Promise.resolve();
-        return new Promise(function (done) {
-          var left = urls.length, fin = false;
-          function one() { if (!fin && --left <= 0) { fin = true; done(); } }
-          setTimeout(function () { if (!fin) { fin = true; done(); } }, ms || 4000);
-          urls.forEach(function (x) {
-            var im = new Image();
-            im.onload = im.onerror = function () { if (im.decode) im.decode().then(one, one); else one(); };
-            if (x[2]) im.sizes = x[2];
-            if (x[1]) im.srcset = x[1];
-            if (x[0]) im.src = x[0];
-          });
-        });
-    }
-    /* кружок загрузки */
-    var spin = doc.createElement("div");
-    spin.className = "pg-loader"; spin.setAttribute("aria-hidden", "true"); spin.innerHTML = "<i></i>";
-    if (layer) layer.appendChild(spin);
-    var spinT = 0;
-    function loading(on) {
-      clearTimeout(spinT);
-      /* кружок — только если страница грузится дольше 300 мс (быстрые переходы не мигают) */
-      if (on) spinT = setTimeout(function () { spin.classList.add("on"); }, 150);
-      else spin.classList.remove("on");
-    }
     function swap(d, u, push, key) {
       var np = d.getElementById("pg"), op = pgRoot();
       if (!np || !op) throw new Error("nopage");
       var imp = doc.importNode(np, true);
       /* блоки на первом экране показываются сразу, без «выплывания» */
-      imp.classList.add("pg-in", "pg-enter");
+      /* 42.36: новая страница приходит скелетоном и показывается сверху вниз, когда загрузятся её фото */
+      imp.classList.add("pg-skel");
       op.parentNode.replaceChild(imp, op);
       if (d.title) doc.title = d.title;
       var md = d.querySelector('meta[name="description"]'), cd = doc.querySelector('meta[name="description"]');
@@ -408,9 +376,8 @@
       qa("form.pg-form", imp).forEach(initForm);
       if (KB.scan) KB.scan();
       if (window.PGGlass) window.PGGlass.scan(imp);
-      void imp.offsetWidth;
-      imp.classList.remove("pg-enter");
-      setTimeout(function () { imp.classList.remove("pg-in"); }, 450);
+      if (window.PGSkel) requestAnimationFrame(function () { window.PGSkel.wait(imp, 2600).then(function () { window.PGSkel.reveal(imp); }); });
+      else imp.classList.remove("pg-skel");
     }
     function go(u, push) {
       var key = keyOf(u);
@@ -420,23 +387,13 @@
       closeSheet(); KB.hide();
       if (window.PGCloseAI) window.PGCloseAI();
       if (window.PGMark) window.PGMark(u);
-      var r = pgRoot();
-      if (r && !reduce) r.classList.add("pg-leave");
-      loading(true);
-      var t0 = Date.now();
+      /* 42.36: без кружка и белого экрана — пока грузится новая страница, текущая становится скелетоном */
+      var skT = setTimeout(function () { if (my === seq && window.PGSkel) window.PGSkel.on(pgRoot()); }, 90);
       load(u).then(function (d) {
+        clearTimeout(skT);
         if (my !== seq) return;
         if (!d.getElementById("pg")) throw new Error("nopage");
-        /* 42.30: картинки новой страницы загружаются до показа — пока крутится кружок */
-        return imgsReady(d.getElementById("pg"), 4000).then(function () { return d; });
-      }).then(function (d) {
-        if (my !== seq || !d) return;
-        /* старая страница успевает плавно погаснуть (до 140 мс), дальше ничего не ждём */
-        setTimeout(function () {
-          if (my !== seq) return;
-          loading(false);
-          swap(d, u, push, key);
-        }, reduce ? 0 : Math.max(0, 140 - (Date.now() - t0)));
+        swap(d, u, push, key);
       }).catch(function () { location.href = u; });
     }
     doc.addEventListener("click", function (e) {

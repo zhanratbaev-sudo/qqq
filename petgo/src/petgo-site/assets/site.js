@@ -130,7 +130,8 @@
     if (ART[u]) return ART[u]();
     if (String(u).indexOf("art:") === 0) return "";
     if (isVideo(u)) return '<video src="' + esc(u) + '" muted playsinline preload="' + (eager ? "auto" : "metadata") + '"></video>';
-    return '<img src="' + esc(u) + '" alt="" decoding="async"' + (eager ? ' fetchpriority="high"' : "") + ">";
+    var lq = window.PG_LQ && window.PG_LQ[u];
+    return (lq ? '<img class="pg-lqi" src="' + esc(lq) + '" alt="" aria-hidden="true">' : "") + '<img src="' + esc(u) + '" alt="" decoding="async"' + (eager ? ' fetchpriority="high"' : "") + ">";
   }
   window.PGSite = { media: mediaHtml, isVideo: isVideo, qa: qa, esc: esc, reduce: reduce };
 

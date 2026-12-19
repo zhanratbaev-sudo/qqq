@@ -1,0 +1,258 @@
+/* ============================================================
+   42.36 ОБЩИЙ ВИД САЙТА
+   · без полосы прокрутки (сайт не «прыгает», когда открывается окно)
+   · все окна (заявка, помощник, регистрация питомца) одинаковые: та же ширина и высота, вплотную к низу, фон сильно размыт
+   · нижнее меню возвращается: 80% пути сразу, остаток — плавно
+   · шапка прячется при прокрутке вниз и появляется при прокрутке вверх
+   · кнопки: наведение — чуть меньше, нажатие — ещё меньше и тень внутри, «волна» света от места нажатия
+   · скелетон с бликом вместо загрузки; после загрузки блоки появляются сверху вниз
+   ============================================================ */
+
+/* ---------- 1. без полосы прокрутки ---------- */
+html, body { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.pg *, .pg-layer * { scrollbar-width: none; }
+.pg *::-webkit-scrollbar, .pg-layer *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* ---------- 2. без белой вспышки между страницами ---------- */
+html { background: #F7F6F0; }
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+
+/* ---------- 3. одинаковые окна ---------- */
+.pg-layer .pg-sheet-bg, .pg-layer .pga-chat { background: rgba(1, 40, 36, .2) !important; -webkit-backdrop-filter: blur(18px) saturate(.85) !important; backdrop-filter: blur(18px) saturate(.85) !important; }
+.pg-layer .pga-chat { animation: pgFxFade .3s ease; }
+@keyframes pgFxFade { from { opacity: 0; } }
+@media (min-width: 861px) {
+  .pg-layer .pg-sheet { align-items: flex-end; }
+  .pg-layer .pg-sheet-in, .pg-layer .pg-sheet-in.pg-glass { width: 460px; height: min(780px, calc(100vh - 64px)); max-height: min(780px, calc(100vh - 64px)); margin-bottom: 0 !important;
+    border-radius: 26px 26px 0 0; background: #FBF9E8; box-shadow: inset 0 0 0 .5px rgba(2, 76, 70, .12), 0 -24px 70px -20px rgba(1, 40, 36, .45);
+    transform: translateY(100%); transition: transform .32s cubic-bezier(.5, 0, .75, 0) !important; }
+  .pg-layer .pg-sheet.on .pg-sheet-in { transform: none; transition: transform .55s cubic-bezier(.32, .72, 0, 1) !important; }
+  .pg-layer .pg-sheet-grab { display: none; }
+  .pg-layer .pg-sheet-top { padding-top: 18px; }
+}
+
+/* телефон: заявка и помощник — одно и то же окно: снизу, почти на весь экран (сверху видна полоска размытого сайта),
+   скругление только сверху, один цвет */
+@media (max-width: 860px) {
+  .pg-layer .pg-sheet-in, .pg-layer .pg-sheet-in.pg-glass { height: calc(100% - var(--sat, 0px) - 14px); max-height: calc(100% - var(--sat, 0px) - 14px); border-radius: 26px 26px 0 0; background: #FBF9E8; }
+  html .pg-layer .pga-chat { padding: calc(var(--sat, 0px) + 14px) 0 0 !important; align-items: end; }
+  html .pg-layer .pga-chat__panel { height: 100% !important; max-height: none !important; border-radius: 26px 26px 0 0 !important; background: #FBF9E8 !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: inset 0 0 0 .5px rgba(2, 76, 70, .12), 0 -24px 70px -20px rgba(1, 40, 36, .45) !important; }
+  html .pg-layer .pga-chat__head { padding-top: 16px !important; }
+}
+
+/* ---------- 4. нижнее меню возвращается: 80% сразу, потом плавно ---------- */
+.pg-layer .pg-dock { transition: transform .7s cubic-bezier(.05, .9, .2, 1), opacity .25s ease !important; }
+.pg-layer.ai-open .pg-dock, .pg-layer.sheet-open .pg-dock, .pg-layer.kb-open .pg-dock { transition: transform .28s cubic-bezier(.5, 0, .75, 0), opacity .2s ease .08s !important; }
+
+/* ---------- 5. шапка прячется при прокрутке вниз ---------- */
+.pg-layer .pg-nav { transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s ease; }
+.pg-layer.nav-up .pg-nav { transform: translate(-50%, calc(-100% - var(--sat) - 24px)); opacity: 0; pointer-events: none; }
+
+/* ---------- 6. кнопки ---------- */
+.pg-btn.pg-btn, .pgk-btn, .pg-layer .pga-chip, .pg .pg-svc4-tab, .pg .pg-nn5-more { position: relative; overflow: hidden; isolation: isolate;
+  transition: transform .22s cubic-bezier(.3, 1.4, .5, 1), box-shadow .2s ease, background-color .2s ease, opacity .2s ease; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) {
+  .pg-btn.pg-btn:hover, .pgk-btn:hover, .pg-layer .pga-chip:hover, .pg .pg-nn5-more:hover { transform: scale(.97); }
+}
+.pg-btn.pg-btn:active, .pgk-btn:active, .pg-layer .pga-chip:active, .pg .pg-svc4-tab:active, .pg .pg-nn5-more:active, .pg-fx-press { transform: scale(.94) !important; box-shadow: inset 0 3px 10px rgba(0, 0, 0, .22) !important; transition-duration: .08s !important; }
+.pg-fx-rip { position: absolute; z-index: -1; left: var(--rx); top: var(--ry); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, .45) 0, rgba(255, 255, 255, .18) 45%, rgba(255, 255, 255, 0) 70%); transform: scale(0); animation: pgFxRip .6s cubic-bezier(.2, .7, .3, 1) forwards; }
+.pg-btn-second .pg-fx-rip, .pgk-btn-s .pg-fx-rip, .pga-chip .pg-fx-rip, .pg-svc4-tab .pg-fx-rip, .pg-nn5-more .pg-fx-rip { background: radial-gradient(circle, rgba(2, 76, 70, .18) 0, rgba(2, 76, 70, .07) 45%, rgba(2, 76, 70, 0) 70%); }
+@keyframes pgFxRip { to { transform: scale(var(--rs, 60)); opacity: 0; } }
+/* кнопка ждёт ответа: кружок внутри */
+.pg-fx-busy { pointer-events: none; color: transparent !important; }
+.pg-fx-busy::before { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 2.5px solid currentColor; border-color: rgba(255, 255, 255, .9) rgba(255, 255, 255, .9) rgba(255, 255, 255, .25) rgba(255, 255, 255, .25); animation: pgFxSpin .7s linear infinite; }
+.pg-btn-second.pg-fx-busy::before { border-color: #024C46 #024C46 rgba(2, 76, 70, .2) rgba(2, 76, 70, .2); }
+@keyframes pgFxSpin { to { transform: rotate(1turn); } }
+
+/* ---------- 7. скелетон: вместо содержимого — серые блоки на тех же местах, по ним идёт блик ---------- */
+.pg.pg-skel { --sk: #E7EAE3; --sk2: #F4F6F1; }
+.pg.pg-skel * { color: transparent !important; text-shadow: none !important; transition: none !important; animation: none !important; }
+.pg.pg-skel img, .pg.pg-skel svg, .pg.pg-skel video, .pg.pg-skel .pg-i, .pg.pg-skel .pg-hero-dots, .pg.pg-skel .pg-dots { visibility: hidden !important; }
+.pg.pg-skel :is(h1, h2, h3, h4, p, .pg-sub, .pg-btn, .pg-tag, .pg-price, .pg-num, small, label, .pg-pet, .pg-hero41-facts li, .pg-chips li, .pg-list li, .pg-ph, .pg-hero-media, .pg-nn49-ph, .pg-nn-ph, .pg-nn5-ph, .pg-how-ic, .pg-svc4-tab, .pg-svc4-price, .pg-rcard__text, .pg-summary, input, textarea, select) {
+  background: linear-gradient(110deg, var(--sk) 38%, var(--sk2) 50%, var(--sk) 62%) fixed !important; background-size: 220vw 100% !important;
+  animation: pgSkel 1.25s linear infinite !important; border-color: transparent !important; box-shadow: none !important; border-radius: 12px; }
+.pg.pg-skel :is(h1, h2, h3, p, .pg-sub) { width: fit-content; max-width: 100%; border-radius: 10px; }
+.pg.pg-skel .pg-card, .pg.pg-skel .pg-tl li > div { background: #fff !important; box-shadow: none !important; }
+.pg.pg-skel .pg-hero41-facts { background: #fff !important; box-shadow: none !important; }
+@keyframes pgSkel { from { background-position: 110vw 0; } to { background-position: -110vw 0; } }
+/* размытая маленькая копия фото, пока грузится настоящее (медленный интернет) */
+.pg .pg-lqi { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(14px); transform: scale(1.08); z-index: 0; }
+.pg .pg-lqi ~ img { z-index: 1; }
+
+/* ---------- 8. появление сверху вниз ---------- */
+.pg .pg-fx-up { animation: pgFxUp .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes pgFxUp { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pg .pg-fx-up, .pg-fx-rip { animation: none !important; }
+  .pg.pg-skel :is(h1, h2, h3, p) { animation: none !important; }
+}
+
+/* ============================================================
+   9. ТАРИФЫ (42.36): переключатель «День / Неделя / Месяц», три карточки, «Выгул собак» — популярная
+   Цвета 60-30-10: фон сайта (60%), зелёный PetGo (30%), жёлтый акцент (10%) — только бейдж и кнопка популярной.
+   ============================================================ */
+.pg .pg-pr .pg-pr-head { text-align: center; max-width: 640px; margin: 0 auto 22px; }
+.pg .pg-pr .pg-pr-head .pg-sub { margin-left: auto; margin-right: auto; }
+.pg .pg-pr-tabs { position: relative; display: flex; width: max-content; max-width: 100%; margin: 0 auto 30px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 1px 0 rgba(2, 76, 70, .06), 0 10px 30px -18px rgba(2, 76, 70, .35); }
+.pg .pg-pr-tab { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: none; font: inherit; font-weight: 600; font-size: 15px; color: var(--green); cursor: pointer; transition: color .25s ease; }
+.pg .pg-pr-tab em { font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: #FFF1D6; color: #8a5a00; transition: background .25s, color .25s; }
+.pg .pg-pr-tab[aria-selected="true"] { color: #fff; }
+.pg .pg-pr-tab[aria-selected="true"] em { background: var(--star); color: #2b1d00; }
+.pg .pg-pr-ind { position: absolute; z-index: 0; top: 5px; left: 0; height: calc(100% - 10px); border-radius: 999px; background: var(--green); transition: transform .45s cubic-bezier(.32, .72, 0, 1), width .45s cubic-bezier(.32, .72, 0, 1); }
+.pg .pg-pr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.pg .pg-pr-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 28px 24px 26px; border-radius: 26px; background: #fff; color: var(--green); box-shadow: 0 1px 0 rgba(2, 76, 70, .05), 0 20px 50px -34px rgba(2, 76, 70, .45); }
+.pg .pg-pr-pop { background: var(--green); color: #fff; transform: translateY(-14px); box-shadow: 0 30px 60px -30px rgba(2, 76, 70, .75); }
+.pg .pg-pr-badge { position: absolute; top: 20px; right: 20px; padding: 5px 11px; border-radius: 999px; background: var(--star); color: #2b1d00; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; }
+.pg .pg-pr-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; background: #E8F0EC; }
+.pg .pg-pr-pop .pg-pr-ic { background: rgba(255, 255, 255, .12); }
+.pg .pg-pr-ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pg .pg-pr-card .pg-h3 { margin: 6px 0 0; font-size: 21px; color: inherit; }
+.pg .pg-pr-d { margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); min-height: 2.9em; }
+.pg .pg-pr-pop .pg-pr-d { color: rgba(255, 255, 255, .72); }
+.pg .pg-pr-prices { position: relative; min-height: 92px; margin: 6px 0 4px; }
+.pg .pg-pr-v { position: absolute; inset: 0 0 auto; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .3s ease, transform .4s cubic-bezier(.32, .72, 0, 1); }
+.pg .pg-pr[data-per="day"] .pg-pr-v[data-per="day"], .pg .pg-pr[data-per="week"] .pg-pr-v[data-per="week"], .pg .pg-pr[data-per="month"] .pg-pr-v[data-per="month"] { position: relative; opacity: 1; transform: none; pointer-events: auto; }
+.pg .pg-pr-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.pg .pg-pr-big b { font-size: clamp(38px, 4.2vw, 50px); line-height: 1; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pg .pg-pr-big span { font-size: 15px; font-weight: 600; color: var(--muted); }
+.pg .pg-pr-pop .pg-pr-big span { color: rgba(255, 255, 255, .7); }
+.pg .pg-pr-sm { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.pg .pg-pr-sm b { color: var(--green); font-weight: 700; }
+.pg .pg-pr-pop .pg-pr-sm { color: rgba(255, 255, 255, .75); }
+.pg .pg-pr-pop .pg-pr-sm b { color: var(--star); }
+.pg .pg-pr-sm s { opacity: .7; }
+.pg .pg-pr-card .pg-btn.pg-btn { width: 100%; margin-top: 4px; }
+.pg .pg-btn.pg-btn-accent { background: var(--star); color: #2b1d00; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+.pg .pg-btn.pg-btn-accent:hover { background: #f7b23f; }
+.pg .pg-pr-li { list-style: none; margin: 10px 0 0; padding: 16px 0 0; border-top: 1px solid rgba(2, 76, 70, .08); display: grid; gap: 10px; }
+.pg .pg-pr-pop .pg-pr-li { border-color: rgba(255, 255, 255, .14); }
+.pg .pg-pr-li li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.4; }
+.pg .pg-pr-li svg { flex: none; width: 20px; height: 20px; margin-top: 1px; padding: 3px; border-radius: 50%; background: #E8F0EC; color: var(--green); }
+.pg .pg-pr-pop .pg-pr-li svg { background: rgba(245, 166, 35, .2); color: var(--star); }
+.pg .pg-pr-refund { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 26px auto 0; max-width: 640px; text-align: center; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.pg .pg-pr-refund svg { flex: none; width: 18px; height: 18px; color: var(--green); }
+.pg .pg-pr-refund a { color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 860px) {
+  .pg .pg-pr-grid { grid-template-columns: 1fr; gap: 14px; }
+  .pg .pg-pr-pop { order: -1; transform: none; }
+  .pg .pg-pr-tabs { width: 100%; }
+  .pg .pg-pr-tab { flex: 1 1 0; justify-content: center; padding: 0 10px; font-size: 14px; gap: 5px; }
+  .pg .pg-pr-tab em { font-size: 11px; padding: 2px 6px; }
+  .pg .pg-pr-d { min-height: 0; }
+  .pg .pg-pr-prices { min-height: 78px; }
+  .pg .pg-pr-refund { align-items: flex-start; text-align: left; }
+}
+.pg.pg-skel .pg-pr-pop { background: #fff !important; }
+.pg.pg-skel :is(.pg-pr-big, .pg-pr-tab, .pg-pr-ic, .pg-pr-li li, .pg-pr-badge, .pg-f-ic) { background: linear-gradient(110deg, var(--sk) 38%, var(--sk2) 50%, var(--sk) 62%) fixed !important; background-size: 220vw 100% !important; animation: pgSkel 1.25s linear infinite !important; border-radius: 12px; }
+.pg.pg-skel .pg-pr-ind { opacity: 0; }
+
+/* ---------- 10. правила (возврат, конфиденциальность, условия) и подвал ---------- */
+.pg .pg-legal { max-width: 760px; margin: 0 auto; padding: 30px 28px; border-radius: 26px; background: #fff; box-shadow: 0 20px 50px -36px rgba(2, 76, 70, .4); }
+.pg .pg-legal .pg-h3 { margin: 26px 0 12px; font-size: 20px; }
+.pg .pg-legal .pg-h3:first-child { margin-top: 0; }
+.pg .pg-legal .pg-p { margin: 0 0 12px; }
+.pg .pg-legal .pg-list { margin: 0 0 6px; }
+.pg .pg-legal-more { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(2, 76, 70, .08); }
+.pg .pg-foot-legal { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.pg .pg-foot-legal a { color: inherit; opacity: .8; text-decoration: none; }
+.pg .pg-foot-legal a:hover { opacity: 1; text-decoration: underline; }
+
+/* ---------- 11. страница «не найдено» ---------- */
+.pg .pg-err .pg-err-card { max-width: 620px; margin: 20px auto 0; padding: 40px 32px; border-radius: 30px; background: #fff; text-align: center; box-shadow: 0 30px 60px -40px rgba(2, 76, 70, .45); }
+.pg .pg-err-code { display: block; font-size: clamp(72px, 14vw, 128px); line-height: 1; font-weight: 800; letter-spacing: -.04em; color: var(--green); opacity: .12; margin-bottom: -18px; }
+.pg .pg-err .pg-sub { margin: 10px auto 18px; }
+.pg .pg-err-how { text-align: left; max-width: 380px; margin: 0 auto 24px; }
+.pg .pg-err .pg-row { justify-content: center; flex-wrap: wrap; }
+
+/* ---------- 12. частые вопросы на странице услуг — той же ширины, что и всё остальное ---------- */
+.pg .pg-sec-faq .pg-faq { max-width: none; margin: 0; }
+@media (min-width: 861px) {
+  .pg .pg-sec-faq .pg-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; align-items: start; }
+  .pg .pg-sec-faq .pg-faq > .pg-h3 { margin: 18px 0 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
+}
+
+/* ============================================================
+   13. КАРТОЧКА НЯНИ (42.36): фото целиком, внизу стекло — плотнее у края, плавно прозрачное вверх
+   ============================================================ */
+.pg .pg-nn50 { position: relative; border-radius: 24px; overflow: hidden; background: #0d5d56; box-shadow: 0 24px 50px -34px rgba(2, 76, 70, .6); contain: layout paint; }
+.pg .pg-nn50-in { position: relative; display: block; aspect-ratio: 4 / 5; color: #fff; text-decoration: none; }
+.pg .pg-nn50-ph, .pg .pg-nn50-ph > img:not(.pg-lqi), .pg .pg-nn50-ph .pg-nn49-noav { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pg .pg-nn50-ph > img:not(.pg-lqi) { object-fit: cover; object-position: 50% 20%; z-index: 1; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.pg .pg-nn50 .pg-nn49-place { position: absolute; z-index: 3; top: 12px; left: 12px; }
+/* стекло: размытие + лёгкое затемнение; маска делает его плотным у нижнего края и прозрачным к ~45% высоты */
+.pg .pg-nn50-glass { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 48%;
+  background: linear-gradient(to top, rgba(1, 40, 36, .72) 0%, rgba(1, 40, 36, .45) 45%, rgba(1, 40, 36, 0) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 38%, rgba(0, 0, 0, .6) 62%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, #000 38%, rgba(0, 0, 0, .6) 62%, transparent 100%); }
+.pg .pg-nn50-info { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 16px; }
+.pg .pg-nn50 .pg-nn49-nm { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.pg .pg-nn50 .pg-nn-name { font-size: 21px; line-height: 1.15; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg .pg-nn50-rate { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+.pg .pg-nn50-rate b { font-weight: 700; }
+.pg .pg-nn50-rate small { font-size: 13px; opacity: .8; }
+.pg .pg-nn50-bio { font-size: 14px; line-height: 1.4; opacity: .88; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pg .pg-nn50-more { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 6px; height: 36px; padding: 0 14px 0 16px; border-radius: 999px; background: rgba(255, 255, 255, .18); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); font-size: 14px; font-weight: 600; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .2s, transform .2s; }
+.pg .pg-nn50-more .pg-i { width: 16px; height: 16px; }
+@media (hover: hover) {
+  .pg .pg-nn50:hover .pg-nn50-ph > img:not(.pg-lqi) { transform: scale(1.04); }
+  .pg .pg-nn50:hover .pg-nn50-more { background: rgba(255, 255, 255, .28); }
+}
+.pg .pg-nn50-in:active .pg-nn50-more { transform: scale(.94); }
+/* звёзды: каждая заполнена на свою долю (4,5 — четыре с половиной) */
+.pg .pg-stars { display: inline-flex; gap: 2px; }
+.pg .pg-stars i { width: 15px; height: 15px; background: linear-gradient(90deg, var(--star) var(--f), rgba(255, 255, 255, .35) var(--f));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8l2.8 5.8 6.300.9-4.600 4.400 1.100 6.300L12 17.200l-5.600 3 1.100-6.300L2.900 9.500l6.300-.9z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8l2.8 5.8 6.300.9-4.600 4.400 1.100 6.300L12 17.200l-5.600 3 1.100-6.300L2.900 9.500l6.300-.9z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.pg .pg-nnp .pg-stars i, .pg .pg-nnp-rv .pg-stars i { background: linear-gradient(90deg, var(--star) var(--f), #dcd9ca var(--f)); }
+@media (max-width: 699px) {
+  .pg .pg-nn50-in { aspect-ratio: 4 / 4.6; }
+  .pg .pg-nn-row .pg-nannies.pg-nn43-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 4px 20px 10px; gap: 12px; scrollbar-width: none; }
+  .pg .pg-nn-row .pg-nn43-list .pg-nn50 { flex: 0 0 78%; scroll-snap-align: start; }
+}
+.pg.pg-skel .pg-nn50 { background: linear-gradient(110deg, var(--sk) 38%, var(--sk2) 50%, var(--sk) 62%) fixed !important; background-size: 220vw 100% !important; animation: pgSkel 1.25s linear infinite !important; box-shadow: none; }
+.pg.pg-skel .pg-nn50-glass, .pg.pg-skel .pg-nn50-info, .pg.pg-skel .pg-nn50 .pg-nn49-place { visibility: hidden; }
+
+/* ============================================================
+   14. СТРАНИЦА НЯНИ: поля как на главной, фото слева, справа имя и «О себе», отзывы — карточками
+   ============================================================ */
+.pg .pg-nnp50 .pg-nnp-top { gap: 22px; }
+@media (min-width: 861px) {
+  .pg .pg-nnp50 .pg-nnp-top { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .pg .pg-nnp50 .pg-nnp-ph { position: sticky; top: calc(var(--sat, 0px) + 96px); max-width: none; }
+}
+.pg .pg-nnp50 .pg-nnp-ph { border-radius: 26px; box-shadow: 0 30px 60px -40px rgba(2, 76, 70, .6); }
+.pg .pg-nnp50 .pg-nnp-who { gap: 16px; }
+.pg .pg-nnp50 .pg-nnp-who .pg-h { margin: 0; }
+.pg .pg-nnp-rate { color: var(--green); font-size: 15px; }
+.pg .pg-nnp-rate .pg-stars i { width: 18px; height: 18px; }
+.pg .pg-nnp50 .pg-nnp-stats li { border: 0; border-radius: 18px; padding: 14px 16px; box-shadow: 0 1px 0 rgba(2, 76, 70, .05), 0 12px 30px -24px rgba(2, 76, 70, .5); }
+.pg .pg-nnp-bio { width: 100%; padding: 20px 22px; border-radius: 22px; background: #fff; box-shadow: 0 12px 30px -24px rgba(2, 76, 70, .5); }
+.pg .pg-nnp-bio .pg-h3 { margin: 0 0 8px; }
+.pg .pg-nnp-bio .pg-p { margin: 0; }
+.pg .pg-nnp50 .pg-nnp-who .pg-btn { width: auto; min-width: 260px; }
+@media (max-width: 860px) { .pg .pg-nnp50 .pg-nnp-who .pg-btn { width: 100%; } }
+.pg .pg-nnp-revs { margin-top: 44px; }
+.pg .pg-nnp-revs > .pg-h3 { margin: 0 0 16px; font-size: clamp(24px, 2.6vw, 32px); }
+.pg .pg-nnp-rvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.pg .pg-nnp50 .pg-nnp-rv { padding: 18px 20px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 12px 30px -24px rgba(2, 76, 70, .5); }
+.pg .pg-nnp50 .pg-nnp-rvh { display: flex; align-items: center; gap: 12px; }
+.pg .pg-nnp-av { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #E8F0EC; color: var(--green); font-weight: 700; }
+.pg .pg-nnp-rvw { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
+.pg .pg-nnp-rvw small { color: var(--muted); font-size: 13px; }
+.pg .pg-nnp50 .pg-nnp-rv p { margin: 12px 0 0; font-size: 15.5px; line-height: 1.5; }
+
+/* ============================================================
+   15. ОТЗЫВЫ: сводка (звёзды) и карточки — одной ширины
+   ============================================================ */
+.pg .pg-rv-all .pg-rv-head, .pg .pg-rv-all .pg-rlist { width: 100%; max-width: none; margin-left: 0; margin-right: 0; }
+.pg .pg-rv-all .pg-rv-panel .pg-summary, .pg .pg-rv-panel.pg-rv-all .pg-summary { flex: 1 1 100%; width: 100%; max-width: none; box-sizing: border-box; }
+.pg .pg-err { padding-top: calc(var(--sat, 0px) + 110px); }
+
+/* ---------- 16. владелец смотрит кабинет глазами клиента ---------- */
+.pg .pg-owner-note { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--sab, 0px) + 14px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 24px); padding: 8px 8px 8px 14px; border-radius: 999px; background: rgba(2, 76, 70, .92); color: #fff; font-size: 13px; line-height: 1.3; box-shadow: 0 12px 30px -12px rgba(2, 76, 70, .6); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.pg .pg-owner-note .pg-i { width: 18px; height: 18px; flex: none; }
+.pg .pg-owner-note a { flex: none; padding: 7px 12px; border-radius: 999px; background: #fff; color: #024C46; font-weight: 600; text-decoration: none; }

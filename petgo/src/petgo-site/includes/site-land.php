@@ -131,8 +131,8 @@ add_filter('petgo_site_page_html', function ($h, $page) {
     }
     $o .= '</ul></div></section>';
     /* цены — карточки услуг из настроек сайта, только для этого питомца */
-    $o .= petgo_site_b_services($L($d['price']), $d['pet']);
-    $o .= petgo_site_b_how();
+    $o .= petgo_site_b_pricing($L($d['price']));
+    $o .= petgo_site_b_how41();
     /* текст для людей и поиска */
     $areas = function_exists('petgo_ads_areas') ? petgo_ads_areas() : array();
     $o .= '<section class="pg-sec pg-seo"><div class="pg-wrap"><div class="pg-seo-in pg-rise"><h2 class="pg-h">' . esc_html($L($d['text_h'])) . '</h2>';

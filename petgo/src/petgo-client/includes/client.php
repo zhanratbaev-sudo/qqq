@@ -148,8 +148,9 @@ function petgo_cl_reg() {
     if (!preg_match('/^[a-z0-9][a-z0-9._-]{2,29}$/', $login)) {
         petgo_cl_json(false, array('msg' => $L('Логин: от 3 до 30 латинских букв или цифр.'), 'field' => 'login'));
     }
-    if (strlen($pass) < 8) {
-        petgo_cl_json(false, array('msg' => $L('Пароль — не короче 8 символов.'), 'field' => 'pass'));
+    $pwb = function_exists('petgo_cl_pw_check') ? petgo_cl_pw_check($pass) : (strlen($pass) < 8 ? 'len' : '');
+    if ($pwb !== '') {
+        petgo_cl_json(false, array('msg' => function_exists('petgo_cl_pw_msg') ? petgo_cl_pw_msg($pwb) : $L('Пароль — не короче 8 символов.'), 'field' => 'pass'));
     }
     if (petgo_p('consent') !== '1') {
         petgo_cl_json(false, array('msg' => $L('Нужно согласие на обработку данных.'), 'field' => 'consent'));
@@ -265,8 +266,9 @@ function petgo_cl_ereset() {
         }
         petgo_cl_json(false, array('msg' => $L('Неверный или устаревший код.'), 'field' => 'code', 'step2' => 1));
     }
-    if (mb_strlen($np) < 8) {
-        petgo_cl_json(false, array('msg' => $L('Пароль — не короче 8 символов.'), 'field' => 'np', 'step2' => 1));
+    $pwb = function_exists('petgo_cl_pw_check') ? petgo_cl_pw_check($np) : (mb_strlen($np) < 8 ? 'len' : '');
+    if ($pwb !== '') {
+        petgo_cl_json(false, array('msg' => function_exists('petgo_cl_pw_msg') ? petgo_cl_pw_msg($pwb) : $L('Пароль — не короче 8 символов.'), 'field' => 'np', 'step2' => 1));
     }
     delete_user_meta($u->ID, 'petgo_mcode');
     update_user_meta($u->ID, 'petgo_email_ok', time());

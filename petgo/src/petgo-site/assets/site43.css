@@ -30,8 +30,6 @@ html.pg-lang-cover::after { content: ""; position: fixed; inset: 0; z-index: 214
   /* ---------- фото: пока грузится — прозрачно, без зелёных и серых пустых блоков ---------- */
   .pg .pg-ph, .pg .pg-nn49-ph, .pg .pg-nn-ph { background: transparent !important; }
   .pg .pg-hero-media { background: transparent !important; }
-  .pg .pg-ph img, .pg .pg-nn49-ph img, .pg .pg-hero-media img { animation: pgImgIn .35s ease both; }
-  @keyframes pgImgIn { from { opacity: 0; } }
 
   /* ---------- первый экран: цифры одной аккуратной полосой ---------- */
   .pg .pg-hero41-facts { display: flex; gap: 0; padding: 6px; border-radius: 22px; background: #fff; border: 1px solid rgba(2, 76, 70, .08);

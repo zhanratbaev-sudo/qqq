@@ -1568,3 +1568,41 @@ html.pgk-touring, html.pgk-touring body { overflow: hidden; }
 .pgk-bkc .pgk-btn:not(.pgk-btn-p) { background: var(--k-fill2); color: var(--k-acci); }
 /* 42.27: аватарка питомца на карте — вписана в кружок (Leaflet ставил картинке натуральный размер, был виден только угол фото) */
 .pgk-map.leaflet-container .leaflet-marker-pane .pgk-av img,.pgk-map .pgk-mk .pgk-av img,.pgk-mk .pgk-av img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover}
+
+/* ============================================================
+   42.31 ЕДИНЫЙ ЭКРАН ВХОДА: заголовок, логин и пароль, «Войти»; ниже — «или», другие способы входа,
+   маленькая «Регистрация». Требования к паролю видны сразу и отмечаются зелёной галочкой.
+   ============================================================ */
+.pgk-gate50 .pgk-gform .pgk-gate-top { margin: 0 0 18px; text-align: left; }
+.pgk-gate50 .pgk-wl-logo.sm .pg-i { width: 44px; height: 44px; }
+.pgk-auth50 .pgk-auth-h { margin: 0 0 6px; }
+.pgk-auth50 .pgk-auth-h h2 { margin: 0 0 6px; font: 800 30px/1.1 var(--k-font); letter-spacing: -.03em; color: var(--k-acc); }
+html.pgk-dark .pgk-auth50 .pgk-auth-h h2 { color: var(--k-tx); }
+.pgk-auth50 .pgk-auth-h p { margin: 0; font: 400 16px/1.4 var(--k-font); color: var(--k-mu); }
+.pgk-auth50 .pgk-link.pg-b { align-self: center; }
+.pgk-alt50 { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.pgk-or { display: flex; align-items: center; gap: 12px; font: 500 14px/1 var(--k-font); color: var(--k-mu); }
+.pgk-or::before, .pgk-or::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .2; }
+.pgk-gbtn { display: flex; justify-content: center; min-height: 44px; }
+.pgk-gbtn > div { margin: 0 auto; }
+.pgk-alt-btn.pg-b.pg-b { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pgk-alt-btn .pg-i { width: 22px; height: 22px; }
+.pgk-switch { margin: 6px 0 0; text-align: center; font: 400 15px/1.4 var(--k-font); color: var(--k-mu); }
+.pgk-switch .pg-b { display: inline; padding: 4px 2px; border: 0; background: none; font: 600 15px/1.4 var(--k-font); color: var(--k-acci); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+/* на телефоне другие способы входа — у нижнего края экрана, а не по центру */
+@media (max-width: 860px) {
+  .pgk-gate50 .pgk-auth-p[data-auth-p="in"].on .pgk-auth-in { min-height: calc(var(--app-h, 100svh) - var(--sat, 0px) - 210px); }
+  .pgk-gate50 .pgk-alt50 { margin-top: auto; padding-top: 22px; }
+}
+.pgk-gate50 .pgk-auth-alt { margin-top: 18px; }
+.pgk-gate50 .pgk-gate-foot { padding-top: 18px; }
+/* требования к паролю */
+.pgk-pwr { list-style: none; margin: -2px 0 0; padding: 0 4px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.pgk-pwr li { display: inline-flex; align-items: center; gap: 6px; font: 500 13.5px/1.3 var(--k-font); color: var(--k-mu); transition: color .2s; }
+.pgk-pwr li > i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; opacity: .55; transition: background .2s, box-shadow .2s, opacity .2s; }
+.pgk-pwr li > i .pg-i { width: 12px; height: 12px; stroke-width: 3; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.pgk-pwr li.ok { color: #024C46; }
+html.pgk-dark .pgk-pwr li.ok { color: var(--k-ok); }
+.pgk-pwr li.ok > i { background: #024C46; box-shadow: none; opacity: 1; color: #fff; }
+html.pgk-dark .pgk-pwr li.ok > i { background: var(--k-ok); }
+.pgk-pwr li.ok > i .pg-i { opacity: 1; transform: none; }
