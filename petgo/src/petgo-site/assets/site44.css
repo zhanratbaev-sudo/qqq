@@ -409,3 +409,5 @@ html .pg-layer .pga-chat__panel { background: #F7F6F0 !important; }
   .pg .pg-nn41:not(.pg-nn-row) .pg-nn50 .pg-nn-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 15px; line-height: 1.2; }
 }
 @media (max-width: 370px) { .pg .pg-nn-row .pg-nn50 .pg-nn-name { font-size: 19px; } }
+/* подпись «Кто у вас» — обычными буквами, как остальные подписи формы */
+.pg-form .pg-fs-t { font-size: 13px; letter-spacing: 0; text-transform: none; }
