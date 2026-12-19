@@ -159,12 +159,27 @@ add_action('wp_ajax_petgo_learn_start', function () {
         wp_send_json_error('nonce', 403);
     }
     $uid = get_current_user_id();
+    $ph  = (isset($_POST['ph']) && $_POST['ph'] === 'test') ? 'test' : 'page';
     $old = petgo_learn_cur($uid);
-    if ($old && (!empty($old['shots']) || !empty($old['lv']))) {
+    /* 42.32: сессия начинается при открытии обучения; тест — внутри неё (qat = начало теста) */
+    $same = petgo_learn_tok_ok($uid);
+    if ($same && $ph === 'test') {
+        if (!empty($same['qat']) && (!empty($same['shots']) || !empty($same['lv']))) {
+            petgo_learn_push_attempt($uid, array('at' => (int) $same['qat'], 'score' => 0, 'total' => PETGO_LEARN_TOTAL, 'pass' => false, 'secs' => max(0, time() - (int) $same['qat']), 'wrong' => array(), 'shots' => (array) $same['shots'], 'scr' => isset($same['scr']) ? (array) $same['scr'] : array(), 'lv' => (int) $same['lv'], 'flags' => array('abort')));
+        }
+        $same['qat']   = time();
+        $same['shots'] = array();
+        $same['scr']   = array();
+        $same['lv']    = 0;
+        update_user_meta($uid, 'petgo_learn_cur', $same);
+        wp_send_json_success(array('tok' => $same['tok']));
+    }
+    if ($old && !empty($old['qat']) && (!empty($old['shots']) || !empty($old['lv']))) {
+        $old['at'] = (int) $old['qat'];
         petgo_learn_push_attempt($uid, array('at' => (int) $old['at'], 'score' => 0, 'total' => PETGO_LEARN_TOTAL, 'pass' => false, 'secs' => max(0, time() - (int) $old['at']), 'wrong' => array(), 'shots' => (array) $old['shots'], 'scr' => isset($old['scr']) ? (array) $old['scr'] : array(), 'lv' => (int) $old['lv'], 'flags' => array('abort')));
     }
     $tok = strtolower(wp_generate_password(24, false));
-    update_user_meta($uid, 'petgo_learn_cur', array('tok' => $tok, 'at' => time(), 'shots' => array(), 'lv' => 0, 'last' => 0));
+    update_user_meta($uid, 'petgo_learn_cur', array('tok' => $tok, 'at' => time(), 'qat' => $ph === 'test' ? time() : 0, 'shots' => array(), 'scr' => array(), 'lv' => 0, 'last' => 0, 'last_s' => 0, 'tn' => 0));
     wp_send_json_success(array('tok' => $tok));
 });
 
@@ -179,6 +194,23 @@ add_action('wp_ajax_petgo_learn_shot', function () {
         wp_send_json_error('bad', 400);
     }
     $type = (isset($_POST['type']) && $_POST['type'] === 'scr') ? 'scr' : 'cam';
+    $u    = wp_get_current_user();
+    if (empty($c['qat'])) {
+        /* обучение (до теста): только кадры с камеры -> чат, потолок ~40 минут */
+        if ($type !== 'cam' || (int) (isset($c['tn']) ? $c['tn'] : 0) >= 80 || time() - (int) $c['last'] < 5) {
+            wp_send_json_success(array('skip' => 1));
+        }
+        $r = petgo_save_image($_FILES['photo'], 640, 70);
+        if (!is_array($r)) {
+            wp_send_json_error('photo', 400);
+        }
+        $c['tn']   = (int) (isset($c['tn']) ? $c['tn'] : 0) + 1;
+        $c['last'] = time();
+        update_user_meta($uid, 'petgo_learn_cur', $c);
+        $sl = isset($_POST['sl']) ? (int) $_POST['sl'] : 0;
+        petgo_learn_chat('Камера · обучение · ' . $u->display_name . ($sl > 0 ? ' · слайд ' . $sl : ''), $r['url']);
+        wp_send_json_success(array('n' => $c['tn']));
+    }
     $key  = $type === 'scr' ? 'scr' : 'shots';
     $lk   = $type === 'scr' ? 'last_s' : 'last';
     if (!isset($c[$key]) || !is_array($c[$key])) {
@@ -196,7 +228,6 @@ add_action('wp_ajax_petgo_learn_shot', function () {
     $c[$lk]    = time();
     $c['lv']      = max((int) $c['lv'], min(99, isset($_POST['lv']) ? (int) $_POST['lv'] : 0));
     update_user_meta($uid, 'petgo_learn_cur', $c);
-    $u  = wp_get_current_user();
     $q  = isset($_POST['q']) ? (int) $_POST['q'] : 0;
     $why = isset($_POST['why']) ? sanitize_key(wp_unslash($_POST['why'])) : '';
     $t  = ($type === 'scr' ? 'Экран' : 'Камера') . ' · тест · ' . $u->display_name . ' · ' . ($q > 0 ? 'вопрос ' . min($q, PETGO_LEARN_TOTAL) . ' из ' . PETGO_LEARN_TOTAL : 'начало') . ($why === 'back' ? ' · вернулся(ась) на страницу после выхода' : '') . ($why === 'end' ? ' · конец теста' : '');
@@ -211,7 +242,7 @@ add_action('wp_ajax_petgo_learn_save', function () {
     }
     $uid   = get_current_user_id();
     $c     = petgo_learn_tok_ok($uid);
-    if (!$c) {
+    if (!$c || empty($c['qat'])) {
         wp_send_json_error('tok', 400);
     }
     $total = isset($_POST['total']) ? (int) $_POST['total'] : 0;
@@ -229,7 +260,7 @@ add_action('wp_ajax_petgo_learn_save', function () {
     if (!$annul && count($wrong) !== $total - $score) {
         wp_send_json_error('bad', 400);
     }
-    $secs  = max(0, time() - (int) $c['at']);
+    $secs  = max(0, time() - (int) $c['qat']);
     $lv    = max((int) $c['lv'], min(99, isset($_POST['lv']) ? (int) $_POST['lv'] : 0));
     $shots = (array) $c['shots'];
     $scr   = isset($c['scr']) ? (array) $c['scr'] : array();
@@ -350,6 +381,7 @@ add_action('parse_request', function ($wp) {
             'ajax'  => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('petgo_learn'),
             'staff' => petgo_learn_is_staff(),
+            'gate'  => function_exists('petgo_is_nanny') && petgo_is_nanny(), /* 42.32: камера и согласие — сразу при открытии обучения */
             'back'  => petgo_learn_cab_url(array('pg' => 'me')),
             'best'  => petgo_learn_best($u->ID),
             'demo'  => (int) get_user_meta($u->ID, 'petgo_learn_demo', true),

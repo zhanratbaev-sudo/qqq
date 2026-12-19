@@ -15,9 +15,10 @@ body.lock{overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ic{display:inline-grid;place-items:center;font-style:normal;line-height:0}
 .ic svg{width:18px;height:18px}
-.app{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.app{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-top:var(--th,76px);padding-bottom:var(--nh,76px)}
 /* шапка */
-.top{position:-webkit-sticky;position:sticky;top:0;z-index:10;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:rgba(244,246,243,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(2,76,70,.07)}
+/* 42.32: шапка и низ — position:fixed со сплошным фоном. sticky + размытие на iPhone при прокрутке мигали и пропадали */
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;background:#F4F6F3;box-shadow:0 1px 0 rgba(2,76,70,.08);-webkit-transform:translateZ(0);transform:translateZ(0)}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.2px;line-height:1.15}
 .logo img{width:32px;height:32px;border-radius:9px;display:block}
 .logo small{font-weight:600;color:var(--mut);font-size:13px}
@@ -147,7 +148,7 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
 .miss li b{display:block}
 .ghost{margin-top:10px;width:100%;background:#fff;color:var(--ac);font-weight:800;padding:14px;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 /* низ */
-.nav{position:-webkit-sticky;position:sticky;bottom:0;z-index:10;flex:none;display:flex;gap:10px;padding:12px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(244,246,243,0),var(--bg) 26%)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#F4F6F3;box-shadow:0 -1px 0 rgba(2,76,70,.08);-webkit-transform:translateZ(0);transform:translateZ(0)}
 .nav button{height:52px;border-radius:14px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .nav svg{width:20px;height:20px}
 .prev{width:56px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -215,7 +216,10 @@ p.note svg{width:16px;height:16px;flex:none;margin-top:2px}
 .rec{display:none;align-items:center;gap:7px;margin-left:auto;background:#fff;border-radius:22px;padding:3px 11px 3px 3px;box-shadow:0 1px 4px rgba(0,0,0,.12);font-size:12px;font-weight:800;color:var(--red);letter-spacing:.6px}
 .rec video{width:32px;height:32px;border-radius:50%;object-fit:cover;transform:scaleX(-1);display:block;background:#222;animation:recRing 1.6s ease-out infinite}
 .rec i{width:9px;height:9px;border-radius:50%;background:var(--red);animation:recBlink 1.1s ease-in-out infinite}
-body.rec-on .rec{display:flex}
+body.cam-on .rec{display:flex}
+body.cam-on:not(.rec-on) .rec{margin-left:0;padding-right:9px}
+body.cam-on:not(.rec-on) #cnt{margin-left:auto}
+@media (max-width:400px){body.cam-on:not(.rec-on) .logo small{display:none}}
 body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:none!important}
 @keyframes recBlink{50%{opacity:.15}}
 @keyframes recRing{0%{box-shadow:0 0 0 2px var(--red),0 0 0 0 rgba(214,59,47,.55)}100%{box-shadow:0 0 0 2px var(--red),0 0 0 9px rgba(214,59,47,0)}}
@@ -228,6 +232,17 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
 .camhint{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
 .qstart{display:flex;align-items:center;justify-content:center;gap:8px}
 .qstart svg{width:20px;height:20px}
+.gate{position:fixed;inset:0;z-index:80;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gin{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 28px)}
+.gate h2{font-size:28px}
+.gpic{position:relative;height:150px;margin:6px 0 4px;display:flex;justify-content:center;align-items:flex-end}
+.gph{width:86px;height:140px;border-radius:16px;border:4px solid #17211F;background:#fff;position:relative;display:grid;place-items:center;z-index:1;transform:rotate(-8deg);transform-origin:bottom center}
+.gface{width:52px;height:52px;border-radius:50%;background:#E3F1EA;color:var(--ac);display:grid;place-items:center;animation:recRing 1.6s ease-out infinite}
+.gface svg{width:28px;height:28px}
+.gph span{position:absolute;top:8px;right:8px;font-size:9px;font-weight:800;color:#fff;background:var(--red);border-radius:5px;padding:1px 4px;animation:recBlink 1.1s infinite}
+.gstand{position:absolute;bottom:0;left:50%;width:130px;height:12px;margin-left:-65px;border-radius:6px;background:#cfd8d3}
+.gprev{width:min(260px,70vw);aspect-ratio:1;border-radius:50%;overflow:hidden;margin:14px auto;background:#222;animation:recRing 1.6s ease-out infinite}
+.gprev video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
 .pop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(6,18,16,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
 .pop.on{opacity:1;pointer-events:auto}
 .pop>div{background:#fff;border-radius:22px;padding:24px 20px;text-align:center;width:min(380px,100%);transform:scale(.94);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
@@ -262,7 +277,7 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
   h1{font-size:54px}h2{font-size:36px}
   .cover{justify-content:flex-end;align-items:flex-end;margin:12px 48px 0;padding:0;min-height:calc(100vh - 190px)}
   .cover .txt{padding:40px 56px 48px}
-  .nav{max-width:560px;width:100%;margin:0 auto}
+  .nav{padding-left:max(16px,calc(50% - 280px));padding-right:max(16px,calc(50% - 280px))}
 }
 @media (prefers-reduced-motion:reduce){.slide.on{animation:none}.car{animation:none}}
 </style>
@@ -779,10 +794,35 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
   </nav>
 </div>
 
+<div class="gate" id="gate" hidden><div class="gin">
+  <div id="gStep1">
+    <div class="kick"><i class="ic" data-ic="camera"></i>Перед началом</div>
+    <h2>Включите камеру</h2>
+    <p class="lead">Обучение и тест проходят с камерой. Камера включена, запись идёт до конца теста.</p>
+    <div class="gpic" aria-hidden="true"><div class="gph"><div class="gface"><i class="ic" data-ic="user"></i></div><span>REC</span></div><div class="gstand"></div></div>
+    <ul class="pts">
+      <li><i class="ic" data-ic="install"></i><b>Поставьте телефон перед собой</b>На подставку или прислоните к чему-нибудь — на уровне лица, держать в руке не нужно. С ноутбука — камера сверху экрана.</li>
+      <li><i class="ic" data-ic="user"></i><b>Лицо должно быть хорошо видно</b>Всё время в кадре. Хороший свет, не садитесь спиной к окну.</li>
+      <li><i class="ic" data-ic="ban"></i><b>Не оглядывайтесь по сторонам</b>Рядом никого, без подсказок и без ИИ.</li>
+      <li><i class="ic" data-ic="lock"></i><b>Экран тоже записывается</b>Во время теста не выходите со страницы.</li>
+    </ul>
+    <label class="agree" id="gAgree"><input type="checkbox" id="gOk"><span>Даю согласие на запись с камеры и запись экрана во время обучения и теста. Разрешаю PetGo обрабатывать эти данные для проверки. Записи видит только администрация PetGo.</span></label>
+    <div id="gErr"></div>
+    <button class="qnext qstart" id="gGo"><i class="ic" data-ic="camera"></i>Разрешить камеру</button>
+    <p class="camhint">Браузер спросит доступ к камере — нажмите «Разрешить».</p>
+  </div>
+  <div id="gStep2" hidden>
+    <div class="kick"><i class="ic" data-ic="camera"></i>Проверьте кадр</div>
+    <h2>Вас хорошо видно?</h2>
+    <div class="gprev"><video id="gVid" muted playsinline autoplay></video></div>
+    <p class="lead" style="text-align:center">Лицо по центру и хорошо освещено. Поставьте телефон так, чтобы не держать его в руке.</p>
+    <button class="qnext" id="gStart">Всё видно — начать обучение</button>
+  </div>
+</div></div>
 <div class="pop" id="recSt"><div><div class="cam"><video id="recBig" muted playsinline autoplay></video></div><h3>Запись началась</h3>
-  <div class="rows"><div class="row"><i></i>Камера включена, запись идёт</div><div class="row"><i></i>Запись экрана идёт</div><div class="row"><i></i>Тест начинается…</div></div></div></div>
+  <div class="rows"><div class="row"><i></i>Камера включена, запись идёт</div><div class="row"><i></i>Запись экрана идёт</div><div class="row"><i></i><span id="recWhat">Тест начинается…</span></div></div></div></div>
 <div class="pop" id="lvPop"><div><div class="big-ic r"><i class="ic" data-ic="alert"></i></div><h3>Вы вышли со страницы</h3><p id="lvTxt"></p><button class="qnext" id="lvOk">Продолжить тест</button></div></div>
-<div class="pop" id="camPop"><div><div class="big-ic r"><i class="ic" data-ic="camera"></i></div><h3>Камера отключилась</h3><p>Без камеры тест продолжить нельзя. Включите камеру — запись продолжится.</p><button class="qnext" id="camOk">Включить камеру</button><p class="mut" id="camErr2"></p></div></div>
+<div class="pop" id="camPop"><div><div class="big-ic r"><i class="ic" data-ic="camera"></i></div><h3>Камера отключилась</h3><p>Без камеры продолжить нельзя. Включите камеру — запись продолжится.</p><button class="qnext" id="camOk">Включить камеру</button><p class="mut" id="camErr2"></p></div></div>
 <div class="toc" id="toc"><div class="pane"><h3>Содержание</h3><div id="tocList"></div></div></div>
 <div class="lb" id="lb"><img alt=""><span class="x"><i class="ic" data-ic="close"></i></span></div>
 <div class="sim" id="sim" aria-live="polite">
@@ -841,6 +881,7 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
     $("#prev").disabled = i === 0;
     $("#next").hidden = i === N - 1;
     $("#nav").hidden = i === N - 1; /* на тесте свои кнопки — нижняя панель не перекрывает согласие и ответы */
+    if (typeof bars === "function") bars();
     $("#next").textContent = i === 0 ? "Начать обучение" : (i === N - 2 ? (demoOk() ? "Перейти к тесту" : "Начать тестовый заказ") : "Далее");
     $("#demoGo").hidden = !demoOk();
     try { localStorage.setItem(KEY, String(i)); } catch (e) {}
@@ -954,8 +995,9 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
     return navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(function (st) {
       if (P.stream) P.stream.getTracks().forEach(function (t) { t.stop(); });
       P.stream = st;
-      ["#recVid", "#recBig"].forEach(function (id) { var v = $(id); v.muted = true; v.srcObject = st; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
-      st.getVideoTracks().forEach(function (t) { t.onended = function () { if (P.on) { P.cam = 1; pop("#camPop", true); } }; });
+      ["#recVid", "#recBig", "#gVid"].forEach(function (id) { var v = $(id); v.muted = true; v.srcObject = st; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); });
+      document.body.classList.add("cam-on");
+      st.getVideoTracks().forEach(function (t) { t.onended = function () { if (P.stream === st) { if (P.on) P.cam = 1; pop("#camPop", true); } }; });
     });
   }
   function camErrText(e) {
@@ -972,6 +1014,7 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
         var fd = new FormData();
         fd.append("photo", b, type + ".jpg"); fd.append("type", type);
         fd.append("q", order.length && qi < Q.length ? qi + 1 : (why === "end" ? Q.length : 0)); fd.append("why", why || ""); fd.append("lv", P.lv);
+        if (!P.on) fd.append("sl", cur + 1);
         ajax("petgo_learn_shot", fd).then(ok, ok);
       }, "image/jpeg", type === "scr" ? 0.6 : 0.72);
     });
@@ -981,7 +1024,7 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
   /* кадр с камеры */
   function snap(why) {
     var v = $("#recVid");
-    if (!P.on || !P.stream || !v.videoWidth) return Promise.resolve();
+    if (!P.stream || !P.tok || !v.videoWidth) return Promise.resolve();
     var w = 480, h = Math.round(w * v.videoHeight / v.videoWidth), c = document.createElement("canvas");
     c.width = w; c.height = h;
     try { c.getContext("2d").drawImage(v, 0, 0, w, h); } catch (e) { return Promise.resolve(); }
@@ -1007,8 +1050,38 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
     P.timer = setTimeout(function () { snap(""); plan(false); }, first ? 3000 : 30000);
     if (first) { var loop = function (d) { P.timer2 = setTimeout(function () { scr(); loop(20000); }, d); }; loop(5000); }
   }
+  /* обучение: кадр с камеры каждые 30 с (экран записывается во время теста) */
+  function trainPlan() {
+    clearTimeout(P.ttimer);
+    P.ttimer = setTimeout(function () { if (!P.on && P.stream && !document.hidden && !simOn) snap(""); if (!P.on && P.stream) trainPlan(); }, 30000);
+  }
+  function gateOpen() {
+    var g = $("#gate"); g.hidden = false; document.body.classList.add("lock");
+    $("#gOk").onchange = function () { $("#gAgree").classList.remove("err"); };
+    $("#gGo").onclick = function () {
+      if (!$("#gOk").checked) { var ag = $("#gAgree"); ag.classList.remove("err"); void ag.offsetWidth; ag.classList.add("err"); ag.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      var bt = this; bt.disabled = true; $("#gErr").innerHTML = "";
+      camStart().then(function () {
+        return ajax("petgo_learn_start", new FormData()).then(function (j) { if (!j || !j.success) throw new Error("start"); P.tok = j.data.tok; P.agreed = true; });
+      }).then(function () {
+        $("#gStep1").hidden = true; $("#gStep2").hidden = false; g.scrollTop = 0;
+      }).catch(function (e) {
+        bt.disabled = false;
+        if (P.stream) { P.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); P.stream = null; document.body.classList.remove("cam-on"); }
+        $("#gErr").innerHTML = '<div class="tip red">' + ic("alert") + "<b>" + (e && e.message === "start" ? "Не удалось начать" : "Камера не включилась") + "</b>" + esc(e && e.message === "start" ? "Проверьте интернет и нажмите кнопку ещё раз." : camErrText(e)) + "</div>";
+      });
+    };
+    $("#gStart").onclick = function () {
+      g.hidden = true; document.body.classList.remove("lock");
+      intro(); /* согласие уже дано — в тесте второй галочки нет */
+      $("#recWhat").textContent = "Обучение начинается…";
+      pop("#recSt", true);
+      setTimeout(function () { pop("#recSt", false); snap(""); trainPlan(); }, 2400);
+    };
+  }
   function recStop() {
-    P.on = false; clearTimeout(P.timer); clearTimeout(P.timer2);
+    P.on = false; clearTimeout(P.timer); clearTimeout(P.timer2); clearTimeout(P.ttimer);
+    document.body.classList.remove("cam-on"); P.agreed = false;
     if (P.stream) P.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); });
     P.stream = null;
     document.body.classList.remove("rec-on"); quiz.classList.remove("run");
@@ -1030,7 +1103,7 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
   ["copy", "cut", "contextmenu", "selectstart", "dragstart"].forEach(function (ev) { quiz.addEventListener(ev, function (e) { if (P.on) e.preventDefault(); }); });
   $("#lvOk").onclick = function () { pop("#lvPop", false); };
   $("#camOk").onclick = function () {
-    camStart().then(function () { P.cam = 1; pop("#camPop", false); snap("back"); }).catch(function (e) { $("#camErr2").textContent = camErrText(e); });
+    camStart().then(function () { pop("#camPop", false); if (P.on) { P.cam = 1; snap("back"); } }).catch(function (e) { $("#camErr2").textContent = camErrText(e); });
   };
 
   function intro() {
@@ -1048,35 +1121,39 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
       "<li>" + ic("zoom") + "<b>Лучше — с ноутбука</b>Большой экран, камера сверху. С телефона тоже можно.</li>" +
       "<li>" + ic("check") + "<b>После каждого ответа — пояснение</b>Ошиблись — прочитайте и запомните.</li></ul>";
     if (!L) h += '<div class="tip red">' + ic("alert") + "<b>Вы не вошли в кабинет</b>Откройте обучение из кабинета (Профиль → «Обучение и тест»), чтобы сдать тест.</div>";
-    h += '<label class="agree" id="qAgree"><input type="checkbox" id="qOk"><span>Даю согласие на запись с камеры и запись экрана во время теста. Разрешаю PetGo обрабатывать эти данные для проверки теста. Записи видит только администрация PetGo.</span></label>' +
+    var ready = !!(P.stream && P.agreed);
+    h += (ready ? "" : '<label class="agree" id="qAgree"><input type="checkbox" id="qOk"><span>Даю согласие на запись с камеры и запись экрана во время теста. Разрешаю PetGo обрабатывать эти данные для проверки теста. Записи видит только администрация PetGo.</span></label>') +
       '<div id="qCamErr"></div>' +
-      '<button class="qnext qstart" id="qStart">' + ic("camera") + "Разрешить камеру и начать тест</button>" +
-      '<p class="camhint">Браузер спросит доступ к камере — нажмите «Разрешить».</p>' +
+      '<button class="qnext qstart" id="qStart">' + ic("camera") + (ready ? "Начать тест" : "Разрешить камеру и начать тест") + "</button>" +
+      (ready ? "" : '<p class="camhint">Браузер спросит доступ к камере — нажмите «Разрешить».</p>') +
       '<button class="ghost" id="qBack">Повторить обучение</button>';
     quiz.innerHTML = h;
     $("#qStart").onclick = begin;
-    $("#qOk").onchange = function () { $("#qAgree").classList.remove("err"); };
+    if ($("#qOk")) $("#qOk").onchange = function () { $("#qAgree").classList.remove("err"); };
     $("#qBack").onclick = function () { go(1); };
   }
   function begin() {
     var bt = $("#qStart"), er = $("#qCamErr");
     if (!L || !L.ajax) return;
-    if (!$("#qOk").checked) { var ag = $("#qAgree"); ag.classList.remove("err"); void ag.offsetWidth; ag.classList.add("err"); ag.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if ($("#qOk") && !$("#qOk").checked) { var ag = $("#qAgree"); ag.classList.remove("err"); void ag.offsetWidth; ag.classList.add("err"); ag.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     bt.disabled = true; er.innerHTML = "";
-    camStart().then(function () {
-      return ajax("petgo_learn_start", new FormData()).then(function (j) {
+    clearTimeout(P.ttimer);
+    (P.stream && P.agreed ? Promise.resolve() : camStart()).then(function () {
+      var fd = new FormData(); fd.append("ph", "test");
+      return ajax("petgo_learn_start", fd).then(function (j) {
         if (!j || !j.success) throw new Error("start");
-        P.tok = j.data.tok;
+        P.tok = j.data.tok; P.agreed = true;
       });
     }).then(function () {
       P.on = true; P.lv = 0; P.away = false; P.ut = 0; P.cam = 0; P.ups = [];
       document.body.classList.add("rec-on");
+      $("#recWhat").textContent = "Тест начинается…";
       pop("#recSt", true);
       h2cLoad().catch(function () {});
       setTimeout(function () { pop("#recSt", false); quiz.classList.add("run"); start(); plan(true); }, 2600);
     }).catch(function (e) {
       bt.disabled = false;
-      if (P.stream) { P.stream.getTracks().forEach(function (t) { t.stop(); }); P.stream = null; }
+      if (P.stream && !P.agreed) { P.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); P.stream = null; document.body.classList.remove("cam-on"); }
       er.innerHTML = '<div class="tip red">' + ic("alert") + "<b>" + (e && e.message === "start" ? "Не удалось начать тест" : "Камера не включилась") + "</b>" + esc(e && e.message === "start" ? "Проверьте интернет и нажмите кнопку ещё раз." : camErrText(e)) + "</div>";
     });
   }
@@ -1169,6 +1246,7 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
     if ($("#qBack2")) $("#qBack2").onclick = function () { go(1); };
   }
   intro();
+  if (L && L.gate) gateOpen();
 
   /* ===================== ТЕСТОВЫЙ ЗАКАЗ ===================== */
   var SB = {"home1": {"ord": [16, 417, 358, 143]}, "ord1": {"head": [16, 80, 358, 88], "reply": [16, 281, 358, 213]}, "ord1b": {"pet": [16, 511, 358, 52], "map": [16, 573, 358, 52]}, "home2": {"badge": [16, 128, 358, 97]}, "ord2": {"arrive": [16, 281, 358, 50]}, "ord3": {"qr": [16, 305, 358, 50], "noqr": [16, 365, 358, 50]}, "ord4": {"pill": [84, 718, 223, 30], "zone": [16, 397, 358, 345]}, "ord4b": {"st": [30, 194, 330, 162], "photo": [30, 368, 330, 50], "lock": [16, 466, 358, 92]}, "ord5": {"wa": [16, 300, 358, 47]}, "ord5b": {"mood": [30, 186, 330, 65], "did": [30, 263, 330, 78], "cmt": [30, 351, 330, 88]}, "ord5c": {"shot": [16, 209, 358, 150], "back": [16, 369, 358, 50], "noqr": [16, 429, 358, 50]}, "ord6": {"done": [16, 80, 358, 88]}, "earn": {"earn": [16, 128, 358, 127]}}, SW = 390, SH = 760;
@@ -1272,6 +1350,15 @@ body.rec-on #cnt,body.rec-on #menuB,body.rec-on #backB,body.rec-on #nav{display:
   document.addEventListener("keydown", function (e) { if (simOn && (e.key === "ArrowRight" || e.key === " " || e.key === "Enter")) { e.preventDefault(); e.stopImmediatePropagation(); simNext(); } }, true);
   demoMark();
 
+  /* высота шапки и нижней панели -> отступы страницы */
+  function bars() {
+    var r = document.documentElement.style;
+    r.setProperty("--th", $(".top").offsetHeight + "px");
+    r.setProperty("--nh", ($("#nav").hidden ? 0 : $("#nav").offsetHeight) + "px");
+  }
+  window.addEventListener("resize", bars);
+  if (window.ResizeObserver) { var ro = new ResizeObserver(bars); ro.observe($(".top")); ro.observe($("#nav")); }
+  bars();
   var start0 = 0;
   try { start0 = parseInt(localStorage.getItem(KEY) || "0", 10) || 0; } catch (e) {}
   var sm = location.search.match(/[?&]s=(\d+)/); if (sm) start0 = parseInt(sm[1], 10) - 1;
