@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Клиент
  * Description: Кабинет клиента на сайте PetGo: вход и регистрация, питомцы, заказ выгула и визитов, карта прогулки, отчёты нянь, отзывы, чат с менеджером и помощником. Своё оформление (стиль iPhone в цветах PetGo, светлая и тёмная тема). Нужны «PetGo Кабинет» и «PetGo Сайт».
- * Version: 42.32.0
+ * Version: 42.33.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 }
 
 define('PETGO_CLIENT_FILE', __FILE__);
-define('PETGO_CLIENT_VER', '42.32.0');
+define('PETGO_CLIENT_VER', '42.33.0');
 
 add_action('plugins_loaded', function () {
     if (!defined('PETGO_VER') || !defined('PETGO_SITE_FILE')) {
@@ -51,7 +51,8 @@ function petgo_cl_head() {
     echo '<meta name="apple-mobile-web-app-title" content="My PetGo"><meta name="application-name" content="My PetGo">';
     /* тёмная или светлая тема кабинета включается до отрисовки страницы — без мигания;
        36.1: и на экране входа (гость) — он открывается отдельно от сайта, в теме телефона */
-    $gate = !is_user_logged_in() && function_exists('petgo_cl_gate');
+    /* 42.33: с новым сайтом вход — обычная страница сайта (без экрана приложения) */
+    $gate = !is_user_logged_in() && function_exists('petgo_cl_gate') && !function_exists('petgo_site_auth_inline');
     if (petgo_cl_uid() || $gate) {
         echo '<script>(function(){var d=document.documentElement,t="auto";try{t=localStorage.getItem("pgk_theme")||"auto"}catch(e){}d.classList.add("pgk-on"' . ($gate ? ',"pgk-gate-on"' : '') . ');if(t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)){d.classList.add("pgk-dark");var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.setAttribute("content","#000000")}})();</script>';
     }

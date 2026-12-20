@@ -50,7 +50,8 @@ function petgo_cl_guest($app = false) {
     $h  .= '<div class="pgk-sg pgk-auth-sg" role="tablist" hidden><i class="pgk-sgi" aria-hidden="true"></i><button type="button" class="pg-b on" data-auth="in" role="tab" aria-selected="true">' . esc_html($L('Вход')) . '</button><button type="button" class="pg-b" data-auth="up" role="tab" aria-selected="false">' . esc_html($L('Регистрация')) . '</button></div>';
     $h  .= '<div class="pgk-auth-pages">';
     $h  .= '<form class="pgk-form pgk-auth-p on" data-auth-p="in" data-op="petgo_cl_login" novalidate><div class="pgk-auth-in">' . $hp;
-    $h  .= '<div class="pgk-auth-h"><h2>' . esc_html($L('Вход')) . '</h2><p>' . esc_html($L('Для клиентов и сотрудников')) . '</p></div>';
+    /* 42.33: заголовок и переключатель «Регистрация» — в одну строку */
+    $h  .= '<div class="pgk-auth-h"><div class="pgk-auth-ht"><h1>' . esc_html($L('Вход')) . '</h1><button type="button" class="pg-b pgk-auth-sw" data-auth="up">' . esc_html($L('Регистрация')) . '</button></div><p>' . esc_html($L('Для клиентов и сотрудников')) . '</p></div>';
     $h  .= '<div class="pgk-list">' . petgo_cl_field('login', $L('Логин'), 'text', '', ' autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="' . esc_attr($L('логин, почта или телефон')) . '" required') . '<label class="pgk-f"><span>' . esc_html($L('Пароль')) . '</span><input type="password" name="pass" autocomplete="current-password" placeholder="' . esc_attr($L('ваш пароль')) . '" required>' . $eye . '</label></div>';
     $h  .= '<p class="pgk-err" role="alert" hidden></p><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go"><span>' . esc_html($L('Войти')) . '</span><i class="pg-spin" aria-hidden="true"></i></button><button type="button" class="pg-b pgk-link" data-k-open="forgot">' . esc_html($L('Забыли пароль?')) . '</button>';
     $h  .= '<div class="pgk-alt50"><div class="pgk-or"><span>' . esc_html($L('или')) . '</span></div>';
@@ -60,8 +61,10 @@ function petgo_cl_guest($app = false) {
     $h  .= '<button type="button" class="pg-b pgk-btn pgk-btn-o pgk-alt-btn" data-k-open="ecode">' . '<svg class="pg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>' . '<span>' . esc_html($L('Войти по коду из почты')) . '</span></button>';
     $h  .= '<p class="pgk-switch">' . esc_html($L('Нет аккаунта?')) . ' <button type="button" class="pg-b" data-auth="up">' . esc_html($L('Регистрация')) . '</button></p></div>';
     $h  .= '</div></form>';
-    $h  .= '<form class="pgk-form pgk-auth-p" data-auth-p="up" data-op="petgo_cl_reg" novalidate inert><div class="pgk-auth-in">' . $hp;
-    $h  .= '<div class="pgk-auth-h"><h2>' . esc_html($L('Регистрация')) . '</h2><p>' . esc_html($L('Прогулки, фото и отчёты о питомце')) . '</p></div>';
+    /* 42.33: подсказки для проверки до отправки — уже на языке страницы */
+    $pm  = function_exists('petgo_cl_pw_msg') ? ' data-m-len="' . esc_attr(petgo_cl_pw_msg('len')) . '" data-m-abc="' . esc_attr(petgo_cl_pw_msg('abc')) . '" data-m-num="' . esc_attr(petgo_cl_pw_msg('num')) . '"' : '';
+    $h  .= '<form class="pgk-form pgk-auth-p" data-auth-p="up" data-op="petgo_cl_reg" novalidate inert' . $pm . ' data-m-consent="' . esc_attr($L('Нужно согласие на обработку данных.')) . '"><div class="pgk-auth-in">' . $hp;
+    $h  .= '<div class="pgk-auth-h"><div class="pgk-auth-ht"><h1>' . esc_html($L('Регистрация')) . '</h1><button type="button" class="pg-b pgk-auth-sw" data-auth="in">' . esc_html($L('Вход')) . '</button></div><p>' . esc_html($L('Прогулки, фото и отчёты о питомце')) . '</p></div>';
     $h  .= '<div class="pgk-list">' . petgo_cl_field('name', $L('Имя'), 'text', '', ' autocomplete="name" maxlength="60" placeholder="' . esc_attr($L('как к вам обращаться')) . '" required') . petgo_cl_field('phone', $L('Телефон'), 'tel', '', ' autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+7 700 000 00 00" required') . '</div>';
     $h  .= '<div class="pgk-list">' . petgo_cl_field('login', $L('Логин'), 'text', '', ' autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="' . esc_attr($L('например, aigerim')) . '" required') . '<label class="pgk-f"><span>' . esc_html($L('Пароль')) . '</span><input type="password" name="pass" autocomplete="new-password" minlength="8" placeholder="' . esc_attr($L('придумайте пароль')) . '" required>' . $eye . '</label></div>';
     $h  .= function_exists('petgo_cl_pw_rules_html') ? petgo_cl_pw_rules_html() : '';
@@ -69,13 +72,13 @@ function petgo_cl_guest($app = false) {
     $h  .= '<p class="pgk-err" role="alert" hidden></p><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go"><span>' . esc_html($L('Создать кабинет')) . '</span><i class="pg-spin" aria-hidden="true"></i></button><p class="pgk-note">' . esc_html($L('Питомцы из нашей базы появятся сами')) . '</p>';
     $h  .= '<p class="pgk-switch">' . esc_html($L('Уже есть аккаунт?')) . ' <button type="button" class="pg-b" data-auth="in">' . esc_html($L('Войти')) . '</button></p></div></form>';
     $h  .= '</div></div>';
-    $h  .= '<div class="pgk-list pgk-auth-alt">' . petgo_cl_row('paw', $L('Анкета питомца без входа'), 'data-sheet="pet"') . (function_exists('petgo_hire_url') ? petgo_cl_row('paw', $L('Стать няней PetGo'), 'data-ext href="' . esc_url(petgo_hire_url()) . '"', 'a') : '') . '</div>';
+    /* 42.33: без «Анкеты питомца без входа» и «Стать няней PetGo» — заявку можно оставить на сайте */
     /* вход по коду из почты */
     $e   = '<form class="pgk-form" data-op="petgo_cl_ecode" data-step2-btn="' . esc_attr($L('Войти')) . '" novalidate>' . $hp . '<p class="pgk-note pgk-note-l">' . esc_html($L('Пришлём код из 6 цифр на почту.')) . '</p><div class="pgk-list">' . petgo_cl_field('email', $L('Почта'), 'email', '', ' autocomplete="email" autocapitalize="none" inputmode="email" placeholder="name@mail.kz" required') . '<label class="pgk-f" data-step2 hidden><span>' . esc_html($L('Код из письма')) . '</span><input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label></div>';
     $e  .= '<p class="pgk-err" role="alert" hidden></p><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go"><span>' . esc_html($L('Получить код')) . '</span><i class="pg-spin" aria-hidden="true"></i></button></form>';
     $h  .= petgo_cl_sheet('ecode', $L('Вход по коду из почты'), $e);
     /* 42.28: через почту — код из письма и новый пароль (если почта привязана к кабинету) */
-    $f   = '<form class="pgk-form" data-op="petgo_cl_ereset" novalidate>' . $hp . '<p class="pgk-note pgk-note-l">' . esc_html($L('Пришлём код на почту из кабинета.')) . '</p><div class="pgk-list">' . petgo_cl_field('email', $L('Почта'), 'email', '', ' autocomplete="email" autocapitalize="none" inputmode="email" required') . '<label class="pgk-f" data-step2 hidden><span>' . esc_html($L('Код из письма')) . '</span><input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label><label class="pgk-f" data-step2 hidden><span>' . esc_html($L('Новый пароль')) . '</span><input type="password" name="np" autocomplete="new-password" minlength="8" placeholder="' . esc_attr($L('придумайте пароль')) . '">' . $eye . '</label></div>' . (function_exists('petgo_cl_pw_rules_html') ? str_replace('<ul class="pgk-pwr"', '<ul data-step2 hidden class="pgk-pwr"', petgo_cl_pw_rules_html()) : '');
+    $f   = '<form class="pgk-form" data-op="petgo_cl_ereset" novalidate>' . $hp . '<p class="pgk-note pgk-note-l">' . esc_html($L('Пришлём код на почту из кабинета.')) . '</p><div class="pgk-list">' . petgo_cl_field('email', $L('Почта'), 'email', '', ' autocomplete="email" autocapitalize="none" inputmode="email" required') . '<label class="pgk-f" data-step2 hidden><span>' . esc_html($L('Код из письма')) . '</span><input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label><label class="pgk-f" data-step2 hidden><span>' . esc_html($L('Новый пароль')) . '</span><input type="password" name="np" autocomplete="new-password" minlength="8" placeholder="' . esc_attr($L('придумайте пароль')) . '">' . $eye . '</label></div>' . (function_exists('petgo_cl_pw_rules_html') ? str_replace('<ul class="pgk-pw', '<ul data-step2 hidden class="pgk-pw', petgo_cl_pw_rules_html()) : '');
     $f  .= '<p class="pgk-err" role="alert" hidden></p><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go"><span>' . esc_html($L('Получить код')) . '</span><i class="pg-spin" aria-hidden="true"></i></button></form>';
     $f  .= '<h4 class="pgk-gt">' . esc_html($L('Почта не привязана?')) . '</h4>';
     $f  .= '<form class="pgk-form" data-op="petgo_cl_forgot" novalidate>' . $hp . '<p class="pgk-note pgk-note-l">' . esc_html($L('Оставьте номер — менеджер поможет.')) . '</p><div class="pgk-list">' . petgo_cl_field('phone', $L('Телефон'), 'tel', '', ' inputmode="tel" maxlength="20" placeholder="+7 700 000 00 00" required') . petgo_cl_field('who', $L('Имя'), 'text', '', ' maxlength="80" placeholder="' . esc_attr($L('или логин')) . '"') . '</div>';
@@ -83,6 +86,28 @@ function petgo_cl_guest($app = false) {
     $f  .= '<div class="pgk-done" hidden><span class="pgk-done-i">' . petgo_cl_icon('check') . '</span><b>' . esc_html($L('Менеджер уже знает')) . '</b><p>' . esc_html($L('Скоро свяжемся с вами. Можно сразу написать нам в WhatsApp:')) . '</p><a class="pg-b pgk-btn pgk-btn-s" data-wa target="_blank" rel="noopener" href="https://wa.me/' . esc_attr(petgo_site_wa()) . '">' . petgo_cl_icon('chat') . 'WhatsApp</a></div>';
     $h  .= petgo_cl_sheet('forgot', $L('Восстановить доступ'), $f);
     return $app ? $h : '<section class="pg-sec pg-sec-tight"><div class="pg-wrap">' . $h . '</div></section>';
+}
+
+/* 42.33: вход и регистрация — обычная страница сайта (шапка, меню и подвал на месте).
+   На компьютере слева фото, справа форма; на телефоне — только форма, всё по левому краю. */
+function petgo_cl_auth_page() {
+    $c  = petgo_site_cfg();
+    $hm = '';
+    foreach ((array) $c['hero_media'] as $m) {
+        if (!empty($m['u']) && !preg_match('/\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i', $m['u'])) {
+            $hm = $m['u'];
+            break;
+        }
+    }
+    $art = '';
+    if ($hm !== '' && strpos($hm, 'art:') !== 0) {
+        $src = function_exists('petgo_site_fast') ? petgo_site_fast($hm, 1200) : $hm;
+        $art = '<img src="' . esc_url($src) . '" alt="" loading="lazy" decoding="async">';
+    }
+    $h  = '<section class="pg-sec pg-auth60"><div class="pg-wrap"><div class="pg-auth60-in">';
+    $h .= '<div class="pg-auth60-art" aria-hidden="true"' . ($art === '' ? ' data-k-art="' . esc_attr($hm !== '' ? $hm : 'art:walk-gold') . '"' : '') . '>' . $art . '</div>';
+    $h .= '<div class="pg-auth60-col">' . petgo_cl_guest(true) . '</div>';
+    return $h . '</div></div></section>';
 }
 
 /* 36.1: «My PetGo» — вход и регистрация отдельным экраном приложения: без меню, подвала и кнопок сайта,

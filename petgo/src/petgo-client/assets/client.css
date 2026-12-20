@@ -1650,3 +1650,57 @@ html.pgk-dark .pgk-glogo svg g:nth-of-type(2) { stroke: #F7F6F0; }
   .pgk-gate51 .pgk-gcol { display: flex; flex-direction: column; min-width: 0; }
   .pgk-gate51 .pgk-gate-foot { justify-content: flex-start; }
 }
+
+/* ============================================================
+   42.33 ВХОД НА САЙТЕ: обычная страница сайта — шапка, меню и подвал на месте.
+   Компьютер: фото слева (под логотипом в шапке), форма справа; «Вход» и «Регистрация» — в одну строку.
+   Телефон: только форма, всё по левому краю сверху вниз; «Забыли пароль?» и «Нет аккаунта?» — по центру.
+   ============================================================ */
+.pg .pg-auth60 { padding: calc(var(--sat, 0px) + 104px) 0 48px; }
+.pg-auth60-in { display: block; }
+.pg-auth60-art { display: none; }
+.pg-auth60-col { min-width: 0; }
+.pg-auth60 .pgk-auth { width: 100%; max-width: 460px; margin: 0; }
+.pg-auth60 .pgk-auth-in { display: flex; flex-direction: column; gap: 14px; }
+.pg-auth60 .pgk-auth-h { margin: 0 0 4px; }
+.pgk-auth-ht { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 6px; }
+.pgk-auth50 .pgk-auth-ht h1 { margin: 0; min-width: 0; font: 700 clamp(30px, 3.2vw, 40px)/1.08 var(--k-font); letter-spacing: -.028em; color: #024C46; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pgk-auth50 .pgk-auth-h p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pgk-auth-sw.pg-b.pg-b { flex: none; display: none; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 14px; background: #E8EFEA; color: #024C46; font: 600 15px/1 var(--k-font); white-space: nowrap; cursor: pointer; transition: background-color .2s ease, transform .15s ease; }
+.pgk-auth-sw.pg-b.pg-b:hover { background: #DCE8E1; }
+.pgk-auth-sw.pg-b.pg-b:active { transform: scale(.97); }
+.pg-auth60 .pgk-btn, .pg-auth60 .pgk-switch, .pg-auth60 .pgk-check span, .pg-auth60 .pgk-note { white-space: nowrap; }
+.pg-auth60 .pgk-note { overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.pg-auth60 .pgk-check a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pg-auth60 .pgk-alt50 { margin-top: 8px; gap: 12px; }
+.pg-auth60 .pgk-link.pg-b.pg-b { align-self: center; margin: -4px 0; }
+.pg-auth60 .pgk-switch { margin: 4px 0 0; text-align: center; }
+/* требования к паролю: линия из трёх частей, подписи сверху */
+.pgk-pwm { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: -2px 0 0; padding: 0 2px; }
+.pgk-pwm li { display: flex; flex-direction: column; gap: 7px; min-width: 0; font: 500 13px/1.2 var(--k-font); color: var(--k-mu); transition: color .2s ease; }
+.pgk-pwm li > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pgk-pwm li > i { display: block; height: 5px; border-radius: 3px; background: rgba(2, 76, 70, .1); transition: background-color .25s ease; }
+.pgk-pwm li.ok { color: #1E8A57; }
+.pgk-pwm li.ok > i { background: #2FA36B; }
+.pgk-pwm.tried li:not(.ok) { color: var(--k-err); }
+.pgk-pwm.tried li:not(.ok) > i { background: #E0574B; }
+html.pgk-dark .pgk-pwm li > i { background: rgba(255, 255, 255, .14); }
+html.pgk-dark .pgk-pwm li.ok { color: var(--k-ok); }
+html.pgk-dark .pgk-pwm li.ok > i { background: var(--k-ok); }
+/* согласие не отмечено — красная рамка вокруг кружка и подпись */
+.pgk-check.bad span { color: var(--k-err); }
+.pgk-check.bad i { box-shadow: inset 0 0 0 2px var(--k-err); }
+@media (max-width: 960px) {
+  .pg .pg-auth60 { padding-top: calc(var(--sat, 0px) + 100px); padding-bottom: 28px; }
+  .pg-auth60 .pgk-auth { max-width: none; }
+}
+@media (min-width: 961px) {
+  .pg .pg-auth60 { padding-bottom: 64px; }
+  .pg-auth60-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .pg-auth60-art { display: block; position: relative; height: clamp(540px, calc(100vh - 176px), 720px); border-radius: 28px; overflow: hidden; background: #E7EAE3; }
+  .pg-auth60-art img, .pg-auth60-art svg, .pg-auth60-art video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pg-auth60-col { padding-top: 6px; }
+  .pgk-auth-sw.pg-b.pg-b { display: inline-flex; }
+  .pg-auth60 .pgk-switch { display: none; }
+}
+.pg-auth60 .pgk-err { padding: 11px 14px; border-radius: 12px; font-size: 14.5px; line-height: 1.35; }

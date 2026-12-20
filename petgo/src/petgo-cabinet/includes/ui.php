@@ -171,7 +171,7 @@ function petgo_nav_data($adm) {
 function petgo_nav_groups() {
     return array(
         'clients' => array('clients', 'reviews'),
-        'staff'   => array('staff', 'payroll', 'ninfo', 'hire', 'tests'),
+        'staff'   => array('staff', 'payroll', 'ninfo', 'tests'),
         'site'    => array('site', 'ads', 'shop', 'tags'),
     );
 }
@@ -642,8 +642,6 @@ function petgo_login_html() {
     $h .= '<div class="pgc-list"><label class="pgc-lrow"><span>' . esc_html(petgo_t('login_s')) . '</span><input type="text" name="log" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' . esc_attr(petgo_t('login_ph')) . '" required></label>';
     $h .= '<label class="pgc-lrow"><span>' . esc_html(petgo_t('pass_s')) . '</span><span class="pgc-pw"><input type="password" name="pwd" autocomplete="current-password" required><button type="button" class="pgc-eye" data-eye aria-label="' . esc_attr(petgo_t('pass_show')) . '">' . petgo_icon('eye') . '</button></span></label></div>';
     $h .= '<button type="submit" class="pgc-btn wide lg">' . esc_html(petgo_t('login_btn')) . '</button><button type="button" class="pgc-lnk" data-forgot>' . esc_html(petgo_t('mc_forgot')) . '</button></form>';
-    /* 42.36: нет аккаунта — регистрация кандидата в няни */
-    $reg = function_exists('petgo_hire_url') ? '<a class="pgc-btn wide sec" style="margin-top:14px" href="' . esc_url(petgo_hire_url()) . '">' . esc_html(petgo_t('reg_nanny')) . '</a>' : '';
     /* вход по коду на почту */
     $h .= '<form id="pgc-mform" hidden data-rs="0" data-npshort="' . esc_attr(petgo_t('mc_np_short')) . '" data-aj="' . esc_url(admin_url('admin-ajax.php')) . '" data-to="' . esc_url(petgo_page_url()) . '"><input type="hidden" name="n" value="' . esc_attr(wp_create_nonce('petgo_mcode')) . '">';
     $h .= '<div class="pgc-list"><label class="pgc-lrow"><span>' . esc_html(petgo_t('email')) . '</span><input type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" required></label>';
@@ -653,7 +651,6 @@ function petgo_login_html() {
     $h .= '<p class="pgc-lhint mu" data-step2 hidden>' . esc_html(petgo_t('mc_sent')) . '</p>';
     $h .= '<button type="submit" class="pgc-btn wide lg" data-l1="' . esc_attr(petgo_t('mc_send')) . '" data-l2="' . esc_attr(petgo_t('login_btn')) . '" data-l3="' . esc_attr(petgo_t('mc_reset_btn')) . '">' . esc_html(petgo_t('mc_send')) . '</button>';
     $h .= '<button type="button" class="pgc-lnk" data-mreset data-step2 hidden>' . esc_html(petgo_t('mc_again')) . '</button></form>';
-    $h .= '<p class="mu" style="text-align:center;margin:22px 0 0;font-size:14px">' . esc_html(petgo_t('reg_q')) . '</p>' . $reg;
     /* Apple и Google — только если ключи заданы в настройках WordPress */
     $ap = function_exists('petgo_oauth_on') && petgo_oauth_on('apple');
     $go = function_exists('petgo_oauth_on') && petgo_oauth_on('google');

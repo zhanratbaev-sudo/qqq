@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
 /* правила пароля — одни и те же на сервере и на экране */
 function petgo_cl_pw_rules() {
     return array(
-        'len' => 'Минимум 8 символов',
+        'len' => '8 символов',
         'abc' => 'Буква',
         'num' => 'Цифра',
     );
@@ -47,9 +47,10 @@ function petgo_cl_pw_msg($bad) {
 
 function petgo_cl_pw_rules_html() {
     $L = 'petgo_site_l';
-    $h = '<ul class="pgk-pwr" data-pwr aria-live="polite">';
+    /* 42.33: линия из трёх частей; выполненное правило загорается зелёным, после «Создать кабинет» невыполненное — красным */
+    $h = '<ul class="pgk-pwm" data-pwr aria-live="polite">';
     foreach (petgo_cl_pw_rules() as $k => $t) {
-        $h .= '<li data-r="' . esc_attr($k) . '"><i aria-hidden="true">' . petgo_cl_icon('check') . '</i><span>' . esc_html($L($t)) . '</span></li>';
+        $h .= '<li data-r="' . esc_attr($k) . '"><span>' . esc_html($L($t)) . '</span><i aria-hidden="true"></i></li>';
     }
     return $h . '</ul>';
 }
@@ -211,7 +212,8 @@ add_filter('petgo_site_dict_more', function ($d) {
         'Пришлём код на почту из кабинета.'   => array('Кабинеттегі поштаға код жібереміз.', 'We will send a code to your account email.'),
         'Оставьте номер — менеджер поможет.'  => array('Нөміріңізді қалдырыңыз — менеджер көмектеседі.', 'Leave your number and a manager will help.'),
         'Минимум 8 символов'                  => array('Кемінде 8 таңба', 'At least 8 characters'),
-        'Буква'                               => array('Әріп', 'A letter'),
-        'Цифра'                               => array('Сан', 'A digit'),
+        '8 символов'                          => array('8 таңба', '8 characters'),
+        'Буква'                               => array('Әріп', 'Letter'),
+        'Цифра'                               => array('Сан', 'Digit'),
     ));
 });

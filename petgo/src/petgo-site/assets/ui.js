@@ -14,6 +14,35 @@
      ============================================================ */
   var heroT = { mt: 0, tt: 0, io: null }, fitArt = function () {};
   window.addEventListener("resize", function () { fitArt(); });
+  /* 42.38: фото первого экрана — серый блок с бликом, пока грузится; потом открывается шторкой
+     (компьютер — слева направо, телефон — сверху вниз), уже после того как появился текст */
+  function heroWait(box, first) {
+    if (!box || !first) return;
+    var m = first.querySelector("img:not(.pg-lqi), video"), done = false;
+    box.classList.remove("pg-hm-wait", "pg-hm-in");
+    function ready() { return !m || (m.tagName === "VIDEO" ? m.readyState >= 2 : (m.complete && m.naturalWidth > 0)); }
+    function play() {
+      if (done || !box.isConnected) return;
+      done = true;
+      box.classList.remove("pg-hm-wait");
+      if (reduce) return;
+      box.classList.add("pg-hm-in");
+      setTimeout(function () { box.classList.remove("pg-hm-in"); }, 1400);
+    }
+    function go() {
+      var pg = pgRoot();
+      if (pg && pg.classList.contains("pg-skel")) {
+        doc.addEventListener("pg:reveal", function f() { doc.removeEventListener("pg:reveal", f); setTimeout(play, 240); });
+        return;
+      }
+      play();
+    }
+    if (ready()) { go(); return; }
+    box.classList.add("pg-hm-wait");
+    m.addEventListener(m.tagName === "VIDEO" ? "loadeddata" : "load", go, { once: true });
+    m.addEventListener("error", function () { done = true; box.classList.remove("pg-hm-wait"); }, { once: true });
+    setTimeout(function () { if (!done) go(); }, 9000);
+  }
   function initHero() {
     clearTimeout(heroT.mt); clearTimeout(heroT.tt);
     if (heroT.io) { heroT.io.disconnect(); heroT.io = null; }
@@ -69,6 +98,7 @@
       heroT.mt = setTimeout(function tick() { if (!stage.isConnected) return; if (live()) playM(mi + 1); else heroT.mt = setTimeout(tick, 1000); }, (s || 8) * 1000);
     }
     if (slides.length) playM(0);
+    heroWait(box, slides[0]);
 
     /* --- текст на стекле --- */
     var texts = qa(".pg-hero-t", stage), dots = $("pg-hero-dots"), ti = 0;
@@ -379,16 +409,59 @@
       if (window.PGSkel) requestAnimationFrame(function () { window.PGSkel.wait(imp, 2600).then(function () { window.PGSkel.reveal(imp); }); });
       else imp.classList.remove("pg-skel");
     }
+    /* 42.38: пока новая страница грузится — её собственный скелетон (серые блоки на её местах), а не старой страницы */
+    function bone(w, h, r) { return '<i class="pg-skb" style="width:' + w + ";height:" + h + "px" + (r ? ";border-radius:" + r + "px" : "") + '"></i>'; }
+    function skHead() { return '<header class="pg-phead"><div class="pg-wrap pg-skt">' + bone("min(440px, 72%)", 44) + bone("min(320px, 58%)", 18) + "</div></header>"; }
+    function skCards(n, h, cls) {
+      var c = "";
+      for (var i = 0; i < n; i++) c += '<div class="pg-skt-c" style="min-height:' + h + 'px">' + bone("44px", 44) + bone("62%", 22) + bone("44%", 16) + bone("100%", 48, 14) + "</div>";
+      return '<section class="pg-sec pg-sec-tight"><div class="pg-wrap"><div class="pg-skt-g' + (cls ? " " + cls : "") + '">' + c + "</div></div></section>";
+    }
+    function skTpl(key) {
+      var m = window.matchMedia && matchMedia("(max-width: 860px)").matches;
+      if (key === "home") return '<section class="pg-sec" style="padding-top:calc(var(--sat, 0px) + ' + (m ? 80 : 108) + 'px)"><div class="pg-wrap pg-skt-h"><div class="pg-skt">' + bone("88%", m ? 30 : 52) + bone("64%", m ? 30 : 52) + bone("70%", 18) + '<div style="display:flex;gap:12px">' + bone("50%", 52, 14) + bone("50%", 52, 14) + "</div>" + bone("100%", 78, 22) + "</div>" + bone("100%", m ? 300 : 540, m ? 24 : 32) + "</div></section>";
+      if (key === "nannies") return skHead() + '<section class="pg-sec pg-sec-tight"><div class="pg-wrap"><div class="pg-skt-g pg-skt-4">' + [0, 1, 2, 3].map(function () { return bone("100%", m ? 230 : 340, 24); }).join("") + "</div></div></section>";
+      if (key === "account") return '<section class="pg-sec" style="padding-top:calc(var(--sat, 0px) + ' + (m ? 100 : 104) + 'px)"><div class="pg-wrap pg-skt-h"><div class="pg-skt" style="max-width:460px">' + bone("44%", 38) + bone("62%", 16) + bone("100%", 100, 14) + bone("100%", 52, 14) + bone("40%", 16) + "</div>" + (m ? "" : bone("100%", 600, 28)) + "</div></section>";
+      if (key === "reviews") return skHead() + skCards(3, 180);
+      if (["refund", "privacy", "terms", "cookies"].indexOf(key) > -1) {
+        /* документы: на ноутбуке две колонки карточек, на телефоне одна */
+        var doc1 = function () { return '<div class="pg-skt-c">' + '<div style="display:flex;gap:12px;align-items:center">' + bone("40px", 40, 12) + bone("52%", 22) + "</div>" + bone("100%", 14) + bone("94%", 14) + bone("38%", 18) + bone("96%", 14) + bone("88%", 14) + bone("92%", 14) + "</div>"; };
+        var one = window.matchMedia && matchMedia("(max-width: 960px)").matches;
+        return skHead() + '<section class="pg-sec pg-sec-tight"><div class="pg-wrap"><div class="pg-skt-g" style="grid-template-columns:repeat(' + (one ? 1 : 2) + ',minmax(0,1fr))">' + doc1() + doc1() + (one ? "" : doc1() + doc1()) + "</div></div></section>";
+      }
+      return skHead() + skCards(3, 260);
+    }
+    function skShow(key) {
+      var root = pgRoot(), mn = root && root.querySelector("main");
+      if (!mn) return;
+      root.classList.add("pg-skel");
+      mn.innerHTML = skTpl(key);
+      window.scrollTo(0, 0);
+    }
+    /* 42.38: кабинет вошедшего клиента и приложение сотрудника открываются целиком: у них своя заставка в теме телефона —
+       страница плавно уходит в цвет этой заставки (тёмная тема — чёрный), без белой вспышки */
+    function leave(u) {
+      var dark = false;
+      if (C.client) { var t = "auto"; try { t = localStorage.getItem("pgk_theme") || "auto"; } catch (e) {} dark = t === "dark" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
+      var v = doc.createElement("div");
+      v.className = "pg-leave" + (dark ? " dark" : C.client ? " app" : "");
+      doc.body.appendChild(v);
+      requestAnimationFrame(function () { v.classList.add("on"); });
+      setTimeout(function () { location.href = u; }, reduce ? 0 : 170);
+      /* вернулись кнопкой «назад» — убрать */
+      window.addEventListener("pageshow", function () { if (v.parentNode) v.parentNode.removeChild(v); }, { once: true });
+    }
     function go(u, push) {
       var key = keyOf(u);
       if (!key) { location.href = u; return; }
       if (push && key === C.page && clean(u) === clean(location.href)) { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); return; }
+      if (key === "account" && C.auth) { leave(u); return; }
       var my = ++seq;
       closeSheet(); KB.hide();
       if (window.PGCloseAI) window.PGCloseAI();
       if (window.PGMark) window.PGMark(u);
-      /* 42.36: без кружка и белого экрана — пока грузится новая страница, текущая становится скелетоном */
-      var skT = setTimeout(function () { if (my === seq && window.PGSkel) window.PGSkel.on(pgRoot()); }, 90);
+      /* 42.36: без кружка и белого экрана; 42.38: скелетон — той страницы, которая откроется */
+      var skT = setTimeout(function () { if (my === seq) skShow(key); }, 90);
       load(u).then(function (d) {
         clearTimeout(skT);
         if (my !== seq) return;
@@ -408,8 +481,8 @@
     /* заранее подгрузить все страницы, когда браузер свободен */
     function warmAll() {
       Object.keys(C.pages).forEach(function (k, i) {
-        /* кабинет и анкету заранее не грузим: они личные и тяжелее остальных страниц */
-        if (k === C.page || k === "account" || k === "join") return;
+        /* кабинет и анкету заранее не грузим: они личные и тяжелее остальных страниц (страницу входа для гостя — грузим) */
+        if (k === C.page || (k === "account" && C.auth) || k === "join") return;
         setTimeout(function () { load(C.pages[k]).catch(function () {}); }, 300 * i);
       });
     }

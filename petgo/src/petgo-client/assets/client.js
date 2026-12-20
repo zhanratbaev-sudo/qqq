@@ -189,6 +189,24 @@
     if (f.matches(".pgk-form[data-op]")) {
       /* вход, регистрация, «забыли пароль» */
       e.preventDefault(); kbHide();
+      /* 42.33: регистрация — сразу видно, что не так: невыполненные части пароля и согласие краснеют */
+      if (f.getAttribute("data-op") === "petgo_cl_reg") {
+        var pw = f.elements.pass, ul = $("[data-pwr]", f), cs = f.elements.consent, miss = "", mf = "";
+        if (pw && ul) {
+          pwRules(pw); ul.classList.add("tried");
+          var nb = $("li[data-r]:not(.ok)", ul);
+          if (nb) { miss = f.getAttribute("data-m-" + nb.getAttribute("data-r")) || ""; mf = "pass"; }
+        }
+        var noC = cs && !cs.checked;
+        if (!mf && noC) { miss = f.getAttribute("data-m-consent") || ""; mf = "consent"; }
+        if (mf) {
+          /* без фокуса на поле — клавиатура не закрывает подсказку */
+          formErr(f, miss);
+          if (mf === "pass") { var pf = pw.closest(".pgk-f"); if (pf) pf.classList.add("bad"); shake(ul); }
+          if (noC) { var cb = cs.closest(".pgk-check"); if (cb) { cb.classList.add("bad"); if (mf === "consent") shake(cb); } }
+          return;
+        }
+      }
       formErr(f, ""); busyBtn(f, true);
       var fd = new FormData(f);
       fd.append("action", f.getAttribute("data-op"));
@@ -280,10 +298,17 @@
     if (!ul) return;
     var v = inp.value || "", r = { len: v.length >= 8, abc: /\p{L}/u.test(v), num: /\d/.test(v) };
     qa("li[data-r]", ul).forEach(function (li) { li.classList.toggle("ok", !!r[li.getAttribute("data-r")]); });
+    /* все три выполнены — красная подсветка больше не нужна */
+    if (!$("li[data-r]:not(.ok)", ul)) { ul.classList.remove("tried"); var fb = inp.closest(".pgk-f"); if (fb) fb.classList.remove("bad"); }
   }
   D.addEventListener("input", function (e) {
     var t = e.target;
     if (t && t.name && (t.name === "pass" || t.name === "np") && t.form && $("[data-pwr]", t.form)) pwRules(t);
+  });
+  /* 42.33: согласие отмечено — красная рамка уходит */
+  D.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.name === "consent" && t.checked && t.closest) { var c = t.closest(".pgk-check"); if (c) c.classList.remove("bad"); }
   });
   /* 42.31: «Войти через Google» — кнопка Google появляется, когда владелец указал Client ID */
   function gInit() {
@@ -1999,6 +2024,8 @@
     qa('input[type="tel"]', guest).concat(fs ? qa('input[type="tel"]', fs) : []).forEach(phoneMask);
     /* 36.1: экран входа «My PetGo» — отдельно от сайта, в теме телефона */
     if (D.getElementById("pgk-gate")) { D.documentElement.classList.add("pgk-on", "pgk-gate-on"); themeApply(); arts(); if (!W._pgkArtR) { W._pgkArtR = 1; W.addEventListener("resize", function () { if (D.getElementById("pgk-gate")) arts(); }); } }
+    /* 42.33: вход на обычной странице сайта — фото слева (только на компьютере) */
+    else if (guest.closest(".pg-auth60")) arts();
     requestAnimationFrame(function () { authSeg(guest, "in"); });
   }
   function initCabinet() {
@@ -2542,7 +2569,7 @@
     qa("[data-k-art]").forEach(function (el) {
       if (el._a) return;
       /* 42.32: на экране входа картинка грузится, только когда её видно (фото слева — только на компьютере) */
-      if (el.closest("#pgk-gate") && !el.getClientRects().length) return;
+      if (el.closest("#pgk-gate, .pg-auth60") && !el.getClientRects().length) return;
       var u = el.getAttribute("data-k-art"), h = W.PGSite && W.PGSite.media ? W.PGSite.media(u, true) : "";
       if (h) { el._a = 1; el.innerHTML = h; }
     });
@@ -2561,7 +2588,14 @@
   D.addEventListener("click", function (e) {
     var t = e.target, b;
     if (!t.closest) return;
-    if ((b = t.closest("[data-auth]"))) { authSeg(b.closest(".pgk-auth"), b.getAttribute("data-auth")); return; }
+    if ((b = t.closest("[data-auth]"))) {
+      var ab = b.closest(".pgk-auth");
+      authSeg(ab, b.getAttribute("data-auth"));
+      /* 42.33: другая форма открывается с начала — заголовок на экране */
+      var at = ab ? ab.getBoundingClientRect().top : 0;
+      if (ab && at < 0) scrollToY(Math.max(0, scrollY() + at - 96), true);
+      return;
+    }
     if ((b = t.closest("[data-gate]"))) { e.preventDefault(); gateGo(b.getAttribute("data-gate")); return; }
     if ((b = t.closest("[data-eye]"))) { var inp = b.parentNode.querySelector("input"); if (inp) { inp.type = inp.type === "password" ? "text" : "password"; b.classList.toggle("on", inp.type === "text"); } return; }
     if ((b = t.closest("[data-k-open]"))) { e.preventDefault(); var id = b.getAttribute("data-k-open"); if (id === "chat" && K) chat(); else kOpen(id); return; }

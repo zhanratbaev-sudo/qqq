@@ -69,15 +69,6 @@ html { background: #F7F6F0; }
 @keyframes pgFxSpin { to { transform: rotate(1turn); } }
 
 /* ---------- 7. скелетон: вместо содержимого — серые блоки на тех же местах, по ним идёт блик ---------- */
-.pg.pg-skel { --sk: #E7EAE3; --sk2: #F4F6F1; }
-.pg.pg-skel * { color: transparent !important; text-shadow: none !important; transition: none !important; animation: none !important; }
-.pg.pg-skel img, .pg.pg-skel svg, .pg.pg-skel video, .pg.pg-skel .pg-i, .pg.pg-skel .pg-hero-dots, .pg.pg-skel .pg-dots { visibility: hidden !important; }
-.pg.pg-skel :is(h1, h2, h3, h4, p, .pg-sub, .pg-btn, .pg-tag, .pg-price, .pg-num, small, label, .pg-pet, .pg-hero41-facts li, .pg-chips li, .pg-list li, .pg-ph, .pg-hero-media, .pg-nn49-ph, .pg-nn-ph, .pg-nn5-ph, .pg-how-ic, .pg-svc4-tab, .pg-svc4-price, .pg-rcard__text, .pg-summary, input, textarea, select) {
-  background: linear-gradient(110deg, var(--sk) 38%, var(--sk2) 50%, var(--sk) 62%) fixed !important; background-size: 220vw 100% !important;
-  animation: pgSkel 1.25s linear infinite !important; border-color: transparent !important; box-shadow: none !important; border-radius: 12px; }
-.pg.pg-skel :is(h1, h2, h3, p, .pg-sub) { width: fit-content; max-width: 100%; border-radius: 10px; }
-.pg.pg-skel .pg-card, .pg.pg-skel .pg-tl li > div { background: #fff !important; box-shadow: none !important; }
-.pg.pg-skel .pg-hero41-facts { background: #fff !important; box-shadow: none !important; }
 @keyframes pgSkel { from { background-position: 110vw 0; } to { background-position: -110vw 0; } }
 /* размытая маленькая копия фото, пока грузится настоящее (медленный интернет) */
 .pg .pg-lqi { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(14px); transform: scale(1.08); z-index: 0; }
@@ -88,7 +79,6 @@ html { background: #F7F6F0; }
 @keyframes pgFxUp { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) {
   .pg .pg-fx-up, .pg-fx-rip { animation: none !important; }
-  .pg.pg-skel :is(h1, h2, h3, p) { animation: none !important; }
 }
 
 /* ============================================================
@@ -110,7 +100,6 @@ html { background: #F7F6F0; }
 .pg .pg-pr-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--pr-sage); color: var(--green); }
 .pg .pg-pr-ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pg .pg-pr-card .pg-h3 { margin: 16px 0 0; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: inherit; text-wrap: balance; }
-.pg .pg-pr-badge { flex: none; margin-left: auto; padding: 5px 10px; border-radius: 999px; background: var(--pr-mint); color: var(--green); font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; }
 .pg .pg-pr-d { margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
 /* обе цены лежат друг на друге: высота не прыгает при переключении */
 .pg .pg-pr-prices { display: grid; margin: 18px 0 20px; }
@@ -124,19 +113,9 @@ html { background: #F7F6F0; }
 .pg .pg-pr-card .pg-btn.pg-btn { width: 100%; min-height: 48px; height: 48px; margin: 0; padding: 0 18px; border-radius: 14px; font-size: 15px; font-weight: 600; white-space: nowrap; box-shadow: none; }
 .pg .pg-pr-card .pg-btn.pg-btn-second { background: var(--pr-sage); color: var(--green); }
 .pg .pg-pr-card .pg-btn.pg-btn-second:hover, .pg .pg-pr-card .pg-btn.pg-btn-second:focus { background: var(--pr-sage2); color: var(--green); }
-.pg .pg-pr-card .pg-btn.pg-btn-inv, .pg .pg-pr-card .pg-btn.pg-btn-inv:focus { background: #fff; color: var(--green); }
-.pg .pg-pr-card .pg-btn.pg-btn-inv:hover { background: #EEF5F1; color: var(--green); }
-.pg-btn-inv .pg-fx-rip { background: radial-gradient(circle, rgba(2, 76, 70, .18) 0, rgba(2, 76, 70, .07) 45%, rgba(2, 76, 70, 0) 70%); }
 .pg .pg-pr-li { list-style: none; display: grid; gap: 10px; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(2, 76, 70, .08); }
 .pg .pg-pr-li li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 15px; line-height: 1.3; }
 .pg .pg-pr-li svg { flex: none; width: 20px; height: 20px; padding: 4px; border-radius: 50%; background: var(--pr-sage); color: var(--green); }
-/* популярная — тёмно-зелёная, мятный акцент */
-.pg .pg-pr-pop { background: var(--green); color: #fff; border-color: var(--green); box-shadow: 0 24px 50px -30px rgba(2, 76, 70, .85); }
-.pg .pg-pr-pop .pg-pr-ic { background: rgba(255, 255, 255, .1); color: var(--pr-mint); }
-.pg .pg-pr-pop .pg-pr-d, .pg .pg-pr-pop .pg-pr-big span, .pg .pg-pr-pop .pg-pr-sm { color: rgba(255, 255, 255, .72); }
-.pg .pg-pr-pop .pg-pr-sm b { color: #fff; }
-.pg .pg-pr-pop .pg-pr-li { border-color: rgba(255, 255, 255, .14); }
-.pg .pg-pr-pop .pg-pr-li svg { background: rgba(205, 235, 221, .16); color: var(--pr-mint); }
 .pg .pg-pr-dots { display: none; }
 .pg .pg-pr-refund { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 20px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .pg .pg-pr-refund svg { flex: none; width: 17px; height: 17px; color: var(--green); }
@@ -146,7 +125,6 @@ html { background: #F7F6F0; }
   .pg .pg-pr-grid { display: flex; gap: 12px; margin: 0 calc(var(--pr-bl) * -1); padding: 4px var(--pr-bl) 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pr-bl); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .pg .pg-pr-grid::-webkit-scrollbar { display: none; }
   .pg .pg-pr-card { flex: 0 0 84%; max-width: 340px; padding: 20px; border-radius: 22px; scroll-snap-align: start; }
-  .pg .pg-pr-pop { order: -1; }
   .pg .pg-pr-card .pg-h3 { margin-top: 14px; font-size: 19px; }
   .pg .pg-pr-prices { margin: 16px 0 18px; }
   .pg .pg-pr-big b { font-size: 36px; }
@@ -158,17 +136,9 @@ html { background: #F7F6F0; }
 }
 @media (max-width: 600px) { .pg .pg-pr { --pr-bl: 16px; } }
 @media (prefers-reduced-motion: reduce) { .pg .pg-pr-v, .pg .pg-pr-ind, .pg .pg-pr-dots i { transition: none !important; } }
-.pg.pg-skel .pg-pr-pop { background: #fff !important; border-color: rgba(2, 76, 70, .07) !important; }
-.pg.pg-skel :is(.pg-pr-big, .pg-pr-tab, .pg-pr-ic, .pg-pr-li li, .pg-pr-badge, .pg-f-ic) { background: linear-gradient(110deg, var(--sk) 38%, var(--sk2) 50%, var(--sk) 62%) fixed !important; background-size: 220vw 100% !important; animation: pgSkel 1.25s linear infinite !important; border-radius: 12px; }
-.pg.pg-skel .pg-pr-ind { opacity: 0; }
 
 /* ---------- 10. правила (возврат, конфиденциальность, условия) и подвал ---------- */
-.pg .pg-legal { max-width: 760px; margin: 0 auto; padding: 30px 28px; border-radius: 26px; background: #fff; box-shadow: 0 20px 50px -36px rgba(2, 76, 70, .4); }
-.pg .pg-legal .pg-h3 { margin: 26px 0 12px; font-size: 20px; }
-.pg .pg-legal .pg-h3:first-child { margin-top: 0; }
-.pg .pg-legal .pg-p { margin: 0 0 12px; }
-.pg .pg-legal .pg-list { margin: 0 0 6px; }
-.pg .pg-legal-more { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(2, 76, 70, .08); }
+/* 42.38: страница документов — в site45.css (раздел 5) */
 .pg .pg-foot-legal { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .pg .pg-foot-legal a { color: inherit; opacity: .8; text-decoration: none; }
 .pg .pg-foot-legal a:hover { opacity: 1; text-decoration: underline; }
@@ -225,8 +195,6 @@ html { background: #F7F6F0; }
   .pg .pg-nn-row .pg-nannies.pg-nn43-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 4px 20px 10px; gap: 12px; scrollbar-width: none; }
   .pg .pg-nn-row .pg-nn43-list .pg-nn50 { flex: 0 0 78%; scroll-snap-align: start; }
 }
-.pg.pg-skel .pg-nn50 { background: linear-gradient(110deg, var(--sk) 38%, var(--sk2) 50%, var(--sk) 62%) fixed !important; background-size: 220vw 100% !important; animation: pgSkel 1.25s linear infinite !important; box-shadow: none; }
-.pg.pg-skel .pg-nn50-glass, .pg.pg-skel .pg-nn50-info, .pg.pg-skel .pg-nn50 .pg-nn49-place { visibility: hidden; }
 
 /* ============================================================
    14. СТРАНИЦА НЯНИ: поля как на главной, фото слева, справа имя и «О себе», отзывы — карточками
@@ -263,11 +231,6 @@ html { background: #F7F6F0; }
 .pg .pg-rv-all .pg-rv-head, .pg .pg-rv-all .pg-rlist { width: 100%; max-width: none; margin-left: 0; margin-right: 0; }
 .pg .pg-rv-all .pg-rv-panel .pg-summary, .pg .pg-rv-panel.pg-rv-all .pg-summary { flex: 1 1 100%; width: 100%; max-width: none; box-sizing: border-box; }
 .pg .pg-err { padding-top: calc(var(--sat, 0px) + 110px); }
-
-/* ---------- 16. владелец смотрит кабинет глазами клиента ---------- */
-.pg .pg-owner-note { position: fixed; z-index: 60; left: 50%; bottom: calc(var(--sab, 0px) + 14px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 24px); padding: 8px 8px 8px 14px; border-radius: 999px; background: rgba(2, 76, 70, .92); color: #fff; font-size: 13px; line-height: 1.3; box-shadow: 0 12px 30px -12px rgba(2, 76, 70, .6); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.pg .pg-owner-note .pg-i { width: 18px; height: 18px; flex: none; }
-.pg .pg-owner-note a { flex: none; padding: 7px 12px; border-radius: 999px; background: #fff; color: #024C46; font-weight: 600; text-decoration: none; }
 
 /* ============================================================
    17. ВЕСЬ САЙТ (42.37): без оранжевого; тексты и кнопки — в одну строку; на телефоне блоки — в ряд

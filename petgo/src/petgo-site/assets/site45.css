@@ -1,0 +1,247 @@
+/* ============================================================
+   PetGo — сайт 42.38. Подключается последним.
+   1. Скелетон: только серый, у каждой страницы свой
+   2. Главный экран: фото появляется после текста (компьютер — слева направо, телефон — сверху вниз)
+   ============================================================ */
+
+/* ---------- 1. СКЕЛЕТОН ----------
+   Пока страница грузится: на местах текста, кнопок и фото — серые блоки с бликом.
+   Значки, галочки, «№1», цветные плашки, полосы рейтинга и подсказки в полях не видны.
+   Белые карточки остаются белыми, всё цветное (зелёные кнопки, тёмные карточки) — серое. */
+.pg.pg-skel { --sk: #E8EBE5; --sk2: #F4F5F1; }
+.pg.pg-skel main *, .pg.pg-skel main *::before, .pg.pg-skel main *::after {
+  color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important;
+  text-decoration-color: transparent !important; border-color: transparent !important; outline-color: transparent !important;
+  box-shadow: none !important; background-color: transparent !important; background-image: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: none !important;
+  transition: none !important; animation: none !important; cursor: default;
+}
+.pg.pg-skel main *::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; }
+.pg.pg-skel main *::before, .pg.pg-skel main *::after { visibility: hidden !important; }
+/* картинки и значки — не видны; на их месте серый блок (у родителя) */
+.pg.pg-skel main :is(img, svg, video, canvas, iframe, picture, .pg-i) { visibility: hidden !important; }
+/* украшения и отметки — совсем не видны */
+.pg.pg-skel main :is(.pg-nn-place, .pg-nn49-ok, .pg-nn50-glass, .pg-hero-dots, .pg-dots, .pg-pr-dots, .pg-pr-ind, .pg-pr-badge, .pg-pr-off, .pg-pr-top,
+  .pg-tl-line, .pg-summary__bars, .pg-stars, .pg-chev, .pgk-or, .pg-lqi, .pg-sk-no) { visibility: hidden !important; }
+/* белые карточки — как на странице */
+.pg.pg-skel main :is(.pg-card, .pg-pr-card, .pg-rcard, .pg-summary, .pgk-list, .pg-hero41-facts, .pg-cta, .pg-legal, .pg-faq details, .pg-qa,
+  .pg-tl li > div, .pg-form-card, .pg-lg-nav, .pg-svc4, .pg-acc-card) { background-color: #fff !important; }
+/* серые блоки на местах текста, кнопок, полей и фото */
+.pg.pg-skel main :is(h1, h2, h3, h4, h5, h6, p, dt, dd, summary, figcaption, blockquote, small, label > span, li > b, li > strong, li > span,
+  .pg-sub, .pg-num, .pg-tag, .pg-price, .pg-nn-name, .pg-tel-t, .pg-tel-n, .pg-summary__big, .pg-summary__count,
+  button, .pg-btn, .pgk-btn, .pgk-auth-sw, .pgk-link, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea, select, .pgk-check > i,
+  .pg-hero-media, .pg-nn50, .pg-nn-ph, .pg-nn49-ph, .pg-nn5-ph, .pg-ph, .pg-f-ic, .pg-pr-ic, .pg-how-ic, .pg-auth60-art, .pg-av, .pg-skb,
+  .pg-pr-tabs, .pg-picker, .pg-pr-big, .pg-pr-li li, .pg-pr-v, .pg-lg-list li) {
+  background-color: var(--sk) !important;
+  background-image: linear-gradient(110deg, var(--sk) 38%, var(--sk2) 50%, var(--sk) 62%) !important;
+  background-size: 220vw 100% !important; background-attachment: fixed !important;
+  animation: pgSk 1.3s linear infinite !important; border-radius: 12px;
+}
+/* то, внутри чего есть фото или значок, — тоже серый блок */
+@supports selector(:has(> img)) {
+  .pg.pg-skel main :is(div, span, i, a, figure):has(> img, > svg, > video, > picture) {
+    background-color: var(--sk) !important;
+    background-image: linear-gradient(110deg, var(--sk) 38%, var(--sk2) 50%, var(--sk) 62%) !important;
+    background-size: 220vw 100% !important; background-attachment: fixed !important;
+    animation: pgSk 1.3s linear infinite !important;
+  }
+}
+/* у кнопок и блоков с текстом внутри — один серый блок, без «блоков в блоке» */
+.pg.pg-skel main :is(button, .pg-btn, .pgk-btn, .pg-nn50, .pg-pr-tabs, .pg-picker) * { visibility: hidden !important; }
+/* заголовки и строки текста — по ширине текста; длинный текст — полосками по строкам */
+.pg.pg-skel main :is(h1, h2, h3, h4, p, .pg-sub, small, dt, dd, summary, .pg-lg-list li) { width: fit-content; max-width: 100%; border-radius: 10px; }
+@supports (height: 1lh) {
+  .pg.pg-skel main :is(h1, h2, h3, p, .pg-sub, dd, blockquote, .pg-lg-list li) {
+    -webkit-mask: linear-gradient(transparent 0 14%, #000 14% 86%, transparent 86%) 0 0 / 100% 1lh repeat-y;
+    mask: linear-gradient(transparent 0 14%, #000 14% 86%, transparent 86%) 0 0 / 100% 1lh repeat-y;
+  }
+}
+.pg.pg-skel main :is(.pg-f-ic, .pg-pr-ic, .pgk-check > i) { border-radius: 12px; }
+.pg.pg-skel main .pgk-check > i { border-radius: 50%; }
+/* поле ввода в белом списке: серая полоска на месте текста, а не весь ряд */
+.pg.pg-skel main .pgk-f input { flex: 0 1 46%; height: 18px; padding: 0; margin: auto 0; border-radius: 9px; }
+@keyframes pgSk { from { background-position: 110vw 0; } to { background-position: -110vw 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pg.pg-skel main * { animation: none !important; }
+}
+/* шаблон скелетона, пока новая страница ещё грузится (у каждой страницы свой) */
+.pg .pg-skt { display: flex; flex-direction: column; gap: 14px; }
+.pg .pg-skt .pg-skb { display: block; max-width: 100%; }
+.pg .pg-skt-g { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.pg .pg-skt-c { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 24px; background: #fff; }
+.pg .pg-skt-h { display: grid; gap: 18px; }
+@media (min-width: 961px) {
+  .pg .pg-skt-h { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .pg .pg-skt-h > .pg-skb { grid-column: 2; grid-row: 1 / span 2; }
+  .pg .pg-skt-g.pg-skt-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- 2. ГЛАВНЫЙ ЭКРАН: фото появляется после текста ----------
+   Пока фото грузится — серый блок с бликом. Загрузилось — открывается шторкой:
+   на компьютере слева направо, на телефоне сверху вниз. Размытой копии больше нет. */
+.pg .pg-hero-media .pg-lqi { display: none !important; }
+.pg .pg-hero-media.pg-hm-wait { background-color: #E8EBE5 !important; background-image: linear-gradient(110deg, #E8EBE5 38%, #F4F5F1 50%, #E8EBE5 62%) !important; background-size: 220vw 100% !important; background-attachment: fixed !important; animation: pgSk 1.3s linear infinite; }
+.pg .pg-hero-media.pg-hm-wait .pg-hero-track { visibility: hidden; }
+/* пока шторка открывается, под фото — тот же светло-серый, что у скелетона (а не тёмно-зелёный фон) */
+.pg .pg-hero-media.pg-hm-in { background-color: #E8EBE5 !important; }
+.pg .pg-hero-stage:has(.pg-hm-in), .pg .pg-hero-stage:has(.pg-hm-wait) { background-color: #E8EBE5; }
+.pg .pg-hero-media.pg-hm-in .pg-hero-track { animation: pgHmDown .8s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes pgHmDown { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pgHmRight { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pgHmZoom { from { transform: scale(1.06); } to { transform: none; } }
+.pg .pg-hero-media.pg-hm-in .pg-hero-m.on img, .pg .pg-hero-media.pg-hm-in .pg-hero-m.on video { animation: pgHmZoom 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+@media (min-width: 861px) {
+  .pg .pg-hero-media.pg-hm-in .pg-hero-track { animation-name: pgHmRight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg .pg-hero-media.pg-hm-in .pg-hero-track, .pg .pg-hero-media.pg-hm-in .pg-hero-m.on img, .pg .pg-hero-media.pg-hm-in .pg-hero-m.on video { animation: pgHmFade .3s ease both; }
+  @keyframes pgHmFade { from { opacity: 0; } to { opacity: 1; } }
+}
+/* телефон: стеклянная карточка с заголовком на фото — белая, текст на ней серыми полосками */
+@media (max-width: 860px) {
+  .pg.pg-skel main .pg-hero-glass { background-color: #fff !important; }
+}
+
+/* переход в кабинет клиента / приложение сотрудника: страница плавно уходит в цвет их заставки */
+.pg-leave { position: fixed; inset: 0; z-index: 2147483000; background: #F7F6F0; opacity: 0; pointer-events: none; transition: opacity .17s ease; }
+.pg-leave.app { background: #F4F6F3; }
+.pg-leave.dark { background: #0B0D0C; }
+.pg-leave.on { opacity: 1; pointer-events: auto; }
+
+/* ---------- 3. ГЛАВНЫЙ ЭКРАН НА ТЕЛЕФОНЕ: цифры — одной белой полосой со значками и разделителями, как на компьютере ---------- */
+@media (max-width: 860px) {
+  .pg .pg-hero41-facts { display: flex; gap: 0; width: 100%; max-width: none; margin-top: 12px; padding: 4px; border-radius: 18px; background: #fff; border: 1px solid rgba(2, 76, 70, .08);
+    box-shadow: 0 1px 2px rgba(2, 76, 70, .05), 0 10px 26px -16px rgba(2, 76, 70, .24); }
+  .pg .pg-hero41-facts li, .pg .pg-hero41-facts li.pg-f-free { position: relative; flex: 1 1 0; display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto;
+    column-gap: 8px; row-gap: 1px; align-items: center; min-width: 0; padding: 9px 8px; border: 0; border-radius: 14px; background: transparent; }
+  .pg .pg-hero41-facts li + li::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px; background: rgba(2, 76, 70, .1); }
+  .pg .pg-f-ic { display: grid; place-items: center; grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 10px; background: #E6F0EA; color: var(--green); }
+  .pg .pg-f-ic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .pg .pg-hero41-facts li.pg-f-free .pg-f-ic { background: var(--green); color: #fff; }
+  .pg .pg-hero41-facts li.pg-f-rate .pg-f-ic { background: #E6F0EA; color: var(--green); }
+  .pg .pg-hero41-facts li.pg-f-rate .pg-f-ic svg { fill: currentColor; stroke-width: 1.2; }
+  .pg .pg-hero41-facts b, .pg .pg-hero41-facts li.pg-f-free b { grid-column: 2; display: block; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; color: var(--green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pg .pg-hero41-facts li.pg-f-rate b .pg-i, .pg .pg-hero41-facts li.pg-f-ok b .pg-i { display: none; }
+  /* подпись: если не помещается в строку — в две строки (а не обрезается) */
+  .pg .pg-hero41-facts span, .pg .pg-hero41-facts li.pg-f-free span { grid-column: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden;
+    font-size: 11.5px; line-height: 1.22; color: var(--muted); white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: none; }
+}
+@media (max-width: 374px) {
+  .pg .pg-hero41-facts li, .pg .pg-hero41-facts li.pg-f-free { grid-template-columns: 26px minmax(0, 1fr); column-gap: 6px; padding: 8px 5px; }
+  .pg .pg-f-ic { width: 26px; height: 26px; border-radius: 9px; }
+  .pg .pg-f-ic svg { width: 14px; height: 14px; }
+  .pg .pg-hero41-facts b, .pg .pg-hero41-facts li.pg-f-free b { font-size: 14px; }
+  .pg .pg-hero41-facts span, .pg .pg-hero41-facts li.pg-f-free span { font-size: 11px; }
+}
+
+/* ---------- 4. ТАРИФЫ: все карточки белые; «Выгул собак» — зелёная рамка и зелёная полоса «Самый популярный» сверху ----------
+   Неделя: крупно — цена одного визита, ниже — сумма за все 7 (цена никогда не ниже ставки няни). */
+.pg .pg-pr-grid { padding-top: 38px; align-items: stretch; }
+.pg .pg-pr-card { box-shadow: 0 1px 2px rgba(2, 76, 70, .04), 0 14px 30px -22px rgba(2, 76, 70, .28); }
+.pg .pg-pr-pop { background: #fff; color: var(--green); border: 2px solid var(--green); border-top-left-radius: 0; border-top-right-radius: 0;
+  box-shadow: 0 1px 2px rgba(2, 76, 70, .05), 0 18px 36px -24px rgba(2, 76, 70, .38); }
+.pg .pg-pr-strip { position: absolute; left: -2px; right: -2px; bottom: 100%; display: flex; align-items: center; justify-content: center; height: 38px; padding: 0 14px;
+  border-radius: 24px 24px 0 0; background: var(--green); color: #fff; font-size: 14px; font-weight: 700; line-height: 1; letter-spacing: .01em; white-space: nowrap; }
+.pg .pg-pr-pop .pg-pr-ic { background: var(--pr-sage); color: var(--green); }
+.pg .pg-pr-pop .pg-pr-d, .pg .pg-pr-pop .pg-pr-big span, .pg .pg-pr-pop .pg-pr-sm { color: var(--muted); }
+.pg .pg-pr-pop .pg-pr-li { border-color: rgba(2, 76, 70, .08); }
+.pg .pg-pr-pop .pg-pr-li svg { background: var(--pr-sage); color: var(--green); }
+.pg .pg-pr-card .pg-btn.pg-btn-primary { background: var(--green); color: #fff; }
+.pg .pg-pr-card .pg-btn.pg-btn-primary:hover { background: #013A35; color: #fff; }
+@media (max-width: 860px) {
+  /* телефон: карточки листаются вбок; сверху место для полосы, снизу — для мягкой тени (не обрезается краем) */
+  .pg .pg-pr-grid { padding: 42px var(--pr-bl) 30px; margin-bottom: -10px; }
+  .pg .pg-pr-card { border-radius: 22px; box-shadow: 0 1px 2px rgba(2, 76, 70, .04), 0 10px 22px -16px rgba(2, 76, 70, .26); }
+  .pg .pg-pr-pop { order: -1; box-shadow: 0 1px 2px rgba(2, 76, 70, .05), 0 12px 24px -16px rgba(2, 76, 70, .32); }
+  .pg .pg-pr-strip { height: 34px; border-radius: 22px 22px 0 0; font-size: 13px; }
+}
+
+/* ---------- 5. ПРАВИЛА И ДОКУМЕНТЫ: заголовок, карточки и шапка сайта — по одной левой линии ----------
+   Все документы открыты: на ноутбуке две колонки (без пустот между карточками), на телефоне — одна. */
+.pg .pg-lg-g { display: flex; flex-direction: column; gap: 14px; }
+.pg .pg-lg-col { display: contents; }
+.pg .pg-lg .pg-legal { max-width: none; margin: 0; padding: 22px 20px 20px; border-radius: 22px; background: #fff;
+  box-shadow: 0 1px 2px rgba(2, 76, 70, .04), 0 14px 30px -24px rgba(2, 76, 70, .3); scroll-margin-top: 96px; }
+.pg .pg-lg-hd { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.pg .pg-lg-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #E8EFEA; color: var(--green); }
+.pg .pg-lg-ic svg { width: 20px; height: 20px; }
+.pg .pg-lg-t { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -.015em; color: var(--green); }
+.pg .pg-lg-h { margin: 18px 0 8px; font-size: 16px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; color: var(--green); }
+.pg .pg-lg-p { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--green); opacity: .82; }
+.pg .pg-lg-p + .pg-lg-p, .pg .pg-lg-list + .pg-lg-p { margin-top: 14px; }
+.pg .pg-lg-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.pg .pg-lg-list li { position: relative; padding-left: 17px; font-size: 15.5px; line-height: 1.55; color: var(--green); }
+.pg .pg-lg-list li::before { content: ""; position: absolute; left: 2px; top: .66em; width: 6px; height: 6px; border-radius: 50%; background: var(--green); opacity: .35; }
+@media (min-width: 961px) {
+  .pg .pg-lg-g { flex-direction: row; align-items: flex-start; gap: 20px; }
+  .pg .pg-lg-col { display: flex; flex-direction: column; gap: 20px; flex: 1 1 0; min-width: 0; }
+  .pg .pg-lg .pg-legal { padding: 28px 30px 26px; border-radius: 24px; }
+  .pg .pg-lg-t { font-size: 22px; }
+}
+
+/* ---------- 6. ШАПКА: прячется при прокрутке вниз и возвращается — быстро, но плавно ----------
+   (42.9 выключал у шапки все переходы, поэтому она исчезала рывком) */
+.pg-layer .pg-nav.pg-nav-solid { transition: transform .3s cubic-bezier(.25, .8, .25, 1), opacity .2s ease !important; }
+.pg-layer.nav-up .pg-nav.pg-nav-solid { transition: transform .26s cubic-bezier(.4, 0, .7, .2), opacity .18s ease .08s !important; }
+@media (max-width: 860px) {
+  /* телефон: шапка и карточка с заголовком на фото — чёткие белые блоки, без размытия */
+  .pg-layer .pg-nav.pg-nav-solid { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .pg .pg-hero-glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 10px 26px -18px rgba(1, 40, 36, .45); }
+}
+@media (prefers-reduced-motion: reduce) { .pg-layer .pg-nav.pg-nav-solid, .pg-layer.nav-up .pg-nav.pg-nav-solid { transition: opacity .15s linear !important; } }
+
+/* ---------- 7. СЕРЫЕ КНОПКИ: при нажатии — лёгкая размытая тень и плавный переход (зелёные и белые — как были) ---------- */
+.pg-btn.pg-btn-second, .pgk-btn-s, .pg-layer .pga-chip, .pg .pg-svc4-tab, .pg .pg-nn5-more {
+  transition: transform .26s cubic-bezier(.3, 1.3, .5, 1), box-shadow .32s ease, background-color .2s ease, opacity .2s ease; }
+.pg-btn.pg-btn-second:active, .pgk-btn-s:active, .pg-layer .pga-chip:active, .pg .pg-svc4-tab:active, .pg .pg-nn5-more:active {
+  transform: scale(.96) !important; box-shadow: inset 0 1px 12px rgba(2, 76, 70, .1) !important; transition-duration: .18s !important; }
+
+/* ---------- 8. «НЕТ ИНТЕРНЕТА»: в цветах сайта (тёмно-зелёная), углы как у кнопок ---------- */
+.pg-layer .pg-net { border-radius: 14px; background: #013A35; color: #fff; font-family: inherit; padding: 6px 6px 6px 14px; box-shadow: 0 14px 32px -14px rgba(1, 40, 36, .55); }
+.pg-layer .pg-net:not(:has(button)) { padding-right: 16px; }
+.pg-layer .pg-net.ok { background: #024C46; }
+.pg-layer .pg-net .pg-b.pg-b { min-height: 32px; border-radius: 10px; background: rgba(255, 255, 255, .14); }
+
+/* ---------- 9. СТРАНИЦА ТЯНЕТСЯ у края (как обычный сайт в телефоне) ---------- */
+html.pg-html, html.pg-html body { overscroll-behavior-y: auto; }
+html.pg-html { background-color: #F7F6F0; }
+
+/* ---------- 10. РОВНЫЕ РАССТОЯНИЯ МЕЖДУ БЛОКАМИ: телефон — 56px, ноутбук — 80px; от заголовка страницы до блока — меньше ---------- */
+.pg main > .pg-sec:not(:first-child) { padding-top: 28px; }
+.pg main > .pg-sec:not(:last-child) { padding-bottom: 28px; }
+.pg main > .pg-phead + .pg-sec { padding-top: 22px; }
+.pg main > .pg-hero + .pg-sec { padding-top: 48px; }
+.pg main > .pg-sec.pg-sec-top { padding-top: calc(var(--sat, 0px) + 100px); }
+@media (min-width: 861px) {
+  .pg main > .pg-sec:not(:first-child) { padding-top: 40px; }
+  .pg main > .pg-sec:not(:last-child) { padding-bottom: 40px; }
+  .pg main > .pg-phead + .pg-sec { padding-top: 36px; }
+  .pg main > .pg-hero + .pg-sec { padding-top: 56px; }
+  .pg main > .pg-sec.pg-sec-top { padding-top: calc(var(--sat, 0px) + 128px); }
+}
+
+/* ---------- 11. ОТЗЫВЫ: страница «Отзывы» — как блок на главной (заголовок слева, сводка справа, карточки по три в ряд) ---------- */
+.pg .pg-rv-panel.pg-rv-all .pg-rv-head > .pg-summary { flex: 0 1 380px; width: auto; }
+@media (min-width: 861px) {
+  .pg .pg-rv-panel.pg-rv-all .pg-rv-head > .pg-summary { flex: 0 0 380px; width: 380px; }
+  .pg .pg-rv-panel .pg-rlist.pg-rlist-all { display: grid; columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .pg .pg-rlist-all .pg-rcard { margin-bottom: 0; }
+}
+@media (max-width: 860px) {
+  .pg .pg-rv-panel.pg-rv-all .pg-rv-head > .pg-summary { flex: 1 1 100%; width: 100%; }
+}
+
+/* ---------- 12. «КАК ЭТО РАБОТАЕТ»: на телефоне — сверху вниз (кружки на линии слева), на ноутбуке — в ряд ---------- */
+@media (max-width: 760px) {
+  .pg .pg-steps41.pg-tl { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pg .pg-tl li { flex-direction: row; align-items: center; gap: 14px; text-align: left; }
+  .pg .pg-tl li > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 2px; padding: 14px 16px; border-radius: 18px; text-align: left; }
+  .pg .pg-tl li > div .pg-how-ic { grid-row: 1 / span 2; width: 44px; height: 44px; margin: 0; border-radius: 14px; }
+  .pg .pg-tl li > div .pg-how-ic .pg-hi { width: 30px; height: 30px; }
+  .pg .pg-tl li b { align-self: end; margin: 0; font-size: 16px; line-height: 1.25; }
+  .pg .pg-tl li p { align-self: start; margin: 0; font-size: 14px; line-height: 1.4; text-wrap: pretty; }
+  .pg .pg-tl .pg-num { flex: none; width: 34px; height: 34px; font-size: 15px; }
+}
+@media (min-width: 761px) {
+  .pg .pg-tl li p { max-width: 300px; line-height: 1.45; text-wrap: pretty; }
+}

@@ -12,7 +12,8 @@
   function imgsOf(root) {
     var vh = innerHeight * 1.4, out = [];
     qa("img", root).forEach(function (i) {
-      if (i.classList.contains("pg-lqi")) return;
+      /* 42.38: скрытые фото (например, фото входа на телефоне) не ждём */
+      if (i.classList.contains("pg-lqi") || !i.getClientRects().length) return;
       var r = i.getBoundingClientRect();
       if (r.top < vh && !(i.complete && i.naturalWidth)) out.push(i);
     });
@@ -31,11 +32,13 @@
       });
     });
   }
-  var PICK = "main > * , .pg-hero-glass h1, .pg-hero-glass .pg-sub, .pg-hero-cta .pg-row > *, .pg-hero41-facts li, .pg-hero-media, .pg-sec-head, .pg-h, .pg-card, .pg-tl li, .pg-picker, .pg-rv-head > *, .pg-foot";
+  /* 42.38: фото главного экрана появляется своей шторкой (ui.js), после текста */
+  var PICK = "main > * , .pg-hero-glass h1, .pg-hero-glass .pg-sub, .pg-hero-cta .pg-row > *, .pg-hero41-facts li, .pg-sec-head, .pg-h, .pg-card, .pg-tl li, .pg-picker, .pg-rv-head > *, .pgk-auth-h, .pgk-list, .pgk-go, .pg-foot";
   function reveal(root) {
     root = root || D.getElementById("pg");
     if (!root || !root.classList.contains("pg-skel")) return;
     root.classList.remove("pg-skel");
+    try { D.dispatchEvent(new CustomEvent("pg:reveal", { detail: root })); } catch (e) {}
     if (reduce) return;
     var vh = innerHeight, n = 0, picked = [];
     qa(PICK, root).forEach(function (el) {
@@ -92,7 +95,8 @@
   /* ---------- кнопка отправки формы ждёт ответа — кружок внутри ---------- */
   D.addEventListener("submit", function (e) {
     var f = e.target, b = f && f.querySelector('button[type="submit"], .pg-btn-primary');
-    if (!b || e.defaultPrevented && !f.classList.contains("pg-form")) return;
+    /* 42.38: формы кабинета показывают свой кружок сами (и убирают его, когда пришёл ответ) */
+    if (!b || f.classList.contains("pgk-form") || e.defaultPrevented && !f.classList.contains("pg-form")) return;
     b.classList.add("pg-fx-busy");
     setTimeout(function () { b.classList.remove("pg-fx-busy"); }, 8000);
   }, true);

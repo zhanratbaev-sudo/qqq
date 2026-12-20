@@ -5,7 +5,9 @@ if (!defined('ABSPATH')) {
 
 /* ============================================================
    42.36 ПРАВИЛА И СТРАНИЦЫ ОШИБОК
-   - /vozvrat/, /privacy/, /usloviya/ — возврат и отмена, конфиденциальность, условия использования.
+   - /vozvrat/, /privacy/, /usloviya/, /cookies/ — возврат и отмена, конфиденциальность, условия использования, файлы cookie.
+     42.38: одна страница «Правила и документы»: все документы открыты рядом (на ноутбуке — в две колонки),
+     открытый по ссылке документ — первым; заголовок и блоки стоят по одной линии с шапкой сайта.
      Тексты совпадают с договором оферты (раздел 7 «Отмена, перенос и возврат», раздел 10 «Персональные данные»).
      Свой текст можно подставить фильтром petgo_site_legal (ключ страницы → массив блоков).
    - «Страница не найдена» (404) — в стиле сайта, с подсказкой, что делать.
@@ -73,37 +75,85 @@ function petgo_site_legal_text($k) {
                 'Вопросы и жалобы — в WhatsApp или по телефону, который указан на сайте. Отвечаем каждый день.',
             )),
         ),
+        /* 42.38: файлы cookie — что сайт хранит в браузере и как это отключить */
+        'cookies' => array(
+            array('p', 'Cookie — небольшие файлы, которые сайт сохраняет в вашем браузере. Они помогают сайту работать и запоминать ваши настройки.'),
+            array('h', 'Какие файлы мы используем'),
+            array('li', array(
+                'Нужные для работы: вход в кабинет и защита форм. Без них не получится войти и отправить заявку.',
+                'Настройки: язык сайта и тема кабинета. Они хранятся только в вашем браузере.',
+                'Счётчики и реклама — если они подключены: Google Analytics, Яндекс Метрика, Meta и TikTok. Они показывают, какие страницы полезны, и помогают показывать рекламу тем, кому она интересна.',
+            )),
+            array('h', 'Чего в них нет'),
+            array('li', array(
+                'В cookie нет пароля и данных банковской карты.',
+                'Мы не продаём сведения из cookie.',
+            )),
+            array('h', 'Как отключить'),
+            array('li', array(
+                'Удалите или запретите cookie в настройках браузера. Сайт откроется, но войти в кабинет без них не получится.',
+                'Откройте сайт в режиме инкогнито: когда вы закроете окно, браузер всё удалит.',
+            )),
+            array('p', 'Пользуясь сайтом, вы соглашаетесь на использование cookie. Как мы храним ваши данные — в политике конфиденциальности.'),
+        ),
     );
     $T = (array) apply_filters('petgo_site_legal', $T);
     return isset($T[$k]) ? (array) $T[$k] : array();
 }
 
+/* 42.38: документы на странице «Правила и документы» — по порядку */
+function petgo_site_legal_docs() {
+    return array('refund', 'privacy', 'terms', 'cookies');
+}
+
+/* значок документа (Lucide, ISC) */
+function petgo_site_legal_icon($k) {
+    $P = array(
+        'refund'  => '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+        'privacy' => '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+        'terms'   => '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+        'cookies' => '<path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/>',
+    );
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' . (isset($P[$k]) ? $P[$k] : '') . '</svg>';
+}
+
 function petgo_site_b_legal($k) {
     $L   = 'petgo_site_l';
     $pgs = petgo_site_pages();
-    $h   = petgo_site_b_title(isset($pgs[$k]['title']) ? $pgs[$k]['title'] : '', '');
-    $h  .= '<section class="pg-sec pg-sec-tight"><div class="pg-wrap"><article class="pg-legal">';
-    foreach (petgo_site_legal_text($k) as $b) {
-        if ($b[0] === 'h') {
-            $h .= '<h2 class="pg-h3">' . esc_html($L($b[1])) . '</h2>';
-        } elseif ($b[0] === 'li') {
-            $h .= '<ul class="pg-list">';
-            foreach ((array) $b[1] as $li) {
-                $h .= '<li>' . petgo_site_icon('check') . '<span>' . esc_html($L($li)) . '</span></li>';
+    $all = array();
+    foreach (petgo_site_legal_docs() as $d) {
+        if (isset($pgs[$d]) && petgo_site_legal_text($d)) {
+            $all[] = $d;
+        }
+    }
+    /* документ, который открыли по ссылке, — первым (слева вверху), остальные рядом */
+    if (in_array($k, $all, true)) {
+        $all = array_values(array_merge(array($k), array_diff($all, array($k))));
+    }
+    $h    = petgo_site_b_title($L('Правила и документы'), $L('Коротко о том, как отменить заказ, вернуть деньги и как мы храним ваши данные.'));
+    $h   .= '<section class="pg-sec pg-sec-tight pg-lg"><div class="pg-wrap"><div class="pg-lg-g">';
+    $cols = array('', '');
+    foreach ($all as $i => $d) {
+        $a  = '<article class="pg-legal" id="doc-' . esc_attr($pgs[$d]['slug']) . '" style="order:' . (int) $i . '">';
+        $a .= '<header class="pg-lg-hd"><span class="pg-lg-ic">' . petgo_site_legal_icon($d) . '</span><h2 class="pg-lg-t">' . esc_html($pgs[$d]['title']) . '</h2></header>';
+        foreach (petgo_site_legal_text($d) as $b) {
+            if ($b[0] === 'h') {
+                $a .= '<h3 class="pg-lg-h">' . esc_html($L($b[1])) . '</h3>';
+            } elseif ($b[0] === 'li') {
+                $a .= '<ul class="pg-lg-list">';
+                foreach ((array) $b[1] as $li) {
+                    $a .= '<li>' . esc_html($L($li)) . '</li>';
+                }
+                $a .= '</ul>';
+            } else {
+                $a .= '<p class="pg-lg-p">' . esc_html($L($b[1])) . '</p>';
             }
-            $h .= '</ul>';
-        } else {
-            $h .= '<p class="pg-p">' . esc_html($L($b[1])) . '</p>';
         }
+        $cols[$i % 2] .= $a . '</article>';
     }
-    /* другие правила — внизу */
-    $h .= '<nav class="pg-legal-more">';
-    foreach ($pgs as $pk => $p) {
-        if (!empty($p['legal']) && $pk !== $k) {
-            $h .= '<a class="pg-btn pg-btn-second" href="' . esc_url(petgo_site_url($pk)) . '">' . esc_html($p['title']) . petgo_site_icon('right') . '</a>';
-        }
-    }
-    return $h . '</nav></article></div></section>' . petgo_site_b_cta($L('Остались вопросы?'), $L('Напишите нам — ответим и поможем.'));
+    /* на ноутбуке — две колонки без пустот между карточками; на телефоне — одна, по порядку */
+    $h .= '<div class="pg-lg-col">' . $cols[0] . '</div><div class="pg-lg-col">' . $cols[1] . '</div>';
+    return $h . '</div></div></section>' . petgo_site_b_cta($L('Остались вопросы?'), $L('Напишите нам — ответим и поможем.'));
 }
 
 /* «Страница не найдена»: что случилось и что делать */

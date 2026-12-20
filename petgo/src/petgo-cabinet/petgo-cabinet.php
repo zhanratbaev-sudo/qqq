@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.38.0
+ * Version: 42.39.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.38.0');
+define('PETGO_VER', '42.39.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -1984,7 +1984,15 @@ require_once __DIR__ . '/includes/orders43.php';
 require_once __DIR__ . '/includes/nmap.php';
 require_once __DIR__ . '/includes/caddr.php';
 require_once __DIR__ . '/includes/mail.php';
-require_once __DIR__ . '/includes/hire.php';
+/* 42.39: найма больше нет — ни на сайте, ни в приложении (раздел «Найм», страница /rabota/ и «Стать няней» убраны).
+   Бывшие кандидаты (если остались) в консоль WordPress не попадают — сразу на сайт. */
+add_action('admin_init', function () {
+    $u = wp_get_current_user();
+    if ($u && $u->ID && in_array('petgo_candidate', (array) $u->roles, true) && !wp_doing_ajax()) {
+        wp_safe_redirect(home_url('/'));
+        exit;
+    }
+});
 
 /* ============================================================
    11. ЖИВОЕ ОБНОВЛЕНИЕ: «ревизия» данных меняется при любой правке, телефон раз в 20 секунд спрашивает одно число
