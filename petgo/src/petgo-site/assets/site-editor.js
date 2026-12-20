@@ -8,7 +8,7 @@
   if (!D || !app || !form || !out) return;
   var S = D.cfg, tab = "contacts";
   try { tab = sessionStorage.getItem("pgs-tab") || tab; } catch (e) {}
-  var head = document.getElementById("pgs-head");
+  var head = document.getElementById("pgs-head"), tg = document.getElementById("pgs-tg");
 
   function el(tag, props, kids) {
     var n = document.createElement(tag), k;
@@ -199,8 +199,10 @@
       var r = [
         group("Частые вопросы", [field("Каждая строка: «Вопрос | Ответ»", area(S, "faq", 9), "Цены подставляются: {walk}, {walk_old}, {week}, {week_old}, {off}. Эти же ответы помощник (ИИ) знает сам.")]),
         group("Поиск", [field("Описание для Google и соцсетей", area(S, "seo", 2), "Пусто — первый текст первого экрана.")]),
-        group("Вход через Google", [list([lrow("Client ID", inp(S, "g_client", "123…apps.googleusercontent.com"))])], "Google Cloud → APIs & Services → Credentials → OAuth client ID (Web). В «Authorized JavaScript origins» добавьте адрес сайта. Пусто — кнопки «Войти через Google» нет. Client ID не секретный, секретный ключ не нужен.")
+        group("Вход через Google", [list([lrow("Client ID", inp(S, "g_client", "123…apps.googleusercontent.com"))])], "Google Cloud → APIs & Services → Credentials → OAuth client ID (Web). В «Authorized JavaScript origins» добавьте адрес сайта. Пусто — кнопки «Войти через Google» нет. Client ID не секретный, секретный ключ не нужен."),
+        group("Вход через Apple", [list([lrow("Services ID", inp(S, "a_client", "kz.petgo.web"))])], "Нужен платный Apple Developer Program. Certificates, IDs & Profiles → Identifiers → Services IDs → включите «Sign in with Apple», домен petgo.kz, Return URL — адрес сайта (https://petgo.kz/). Пусто — кнопки «Войти через Apple» нет.")
       ];
+      if (tg) { tg.hidden = false; r.push(group("Вход через Telegram", [tg])); }
       if (head) { head.hidden = false; r.push(group("Счётчики", [head])); }
       return r;
     }]

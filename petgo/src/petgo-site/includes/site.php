@@ -33,7 +33,7 @@ function petgo_site_defaults() {
         'off'      => '30',
         /* 42.36 блок тарифов: обычная цена часа, первый заказ, скидки за неделю и месяц (%) */
         'pr_hour'  => '3500', 'pr_first' => '2600', 'pr_week' => '10', 'pr_month' => '15',
-        'g_client' => '',
+        'g_client' => '', 'a_client' => '',
         'hero_sec' => '5',
         'slides'   => array(
             array('t' => 'Зооняня для вашего питомца в Алматы', 's' => 'Гуляем с собаками и навещаем кошек'),
@@ -94,6 +94,9 @@ function petgo_site_clean($in, $old = array()) {
     /* 42.36: вход через Google — публичный Client ID (не секрет) */
     $gc = isset($in['g_client']) && is_scalar($in['g_client']) ? trim((string) $in['g_client']) : '';
     $o['g_client'] = preg_match('/^[0-9]{5,30}-[a-z0-9]{10,64}\.apps\.googleusercontent\.com$/', $gc) ? $gc : '';
+    /* 42.41: вход через Apple — Services ID (публичный, вида kz.petgo.web) */
+    $ac = isset($in['a_client']) && is_scalar($in['a_client']) ? trim((string) $in['a_client']) : '';
+    $o['a_client'] = preg_match('/^[A-Za-z0-9][A-Za-z0-9.\-]{2,99}$/', $ac) ? $ac : '';
     $o['off']      = (string) min(100, max(0, petgo_site_num(isset($in['off']) ? $in['off'] : 0)));
     $o['hero_sec'] = (string) min(60, max(2, petgo_site_num(isset($in['hero_sec']) ? $in['hero_sec'] : 5)));
     foreach (array('pr_hour' => 1000000, 'pr_first' => 1000000, 'pr_week' => 90, 'pr_month' => 90) as $k => $mx) {

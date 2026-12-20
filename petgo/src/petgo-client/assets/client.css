@@ -1584,10 +1584,16 @@ html.pgk-dark .pgk-auth50 .pgk-auth-h h2 { color: var(--k-tx); }
 .pgk-alt50 { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
 .pgk-or { display: flex; align-items: center; gap: 12px; font: 500 14px/1 var(--k-font); color: var(--k-mu); }
 .pgk-or::before, .pgk-or::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .2; }
-.pgk-gbtn { display: flex; justify-content: center; min-height: 44px; }
-.pgk-gbtn > div { margin: 0 auto; }
 .pgk-alt-btn.pg-b.pg-b { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .pgk-alt-btn .pg-i { width: 22px; height: 22px; }
+/* 42.41: Google, Apple, Telegram — такие же кнопки, как «Войти по коду из почты» */
+.pgk-soc.pg-b.pg-b { position: relative; }
+.pgk-soc .pg-spin { display: none; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2.5px solid var(--k-fill2, rgba(0, 0, 0, .1)); border-top-color: currentColor; animation: pgSpin .7s linear infinite; }
+.pgk-soc.busy > span, .pgk-soc.busy > .pg-i { opacity: 0; } .pgk-soc.busy .pg-spin { display: block; }
+.pgk-soc.pg-b.pg-b:disabled { cursor: default; }
+.pgk-alt-up { margin-top: 22px; }
+.pgk-alt-up .pgk-soc-note { margin: 0; text-align: center; font-size: 13px; }
+.pgk-alt-up .pgk-soc-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .pgk-switch { margin: 6px 0 0; text-align: center; font: 400 15px/1.4 var(--k-font); color: var(--k-mu); }
 .pgk-switch .pg-b { display: inline; padding: 4px 2px; border: 0; background: none; font: 600 15px/1.4 var(--k-font); color: var(--k-acci); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 /* на телефоне другие способы входа — у нижнего края экрана, а не по центру */

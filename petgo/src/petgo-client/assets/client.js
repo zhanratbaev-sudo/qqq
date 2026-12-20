@@ -310,32 +310,106 @@
     var t = e.target;
     if (t && t.name === "consent" && t.checked && t.closest) { var c = t.closest(".pgk-check"); if (c) c.classList.remove("bad"); }
   });
-  /* 42.31: «Войти через Google» — кнопка Google появляется, когда владелец указал Client ID */
-  function gInit() {
-    var box = $(".pgk-gbtn");
-    if (!box || box._g) return;
-    box._g = 1;
-    var cid = box.getAttribute("data-gcid");
-    function draw() {
-      if (!W.google || !google.accounts || !google.accounts.id) return;
-      google.accounts.id.initialize({ client_id: cid, ux_mode: "popup", callback: function (resp) {
-        var fd = new FormData();
-        fd.append("action", "petgo_cl_google"); fd.append("credential", resp.credential || "");
-        fd.append("lang", (C && C.lang) || "ru");
-        fetch(C.ajax || "/wp-admin/admin-ajax.php", { method: "POST", body: fd, credentials: "same-origin" }).then(json).then(function (j) {
-          if (j.ok && j.go) { location.href = j.go; return; }
-          var f = box.closest("form"); if (f) formErr(f, j.msg || T("Не получилось войти через Google."));
-        }).catch(function () { var f = box.closest("form"); if (f) formErr(f, T("Не получилось — проверьте интернет.")); });
-      } });
-      google.accounts.id.renderButton(box, { theme: "outline", size: "large", shape: "pill", text: "continue_with", logo_alignment: "center", width: Math.min(400, Math.max(220, box.offsetWidth || 320)), locale: box.getAttribute("data-glang") || "ru" });
+  /* 42.41: вход через Google, Apple, Telegram — кнопки как «Войти по коду из почты».
+     Скрипты провайдеров грузятся заранее, чтобы окно входа открылось сразу по нажатию (иначе браузер его блокирует). */
+  var SOC = { g: "https://accounts.google.com/gsi/client", a: "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js", t: "https://telegram.org/js/telegram-widget.js?22" };
+  var socLoaded = {};
+  function socLoad(k, cb) {
+    var st = socLoaded[k];
+    if (st === 2) { if (cb) cb(true); return; }
+    if (!st) {
+      socLoaded[k] = [];
+      var sc = D.createElement("script");
+      sc.src = SOC[k]; sc.async = true;
+      sc.onload = function () { var q = socLoaded[k]; socLoaded[k] = 2; q.forEach(function (f) { f(true); }); };
+      sc.onerror = function () { var q = socLoaded[k]; socLoaded[k] = 0; q.forEach(function (f) { f(false); }); };
+      D.head.appendChild(sc);
+      st = socLoaded[k];
     }
-    if (W.google && W.google.accounts) { draw(); return; }
-    var sc = D.createElement("script");
-    sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.defer = true; sc.onload = draw;
-    sc.onerror = function () { box.hidden = true; };
-    D.head.appendChild(sc);
+    if (cb) st.push(cb);
   }
-  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", gInit); else setTimeout(gInit, 0);
+  function socBox() { return $(".pgk-auth[data-soc-lang]"); }
+  function socPre() {
+    var box = socBox();
+    if (!box || box._soc) return;
+    box._soc = 1;
+    if (box.getAttribute("data-soc-g")) socLoad("g");
+    if (box.getAttribute("data-soc-a")) socLoad("a");
+    if (box.getAttribute("data-soc-t")) socLoad("t");
+  }
+  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", socPre); else setTimeout(socPre, 0);
+  D.addEventListener("pointerover", function (e) { if (e.target && e.target.closest && e.target.closest(".pgk-auth")) socPre(); }, { passive: true });
+  D.addEventListener("touchstart", function (e) { if (e.target && e.target.closest && e.target.closest(".pgk-auth")) socPre(); }, { passive: true });
+  function socRnd() {
+    var a = new Uint8Array(16), s = "";
+    (W.crypto || W.msCrypto).getRandomValues(a);
+    for (var i = 0; i < a.length; i++) s += ("0" + a[i].toString(16)).slice(-2);
+    return s;
+  }
+  function socSend(btn, data) {
+    var f = btn.closest("form"), fd = new FormData();
+    Object.keys(data).forEach(function (k) { fd.append(k, data[k] == null ? "" : String(data[k])); });
+    fd.append("lang", (C && C.lang) || "ru");
+    btn.classList.add("busy"); btn.disabled = true;
+    fetch(C.ajax || "/wp-admin/admin-ajax.php", { method: "POST", body: fd, credentials: "same-origin" }).then(json).then(function (j) {
+      if (j.ok && j.go) { location.href = j.go; return; }
+      btn.classList.remove("busy"); btn.disabled = false;
+      if (f) formErr(f, j.msg || socM("fail", "Не получилось войти."), null, btn);
+    }).catch(function () { btn.classList.remove("busy"); btn.disabled = false; if (f) formErr(f, socM("net", "Не получилось — проверьте интернет."), null, btn); });
+  }
+  function socErr(btn, msg) { var f = btn.closest("form"); if (f) formErr(f, msg, null, btn); }
+  function socM(k, ru) { var b = socBox(); return (b && b.getAttribute("data-soc-m" + k)) || T(ru); }
+  function socGo(btn, k) {
+    var box = socBox();
+    if (!box) return;
+    var lang = box.getAttribute("data-soc-lang") || "ru";
+    if (k === "google") {
+      if (!(W.google && google.accounts && google.accounts.oauth2)) { socLoad("g", function (ok) { if (!ok) socErr(btn, socM("net", "Не получилось — проверьте интернет.")); else socGo(btn, k); }); return; }
+      var tc = google.accounts.oauth2.initTokenClient({
+        client_id: box.getAttribute("data-soc-g"), scope: "openid email profile", prompt: "select_account",
+        callback: function (r) {
+          if (!r || r.error || !r.access_token) { if (r && r.error && r.error !== "access_denied") socErr(btn, socM("fail", "Не получилось войти.")); return; }
+          socSend(btn, { action: "petgo_cl_google", access_token: r.access_token });
+        },
+        error_callback: function (e) { if (e && e.type === "popup_failed_to_open") socErr(btn, socM("pop", "Браузер заблокировал окно входа. Разрешите всплывающие окна.")); }
+      });
+      tc.requestAccessToken();
+      return;
+    }
+    if (k === "apple") {
+      if (!(W.AppleID && AppleID.auth)) { socLoad("a", function (ok) { if (!ok) socErr(btn, socM("net", "Не получилось — проверьте интернет.")); else socGo(btn, k); }); return; }
+      var nonce = socRnd();
+      AppleID.auth.init({ clientId: box.getAttribute("data-soc-a"), scope: "name email", redirectURI: box.getAttribute("data-soc-ar") || (location.origin + "/"), state: socRnd(), nonce: nonce, usePopup: true });
+      AppleID.auth.signIn().then(function (r) {
+        var a = (r && r.authorization) || {};
+        if (!a.id_token) { socErr(btn, socM("fail", "Не получилось войти.")); return; }
+        socSend(btn, { action: "petgo_cl_apple", id_token: a.id_token, nonce: nonce, user: r.user ? JSON.stringify(r.user) : "" });
+      }).catch(function (e) {
+        var er = e && (e.error || e.err || "");
+        if (er === "popup_closed_by_user" || er === "user_cancelled_authorize") return;
+        if (er === "popup_blocked_by_browser") { socErr(btn, socM("pop", "Браузер заблокировал окно входа. Разрешите всплывающие окна.")); return; }
+        socErr(btn, socM("fail", "Не получилось войти."));
+      });
+      return;
+    }
+    if (k === "tg") {
+      if (!(W.Telegram && Telegram.Login)) { socLoad("t", function (ok) { if (!ok) socErr(btn, socM("net", "Не получилось — проверьте интернет.")); else socGo(btn, k); }); return; }
+      Telegram.Login.auth({ bot_id: box.getAttribute("data-soc-t"), request_access: "write", lang: lang === "kz" ? "kk" : lang }, function (u) {
+        if (!u) return;
+        var d = { action: "petgo_cl_tg" };
+        ["id", "first_name", "last_name", "username", "photo_url", "auth_date", "hash"].forEach(function (x) { if (u[x] != null) d["tg_" + x] = u[x]; });
+        socSend(btn, d);
+      });
+    }
+  }
+  D.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-soc]") : null;
+    if (!b || b.disabled) return;
+    e.preventDefault();
+    var f = b.closest("form");
+    if (f) formErr(f, "");
+    socGo(b, b.getAttribute("data-soc"));
+  });
 
   /* вход / регистрация */
   function authSeg(box, to) {

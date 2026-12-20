@@ -25,6 +25,15 @@ function petgo_site_save_post() {
     if (isset($_POST['head']) && current_user_can('unfiltered_html')) {
         $n['head'] = trim((string) wp_unslash($_POST['head']));
     }
+    /* 42.41: токен бота Telegram — секрет: хранится отдельно, в браузер не отдаётся */
+    if (!empty($_POST['tg_del'])) {
+        delete_option('petgo_tg_login');
+    } elseif (isset($_POST['tg_token'])) {
+        $t = trim((string) wp_unslash($_POST['tg_token']));
+        if ($t !== '' && preg_match('/^\d{5,15}:[A-Za-z0-9_-]{30,60}$/', $t)) {
+            update_option('petgo_tg_login', $t, false);
+        }
+    }
     update_option('petgo_site', $n, false);
     petgo_site_cfg(true);
     petgo_audit('site_save');
@@ -61,6 +70,14 @@ function petgo_page_site() {
     $ro = current_user_can('unfiltered_html') ? '' : ' readonly';
     echo '<label class="pgc-f pgs-fld" id="pgs-head" hidden><span>Яндекс Метрика, Google Analytics</span><textarea name="head" rows="4" class="pgs-code"' . $ro . '>' . esc_textarea($c['head']) . '</textarea>';
     echo '<small class="pgs-hint">Код вставляется на все страницы сайта PetGo.' . ($ro ? ' Менять его может только владелец сайта.' : '') . '</small></label>';
+    /* 42.41: вход через Telegram — токен бота вводится здесь и больше не показывается */
+    $tg = (string) get_option('petgo_tg_login', '');
+    echo '<div class="pgs-fld" id="pgs-tg" hidden><label class="pgc-f"><span>Токен бота</span><input type="password" name="tg_token" value="" autocomplete="off" spellcheck="false" placeholder="' . ($tg !== '' ? esc_attr('Сохранён (бот ' . strstr($tg, ':', true) . '). Новый заменит старый') : '123456789:AA…') . '"></label>';
+    if ($tg !== '') {
+        echo '<label class="pgs-tgdel"><input type="checkbox" name="tg_del" value="1"> Убрать вход через Telegram</label>';
+    }
+    echo '<small class="pgs-hint">Telegram → @BotFather → /newbot, затем /setdomain → petgo.kz. Токен секретный: вводите его только здесь. Пусто — кнопки «Войти через Telegram» нет.</small>';
+    echo '<style>.pgs-tgdel{display:flex;gap:8px;align-items:center;margin:10px 16px 0;font-size:15px}</style></div>';
     echo '<div class="pgs-save"><button type="submit" class="pgc-btn wide lg">Сохранить</button></div></form>';
     echo '<script>window.PGS=' . wp_json_encode(petgo_site_editor_data(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . ';</script>';
     /* app.js выполняет только встроенные скрипты, поэтому редактор вставляется целиком */

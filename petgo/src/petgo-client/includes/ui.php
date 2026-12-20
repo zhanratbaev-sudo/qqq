@@ -45,8 +45,10 @@ function petgo_cl_guest($app = false) {
     $hp  = '<div class="pg-hp" aria-hidden="true"><input type="text" name="pgr_web" tabindex="-1" autocomplete="off"></div><input type="hidden" name="lang" value="' . esc_attr(petgo_site_lang()) . '">';
     $eye = '<button type="button" class="pg-b pgk-eye" data-eye aria-label="' . esc_attr($L('Показать пароль')) . '">' . petgo_cl_icon('eye') . '</button>';
     /* 42.31: один экран входа для клиентов и сотрудников; внизу — другие способы входа и маленькая «Регистрация» */
-    $gcid = function_exists('petgo_cl_g_client') ? petgo_cl_g_client() : '';
-    $h   = '<div class="pgk-auth pgk-auth50">';
+    /* 42.41: Google, Apple, Telegram — под «Войти по коду из почты», и на входе, и на регистрации */
+    $soc_in = function_exists('petgo_cl_social_html') ? petgo_cl_social_html('in') : '';
+    $soc_up = function_exists('petgo_cl_social_html') ? petgo_cl_social_html('up') : '';
+    $h   = '<div class="pgk-auth pgk-auth50"' . ($soc_in !== '' ? petgo_cl_social_attrs() : '') . '>';
     $h  .= '<div class="pgk-sg pgk-auth-sg" role="tablist" hidden><i class="pgk-sgi" aria-hidden="true"></i><button type="button" class="pg-b on" data-auth="in" role="tab" aria-selected="true">' . esc_html($L('Вход')) . '</button><button type="button" class="pg-b" data-auth="up" role="tab" aria-selected="false">' . esc_html($L('Регистрация')) . '</button></div>';
     $h  .= '<div class="pgk-auth-pages">';
     $h  .= '<form class="pgk-form pgk-auth-p on" data-auth-p="in" data-op="petgo_cl_login" novalidate><div class="pgk-auth-in">' . $hp;
@@ -55,10 +57,7 @@ function petgo_cl_guest($app = false) {
     $h  .= '<div class="pgk-list">' . petgo_cl_field('login', $L('Логин'), 'text', '', ' autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="' . esc_attr($L('логин, почта или телефон')) . '" required') . '<label class="pgk-f"><span>' . esc_html($L('Пароль')) . '</span><input type="password" name="pass" autocomplete="current-password" placeholder="' . esc_attr($L('ваш пароль')) . '" required>' . $eye . '</label></div>';
     $h  .= '<p class="pgk-err" role="alert" hidden></p><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go"><span>' . esc_html($L('Войти')) . '</span><i class="pg-spin" aria-hidden="true"></i></button><button type="button" class="pg-b pgk-link" data-k-open="forgot">' . esc_html($L('Забыли пароль?')) . '</button>';
     $h  .= '<div class="pgk-alt50"><div class="pgk-or"><span>' . esc_html($L('или')) . '</span></div>';
-    if ($gcid !== '') {
-        $h .= '<div class="pgk-gbtn" data-gcid="' . esc_attr($gcid) . '" data-glang="' . esc_attr(petgo_site_lang() === 'kz' ? 'kk' : petgo_site_lang()) . '"></div>';
-    }
-    $h  .= '<button type="button" class="pg-b pgk-btn pgk-btn-o pgk-alt-btn" data-k-open="ecode">' . '<svg class="pg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>' . '<span>' . esc_html($L('Войти по коду из почты')) . '</span></button>';
+    $h  .= '<button type="button" class="pg-b pgk-btn pgk-btn-o pgk-alt-btn" data-k-open="ecode">' . '<svg class="pg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>' . '<span>' . esc_html($L('Войти по коду из почты')) . '</span></button>' . $soc_in;
     $h  .= '<p class="pgk-switch">' . esc_html($L('Нет аккаунта?')) . ' <button type="button" class="pg-b" data-auth="up">' . esc_html($L('Регистрация')) . '</button></p></div>';
     $h  .= '</div></form>';
     /* 42.33: подсказки для проверки до отправки — уже на языке страницы */
@@ -70,6 +69,9 @@ function petgo_cl_guest($app = false) {
     $h  .= function_exists('petgo_cl_pw_rules_html') ? petgo_cl_pw_rules_html() : '';
     $h  .= '<label class="pgk-check"><input type="checkbox" name="consent" value="1"><i aria-hidden="true">' . petgo_cl_icon('check') . '</i><span>' . sprintf(esc_html($L('Даю согласие на %s')), '<a href="' . esc_url(petgo_site_url('privacy')) . '" target="_blank" rel="noopener" data-ext>' . esc_html($L('обработку данных')) . '</a>') . '</span></label>';
     $h  .= '<p class="pgk-err" role="alert" hidden></p><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go"><span>' . esc_html($L('Создать кабинет')) . '</span><i class="pg-spin" aria-hidden="true"></i></button><p class="pgk-note">' . esc_html($L('Питомцы из нашей базы появятся сами')) . '</p>';
+    if ($soc_up !== '') {
+        $h .= '<div class="pgk-alt50 pgk-alt-up"><div class="pgk-or"><span>' . esc_html($L('или')) . '</span></div>' . $soc_up . '<p class="pgk-note pgk-soc-note">' . sprintf(esc_html($L('Продолжая, вы даёте согласие на %s')), '<a href="' . esc_url(petgo_site_url('privacy')) . '" target="_blank" rel="noopener" data-ext>' . esc_html($L('обработку данных')) . '</a>') . '</p></div>';
+    }
     $h  .= '<p class="pgk-switch">' . esc_html($L('Уже есть аккаунт?')) . ' <button type="button" class="pg-b" data-auth="in">' . esc_html($L('Войти')) . '</button></p></div></form>';
     $h  .= '</div></div>';
     /* 42.33: без «Анкеты питомца без входа» и «Стать зооняней PetGo» — заявку можно оставить на сайте */
