@@ -407,6 +407,7 @@
     if (!b || b.disabled) return;
     e.preventDefault();
     var f = b.closest("form");
+    if (b.hasAttribute("data-soc-off")) { if (f) formErr(f, b.getAttribute("data-soc-off"), null, b); return; }
     if (f) formErr(f, "");
     socGo(b, b.getAttribute("data-soc"));
   });

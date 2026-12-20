@@ -65,10 +65,16 @@ function petgo_cl_social_html($mode = 'in') {
     $pat = $mode === 'up' ? $L('Продолжить с %s') : $L('Войти через %s');
     $h   = '';
     foreach (array('google', 'apple', 'tg') as $k) {
+        /* 42.41.1: Google и Apple видны всегда; пока владелец их не настроил, кнопка объясняет, что вход скоро появится.
+           Telegram — только когда указан токен бота. */
+        $off = '';
         if (empty($on[$k])) {
-            continue;
+            if ($k === 'tg') {
+                continue;
+            }
+            $off = ' data-soc-off="' . esc_attr(sprintf($L('Вход через %s скоро появится. Пока войдите по логину или по коду из почты.'), $nm[$k])) . '"';
         }
-        $h .= '<button type="button" class="pg-b pgk-btn pgk-btn-o pgk-alt-btn pgk-soc" data-soc="' . $k . '">' . petgo_cl_social_icon($k) . '<span>' . esc_html(sprintf($pat, $nm[$k])) . '</span><i class="pg-spin" aria-hidden="true"></i></button>';
+        $h .= '<button type="button" class="pg-b pgk-btn pgk-btn-o pgk-alt-btn pgk-soc" data-soc="' . $k . '"' . $off . '>' . petgo_cl_social_icon($k) . '<span>' . esc_html(sprintf($pat, $nm[$k])) . '</span><i class="pg-spin" aria-hidden="true"></i></button>';
     }
     return $h;
 }
@@ -392,6 +398,7 @@ add_filter('petgo_site_dict_more', function ($d) {
         'Google не подтвердил почту. Войдите по логину и паролю.' => array('Google поштаны растамады. Логин мен құпиясөзбен кіріңіз.', 'Google did not confirm the email. Use your login and password.'),
         'Google не прислал данные входа. Попробуйте ещё раз.'     => array('Google кіру деректерін жібермеді. Қайталап көріңіз.', 'Google sent no sign-in data. Please try again.'),
         'Для администратора вход только по логину и паролю.'      => array('Әкімші тек логин мен құпиясөзбен кіреді.', 'Administrators sign in with login and password only.'),
+        'Вход через %s скоро появится. Пока войдите по логину или по коду из почты.' => array('%s арқылы кіру жақында қосылады. Әзірге логинмен немесе поштадағы кодпен кіріңіз.', 'Sign-in with %s is coming soon. For now, use your login or an email code.'),
         'Окно входа закрыто.' => array('Кіру терезесі жабылды.', 'The sign-in window was closed.'),
         'Браузер заблокировал окно входа. Разрешите всплывающие окна.' => array('Браузер кіру терезесін бұғаттады. Қалқымалы терезелерге рұқсат беріңіз.', 'The browser blocked the sign-in window. Allow pop-ups.'),
     ));
