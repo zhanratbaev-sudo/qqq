@@ -22,7 +22,8 @@ function petgo_guard_headers($site = true) {
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: SAMEORIGIN');
     header('Referrer-Policy: strict-origin-when-cross-origin');
-    header('Cross-Origin-Opener-Policy: same-origin');
+    /* 42.40.1: allow-popups — иначе окно входа Google / Apple / Telegram не может вернуть ответ сайту и остаётся белым */
+    header('Cross-Origin-Opener-Policy: same-origin-allow-popups');
     /* микрофон — для голосовых сообщений помощнику; геолокация — только этот сайт (адрес клиента на карте, «Где я») */
     header('Permissions-Policy: geolocation=(self), camera=(), microphone=(self), payment=(), usb=(), interest-cohort=()');
     /* не мешает встроенным скриптам и счётчикам, но запрещает встраивание сайта, чужой <base> и плагины */
