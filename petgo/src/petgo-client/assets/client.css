@@ -1710,3 +1710,58 @@ html.pgk-dark .pgk-pwm li.ok > i { background: var(--k-ok); }
   .pg-auth60 .pgk-switch { display: none; }
 }
 .pg-auth60 .pgk-err { padding: 11px 14px; border-radius: 12px; font-size: 14.5px; line-height: 1.35; }
+
+/* ============================================================
+   42.36 КАБИНЕТ КЛИЕНТА НА НОУТБУКЕ И ПК
+   - адрес не указан: обычная серая/белая карточка, как остальные блоки (без зелёной заливки);
+   - поля «Подъезд / Этаж / Квартира / Домофон» — выше и крупнее;
+   - от 1100px: меню слева вместо нижней панели, главная шире, зооняни в два столбца;
+   - карточка зооняни: фото слева целиком (вертикальное), имя и кнопки справа.
+   ============================================================ */
+.pgk-adc-need.pg-b.pg-b { background: var(--k-card); color: var(--k-tx); box-shadow: inset 0 0 0 .5px var(--k-line, rgba(0,0,0,.08)); }
+.pgk-adc-need .pgk-adc-i { background: var(--k-fill2); color: var(--k-acci); }
+.pgk-adc-need .pgk-adc-t small { color: var(--k-mu); }
+.pgk-adc-need .pgk-chev { color: var(--k-mu); opacity: 1; }
+
+.pgk-adr-more .pgk-f { gap: 6px; padding: 10px 10px 12px; }
+.pgk-adr-more .pgk-f small { font-size: 13px; text-align: center; }
+.pgk-adr-more .pgk-f input, .pgk .pgk-adr-more .pgk-f input, .pgk-sheet .pgk-adr-more .pgk-f input { height: 48px !important; min-height: 48px; padding: 0 10px !important; border-radius: 12px; font: 600 18px/48px var(--k-font) !important; text-align: center; background: var(--k-fill2, rgba(0,0,0,.05)); }
+
+@media (min-width: 961px) {
+  /* карточка зооняни: фото слева, сведения справа */
+  .pg-layer .pgk-sheet-nanny .pgk-sin { width: min(940px, calc(100vw - 64px)); max-width: none; height: auto !important; max-height: calc(var(--app-h, 100vh) - 64px); margin-bottom: auto; margin-top: auto; border-radius: 28px; }
+  .pgk-sheet-nanny .pgk-np { padding: 20px 4px 8px; display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 32px; min-height: min(560px, calc(var(--app-h, 100vh) - 140px)); }
+  .pgk-sheet-nanny .pgk-np-ph { grid-row: 1 / span 2; height: auto; min-height: 100%; aspect-ratio: 3 / 4; margin: 0; border-radius: 22px; align-self: start; }
+  .pgk-sheet-nanny .pgk-np-ph img { object-position: 50% 30%; }
+  .pgk-sheet-nanny .pgk-np-b { padding: 8px 48px 6px 0; }
+  .pgk-sheet-nanny .pgk-np-b h2 { font-size: 32px; }
+  .pgk-sheet-nanny .pgk-np-go { position: static; margin: 16px 0 0; padding: 0; background: none; box-shadow: none; }
+}
+
+@media (min-width: 1100px) {
+  /* меню слева */
+  .pg-layer .pgk-tabbar.pgk-tb38 { top: 50%; bottom: auto; left: 20px; right: auto; width: 108px; max-width: none; height: auto; margin: 0; padding: 12px 8px; flex-direction: column; align-items: stretch; gap: 6px; border-radius: 28px; transform: translateY(-50%); }
+  html.pgkb-open .pg-layer .pgk-tabbar.pgk-tb38 { transform: translateY(-50%); }
+  .pg-layer .pgk-tabbar .pgk-tlens { display: none; }
+  .pg-layer .pgk-tb38 > .pg-b.pg-b { flex: none; min-height: 64px; padding: 8px 2px; border-radius: 18px; font-size: 12px; letter-spacing: -.01em; }
+  .pg-layer .pgk-tb38 > .pg-b.pg-b:hover { background: var(--k-fill2); }
+  .pg-layer .pgk-tb38 > .pg-b.pg-b.on { background: var(--k-fill2); }
+  .pg-layer .pgk-tb38 > .pgk-tb-paw.pg-b.pg-b { order: -1; flex: none; max-width: none; min-height: 88px; justify-content: flex-end; padding: 0 0 8px; margin-bottom: 6px; background: none; }
+  .pg-layer .pgk-tb38 > .pgk-tb-paw > i { position: static; top: auto; left: auto; margin: 0 auto 6px; width: 56px !important; height: 56px !important; box-shadow: 0 8px 20px rgba(2, 76, 70, .28); }
+  .pgk { padding-left: 144px; padding-right: 32px; padding-bottom: 48px; }
+  .pgk .pg-wrap { max-width: 820px; }
+  /* главная: шире, блоки рядом */
+  .pgk-pane:first-child .pg-wrap { max-width: 1120px; }
+  .pgk-hello h1 { font-size: 40px; }
+  .pgk-adcw { flex-direction: row; gap: 12px; }
+  .pgk-adcw > * { flex: 1 1 0; min-width: 0; }
+  .pgk-adc-nn { min-height: 64px; }
+  .pgk-svc3 { gap: 14px; }
+  .pgk-svc.pg-b.pg-b { flex-direction: row; justify-content: flex-start; gap: 14px; padding: 18px 20px; font-size: 16px; text-align: left; }
+  .pgk-svc.pg-b.pg-b:hover, .pgk-nc.pg-b.pg-b:hover, .pgk-adc.pg-b.pg-b:hover { box-shadow: var(--k-sh), 0 0 0 1.5px var(--k-fill2); }
+  .pgk-ncs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .pgk-ncs > .pgk-nc.pg-b.pg-b { margin: 0; }
+  .pgk-pane:nth-child(2) .pg-wrap { max-width: 1120px; }
+  .pgk-mapw { max-width: 1088px; margin: 4px auto 0; height: min(760px, calc(100vh - 150px)); }
+  .pgk-mapw .pgk-mcard { right: auto; width: 440px; max-width: calc(100% - 20px); }
+}
