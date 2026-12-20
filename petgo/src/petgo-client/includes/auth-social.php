@@ -69,7 +69,8 @@ function petgo_cl_social_html($mode = 'in') {
            Telegram — только когда указан токен бота. */
         $off = '';
         if (empty($on[$k])) {
-            if ($k === 'tg') {
+            /* 42.35.2: Apple и Telegram — только когда настроены (Apple платный, владелец решил без него) */
+            if ($k !== 'google') {
                 continue;
             }
             $off = ' data-soc-off="' . esc_attr(sprintf($L('Вход через %s скоро появится. Пока войдите по логину или по коду из почты.'), $nm[$k])) . '"';
