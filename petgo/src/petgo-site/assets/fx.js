@@ -1,5 +1,5 @@
 /* ============================================================
-   42.36 ЖИВОЙ САЙТ: скелетон при загрузке, появление сверху вниз, шапка при прокрутке,
+   42.36 ЖИВОЙ САЙТ: скелетон при загрузке, плавное появление страницы, шапка при прокрутке,
    «волна» на кнопках от места нажатия, кружок в кнопке, пока идёт ответ.
    ============================================================ */
 (function () {
@@ -8,7 +8,7 @@
   var reduce = W.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function qa(s, el) { return Array.prototype.slice.call((el || D).querySelectorAll(s)); }
 
-  /* ---------- скелетон: ждём картинки первого экрана, затем показываем страницу сверху вниз ---------- */
+  /* ---------- скелетон: ждём картинки первого экрана, затем плавно показываем страницу ---------- */
   function imgsOf(root) {
     var vh = innerHeight * 1.4, out = [];
     qa("img", root).forEach(function (i) {
@@ -32,24 +32,21 @@
       });
     });
   }
-  /* 42.38: фото главного экрана появляется своей шторкой (ui.js), после текста */
-  var PICK = "main > * , .pg-hero-glass h1, .pg-hero-glass .pg-sub, .pg-hero-cta .pg-row > *, .pg-hero41-facts li, .pg-sec-head, .pg-h, .pg-card, .pg-tl li, .pg-picker, .pg-rv-head > *, .pgk-auth-h, .pgk-list, .pgk-go, .pg-foot";
+  /* 42.39: страница появляется вся вместе — просто плавно проявляется (без «выезда» снизу и без очереди);
+     фото первого экрана — вместе с текстом (не успело загрузиться — его размытая копия, см. ui.js) */
+  var PICK = "main > *, .pg-foot";
   function reveal(root) {
     root = root || D.getElementById("pg");
     if (!root || !root.classList.contains("pg-skel")) return;
     root.classList.remove("pg-skel");
     try { D.dispatchEvent(new CustomEvent("pg:reveal", { detail: root })); } catch (e) {}
     if (reduce) return;
-    var vh = innerHeight, n = 0, picked = [];
+    var vh = innerHeight;
     qa(PICK, root).forEach(function (el) {
-      if (n > 26) return;
       var r = el.getBoundingClientRect();
       if (r.bottom < 0 || r.top > vh || !r.height) return;
-      for (var k = 0; k < picked.length; k++) if (picked[k].contains(el) && picked[k] !== el && picked[k].tagName !== "MAIN") { if (picked[k].matches("main > *")) break; return; }
-      picked.push(el);
-      el.style.animationDelay = (n++ * 45) + "ms";
-      el.classList.add("pg-fx-up");
-      setTimeout(function () { el.classList.remove("pg-fx-up"); el.style.animationDelay = ""; }, 600 + n * 45);
+      el.classList.add("pg-fx-in");
+      setTimeout(function () { el.classList.remove("pg-fx-in"); }, 650);
     });
   }
   function skel(root) { root = root || D.getElementById("pg"); if (root) root.classList.add("pg-skel"); }

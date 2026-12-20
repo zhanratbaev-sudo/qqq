@@ -14,34 +14,17 @@
      ============================================================ */
   var heroT = { mt: 0, tt: 0, io: null }, fitArt = function () {};
   window.addEventListener("resize", function () { fitArt(); });
-  /* 42.38: фото первого экрана — серый блок с бликом, пока грузится; потом открывается шторкой
-     (компьютер — слева направо, телефон — сверху вниз), уже после того как появился текст */
+  /* 42.39: фото первого экрана появляется вместе с текстом — просто плавно, без шторок и движения.
+     Не успело загрузиться — на его месте размытая копия; загрузилось — плавно становится чётким. */
   function heroWait(box, first) {
     if (!box || !first) return;
-    var m = first.querySelector("img:not(.pg-lqi), video"), done = false;
+    var m = first.querySelector("img:not(.pg-lqi), video");
     box.classList.remove("pg-hm-wait", "pg-hm-in");
-    function ready() { return !m || (m.tagName === "VIDEO" ? m.readyState >= 2 : (m.complete && m.naturalWidth > 0)); }
-    function play() {
-      if (done || !box.isConnected) return;
-      done = true;
-      box.classList.remove("pg-hm-wait");
-      if (reduce) return;
-      box.classList.add("pg-hm-in");
-      setTimeout(function () { box.classList.remove("pg-hm-in"); }, 1400);
-    }
-    function go() {
-      var pg = pgRoot();
-      if (pg && pg.classList.contains("pg-skel")) {
-        doc.addEventListener("pg:reveal", function f() { doc.removeEventListener("pg:reveal", f); setTimeout(play, 240); });
-        return;
-      }
-      play();
-    }
-    if (ready()) { go(); return; }
+    if (!m || (m.tagName === "VIDEO" ? m.readyState >= 2 : (m.complete && m.naturalWidth > 0))) return;
     box.classList.add("pg-hm-wait");
-    m.addEventListener(m.tagName === "VIDEO" ? "loadeddata" : "load", go, { once: true });
-    m.addEventListener("error", function () { done = true; box.classList.remove("pg-hm-wait"); }, { once: true });
-    setTimeout(function () { if (!done) go(); }, 9000);
+    function done() { box.classList.remove("pg-hm-wait"); }
+    m.addEventListener(m.tagName === "VIDEO" ? "loadeddata" : "load", done, { once: true });
+    m.addEventListener("error", done, { once: true });
   }
   function initHero() {
     clearTimeout(heroT.mt); clearTimeout(heroT.tt);
