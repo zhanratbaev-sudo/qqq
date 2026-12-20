@@ -729,7 +729,7 @@
 		}, function () { alert(L.denied); b.disabled = false; b.innerHTML = txt; }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
 	}
 
-	/* ---------- 34.7: QR-код хозяина — няня сканирует, когда забирает питомца (или приходит на визит) ---------- */
+	/* ---------- 34.7: QR-код хозяина — зооняня сканирует, когда забирает питомца (или приходит на визит) ---------- */
 	var QR = (function () {
 		var ov, vid, msg, stream = null, timer = 0, form = null, det = null, cv = null, AC = null;
 		/* 34.8: короткий громкий сигнал при сканировании (как системный «дзынь»); звук разрешается нажатием на кнопку */
@@ -771,7 +771,7 @@
 			return { code: m ? m[1] : (d.length === 6 ? d : ""), order: o ? +o[1] : 0 };
 		}
 		function formOf(id) { return D.querySelector('[data-qr-form="' + id + '"]'); }
-		/* 36.0: «няня у двери» — у клиента QR-код открывается сам на весь экран */
+		/* 36.0: «зооняня у двери» — у клиента QR-код открывается сам на весь экран */
 		function door(id) {
 			if (!id || (door["t" + id] && Date.now() - door["t" + id] < 60000)) return;
 			door["t" + id] = Date.now();
@@ -871,7 +871,7 @@
 				if (f) {
 					form = f;
 					if (ready(f)) { send(c); return; }
-					/* завершение без фото нельзя: как только няня сфотографирует — подтвердим этим же кодом */
+					/* завершение без фото нельзя: как только зооняня сфотографирует — подтвердим этим же кодом */
 					var ph = f.querySelector('input[type=file][name=photo]');
 					if (ph) ph.addEventListener("change", function once() { ph.removeEventListener("change", once); form = f; if (ready(f)) send(c); });
 					return;
@@ -881,7 +881,7 @@
 		}
 		return { open: open, close: close, noqr: noqr, manual: manual, fromUrl: fromUrl, door: door };
 	})();
-	/* 36.0: няня прикрепила фото в конце прогулки — она у двери: у клиента заранее открывается QR для возврата */
+	/* 36.0: зооняня прикрепила фото в конце прогулки — она у двери: у клиента заранее открывается QR для возврата */
 	D.addEventListener("change", function (e) {
 		var t = e.target, f = t && t.name === "photo" && t.closest ? t.closest("[data-qr-finish]") : null;
 		if (f && t.files && t.files.length) QR.door(f.getAttribute("data-qr-form"));
@@ -1805,7 +1805,7 @@
 })(document);
 
 /* 42.12 — порядок сотрудников: на телефоне зажать карточку и тянуть, на компьютере тянуть за ⋮⋮.
-   Порядок сразу сохраняется — в нём же няни стоят на сайте. */
+   Порядок сразу сохраняется — в нём же зооняни стоят на сайте. */
 (function (W, D) {
 	"use strict";
 	var drag = null, lpT = 0, lp = null, blockClick = 0;

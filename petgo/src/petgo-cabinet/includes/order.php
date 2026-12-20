@@ -27,7 +27,7 @@ function petgo_order_card($o, $admin, $n = 0, $short = false) {
     }
     if ($st === 'assigned') {
         $ask = function_exists('petgo_nn_reply_need') && petgo_nn_reply_need($id);
-        $h .= '<div class="pgc-l3">' . ($ask ? '<span class="pgc-badge late">' . esc_html($admin ? 'Няня ещё не приняла' : 'Примите или откажитесь') . '</span> ' : '') . '<span class="pgc-cd" data-k="s" data-ts="' . $ts . '"></span></div>';
+        $h .= '<div class="pgc-l3">' . ($ask ? '<span class="pgc-badge late">' . esc_html($admin ? 'Зооняня ещё не приняла' : 'Примите или откажитесь') . '</span> ' : '') . '<span class="pgc-cd" data-k="s" data-ts="' . $ts . '"></span></div>';
     } else {
         $h .= petgo_prog($id);
     }
@@ -71,7 +71,7 @@ function petgo_edit_actions($id) {
     return $h;
 }
 
-/* кнопки выполнения заказа: пришёл → забрал → вернул (для няни, а также для админа/менеджера/владельца на своих заказах) */
+/* кнопки выполнения заказа: пришёл → забрал → вернул (для зооняни, а также для админа/менеджера/владельца на своих заказах) */
 function petgo_worker_actions($id) {
     $st  = petgo_o($id, 'status');
     $ts  = (int) petgo_o($id, 'ts');
@@ -84,7 +84,7 @@ function petgo_worker_actions($id) {
     }
     /* 42.15: новый заказ — сначала «Принять» / «Отказаться» */
     $h   = function_exists('petgo_nn_reply_box') ? petgo_nn_reply_box($id) : '';
-    /* пока няня не приняла заказ (и до начала больше 12 часов) — только «Принять» / «Отказаться» */
+    /* пока зооняня не приняла заказ (и до начала больше 12 часов) — только «Принять» / «Отказаться» */
     if ($h !== '' && petgo_nn_can_decline($id)) {
         return $h;
     }

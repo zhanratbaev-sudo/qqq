@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: PetGo Сайт
- * Description: Сайт PetGo для клиентов: Главная, Услуги и цены, Няни, Отзывы, Кабинет, анкета питомца карточками, заявки, языки RU · KZ · EN. Всё оформление сайта — в этом плагине. Нужен плагин «PetGo Кабинет».
- * Version: 42.39.0
+ * Description: Сайт PetGo для клиентов: Главная, Услуги и цены, Зооняни, Отзывы, Кабинет, анкета питомца карточками, заявки, языки RU · KZ · EN. Всё оформление сайта — в этом плагине. Нужен плагин «PetGo Кабинет».
+ * Version: 42.40.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 }
 
 define('PETGO_SITE_FILE', __FILE__);
-define('PETGO_SITE_VER', '42.39.0');
+define('PETGO_SITE_VER', '42.40.0');
 
 /* сайт работает поверх базы «PetGo Кабинет»: подключаемся, когда загружены все плагины */
 add_action('plugins_loaded', function () {

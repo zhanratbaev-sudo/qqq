@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 /* ============================================================
    42.9 ПРОФИЛЬ ДЛЯ САЙТА
    Фото, «О себе» и «Показывать меня на сайте» — у каждого сотрудника в своём профиле.
-   Няни на сайте видны всегда (пока не сняли галочку). Владелец — тоже, по умолчанию (можно выключить в профиле).
+   Зооняни на сайте видны всегда (пока не сняли галочку). Владелец — тоже, по умолчанию (можно выключить в профиле).
    Админ и менеджер — если сами включили или уже выполняли заказы.
    ============================================================ */
 
@@ -76,7 +76,7 @@ function petgo_sp_fields($u) {
     }
     $bio = (string) get_user_meta($u->ID, 'petgo_bio', true);
     $h   = '<div class="pgc-spbox"><label class="pgc-f"><span>О себе — видно клиентам на сайте</span><textarea name="bio" rows="3" maxlength="400" placeholder="Например: люблю собак, 3 года опыта, у меня свой лабрадор">' . esc_textarea($bio) . '</textarea></label>';
-    $h  .= '<input type="hidden" name="site_f" value="1"><label class="pgc-ck"><input type="checkbox" name="site_show" value="1"' . checked(petgo_staff_site_checked($u), true, false) . '> <span>Показывать меня на сайте как няню' . ($r !== 'nanny' ? ' — мои заказы и отзывы тоже видны' : '') . '</span></label></div>';
+    $h  .= '<input type="hidden" name="site_f" value="1"><label class="pgc-ck"><input type="checkbox" name="site_show" value="1"' . checked(petgo_staff_site_checked($u), true, false) . '> <span>Показывать меня на сайте как зооняню' . ($r !== 'nanny' ? ' — мои заказы и отзывы тоже видны' : '') . '</span></label></div>';
     return $h;
 }
 
@@ -117,10 +117,10 @@ add_action('petgo_app_top', function () {
 });
 
 /* ============================================================
-   42.10 ПОДТВЕРЖДЁННАЯ НЯНЯ
+   42.10 ПОДТВЕРЖДЁННАЯ ЗООНЯНЯ
    Синяя галочка на сайте — только у тех, кого подтвердил владелец или админ (владелец подтверждён сразу).
-   После первого выполненного заказа няни на главной админки появляется вопрос: «Подтвердить» или «Не подходит».
-   «Не подходит» — няня отключается и пропадает с сайта (вернуть можно в карточке сотрудника).
+   После первого выполненного заказа зооняни на главной админки появляется вопрос: «Подтвердить» или «Не подходит».
+   «Не подходит» — зооняня отключается и пропадает с сайта (вернуть можно в карточке сотрудника).
    ============================================================ */
 function petgo_staff_verified($u) {
     if (!$u || !$u->ID) {
@@ -149,11 +149,11 @@ function petgo_verify_box($u) {
         return '';
     }
     if (petgo_staff_verified($u)) {
-        return '<div class="pgc-vfy ok"><span class="pgc-vfy-ic">' . petgo_vfy_svg() . '</span><span><b>Подтверждённая няня</b><small>На сайте рядом с именем синяя галочка</small></span>' . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'off'), 'Снять', 'pgc-btn sec sm', 'Снять подтверждение? Галочка на сайте пропадёт.') . '</div>';
+        return '<div class="pgc-vfy ok"><span class="pgc-vfy-ic">' . petgo_vfy_svg() . '</span><span><b>Подтверждённая зооняня</b><small>На сайте рядом с именем синяя галочка</small></span>' . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'off'), 'Снять', 'pgc-btn sec sm', 'Снять подтверждение? Галочка на сайте пропадёт.') . '</div>';
     }
     $dc = petgo_done_counts();
     $n  = isset($dc[$u->ID]) ? $dc[$u->ID] : 0;
-    return '<div class="pgc-vfy"><span><b>Няня не подтверждена</b><small>' . esc_html($n ? 'Выполнено заказов: ' . $n . '. Если всё хорошо — подтвердите, на сайте появится синяя галочка.' : 'Подтвердите после первого хорошего заказа — на сайте появится синяя галочка.') . '</small></span><div class="pgc-vfy-b">' . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'ok'), 'Подтвердить', 'pgc-btn sm') . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'no'), 'Не подходит', 'pgc-btn red sm', 'Няня не подходит? Она будет отключена и пропадёт с сайта.') . '</div></div>';
+    return '<div class="pgc-vfy"><span><b>Зооняня не подтверждена</b><small>' . esc_html($n ? 'Выполнено заказов: ' . $n . '. Если всё хорошо — подтвердите, на сайте появится синяя галочка.' : 'Подтвердите после первого хорошего заказа — на сайте появится синяя галочка.') . '</small></span><div class="pgc-vfy-b">' . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'ok'), 'Подтвердить', 'pgc-btn sm') . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'no'), 'Не подходит', 'pgc-btn red sm', 'Зооняня не подходит? Она будет отключена и пропадёт с сайта.') . '</div></div>';
 }
 
 function petgo_vfy_svg() {
@@ -171,16 +171,16 @@ add_action('admin_post_petgo_nn_verify', function () {
     if ($do === 'ok') {
         update_user_meta($uid, 'petgo_verified', time());
         delete_user_meta($uid, 'petgo_vfy_no');
-        petgo_audit('nn_verify', 'Подтвердил няню «' . $u->display_name . '»');
+        petgo_audit('nn_verify', 'Подтвердил зооняню «' . $u->display_name . '»');
     } elseif ($do === 'no') {
         delete_user_meta($uid, 'petgo_verified');
         update_user_meta($uid, 'petgo_vfy_no', time());
         update_user_meta($uid, 'petgo_disabled', 1);
         update_user_meta($uid, 'petgo_site_hide', 1);
-        petgo_audit('nn_verify', 'Няня «' . $u->display_name . '» не подходит — отключена и убрана с сайта');
+        petgo_audit('nn_verify', 'Зооняня «' . $u->display_name . '» не подходит — отключена и убрана с сайта');
     } else {
         delete_user_meta($uid, 'petgo_verified');
-        petgo_audit('nn_verify', 'Снял подтверждение с няни «' . $u->display_name . '»');
+        petgo_audit('nn_verify', 'Снял подтверждение с зооняни «' . $u->display_name . '»');
     }
     if (function_exists('petgo_site_flush_cache')) {
         petgo_site_flush_cache();
@@ -191,7 +191,7 @@ add_action('admin_post_petgo_nn_verify', function () {
     exit;
 });
 
-/* главная админки: няни, которые выполнили первый заказ и ждут подтверждения */
+/* главная админки: зооняни, которые выполнили первый заказ и ждут подтверждения */
 add_action('petgo_app_top', function () {
     if (!petgo_can('admin')) {
         return;
@@ -205,14 +205,14 @@ add_action('petgo_app_top', function () {
         if (empty($dc[$u->ID]) || petgo_staff_verified($u) || get_user_meta($u->ID, 'petgo_disabled', true) || get_user_meta($u->ID, 'petgo_vfy_no', true)) {
             continue;
         }
-        echo '<div class="pgc-card pgc-vfycall">' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<span class="pgc-vfycall-t"><b>' . esc_html('Первый заказ выполнен: ' . $u->display_name) . '</b><small>Всё хорошо? Подтвердите няню — на сайте появится синяя галочка. Не подходит — уберём её.</small></span><div class="pgc-vfy-b">' . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'ok'), 'Подтвердить', 'pgc-btn sm') . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'no'), 'Не подходит', 'pgc-btn red sm', 'Няня не подходит? Она будет отключена и пропадёт с сайта.') . '</div></div>';
+        echo '<div class="pgc-card pgc-vfycall">' . petgo_av(petgo_user_avatar_url($u->ID), $u->display_name, 'md') . '<span class="pgc-vfycall-t"><b>' . esc_html('Первый заказ выполнен: ' . $u->display_name) . '</b><small>Всё хорошо? Подтвердите зооняню — на сайте появится синяя галочка. Не подходит — уберём её.</small></span><div class="pgc-vfy-b">' . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'ok'), 'Подтвердить', 'pgc-btn sm') . petgo_btn_form('nn_verify', array('uid' => $u->ID, 'do' => 'no'), 'Не подходит', 'pgc-btn red sm', 'Зооняня не подходит? Она будет отключена и пропадёт с сайта.') . '</div></div>';
     }
 });
 
 /* ============================================================
-   42.12 ПОРЯДОК НЯНЬ
+   42.12 ПОРЯДОК ЗООНЯНЬ
    Владелец или админ перетаскивает сотрудников в «Сотрудниках» (на телефоне — зажать и тянуть,
-   на компьютере — потянуть за ⋮⋮). В том же порядке няни стоят на сайте, по нему же места №1, №2…
+   на компьютере — потянуть за ⋮⋮). В том же порядке зооняни стоят на сайте, по нему же места №1, №2…
    Пока порядок не задан — как раньше: сначала с фото, потом по заказам и отзывам.
    ============================================================ */
 function petgo_staff_rank_saved() {
@@ -253,7 +253,7 @@ add_action('wp_ajax_petgo_staff_order', function () {
     foreach (petgo_staff_ranked(array_merge((array) petgo_staff_users(), (array) get_users(array('role' => 'administrator', 'number' => 20)))) as $u) {
         $all[] = (int) $u->ID;
     }
-    /* показанные (например, только «Няни») встают на свои места, остальные не двигаются */
+    /* показанные (например, только «Зооняни») встают на свои места, остальные не двигаются */
     $pos = array();
     foreach ($vis as $id) {
         $p = array_search($id, $all, true);
@@ -272,7 +272,7 @@ add_action('wp_ajax_petgo_staff_order', function () {
     }
     update_option('petgo_staff_rank', array_values(array_unique($all)), false);
     if (function_exists('petgo_audit')) {
-        petgo_audit('staff_order', 'Изменил порядок нянь');
+        petgo_audit('staff_order', 'Изменил порядок зоонянь');
     }
     if (function_exists('petgo_site_flush_cache')) {
         petgo_site_flush_cache();

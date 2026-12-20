@@ -77,7 +77,7 @@ function petgo_audit_ajax() {
     petgo_audit($act, implode(' ', $parts));
 }
 
-/* отчёт няни после заказа — отдельной строкой журнала, с текстом отчёта */
+/* отчёт зооняни после заказа — отдельной строкой журнала, с текстом отчёта */
 add_action('petgo_order_event', function ($oid, $ev) {
     if ($ev !== 'done' && $ev !== 'finished') {
         return;
@@ -99,15 +99,15 @@ add_action('wp_login_failed', function ($login) {
 
 function petgo_audit_names() {
     return array(
-        'order_new' => 'Создан заказ', 'order_assign' => 'Назначена няня', 'order_set' => 'Изменён статус заказа', 'arrive' => 'Няня прибыла', 'pick' => 'Няня забрала питомца',
+        'order_new' => 'Создан заказ', 'order_assign' => 'Назначена зооняня', 'order_set' => 'Изменён статус заказа', 'arrive' => 'Зооняня прибыла', 'pick' => 'Зооняня забрала питомца',
         'finish' => 'Заказ завершён', 'pet_save' => 'Сохранён питомец', 'pet_del' => 'Удалён питомец', 'photo_del' => 'Удалено фото', 'staff_new' => 'Добавлен сотрудник',
-        'staff_save' => 'Изменён сотрудник', 'nn_verify' => 'Подтверждение няни', 'staff_order' => 'Порядок нянь', 'staff_del' => 'Удалён сотрудник', 'profile_save' => 'Изменён профиль', 'form_save' => 'Изменена форма заявки',
+        'staff_save' => 'Изменён сотрудник', 'nn_verify' => 'Подтверждение зооняни', 'staff_order' => 'Порядок зоонянь', 'staff_del' => 'Удалён сотрудник', 'profile_save' => 'Изменён профиль', 'form_save' => 'Изменена форма заявки',
         'form_reset' => 'Форма заявки сброшена', 'rv_set' => 'Модерация отзыва', 'rv_del' => 'Удалён отзыв', 'rv_opt' => 'Настройка отзывов', 'review_new' => 'Новый отзыв', 'site_save' => 'Изменены настройки сайта',
         'login' => 'Вход', 'login_fail' => 'Неудачный вход', 'export' => 'Экспорт данных', 'backup' => 'Резервная копия', 'wipe' => 'Очистка данных',
         'req_set' => 'Изменена заявка', 'req_del' => 'Удалена заявка', 'explain' => 'Объяснительная', 'photo_avatar' => 'Изменён аватар питомца',
         'trk_st' => 'Статус прогулки для хозяина', 'trk_photo' => 'Фото с прогулки', 'trk_act' => 'Трансляция прогулки', 'chat_send' => 'Сообщение в чате', 'chat_new' => 'Новый чат',
         'chat_delmsg' => 'Удалено сообщение', 'chat_clear' => 'Очищен чат', 'chat_delchat' => 'Удалён чат', 'door' => 'Передача питомца (QR)', 'site_upload' => 'Загружено фото на сайт',
-        'zone' => 'Зона прогулки', 'upd_now_ajax' => 'Обновление плагинов', 'pf_send' => 'Отправлена анкета питомца', 'report' => 'Отчёт няни', 'nn_save' => 'Анкета няни', 'nn_sched' => 'График няни', 'nn_reply' => 'Ответ няни на заказ',
+        'zone' => 'Зона прогулки', 'upd_now_ajax' => 'Обновление плагинов', 'pf_send' => 'Отправлена анкета питомца', 'report' => 'Отчёт зооняни', 'nn_save' => 'Анкета зооняни', 'nn_sched' => 'График зооняни', 'nn_reply' => 'Ответ зооняни на заказ',
         'qr_assign' => 'QR-адресник', 'cl_save' => 'Изменён клиент', 'req_addpet' => 'Питомец из заявки',
     );
 }
@@ -150,7 +150,7 @@ function petgo_h_export() {
     $from = isset($_GET['from']) ? (int) $_GET['from'] : 0;
     $to   = isset($_GET['to']) ? (int) $_GET['to'] : 0;
     petgo_audit('export', $type);
-    $st = array('new' => 'Новый', 'assigned' => 'Назначен', 'arrived' => 'Няня на месте', 'picked' => 'Питомец у няни', 'done' => 'Ждёт подтверждения', 'confirmed' => 'Подтверждён', 'cancelled' => 'Отменён');
+    $st = array('new' => 'Новый', 'assigned' => 'Назначен', 'arrived' => 'Зооняня на месте', 'picked' => 'Питомец у зооняни', 'done' => 'Ждёт подтверждения', 'confirmed' => 'Подтверждён', 'cancelled' => 'Отменён');
     if ($type === 'orders') {
         $args = array('numberposts' => 5000);
         if ($to > $from && $from > 0) {
@@ -164,7 +164,7 @@ function petgo_h_export() {
             $s  = petgo_o($id, 'status');
             $rows[] = array($id, wp_date('Y-m-d H:i', (int) petgo_o($id, 'ts'), petgo_tz()), petgo_pet_name($id), (string) get_post_meta((int) petgo_o($id, 'pet'), '_pf_owner', true), petgo_nanny_label($id), isset(petgo_services()[$sv]) ? petgo_t(petgo_services()[$sv]) : $sv, (int) petgo_o($id, 'dur'), isset($st[$s]) ? $st[$s] : $s);
         }
-        petgo_csv_out('petgo-orders', array('№', 'Дата', 'Питомец', 'Хозяин', 'Няня', 'Услуга', 'Минут', 'Статус'), $rows);
+        petgo_csv_out('petgo-orders', array('№', 'Дата', 'Питомец', 'Хозяин', 'Зооняня', 'Услуга', 'Минут', 'Статус'), $rows);
     }
     if ($type === 'requests') {
         $rows = array();
@@ -257,7 +257,7 @@ function petgo_page_log() {
     $tab  = in_array($tab, array('staff', 'rep', 'all'), true) ? $tab : 'staff';
     $who  = isset($_GET['who']) ? (int) $_GET['who'] : 0;
     $nm   = petgo_audit_names();
-    /* 42.8: журнал по вкладкам — «Сотрудники» (что делал каждый), «Отчёты нянь» (после каждого заказа), «Всё» */
+    /* 42.8: журнал по вкладкам — «Сотрудники» (что делал каждый), «Отчёты зоонянь» (после каждого заказа), «Всё» */
     $staff = array();
     foreach (array_merge(function_exists('petgo_staff_users') ? petgo_staff_users() : array(), get_users(array('role' => 'administrator'))) as $u) {
         $staff[(int) $u->ID] = $u;
@@ -267,7 +267,7 @@ function petgo_page_log() {
     foreach ($staff as $u) {
         $sids[] = (int) $u->ID;
     }
-    $chips = array('staff' => 'Сотрудники', 'rep' => 'Отчёты нянь', 'all' => 'Всё');
+    $chips = array('staff' => 'Сотрудники', 'rep' => 'Отчёты зоонянь', 'all' => 'Всё');
     echo '<div class="pgc-chips pgc-full">';
     foreach ($chips as $k => $t) {
         echo '<a class="pgc-chip' . ($tab === $k ? ' on' : '') . '" href="' . esc_url(petgo_page_url(array('pg' => 'log', 'lt' => $k))) . '">' . esc_html($t) . '</a>';
@@ -313,20 +313,20 @@ function petgo_page_log() {
     }
 }
 
-/* отчёты нянь: каждый завершённый заказ с отчётом — кто, кого, когда, что сделано, фото */
+/* отчёты зоонянь: каждый завершённый заказ с отчётом — кто, кого, когда, что сделано, фото */
 function petgo_page_log_reports($who, $staff) {
     $mq = array(array('key' => '_status', 'value' => array('done', 'confirmed'), 'compare' => 'IN'));
     if ($who) {
         $mq[] = array('key' => '_nanny', 'value' => (int) $who);
     }
     $os = get_posts(array('post_type' => 'petgo_order', 'post_status' => 'publish', 'numberposts' => 200, 'meta_query' => $mq, 'orderby' => 'ID', 'order' => 'DESC', 'no_found_rows' => true));
-    echo '<form class="pgc-logf pgc-full" method="get" action="' . esc_url(petgo_page_url()) . '"><input type="hidden" name="pg" value="log"><input type="hidden" name="lt" value="rep"><select name="who" onchange="this.form.requestSubmit?this.form.requestSubmit():this.form.submit()"><option value="0">Все няни</option>';
+    echo '<form class="pgc-logf pgc-full" method="get" action="' . esc_url(petgo_page_url()) . '"><input type="hidden" name="pg" value="log"><input type="hidden" name="lt" value="rep"><select name="who" onchange="this.form.requestSubmit?this.form.requestSubmit():this.form.submit()"><option value="0">Все зооняни</option>';
     foreach ($staff as $u) {
         echo '<option value="' . (int) $u->ID . '"' . selected($who, (int) $u->ID, false) . '>' . esc_html($u->display_name) . '</option>';
     }
     echo '</select></form>';
     if (!$os) {
-        echo petgo_empty('log', 'Отчётов пока нет. Няня заполняет отчёт, когда завершает заказ.');
+        echo petgo_empty('log', 'Отчётов пока нет. Зооняня заполняет отчёт, когда завершает заказ.');
         return;
     }
     echo '<div class="pgc-reps pgc-full">';

@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 
 /* ============================================================
    РОЛИ И ПРАВА
-   владелец (manage_options) > админ > менеджер > няня
+   владелец (manage_options) > админ > менеджер > зооняня
    ============================================================ */
 function petgo_role_map() {
     return array('petgo_admin' => 'admin', 'petgo_manager' => 'manager', 'petgo_nanny' => 'nanny');
@@ -73,7 +73,7 @@ function petgo_staff_users() {
     return $c;
 }
 
-/* кого может изменять/удалять текущий пользователь: владелец всех, админ только менеджеров и нянь */
+/* кого может изменять/удалять текущий пользователь: владелец всех, админ только менеджеров и зоонянь */
 function petgo_can_manage($u) {
     if (petgo_is_owner()) {
         return true;
@@ -118,7 +118,7 @@ function petgo_why_modal() {
    УСТАНОВКА: роли, таблицы, системные чаты (запускается один раз при смене версии)
    ============================================================ */
 function petgo_install() {
-    foreach (array('petgo_nanny' => 'Няня PetGo', 'petgo_manager' => 'Менеджер PetGo', 'petgo_admin' => 'Админ PetGo') as $k => $n) {
+    foreach (array('petgo_nanny' => 'Зооняня PetGo', 'petgo_manager' => 'Менеджер PetGo', 'petgo_admin' => 'Админ PetGo') as $k => $n) {
         if (!get_role($k)) {
             add_role($k, $n, array('read' => true));
         }
@@ -177,7 +177,7 @@ function petgo_install() {
   KEY status (status,id),
   KEY phone (phone)
 ) $cc;");
-    foreach (array('sys_nannies' => 'Няни', 'sys_managers' => 'Менеджеры', 'sys_admins' => 'Админ') as $k => $t) {
+    foreach (array('sys_nannies' => 'Зооняни', 'sys_managers' => 'Менеджеры', 'sys_admins' => 'Админ') as $k => $t) {
         $wpdb->query($wpdb->prepare("INSERT IGNORE INTO {$p}chats (ckey,type,title,created) VALUES (%s,'sys',%s,%d)", $k, $t, time()));
     }
     update_option('petgo_ver', PETGO_VER);
@@ -672,7 +672,7 @@ function petgo_ajax_chat() {
         $max  = 0;
         foreach ($rows as $r) {
             $a  = (int) $r->user_id ? get_userdata((int) $r->user_id) : false;
-            /* 34.7: у уведомлений кабинета клиента (оценка, место няни) subject — номер заказа, а не сотрудник */
+            /* 34.7: у уведомлений кабинета клиента (оценка, место зооняни) subject — номер заказа, а не сотрудник */
             $s  = ((int) $r->subject_id && !in_array($r->kind, array('rv', 'loc', 'ai'), true)) ? get_userdata((int) $r->subject_id) : false;
             $max = max($max, (int) $r->id);
             $msgs[] = array('id' => (int) $r->id, 'ts' => (int) $r->ts, 'u' => (int) $r->user_id, 'n' => (int) $r->user_id ? ($a ? $a->display_name : '—') : ($r->kind === 'ai' ? 'Помощник PetGo' : 'petgo.kz'),

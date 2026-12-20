@@ -1,7 +1,7 @@
-/* PetGo 41.0 — приложение няни: меню на всю ширину, профиль, график, доход, «Взять», «Для нянь», бейдж-уведомление, зона прогулки.
+/* PetGo 41.0 — приложение зооняни: меню на всю ширину, профиль, график, доход, «Взять», «Для зоонянь», бейдж-уведомление, зона прогулки.
    Анимации короткие (до 180 мс) — всё открывается сразу. */
 
-/* ---------- меню няни внизу: на всю ширину, подписи видны ---------- */
+/* ---------- меню зооняни внизу: на всю ширину, подписи видны ---------- */
 @media (max-width:1023px){
   .pgc[data-role="nanny"] .pgc-nav{left:8px;right:8px;width:auto;transform:none;max-width:none;border-radius:26px;padding:5px}
   .pgc[data-role="nanny"] .pgc-nav a{height:56px;gap:3px;border-radius:20px}
@@ -126,7 +126,7 @@
 .pgn-jt small{color:var(--mu);font-size:13.5px}
 .pgn-jt em{font-style:normal;font-weight:700;color:#1E9A5F;margin-top:2px}
 
-/* для нянь */
+/* для зоонянь */
 .pgn-info{padding:14px 16px;display:flex;flex-direction:column;gap:6px;position:relative}
 .pgn-info.new::before{content:"";position:absolute;left:6px;top:20px;width:6px;height:6px;border-radius:50%;background:var(--ac)}
 .pgn-info>small{color:var(--mu);font-size:12.5px}

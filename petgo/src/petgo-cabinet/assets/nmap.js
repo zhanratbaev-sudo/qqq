@@ -1,4 +1,4 @@
-/* PetGo 42.18 — карта нянь: кто где сейчас, кто ближе к заказу */
+/* PetGo 42.18 — карта зоонянь: кто где сейчас, кто ближе к заказу */
 (function (W, D) {
   "use strict";
   if (W.__pgm) return; W.__pgm = 1;
@@ -52,14 +52,14 @@
         if (!list) return;
         if (focus) {
           var r = near(focus.pt, focus.free);
-          list.innerHTML = '<div class="pgm-lh"><b>' + esc(focus.title) + '</b><button type="button" class="pgc-btn sm sec" data-pgm-reset>Все няни</button></div>' +
-            (r.length ? r.slice(0, 8).map(function (x, i) { return row(x.n, '<span class="pgm-km' + (i === 0 ? " best" : "") + '">' + fk(x.d) + (focus.free ? (x.free ? '<small class="ok">свободна</small>' : '<small>занята</small>') : "") + "</span>"); }).join("") : '<p class="mu">Ни одна няня не отметила район дома.</p>') +
+          list.innerHTML = '<div class="pgm-lh"><b>' + esc(focus.title) + '</b><button type="button" class="pgc-btn sm sec" data-pgm-reset>Все зооняни</button></div>' +
+            (r.length ? r.slice(0, 8).map(function (x, i) { return row(x.n, '<span class="pgm-km' + (i === 0 ? " best" : "") + '">' + fk(x.d) + (focus.free ? (x.free ? '<small class="ok">свободна</small>' : '<small>занята</small>') : "") + "</span>"); }).join("") : '<p class="mu">Ни одна зооняня не отметила район дома.</p>') +
             (focus.oid ? '<a class="pgc-btn wide" href="#" data-ov="' + focus.oid + '" data-name="' + esc(focus.pet) + '">Открыть заказ и назначить</a>' : "");
           return;
         }
         var nn = data.nn.slice().sort(function (a, b) { return (!!b.live - !!a.live) || a.name.localeCompare(b.name); });
         var live = nn.filter(function (n) { return n.live; }).length;
-        list.innerHTML = '<div class="pgm-lh"><b>Няни · на заказе сейчас: ' + live + " из " + nn.length + "</b></div>" + (nn.length ? nn.map(function (n) { return row(n, n.ct ? "" : '<span class="pgc-badge late">нет договора</span>'); }).join("") : '<p class="mu">Нянь пока нет.</p>');
+        list.innerHTML = '<div class="pgm-lh"><b>Зооняни · на заказе сейчас: ' + live + " из " + nn.length + "</b></div>" + (nn.length ? nn.map(function (n) { return row(n, n.ct ? "" : '<span class="pgc-badge late">нет договора</span>'); }).join("") : '<p class="mu">Зоонянь пока нет.</p>');
       }
       function draw() {
         layer.clearLayers();
@@ -72,9 +72,9 @@
         });
         data.ord.forEach(function (o) {
           b.push([o.lat, o.lng]);
-          L.marker([o.lat, o.lng], { icon: ordIcon, zIndexOffset: 800 }).bindTooltip(esc(o.pet) + " · " + esc(o.when) + " — без няни", { direction: "top" }).on("click", function (e) {
+          L.marker([o.lat, o.lng], { icon: ordIcon, zIndexOffset: 800 }).bindTooltip(esc(o.pet) + " · " + esc(o.when) + " — без зооняни", { direction: "top" }).on("click", function (e) {
             L.DomEvent.stopPropagation(e);
-            setFocus({ pt: [o.lat, o.lng], title: o.pet + " · " + o.when + " — ближайшие няни", free: o.free, oid: o.id, pet: o.pet });
+            setFocus({ pt: [o.lat, o.lng], title: o.pet + " · " + o.when + " — ближайшие зооняни", free: o.free, oid: o.id, pet: o.pet });
           }).addTo(layer);
         });
         if (first && b.length) { first = false; m.fitBounds(L.latLngBounds(b).pad(0.2), { maxZoom: 14 }); }
@@ -86,7 +86,7 @@
         renderList();
         if (f && list && W.innerWidth < 900) list.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-      m.on("click", function (e) { setFocus({ pt: [e.latlng.lat, e.latlng.lng], title: "Ближайшие няни к этой точке" }); });
+      m.on("click", function (e) { setFocus({ pt: [e.latlng.lat, e.latlng.lng], title: "Ближайшие зооняни к этой точке" }); });
       D.addEventListener("click", function (e) {
         if (e.target.closest && e.target.closest("[data-pgm-reset]")) { setFocus(null); return; }
         var r = e.target.closest && e.target.closest("[data-pgm-nn]");

@@ -5,9 +5,9 @@ if (!defined('ABSPATH')) {
 
 /* ============================================================
    42.18 ЗАКАЗЫ: УДОБНЫЙ СПИСОК
-   Сверху — «Сейчас идут», «Без няни», «Проверить»; дальше — по дням («Сегодня», «Завтра», «Пн, 8 дек»).
+   Сверху — «Сейчас идут», «Без зооняни», «Проверить»; дальше — по дням («Сегодня», «Завтра», «Пн, 8 дек»).
    В карточке только время (дата — в заголовке дня). Быстрые фильтры без перезагрузки.
-   Заказ без няни — назначить прямо из списка: свободные подходящие няни, ближайшие сверху.
+   Заказ без зооняни — назначить прямо из списка: свободные подходящие зооняни, ближайшие сверху.
    ============================================================ */
 
 function petgo_ogroup_dm($ts) {
@@ -64,7 +64,7 @@ function petgo_ord_kind($id) {
     return 'plan';
 }
 
-/* свободные и подходящие няни для заказа: ближайшие к дому питомца сверху */
+/* свободные и подходящие зооняни для заказа: ближайшие к дому питомца сверху */
 function petgo_free_for($oid) {
     $ts  = (int) petgo_o($oid, 'ts');
     $dur = max(1, (int) petgo_o($oid, 'dur'));
@@ -90,23 +90,23 @@ function petgo_free_for($oid) {
     return $out;
 }
 
-/* в карточке заказа без няни — «Назначить» прямо из списка */
+/* в карточке заказа без зооняни — «Назначить» прямо из списка */
 add_filter('petgo_order_card_extra', function ($h, $id, $admin) {
     if (!$admin || !petgo_can('office') || petgo_o($id, 'status') !== 'new' || empty($GLOBALS['petgo_qa_on'])) {
         return $h;
     }
     $fr = petgo_free_for($id);
     if (!$fr) {
-        return $h . '<div class="pgc-qa"><span class="mu">Свободных подходящих нянь нет — откройте заказ</span></div>';
+        return $h . '<div class="pgc-qa"><span class="mu">Свободных подходящих зоонянь нет — откройте заказ</span></div>';
     }
     $o = '';
     foreach (array_slice($fr, 0, 12) as $i => $x) {
         $o .= '<option value="' . (int) $x['u']->ID . '"' . ($i === 0 ? ' selected' : '') . '>' . esc_html($x['u']->display_name . ($x['km'] !== null ? ' · ' . str_replace('.', ',', (string) $x['km']) . ' км' : '') . ($x['ct'] ? '' : ' · нет договора')) . '</option>';
     }
-    return $h . petgo_form_open('order_assign', 'class="pgc-qa"') . '<input type="hidden" name="order" value="' . (int) $id . '"><select name="nanny" aria-label="Няня">' . $o . '</select><button class="pgc-btn sm" type="submit">Назначить</button></form>';
+    return $h . petgo_form_open('order_assign', 'class="pgc-qa"') . '<input type="hidden" name="order" value="' . (int) $id . '"><select name="nanny" aria-label="Зооняня">' . $o . '</select><button class="pgc-btn sm" type="submit">Назначить</button></form>';
 }, 10, 3);
 
-/* список по группам: $admin — список администратора, иначе — «Текущие» няни */
+/* список по группам: $admin — список администратора, иначе — «Текущие» зооняни */
 function petgo_orders_grouped($list, $admin) {
     $G = array('run' => array(), 'new' => array(), 'chk' => array(), 'days' => array());
     $C = array('run' => 0, 'new' => 0, 'chk' => 0, 'ask' => 0, 'plan' => 0);
@@ -120,7 +120,7 @@ function petgo_orders_grouped($list, $admin) {
         }
     }
     if ($admin && count($list) > 3) {
-        $F = array('*' => array('Все', count($list)), 'run' => array('Сейчас идут', $C['run']), 'new' => array('Без няни', $C['new']), 'ask' => array('Няня не приняла', $C['ask']), 'chk' => array('Проверить', $C['chk']));
+        $F = array('*' => array('Все', count($list)), 'run' => array('Сейчас идут', $C['run']), 'new' => array('Без зооняни', $C['new']), 'ask' => array('Зооняня не приняла', $C['ask']), 'chk' => array('Проверить', $C['chk']));
         echo '<div class="pgc-chips pgc-of">';
         foreach ($F as $k => $v) {
             if ($k === '*' || $v[1]) {
@@ -143,7 +143,7 @@ function petgo_orders_grouped($list, $admin) {
     };
     petgo_prime($list);
     $sec('Сейчас идут', $G['run'], ' run');
-    $sec('Нужно назначить няню', $G['new'], ' need');
+    $sec('Нужно назначить зооняню', $G['new'], ' need');
     $sec('Проверить и подтвердить', $G['chk'], ' need');
     foreach ($G['days'] as $t => $arr) {
         $sec($t, $arr);

@@ -3,7 +3,7 @@
  * Plugin Name:       PetGo ИИ
  * Plugin URI:        https://petgo.kz/
  * Description:       ИИ‑помощник для сайта PetGo (Google Gemini): чат в центре нижнего меню, ответ «печатается» по мере генерации, голосовые сообщения, знания с сайта, передача чата менеджеру в приложение. Работает вместе с плагином «PetGo Кабинет».
- * Version:           34.7.0
+ * Version:           34.8.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            web.for made
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PGA_VERSION', '34.7.0' );
+define( 'PGA_VERSION', '34.8.0' );
 define( 'PGA_FILE', __FILE__ );
 define( 'PGA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PGA_URL', plugin_dir_url( __FILE__ ) );
@@ -116,7 +116,7 @@ function pga_name() {
 }
 
 /**
- * Перевод своих текстов сайта (услуги, слайды, вопросы, «О себе» нянь) на казахский и английский.
+ * Перевод своих текстов сайта (услуги, слайды, вопросы, «О себе» зоонянь) на казахский и английский.
  * Сайт складывает непереведённые строки в очередь и в фоне просит перевести их здесь, через Gemini.
  */
 add_filter( 'petgo_site_translate', 'pga_translate', 10, 3 );
@@ -131,8 +131,8 @@ function pga_translate( $res, $texts, $lang ) {
 				'role'  => 'user',
 				'parts' => array(
 					array(
-						'text' => "Переведи значения JSON с русского на {$to}. Это тексты сайта PetGo — сервис нянь для собак и кошек в Алматы (выгул собак, визиты к питомцам на дом).\n"
-							. "Правила: переводи естественно, как носитель языка, коротко и дружелюбно; «няня» — pet sitter / күтуші; сохраняй без изменений {off}, {walk}, {walk_old}, {week}, {week_old}, числа, ₸, %, эмодзи, названия PetGo и WhatsApp.\n"
+						'text' => "Переведи значения JSON с русского на {$to}. Это тексты сайта PetGo — сервис зоонянь для собак и кошек в Алматы (выгул собак, визиты к питомцам на дом).\n"
+							. "Правила: переводи естественно, как носитель языка, коротко и дружелюбно; «зооняня» — pet sitter / күтуші; сохраняй без изменений {off}, {walk}, {walk_old}, {week}, {week_old}, числа, ₸, %, эмодзи, названия PetGo и WhatsApp.\n"
 							. "Верни ТОЛЬКО JSON-объект с теми же ключами.\n\n" . wp_json_encode( $texts, JSON_UNESCAPED_UNICODE ),
 					),
 				),
@@ -181,7 +181,7 @@ class PGA_Front {
 			}
 		}
 		if ( ! $chips ) {
-			$chips = array( pga_l( 'Сколько стоит выгул?' ), pga_l( 'Вы ухаживаете за кошками?' ), pga_l( 'Как заказать няню?' ) );
+			$chips = array( pga_l( 'Сколько стоит выгул?' ), pga_l( 'Вы ухаживаете за кошками?' ), pga_l( 'Как заказать зооняню?' ) );
 		}
 		$cfg = array(
 			'rest'     => self::rel( rest_url( 'petgo/v1/' ) ),

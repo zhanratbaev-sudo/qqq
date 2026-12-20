@@ -32,7 +32,7 @@ html.pg-lang-out .pg-layer .pg-dock { transform: none; }
 .pg .pg-hero41-facts li.pg-f-free b, .pg .pg-hero41-facts li.pg-f-free span { color: #fff; }
 @media (min-width: 861px) { .pg .pg-hero-stage { height: min(50vh, 440px); } }
 
-/* ---------- карточка няни: фото целиком, внизу 25% — матовое стекло ---------- */
+/* ---------- карточка зооняни: фото целиком, внизу 25% — матовое стекло ---------- */
 .pg a.pg-nanny42 { position: relative; display: block; padding: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 22px; color: var(--green); text-decoration: none; background: #0d5d56; isolation: isolate; }
 .pg .pg-nn-ph { position: absolute; inset: 0; display: block; overflow: hidden; }
 .pg .pg-nn-ph img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
@@ -53,7 +53,7 @@ html.pg-lang-out .pg-layer .pg-dock { transform: none; }
 .pg a.pg-nanny42:active { transform: scale(.985); }
 @media (max-width: 860px) { .pg .pg-nn-row a.pg-nanny42 { flex: 0 0 74%; max-width: 320px; scroll-snap-align: start; } }
 
-/* ---------- страница няни ---------- */
+/* ---------- страница зооняни ---------- */
 .pg .pg-nnp { padding-top: calc(var(--sat) + 84px); }
 .pg .pg-nnp-back { margin-bottom: 10px; }
 .pg .pg-nnp-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -84,7 +84,7 @@ html.pg-lang-out .pg-layer .pg-dock { transform: none; }
 /* без «оттягивания» страницы вниз (Safari тогда показывает полоску с названием сайта над шапкой) */
 html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
 
-/* няни: компактная карточка — круглое фото, имя, коротко о себе, «Подробнее» и «Заказать» */
+/* зооняни: компактная карточка — круглое фото, имя, коротко о себе, «Подробнее» и «Заказать» */
 .pg .pg-nn43-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 700px) { .pg .pg-nn43-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
 @media (min-width: 1080px) { .pg .pg-nn43-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -113,7 +113,7 @@ html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
 .pg .pg-rcard.pg-rv-from { animation: pgRvFrom 1.6s ease-out; }
 @keyframes pgRvFrom { 0%, 40% { box-shadow: 0 0 0 3px var(--green); } 100% { box-shadow: 0 0 0 0 transparent; } }
 
-/* 42.3 страница няни: фото крупно, на всю ширину; если не помещается — обрезается только снизу (лицо сверху не трогаем) */
+/* 42.3 страница зооняни: фото крупно, на всю ширину; если не помещается — обрезается только снизу (лицо сверху не трогаем) */
 .pg .pg-nnp-ph { width: 100%; max-width: 480px; aspect-ratio: 4 / 5; overflow: hidden; justify-self: center; }
 .pg .pg-nnp-ph .pg-nn-bg { display: none; }
 .pg .pg-nnp-ph .pg-nn-img { object-fit: cover; object-position: 50% 0; }
@@ -165,7 +165,7 @@ html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
   .pg .pg-svc .pg-card .pg-ph.pg-slider { aspect-ratio: 5 / 2; height: auto; border-radius: 20px; }
   .pg .pg-svc .pg-card > .pg-btn { margin-top: auto; }
 
-  /* няни: 3 в ряд, карточки повыше */
+  /* зооняни: 3 в ряд, карточки повыше */
   .pg .pg-nn43-list { gap: 18px; }
   .pg .pg-card.pg-nn43 { padding: 18px; gap: 14px; border-radius: 24px; transition: box-shadow .2s, transform .2s; }
   .pg .pg-card.pg-nn43:hover { box-shadow: 0 14px 34px rgba(2, 76, 70, .1); transform: translateY(-2px); }
@@ -174,7 +174,7 @@ html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
   .pg .pg-nn43-bio { min-height: 40px; }
 }
 
-/* 42.8: место в рейтинге нянь */
+/* 42.8: место в рейтинге зоонянь */
 .pg .pg-nn-place { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: #eef3ef; color: var(--green); font-size: 12.5px; font-weight: 800; letter-spacing: .01em; white-space: nowrap; }
 .pg .pg-nn-place.pg-top1 { background: linear-gradient(135deg, #F5C15A, #E9A23B); color: #3b2500; }
 .pg .pg-nn-place.pg-top2 { background: linear-gradient(135deg, #E3E7EA, #C5CDD3); color: #22313a; }
@@ -186,7 +186,7 @@ html.pg-html, html.pg-html body { overscroll-behavior-y: none; }
 /* ===== 42.9: шапка всегда одинаковая — светлая, без «стекла» и вспышек при прокрутке; контент мягко уходит под неё ===== */
 .pg-layer .pg-nav.pg-nav-solid{background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:blur(16px) saturate(140%)!important;backdrop-filter:blur(16px) saturate(140%)!important;box-shadow:0 8px 28px rgba(2,76,70,.10),0 0 0 .5px rgba(2,76,70,.08)!important;transition:none!important}
 .pg-layer .pg-nav.pg-nav-solid::before,.pg-layer .pg-nav.pg-nav-solid::after{display:none!important}
-/* 42.9: карточка няни — портрет сверху, имя ✓ и место рядом, «О себе» */
+/* 42.9: карточка зооняни — портрет сверху, имя ✓ и место рядом, «О себе» */
 .pg .pg-card.pg-nn49{padding:10px 10px 14px;gap:10px;overflow:hidden}
 .pg .pg-nn49-ph{position:relative;display:block;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#F4F6F3}
 .pg .pg-nn49-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}

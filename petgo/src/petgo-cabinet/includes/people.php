@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 /* ============================================================
    34.3: КЛИЕНТЫ И ОБЩЕЕ (в базовом плагине — нужно и приложению, и сайту, и кабинету клиента)
    роль «Клиент», ID и никнеймы, питомцы клиента, чат клиента с менеджером, сообщения PetGo клиенту,
-   отчёт няни (настроение, что сделано), единый набор значков
+   отчёт зооняни (настроение, что сделано), единый набор значков
    ============================================================ */
 add_action('init', 'petgo_cl_role', 4);
 
@@ -263,7 +263,7 @@ function petgo_rep_did($svc) {
         : array('feed' => 'Покормила', 'water' => 'Свежая вода', 'litter' => 'Лоток / уборка', 'play' => 'Поиграли', 'walk' => 'Погуляли', 'meds' => 'Дала лекарство');
 }
 
-/* поля отчёта в форме завершения у няни */
+/* поля отчёта в форме завершения у зооняни */
 function petgo_rep_fields($oid) {
     $svc = petgo_o($oid, 'service');
     $h   = '<div class="pgr"><div class="pgr-h">' . esc_html(petgo_t('rep_t')) . '</div><div class="pgr-mood" role="radiogroup">';
@@ -318,7 +318,7 @@ function petgo_cl_sys($uid, $body, $kind = 'sys', $subj = 0) {
     if (!$cid) {
         return 0;
     }
-    /* 34.6: одно и то же уведомление (например, «Оцените няню» по одному заказу) — только один раз */
+    /* 34.6: одно и то же уведомление (например, «Оцените зооняню» по одному заказу) — только один раз */
     $dup = $subj
         ? (int) $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . petgo_tb('msgs') . ' WHERE chat_id=%d AND user_id=0 AND kind=%s AND subject_id=%d LIMIT 1', $cid, $kind, (int) $subj))
         : (int) $wpdb->get_var($wpdb->prepare('SELECT id FROM ' . petgo_tb('msgs') . ' WHERE chat_id=%d AND user_id=0 AND body=%s AND ts>%d LIMIT 1', $cid, $body, time() - 120));

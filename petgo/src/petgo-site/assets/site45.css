@@ -2,7 +2,7 @@
    PetGo — сайт 42.38–42.39. Подключается последним.
    1. Скелетон: только серый, у каждой страницы свой
    2. Главный экран: текст и фото появляются вместе, просто плавно; пока фото грузится — его размытая копия
-   13. «Наши няни» на главной в телефоне — как на странице «Няни»: две карточки в ряд, лицо открыто
+   13. «Наши зооняни» на главной в телефоне — как на странице «Зооняни»: две карточки в ряд, лицо открыто
    ============================================================ */
 
 /* ---------- 1. СКЕЛЕТОН ----------
@@ -124,7 +124,7 @@
 }
 
 /* ---------- 4. ТАРИФЫ: все карточки белые; «Выгул собак» — зелёная рамка и зелёная полоса «Самый популярный» сверху ----------
-   Неделя: крупно — цена одного визита, ниже — сумма за все 7 (цена никогда не ниже ставки няни). */
+   Неделя: крупно — цена одного визита, ниже — сумма за все 7 (цена никогда не ниже ставки зооняни). */
 .pg .pg-pr-grid { padding-top: 38px; align-items: stretch; }
 .pg .pg-pr-card { box-shadow: 0 1px 2px rgba(2, 76, 70, .04), 0 14px 30px -22px rgba(2, 76, 70, .28); }
 .pg .pg-pr-pop { background: #fff; color: var(--green); border: 2px solid var(--green); border-top-left-radius: 0; border-top-right-radius: 0;
@@ -194,17 +194,18 @@
 html.pg-html, html.pg-html body { overscroll-behavior-y: auto; }
 html.pg-html { background-color: #F7F6F0; }
 
-/* ---------- 10. РОВНЫЕ РАССТОЯНИЯ МЕЖДУ БЛОКАМИ: телефон — 56px, ноутбук — 80px; от заголовка страницы до блока — меньше ---------- */
-.pg main > .pg-sec:not(:first-child) { padding-top: 28px; }
-.pg main > .pg-sec:not(:last-child) { padding-bottom: 28px; }
-.pg main > .pg-phead + .pg-sec { padding-top: 22px; }
-.pg main > .pg-hero + .pg-sec { padding-top: 48px; }
+/* ---------- 10. РОВНЫЕ РАССТОЯНИЯ МЕЖДУ БЛОКАМИ (42.40): телефон — 88px (было 56), ноутбук — 96px (было 80) ----------
+   От заголовка страницы до первого блока — меньше. Первый экран — как был. */
+.pg main > .pg-sec:not(:first-child) { padding-top: 44px; }
+.pg main > .pg-sec:not(:last-child) { padding-bottom: 44px; }
+.pg main > .pg-phead + .pg-sec { padding-top: 26px; }
+.pg main > .pg-hero + .pg-sec { padding-top: 60px; }
 .pg main > .pg-sec.pg-sec-top { padding-top: calc(var(--sat, 0px) + 100px); }
 @media (min-width: 861px) {
-  .pg main > .pg-sec:not(:first-child) { padding-top: 40px; }
-  .pg main > .pg-sec:not(:last-child) { padding-bottom: 40px; }
+  .pg main > .pg-sec:not(:first-child) { padding-top: 48px; }
+  .pg main > .pg-sec:not(:last-child) { padding-bottom: 48px; }
   .pg main > .pg-phead + .pg-sec { padding-top: 36px; }
-  .pg main > .pg-hero + .pg-sec { padding-top: 56px; }
+  .pg main > .pg-hero + .pg-sec { padding-top: 64px; }
   .pg main > .pg-sec.pg-sec-top { padding-top: calc(var(--sat, 0px) + 128px); }
 }
 
@@ -234,7 +235,7 @@ html.pg-html { background-color: #F7F6F0; }
   .pg .pg-tl li p { max-width: 300px; line-height: 1.45; text-wrap: pretty; }
 }
 
-/* ---------- 13. «НАШИ НЯНИ» НА ГЛАВНОЙ: в телефоне — как на странице «Няни» (42.39) ----------
+/* ---------- 13. «НАШИ ЗООНЯНИ» НА ГЛАВНОЙ: в телефоне — как на странице «Зооняни» (42.39) ----------
    Две карточки в ряд, карточка вытянута вверх (3:4), на стекле внизу — только имя и оценка: лицо не закрыто.
    Без прокрутки вбок, поэтому тень у карточек мягкая и ничем не обрезается. Планшет — четыре в ряд, как на ноутбуке. */
 @media (max-width: 860px) {

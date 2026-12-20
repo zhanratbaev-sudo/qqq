@@ -72,7 +72,7 @@ function petgo_event($name, $data = array()) {
     do_action('petgo_event_' . $name, (array) $data);
 }
 
-/* события заказа (назначен, пришла няня, гуляют, завершён, отменён) — тоже в общий поток */
+/* события заказа (назначен, пришла зооняня, гуляют, завершён, отменён) — тоже в общий поток */
 add_action('petgo_order_event', 'petgo_api_order_event', 5, 2);
 function petgo_api_order_event($oid, $ev) {
     petgo_event('order_' . sanitize_key($ev), array('order' => (int) $oid));

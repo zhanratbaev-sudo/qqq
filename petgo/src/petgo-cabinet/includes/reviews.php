@@ -84,7 +84,7 @@ function petgo_rv_photos($r) {
     return $o;
 }
 
-/* 42.8: отзыв всегда принадлежит тому, кто выполнил заказ. Сменили няню в заказе — отзыв переходит к ней.
+/* 42.8: отзыв всегда принадлежит тому, кто выполнил заказ. Сменили зооняню в заказе — отзыв переходит к ней.
    Раз в час сверяем старые отзывы (например, оставленные до того, как заказ передали другому). */
 function petgo_rv_sync_nanny($oid = 0) {
     global $wpdb;
@@ -111,7 +111,7 @@ add_action('init', function () {
     }
 }, 30);
 
-/* рейтинг няни по опубликованным отзывам */
+/* рейтинг зооняни по опубликованным отзывам */
 function petgo_nanny_rating($uid) {
     global $wpdb;
     $r = $wpdb->get_row($wpdb->prepare('SELECT AVG(rating) a, COUNT(*) n FROM ' . petgo_tb('reviews') . " WHERE nanny_id=%d AND status='ok'", (int) $uid));

@@ -927,7 +927,7 @@ html.pgkb-open .pgc-box{max-height:calc(100vh - var(--pgkb,0px) - var(--sat) - 2
 .pgcl-bi .pgc-rqh{align-items:center;gap:10px}.pgcl-bi .pgc-rqh b{flex:1}.pgcl-bi p{margin-top:6px}
 .pgcl-joined{font-weight:600;color:var(--ac)}
 
-/* живая прогулка у няни */
+/* живая прогулка у зооняни */
 .pgt{margin:12px 0;padding:14px;border-radius:var(--r);background:var(--cell);box-shadow:0 0 0 .5px var(--ln)}
 .pgt-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pgt-h b{font-size:16px}.pgt-h small{margin-left:auto;color:var(--mu);font-size:13px}
@@ -1015,7 +1015,7 @@ html:has(.pgc-modal.pgc-full.open) #pgc-in,html:has(.pgc-modal.pgc-full.open) .p
 }
 .pgc-modal.pgc-full .pgf .pgf-go{bottom:calc(var(--pgkb,0px) + var(--sab) + 8px)}
 .pgkb .pgkb-tl{pointer-events:none}
-/* 34.2: отчёт няни при завершении — настроение питомца и что сделано */
+/* 34.2: отчёт зооняни при завершении — настроение питомца и что сделано */
 .pgr{margin:0 0 12px;padding:14px;border-radius:var(--r);background:var(--cell);box-shadow:0 0 0 .5px var(--ln)}
 .pgr-h{font-size:15px;font-weight:600;margin:0 0 10px}
 .pgr-mood{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 12px}
@@ -1109,7 +1109,7 @@ html.pgc-theming *,html.pgc-theming *::before,html.pgc-theming *::after{transiti
 .pgc .pgc-ptr.spin i{animation:pgRot .7s linear infinite!important}
 }
 /* ============================================================
-   34.7 QR-КОД ХОЗЯИНА: кнопки няни и сканер на весь экран
+   34.7 QR-КОД ХОЗЯИНА: кнопки зооняни и сканер на весь экран
    ============================================================ */
 .pgq{display:flex;flex-direction:column;gap:10px}
 .pgq-f{display:flex;flex-direction:column;gap:10px;margin:0}
@@ -1372,7 +1372,7 @@ html:has(.pgc-modal.pgc-full.open) #pgc-in,html:has(.pgc-modal.pgc-full.open) .p
 .pgc-upd.busy .pgc-upd-sp{display:inline-block}
 .pgc-upd.busy .pgc-upd-b span{opacity:.85}
 @keyframes pgcUpdSp{to{transform:rotate(360deg)}}
-/* 42.8: журнал — выбор сотрудника и отчёты нянь */
+/* 42.8: журнал — выбор сотрудника и отчёты зоонянь */
 .pgc-logf{margin:4px 0 10px}
 .pgc-logf select{max-width:320px}
 .pgc-reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
@@ -1441,7 +1441,7 @@ html:has(.pgc-modal.pgc-full.open) .pgc-rail{visibility:visible}
 .pgc-ov .pgc-ovb{padding:28px 32px 64px}
 html:has(.pgc-ov.open) .pgc-nav,html:has(.pgc-ov.open) .pgc-fab{visibility:hidden}
 }
-/* 42.10: подтверждение няни */
+/* 42.10: подтверждение зооняни */
 .pgc-vfy{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:12px 0;padding:12px 14px;border-radius:16px;background:var(--so)}
 .pgc-vfy>span:not(.pgc-vfy-ic){flex:1 1 220px;min-width:0}
 .pgc-vfy b{display:block;font-size:15px}
@@ -1488,7 +1488,7 @@ details.pgc-scr[open] .pgc-grip{display:none}
 html.pgc-nosel,html.pgc-nosel *{-webkit-user-select:none!important;user-select:none!important}
 .pgc-saved>[data-sid] .pgc-rank{color:var(--ac)}
 
-/* 42.15 няня принимает или отказывается */
+/* 42.15 зооняня принимает или отказывается */
 .pgc-nnr{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;border:1.5px solid #1E9A5F}
 .pgc-nnr b{font-size:17px}
 .pgc-nnr p{margin:0}

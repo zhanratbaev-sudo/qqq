@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: PetGo Клиент
- * Description: Кабинет клиента на сайте PetGo: вход и регистрация, питомцы, заказ выгула и визитов, карта прогулки, отчёты нянь, отзывы, чат с менеджером и помощником. Своё оформление (стиль iPhone в цветах PetGo, светлая и тёмная тема). Нужны «PetGo Кабинет» и «PetGo Сайт».
- * Version: 42.33.0
+ * Description: Кабинет клиента на сайте PetGo: вход и регистрация, питомцы, заказ выгула и визитов, карта прогулки, отчёты зоонянь, отзывы, чат с менеджером и помощником. Своё оформление (стиль iPhone в цветах PetGo, светлая и тёмная тема). Нужны «PetGo Кабинет» и «PetGo Сайт».
+ * Version: 42.34.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 }
 
 define('PETGO_CLIENT_FILE', __FILE__);
-define('PETGO_CLIENT_VER', '42.33.0');
+define('PETGO_CLIENT_VER', '42.34.0');
 
 add_action('plugins_loaded', function () {
     if (!defined('PETGO_VER') || !defined('PETGO_SITE_FILE')) {

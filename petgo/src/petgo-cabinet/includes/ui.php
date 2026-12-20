@@ -159,7 +159,7 @@ function petgo_nav_data($adm) {
     } else {
         $items['cur']  = array(petgo_t('cur_orders'), petgo_page_url(array('pg' => 'orders', 'st' => 'cur')), 'cur', 'm');
         $items['done'] = array(petgo_t('fl_done'), petgo_page_url(array('pg' => 'orders', 'st' => 'done')), 'done', 'm');
-        /* 41.0: у няни ещё «Взять», «Доход», «Профиль» — меню на всю ширину */
+        /* 41.0: у зооняни ещё «Взять», «Доход», «Профиль» — меню на всю ширину */
         $items = (array) apply_filters('petgo_nanny_nav', $items);
         $pg  = petgo_cur_pg();
         $cur = isset($items[$pg]) ? $pg : ((isset($_GET['st']) && $_GET['st'] === 'done') ? 'done' : 'cur');
@@ -414,7 +414,7 @@ function petgo_empty($icon, $text) {
     return '<div class="pgc-emptyst">' . petgo_icon($icon) . '<p>' . esc_html($text) . '</p></div>';
 }
 
-/* плитки сверху у няни: одна широкая сверху, две под ней */
+/* плитки сверху у зооняни: одна широкая сверху, две под ней */
 function petgo_nanny_tiles($act, $done_n) {
     $d = new DateTime('now', petgo_tz());
     $d->setTime(0, 0, 0);
@@ -589,7 +589,7 @@ function petgo_render_app() {
        уходит вверх, а в шапке появляется короткий заголовок */
     echo '<h1 class="pgc-lt" aria-hidden="true">' . esc_html(petgo_page_title($adm)) . '</h1>';
     petgo_flash_show();
-    /* 41.0: сверху страницы (не поверх) — например, бейдж няни перед заказом */
+    /* 41.0: сверху страницы (не поверх) — например, бейдж зооняни перед заказом */
     do_action('petgo_app_top', $adm);
     if ($adm) {
         petgo_render_admin();

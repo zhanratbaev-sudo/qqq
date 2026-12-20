@@ -203,10 +203,10 @@
     if (t.hasAttribute("data-close")) { closeSheet(); return; }
     var id = t.getAttribute("data-sheet");
     openSheet(id);
-    /* «Выбрать эту няню»: имя няни сразу в комментарии заявки */
+    /* «Выбрать эту зооняню»: имя зооняни сразу в комментарии заявки */
     var note = t.getAttribute("data-note"), sh = $("pg-sheet-" + id), ta = sh ? sh.querySelector('textarea[name="note"]') : null;
     if (note && ta && ta.value.indexOf(note) < 0) ta.value = note + (ta.value ? "\n" + ta.value : "");
-    /* 41.0: выбранная няня уходит в заявку отдельным полем */
+    /* 41.0: выбранная зооняня уходит в заявку отдельным полем */
     var nn = sh ? sh.querySelector('input[name="nanny"]') : null;
     if (nn) nn.value = t.getAttribute("data-nanny") || "";
   });

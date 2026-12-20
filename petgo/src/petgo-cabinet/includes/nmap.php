@@ -4,11 +4,11 @@ if (!defined('ABSPATH')) {
 }
 
 /* ============================================================
-   42.18 КАРТА НЯНЬ (для офиса)
-   Где каждая няня сейчас: во время заказа — живое место с телефона (обновляется само),
+   42.18 КАРТА ЗООНЯНЬ (для офиса)
+   Где каждая зооняня сейчас: во время заказа — живое место с телефона (обновляется само),
    вне заказа — только отмеченный ею район дома (следить за людьми вне работы нельзя).
-   Красные точки — заказы без няни: нажмите — видно ближайших нянь и кто свободен.
-   Нажмите в любом месте карты — список нянь по расстоянию до этой точки.
+   Красные точки — заказы без зооняни: нажмите — видно ближайших зоонянь и кто свободен.
+   Нажмите в любом месте карты — список зоонянь по расстоянию до этой точки.
    ============================================================ */
 
 function petgo_nmap_data() {
@@ -32,7 +32,7 @@ function petgo_nmap_data() {
             $NN[$n]['live'] = array('lat' => (float) $p[0], 'lng' => (float) $p[1], 'ago' => max(0, (int) round(($now - (int) $p[2]) / 60)), 'pet' => petgo_pet_name($o->ID), 'st' => petgo_o($o->ID, 'status'), 'oid' => (int) $o->ID);
         }
     }
-    /* следующий заказ каждой няни и заказы без няни на 7 дней */
+    /* следующий заказ каждой зооняни и заказы без зооняни на 7 дней */
     $ORD = array();
     $up  = petgo_orders(array('numberposts' => 300, 'meta_query' => array(array('key' => '_status', 'value' => array('new', 'assigned'), 'compare' => 'IN'))));
     usort($up, 'petgo_cmp_ts_asc');
@@ -60,7 +60,7 @@ function petgo_nmap_data() {
 }
 
 add_filter('petgo_app_title', function ($t, $pg) {
-    return $pg === 'nmap' ? 'Карта нянь' : $t;
+    return $pg === 'nmap' ? 'Карта зоонянь' : $t;
 }, 10, 2);
 
 add_filter('petgo_app_page', function ($done, $pg) {
@@ -69,11 +69,11 @@ add_filter('petgo_app_page', function ($done, $pg) {
     }
     $ll = petgo_leaflet_urls();
     echo '<div class="pgm">';
-    echo '<div class="pgm-legend"><span><i class="pgm-dot live"></i>На заказе — сейчас</span><span><i class="pgm-dot home"></i>Район дома</span><span><i class="pgm-dot ord"></i>Заказ без няни</span></div>';
-    echo '<p class="pgm-hint mu" data-pgm-hint>Нажмите на карте любое место или красную точку заказа — покажем, какая няня ближе.</p>';
+    echo '<div class="pgm-legend"><span><i class="pgm-dot live"></i>На заказе — сейчас</span><span><i class="pgm-dot home"></i>Район дома</span><span><i class="pgm-dot ord"></i>Заказ без зооняни</span></div>';
+    echo '<p class="pgm-hint mu" data-pgm-hint>Нажмите на карте любое место или красную точку заказа — покажем, какая зооняня ближе.</p>';
     echo '<div class="pgm-map" data-pgm data-js="' . esc_attr($ll['js']) . '" data-css="' . esc_attr($ll['css']) . '"><script type="application/json" data-pgm-d>' . wp_json_encode(petgo_nmap_data()) . '</script></div>';
     echo '<div class="pgc-card pgm-list" data-pgm-list></div>';
-    echo '<p class="mu pgm-note">Живое место видно только во время заказа («на месте» и «с питомцем»), пока у няни открыто приложение. Вне работы — только район, который няня сама отметила в профиле.</p>';
+    echo '<p class="mu pgm-note">Живое место видно только во время заказа («на месте» и «с питомцем»), пока у зооняни открыто приложение. Вне работы — только район, который зооняня сама отметила в профиле.</p>';
     echo '</div>';
     return true;
 }, 10, 2);
@@ -89,7 +89,7 @@ add_action('wp_ajax_petgo_nmap', function () {
 /* вход: строка в «Настройках» и кнопка над списком заказов */
 add_filter('petgo_settings_rows', function ($rows) {
     if (petgo_can('office')) {
-        $rows[] = array('icon' => 'map', 'title' => 'Карта нянь', 'sub' => 'Кто где сейчас и кто ближе к заказу', 'url' => petgo_page_url(array('pg' => 'nmap')));
+        $rows[] = array('icon' => 'map', 'title' => 'Карта зоонянь', 'sub' => 'Кто где сейчас и кто ближе к заказу', 'url' => petgo_page_url(array('pg' => 'nmap')));
     }
     return $rows;
 }, 5);

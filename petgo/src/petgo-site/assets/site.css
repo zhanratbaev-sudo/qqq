@@ -666,7 +666,7 @@ button.pg-btn.pg-btn-primary:hover, button.pg-btn.pg-btn-primary:focus { box-sha
 .pg-layer .pg-kb-num .pg-k { height: 52px; font-size: 25px; }
 
 /* ============================================================
-   29.1: номер вверху, меню без тени, плавные переходы, ленты фото с отступом, факты на «Нянях»
+   29.1: номер вверху, меню без тени, плавные переходы, ленты фото с отступом, факты на «Зоонянях»
    ============================================================ */
 /* вверху справа — номер телефона */
 .pg-layer .pg-nav .pg-btn.pg-nav-call { gap: 7px; padding: 0 18px 0 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -683,7 +683,7 @@ button.pg-btn.pg-btn-primary:hover, button.pg-btn.pg-btn-primary:focus { box-sha
 .pg-layer .pg-dock { box-shadow: var(--g-rim), inset 0 0 0 .5px rgba(2, 76, 70, .1); }
 .pg-layer .pg-dock-ai i { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 4px rgba(var(--g-rgb), .95); }
 
-/* «Няни»: блоки не сжимаются, текст не выходит за края */
+/* «Зооняни»: блоки не сжимаются, текст не выходит за края */
 .pg .pg-g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 .pg .pg-grid > * { min-width: 0; }
 .pg .pg-fact { flex-direction: row; align-items: center; }
@@ -736,7 +736,7 @@ button.pg-btn.pg-btn-primary:hover, button.pg-btn.pg-btn-primary:focus { box-sha
 body:not(.pg-body) .pg { width: 100vw !important; max-width: 100vw !important; margin-left: calc(50% - 50vw) !important; margin-right: calc(50% - 50vw) !important; }
 
 /* ============================================================
-   33.11: языки (RU · KZ · EN), няни из приложения
+   33.11: языки (RU · KZ · EN), зооняни из приложения
    ============================================================ */
 .pg-layer .pg-langs, .pg .pg-langs { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--fill); flex: none; }
 .pg-layer .pg-langs a, .pg .pg-langs a { min-width: 36px; height: 30px; padding: 0 9px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; font-weight: 600; letter-spacing: .03em; color: var(--green); opacity: .62; text-decoration: none; transition: opacity .2s, background .2s; }
@@ -756,7 +756,7 @@ body:not(.pg-body) .pg { width: 100vw !important; max-width: 100vw !important; m
 }
 @keyframes pgLangIn { from { opacity: 0; transform: translate(-50%, -6px) scale(.9); } to { opacity: 1; transform: translateX(-50%); } }
 
-/* няни */
+/* зооняни */
 .pg .pg-nannies { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .pg .pg-nanny { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 30px; background: #fff; box-shadow: var(--sh); min-width: 0; }
 .pg .pg-nanny-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -1161,7 +1161,7 @@ html.pg-lang-in .pg-langs a.on { animation: pgLangPop 250ms 100ms var(--ease-out
 .pg .pg-seo-in p { margin: 12px 0 0; font-size: 16px; line-height: 1.6; color: var(--muted, rgba(2, 76, 70, .7)); }
 
 /* ============================================================
-   39.1 СТРАНИЦЫ УСЛУГ ДЛЯ ПОИСКА: «Выгул собак в Алматы», «Няня для кошек в Алматы»
+   39.1 СТРАНИЦЫ УСЛУГ ДЛЯ ПОИСКА: «Выгул собак в Алматы», «Зооняня для кошек в Алматы»
    ============================================================ */
 .pg .pg-land-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 28px; align-items: center; }
 .pg .pg-land-copy { display: flex; flex-direction: column; gap: 18px; }

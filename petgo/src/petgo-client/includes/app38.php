@@ -5,8 +5,8 @@ if (!defined('ABSPATH')) {
 
 /* ============================================================
    38.1 КАБИНЕТ ПО МАКЕТУ «PetGo»
-   Главная: город и колокольчик, приветствие, поиск няни, услуги плитками, акция, «Наши няни».
-   Профиль няни, избранные няни, уведомления, профиль клиента со скидкой и меню.
+   Главная: город и колокольчик, приветствие, поиск зооняни, услуги плитками, акция, «Наши зооняни».
+   Профиль зооняни, избранные зооняни, уведомления, профиль клиента со скидкой и меню.
    Разметка — здесь, поведение — assets/client.js (раздел 38.1), оформление — assets/client.css (раздел 38.1).
    ============================================================ */
 
@@ -37,11 +37,11 @@ function petgo_cl_ic($n, $cls = 'pg-i') {
     return isset($P[$n]) ? '<svg class="' . esc_attr($cls) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $P[$n] . '</svg>' : '';
 }
 
-/* ---------- няни: карточки, профиль, отзывы ---------- */
+/* ---------- зооняни: карточки, профиль, отзывы ---------- */
 function petgo_cl_nannies38() {
     global $wpdb;
     $out = array();
-    /* 39.0: места нянь — у кого больше хороших отзывов (4–5 звёзд), тот выше; дальше — средняя оценка и опыт */
+    /* 39.0: места зоонянь — у кого больше хороших отзывов (4–5 звёзд), тот выше; дальше — средняя оценка и опыт */
     $good = array();
     foreach ((array) $wpdb->get_results('SELECT nanny_id, COUNT(*) n FROM ' . petgo_tb('reviews') . " WHERE status='ok' AND rating>=4 GROUP BY nanny_id") as $r) {
         $good[(int) $r->nanny_id] = (int) $r->n;
@@ -75,12 +75,12 @@ function petgo_cl_favs($uid) {
     return is_array($f) ? array_values(array_map('intval', $f)) : array();
 }
 
-/* карточка няни на главной и в списке (по макету «Nearby sitters») */
+/* карточка зооняни на главной и в списке (по макету «Nearby sitters») */
 function petgo_cl_nanny_card($n, $fav, $price) {
     $L = 'petgo_site_l';
     $pl = isset($n['place']) ? (int) $n['place'] : 0;
     $h = '<button type="button" class="pg-b pgk-nc" data-k-nanny="' . (int) $n['id'] . '"><span class="pgk-nc-av">' . petgo_cl_av($n['img'], $n['name']) . ($pl ? '<i class="pgk-place p' . min(4, $pl) . '" aria-label="' . esc_attr(petgo_site_lf('%s место', $pl)) . '">' . $pl . '</i>' : '') . '</span><span class="pgk-nc-b"><b>' . esc_html($n['name']) . petgo_cl_ic('verified', 'pg-i pgk-ver') . '</b>';
-    $h .= '<span class="pgk-nc-r">' . ($n['rate'] ? petgo_cl_icon('star', 'pg-i pgk-star') . '<em>' . esc_html(number_format((float) $n['rate'], 1, petgo_site_lang() === 'en' ? '.' : ',', '')) . '</em> <small>(' . esc_html((int) $n['rn'] . ' ' . petgo_site_n((int) $n['rn'], array('отзыв', 'отзыва', 'отзывов'))) . ')</small>' : '<small>' . esc_html($L('Новая няня')) . '</small>') . '</span>';
+    $h .= '<span class="pgk-nc-r">' . ($n['rate'] ? petgo_cl_icon('star', 'pg-i pgk-star') . '<em>' . esc_html(number_format((float) $n['rate'], 1, petgo_site_lang() === 'en' ? '.' : ',', '')) . '</em> <small>(' . esc_html((int) $n['rn'] . ' ' . petgo_site_n((int) $n['rn'], array('отзыв', 'отзыва', 'отзывов'))) . ')</small>' : '<small>' . esc_html($L('Новая зооняня')) . '</small>') . '</span>';
     $h .= '<span class="pgk-nc-m"><small>' . petgo_cl_ic('walk', 'pg-i') . esc_html((int) $n['done'] . ' ' . petgo_site_n((int) $n['done'], array('заказ', 'заказа', 'заказов'))) . '</small>' . (petgo_cl_free_hour() ? '<small class="pgk-nc-p"><b>0 ₸</b> · ' . esc_html($L('первый час')) . '</small>' : ($price ? '<small class="pgk-nc-p">' . esc_html($L('от')) . ' <b>' . esc_html(petgo_site_money($price)) . ' ₸</b> / ' . esc_html($L('час')) . '</small>' : '')) . '</span></span>';
     $h .= '<i class="pgk-nc-fav' . (in_array((int) $n['id'], $fav, true) ? ' on' : '') . '" data-k-fav="' . (int) $n['id'] . '" role="button" aria-label="' . esc_attr($L('В избранное')) . '">' . petgo_cl_ic('heart') . '</i></button>';
     return $h;
@@ -98,7 +98,7 @@ function petgo_cl_home38_top($u, $hi) {
     $h .= '<header class="pgk-hd pgk-hello' . ($nn ? ' noname' : '') . '" data-title="' . esc_attr($nn ? 'PetGo' : $first[0]) . '"><h1><span data-k-hello>' . esc_html($nn ? rtrim($L($hi), ',') . '!' : $L($hi)) . '</span>' . ($nn ? ' ' : '<br>' . esc_html($first[0]) . ' ') . '<span class="pgk-wave" aria-hidden="true">👋</span></h1><p' . ($wx ? ' class="pgk-wx-tip"' : '') . '>' . esc_html($wx ? $wx['tip'] : $L('Лучший уход для вашего питомца')) . '</p></header>';
     /* 39.1: тестовая неделя — полоса под приветствием */
     $h .= function_exists('petgo_tw_ribbon') ? petgo_tw_ribbon() : '';
-    $h .= '<div class="pgk-search"><button type="button" class="pg-b pgk-sbar" data-k-nannies="search">' . petgo_cl_ic('search') . '<span>' . esc_html($L('Поиск няни…')) . '</span></button><button type="button" class="pg-b pgk-sfilt" data-k-nfilter aria-label="' . esc_attr($L('Сортировка')) . '">' . petgo_cl_ic('sliders') . '</button></div>';
+    $h .= '<div class="pgk-search"><button type="button" class="pg-b pgk-sbar" data-k-nannies="search">' . petgo_cl_ic('search') . '<span>' . esc_html($L('Поиск зооняни…')) . '</span></button><button type="button" class="pg-b pgk-sfilt" data-k-nfilter aria-label="' . esc_attr($L('Сортировка')) . '">' . petgo_cl_ic('sliders') . '</button></div>';
     return $h;
 }
 
@@ -168,7 +168,7 @@ function petgo_cl_home38_nannies($uid, $nn) {
     $pr    = petgo_cl_book_prices($uid);
     $price = isset($pr['walk']) ? (int) $pr['walk'] : 0;
     $fav   = petgo_cl_favs($uid);
-    $h     = '<div class="pgk-sec-h"><h2 class="pgk-h2">' . esc_html($L('Наши няни')) . '</h2><button type="button" class="pg-b pgk-see" data-k-nannies="all">' . esc_html($L('Все')) . ' →</button></div><div class="pgk-ncs">';
+    $h     = '<div class="pgk-sec-h"><h2 class="pgk-h2">' . esc_html($L('Наши зооняни')) . '</h2><button type="button" class="pg-b pgk-see" data-k-nannies="all">' . esc_html($L('Все')) . ' →</button></div><div class="pgk-ncs">';
     foreach (array_slice($nn, 0, 3) as $n) {
         $h .= petgo_cl_nanny_card($n, $fav, $price);
     }
@@ -193,7 +193,7 @@ function petgo_cl_profile38($u) {
     $h .= '<div class="pgk-list pgk-menu">';
     $h .= $row(petgo_cl_ic('paw'), $L('Мои питомцы'), 'data-k-tab="home" data-k-goto="pets"');
     $h .= $row(petgo_cl_ic('cal'), $L('Мои заказы'), 'data-k-tab="walks"');
-    $h .= $row(petgo_cl_ic('heart'), $L('Избранные няни'), 'data-k-nannies="fav"');
+    $h .= $row(petgo_cl_ic('heart'), $L('Избранные зооняни'), 'data-k-nannies="fav"');
     $h .= $row(petgo_cl_ic('bell'), $L('Уведомления'), 'data-k-notifs');
     if (function_exists('petgo_ct_ready') && petgo_ct_ready()) {
         $h .= $row(petgo_cl_ic('doc'), $L('Договор'), 'data-k-ct');
@@ -213,7 +213,7 @@ function petgo_cl_about_html() {
     if (!empty($c['slides'][0]['t'])) {
         $h .= '<p class="pgk-ab-lead"><b>' . esc_html(petgo_site_tx($c['slides'][0]['t'])) . '</b>' . (!empty($c['slides'][0]['s']) ? ' ' . esc_html(petgo_site_tx($c['slides'][0]['s'])) : '') . '</p>';
     }
-    /* цифры: средняя оценка, отзывы, няни, выполненные заказы */
+    /* цифры: средняя оценка, отзывы, зооняни, выполненные заказы */
     $rv  = function_exists('petgo_site_reviews') ? (array) petgo_site_reviews() : array();
     $nn  = petgo_site_nannies();
     $st  = array();
@@ -222,7 +222,7 @@ function petgo_cl_about_html() {
         $st[] = array(number_format($avg, 1, petgo_site_lang() === 'en' ? '.' : ',', ''), count($rv) . ' ' . petgo_site_n(count($rv), array('отзыв', 'отзыва', 'отзывов')), 'star');
     }
     if ($nn) {
-        $st[] = array((string) count($nn), $L('нянь в команде'), 'paw');
+        $st[] = array((string) count($nn), $L('зоонянь в команде'), 'paw');
         $done = array_sum(array_map('intval', wp_list_pluck($nn, 'done')));
         if ($done > 0) {
             $st[] = array((string) $done, petgo_site_n($done, array('заказ', 'заказа', 'заказов')) . ' ' . $L('выполнено'), 'check');
@@ -297,7 +297,7 @@ function petgo_cl_ai_fail($uid, $cid) {
 }
 
 /* ============================================================
-   ЗАПРОСЫ: избранные няни, уведомления
+   ЗАПРОСЫ: избранные зооняни, уведомления
    ============================================================ */
 add_action('petgo_cl_op', function ($op, $uid) {
     if ($op === 'fav') {
@@ -319,7 +319,7 @@ add_action('petgo_cl_op', function ($op, $uid) {
     }
 }, 10, 2);
 
-/* уведомления — сообщения PetGo клиенту (заказ подтверждён, няня пришла, отчёт, акции) */
+/* уведомления — сообщения PetGo клиенту (заказ подтверждён, зооняня пришла, отчёт, акции) */
 function petgo_cl_notifs($uid, $n = 40) {
     global $wpdb;
     $cid = function_exists('petgo_cl_chat') ? petgo_cl_chat($uid, false) : 0;
@@ -347,9 +347,9 @@ function petgo_cl_dict38() {
         'Алматы' => array('Алматы', 'Almaty'),
         'Уведомления' => array('Хабарламалар', 'Notifications'),
         'Лучший уход для вашего питомца' => array('Жануарыңызға ең жақсы күтім', 'The best care for your pet'),
-        'Поиск няни…' => array('Күтуші іздеу…', 'Search for pet sitters…'),
+        'Поиск зооняни…' => array('Күтуші іздеу…', 'Search for pet sitters…'),
         'Сортировка' => array('Сұрыптау', 'Sort'),
-        'Наши няни' => array('Біздің күтушілер', 'Our pet sitters'),
+        'Наши зооняни' => array('Біздің күтушілер', 'Our pet sitters'),
         '%s место' => array('%s-орын', 'Place %s'),
         'Фильтр' => array('Сүзгі', 'Filter'),
         'Сначала' => array('Алдымен', 'Sort by'),
@@ -362,10 +362,10 @@ function petgo_cl_dict38() {
         'и выше' => array('және жоғары', 'and up'),
         'Только избранные' => array('Тек таңдаулылар', 'Favorites only'),
         'Только с отзывами' => array('Тек пікірлері барлар', 'With reviews only'),
-        'Показать нянь: %s' => array('Күтушілерді көрсету: %s', 'Show sitters: %s'),
+        'Показать зоонянь: %s' => array('Күтушілерді көрсету: %s', 'Show sitters: %s'),
         'Сбросить' => array('Тазалау', 'Reset'),
-        'Места — по хорошим отзывам: чем их больше, тем выше няня.' => array('Орындар — жақсы пікірлер бойынша: көп болса, күтуші жоғары.', 'Places are based on good reviews: the more, the higher.'),
-        'нянь в команде' => array('күтуші командада', 'sitters on the team'),
+        'Места — по хорошим отзывам: чем их больше, тем выше зооняня.' => array('Орындар — жақсы пікірлер бойынша: көп болса, күтуші жоғары.', 'Places are based on good reviews: the more, the higher.'),
+        'зоонянь в команде' => array('күтуші командада', 'sitters on the team'),
         'выполнено' => array('орындалды', 'completed'),
         'Почему PetGo' => array('Неге PetGo', 'Why PetGo'),
         'Для собак' => array('Иттерге', 'For dogs'),
@@ -375,13 +375,13 @@ function petgo_cl_dict38() {
         'Помощник сейчас не может ответить. Ваше сообщение увидит менеджер и ответит здесь.' => array('Көмекші қазір жауап бере алмайды. Хабарламаңызды менеджер көріп, осында жауап береді.', 'The assistant cannot answer right now. A manager will see your message and reply here.'),
         'Срочно — позвоните:' => array('Шұғыл болса — қоңырау шалыңыз:', 'Urgent? Call:'),
         'Все' => array('Барлығы', 'See all'),
-        'Новая няня' => array('Жаңа күтуші', 'New sitter'),
+        'Новая зооняня' => array('Жаңа күтуші', 'New sitter'),
         'от' => array('бастап', 'from'),
         'час' => array('сағ', 'hour'),
         'В избранное' => array('Таңдаулыға', 'Add to favorites'),
         'Мои питомцы' => array('Менің жануарларым', 'My pets'),
         'Мои заказы' => array('Менің тапсырыстарым', 'My bookings'),
-        'Избранные няни' => array('Таңдаулы күтушілер', 'Favorite sitters'),
+        'Избранные зооняни' => array('Таңдаулы күтушілер', 'Favorite sitters'),
         'Избранные' => array('Таңдаулылар', 'Favorites'),
         'Помощь и поддержка' => array('Көмек және қолдау', 'Help & Support'),
         'О PetGo' => array('PetGo туралы', 'About PetGo'),
@@ -394,16 +394,16 @@ function petgo_cl_dict38() {
         'Личные данные' => array('Жеке деректер', 'Personal details'),
         'Рейтинг' => array('Рейтинг', 'Rating'),
         'Опыт' => array('Тәжірибе', 'Experience'),
-        'О няне' => array('Күтуші туралы', 'About'),
+        'О зооняне' => array('Күтуші туралы', 'About'),
         'В PetGo с %s года' => array('PetGo-да %s жылдан бері', 'With PetGo since %s'),
         'Проверена PetGo' => array('PetGo тексерген', 'Verified by PetGo'),
         'Заказать выгул или визит' => array('Серуен не келу тапсырысы', 'Book a walk or visit'),
         'Написать' => array('Жазу', 'Message'),
-        'Здравствуйте! Хочу заказать няню %s.' => array('Сәлеметсіз бе! %s күтушісіне тапсырыс бергім келеді.', 'Hello! I would like to book %s.'),
+        'Здравствуйте! Хочу заказать зооняню %s.' => array('Сәлеметсіз бе! %s күтушісіне тапсырыс бергім келеді.', 'Hello! I would like to book %s.'),
         'Пока нет уведомлений' => array('Әзірге хабарлама жоқ', 'No notifications yet'),
-        'Здесь появятся подтверждения заказов, приход няни и отчёты о прогулках.' => array('Мұнда тапсырыс растаулары, күтушінің келуі және серуен есептері пайда болады.', 'Booking confirmations, sitter arrivals and walk reports will appear here.'),
+        'Здесь появятся подтверждения заказов, приход зооняни и отчёты о прогулках.' => array('Мұнда тапсырыс растаулары, күтушінің келуі және серуен есептері пайда болады.', 'Booking confirmations, sitter arrivals and walk reports will appear here.'),
         'Больше уведомлений нет' => array('Басқа хабарлама жоқ', 'No more notifications for now'),
-        'Нет избранных нянь — нажмите ♡ на карточке няни.' => array('Таңдаулы күтуші жоқ — карточкадағы ♡ басыңыз.', 'No favorites yet. Tap ♡ on a sitter card.'),
+        'Нет избранных зоонянь — нажмите ♡ на карточке зооняни.' => array('Таңдаулы күтуші жоқ — карточкадағы ♡ басыңыз.', 'No favorites yet. Tap ♡ on a sitter card.'),
         'Никого не нашли' => array('Ешкім табылмады', 'Nobody found'),
         'Добавлено в избранное' => array('Таңдаулыға қосылды', 'Added to favorites'),
         'Убрано из избранного' => array('Таңдаулыдан алынды', 'Removed from favorites'),
@@ -416,7 +416,7 @@ add_filter('petgo_cl_cfg', function ($cfg) {
     foreach (array_keys(petgo_cl_dict38()) as $s) {
         $cfg['tr'][$s] = petgo_site_l($s);
     }
-    foreach (array('Выгул', 'Визит домой', 'Неделя визитов', 'Наши няни', 'Избранные няни', 'Рейтинг', 'Отзывы', 'Опыт') as $s) {
+    foreach (array('Выгул', 'Визит домой', 'Неделя визитов', 'Наши зооняни', 'Избранные зооняни', 'Рейтинг', 'Отзывы', 'Опыт') as $s) {
         $cfg['tr'][$s] = petgo_site_l($s);
     }
     return $cfg;

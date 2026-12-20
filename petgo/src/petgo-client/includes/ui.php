@@ -72,7 +72,7 @@ function petgo_cl_guest($app = false) {
     $h  .= '<p class="pgk-err" role="alert" hidden></p><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go"><span>' . esc_html($L('Создать кабинет')) . '</span><i class="pg-spin" aria-hidden="true"></i></button><p class="pgk-note">' . esc_html($L('Питомцы из нашей базы появятся сами')) . '</p>';
     $h  .= '<p class="pgk-switch">' . esc_html($L('Уже есть аккаунт?')) . ' <button type="button" class="pg-b" data-auth="in">' . esc_html($L('Войти')) . '</button></p></div></form>';
     $h  .= '</div></div>';
-    /* 42.33: без «Анкеты питомца без входа» и «Стать няней PetGo» — заявку можно оставить на сайте */
+    /* 42.33: без «Анкеты питомца без входа» и «Стать зооняней PetGo» — заявку можно оставить на сайте */
     /* вход по коду из почты */
     $e   = '<form class="pgk-form" data-op="petgo_cl_ecode" data-step2-btn="' . esc_attr($L('Войти')) . '" novalidate>' . $hp . '<p class="pgk-note pgk-note-l">' . esc_html($L('Пришлём код из 6 цифр на почту.')) . '</p><div class="pgk-list">' . petgo_cl_field('email', $L('Почта'), 'email', '', ' autocomplete="email" autocapitalize="none" inputmode="email" placeholder="name@mail.kz" required') . '<label class="pgk-f" data-step2 hidden><span>' . esc_html($L('Код из письма')) . '</span><input type="text" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label></div>';
     $e  .= '<p class="pgk-err" role="alert" hidden></p><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go"><span>' . esc_html($L('Получить код')) . '</span><i class="pg-spin" aria-hidden="true"></i></button></form>';
@@ -143,7 +143,7 @@ function petgo_cl_gate() {
    ВОШЕДШИЙ КЛИЕНТ
    ============================================================ */
 
-/* последний завершённый заказ без отзыва — кабинет сам предложит оценить няню */
+/* последний завершённый заказ без отзыва — кабинет сам предложит оценить зооняню */
 function petgo_cl_rv_due($uid) {
     foreach (petgo_cl_orders($uid, 10) as $o) {
         $st = petgo_o($o->ID, 'status');
@@ -170,7 +170,7 @@ function petgo_cl_upcoming($uid, $n = 3) {
         $st = petgo_o($o->ID, 'status');
         $ts = (int) petgo_o($o->ID, 'ts');
         $end = $ts + max(30, (int) petgo_o($o->ID, 'dur')) * MINUTE_IN_SECONDS;
-        /* 36.0: «идёт сейчас», но конец был больше 6 часов назад — няня забыла завершить; это уже не «ближайшие» */
+        /* 36.0: «идёт сейчас», но конец был больше 6 часов назад — зооняня забыла завершить; это уже не «ближайшие» */
         if ((in_array($st, array('arrived', 'picked'), true) && $end + 6 * HOUR_IN_SECONDS > time()) || ($st === 'assigned' && $end > time() - HOUR_IN_SECONDS) || ($st === 'new' && $ts > time() - 30 * MINUTE_IN_SECONDS)) {
             $out[] = $o;
         }
@@ -182,7 +182,7 @@ function petgo_cl_upcoming($uid, $n = 3) {
 }
 
 function petgo_cl_status_label($st) {
-    $m = array('expired' => 'Не подтверждён', 'new' => 'Ждёт подтверждения', 'assigned' => 'Подтверждён', 'arrived' => 'Няня на месте', 'picked' => 'Гуляют сейчас', 'done' => 'Завершён', 'confirmed' => 'Завершён', 'cancelled' => 'Отменён');
+    $m = array('expired' => 'Не подтверждён', 'new' => 'Ждёт подтверждения', 'assigned' => 'Подтверждён', 'arrived' => 'Зооняня на месте', 'picked' => 'Гуляют сейчас', 'done' => 'Завершён', 'confirmed' => 'Завершён', 'cancelled' => 'Отменён');
     return petgo_site_l(isset($m[$st]) ? $m[$st] : $st);
 }
 
@@ -214,7 +214,7 @@ function petgo_cl_dashboard() {
         }
         $pre[(int) $p->ID] = $x;
     }
-    /* 38.1: няни с отзывами и опытом — для заказа, списка «Наши няни» и профиля няни */
+    /* 38.1: зооняни с отзывами и опытом — для заказа, списка «Наши зооняни» и профиля зооняни */
     $nn = petgo_cl_nannies38();
     $svcs = array();
     foreach (petgo_cl_book_svcs() as $k => $v) {
@@ -233,7 +233,7 @@ function petgo_cl_dashboard() {
         'qrjs' => petgo_asset_url('vendor/qrcode.min.js'),
         'fav' => petgo_cl_favs($uid), 'nlast' => petgo_cl_notif_last($uid), 'wa' => petgo_site_wa(),
     );
-    /* 36.0: няня у двери — QR открывается сам сразу при входе в кабинет */
+    /* 36.0: зооняня у двери — QR открывается сам сразу при входе в кабинет */
     $cfg = array_merge($cfg, petgo_cl_door_state($uid));
     /* 34.5: плагины добавляют свои данные для скриптов кабинета (window.PGK.cfg) */
     $cfg = (array) apply_filters('petgo_cl_cfg', $cfg, $uid);
@@ -245,10 +245,10 @@ function petgo_cl_dashboard() {
     /* 36.1: «Доброе утро, Айгерим» — по времени суток (скрипт уточняет по часам телефона) */
     $hr = (int) wp_date('G', time(), petgo_tz());
     $hi = $hr >= 5 && $hr < 12 ? 'Доброе утро,' : ($hr >= 12 && $hr < 17 ? 'Добрый день,' : ($hr >= 17 && $hr < 23 ? 'Добрый вечер,' : 'Доброй ночи,'));
-    /* 38.1: по макету — город и колокольчик, «Добрый вечер, Айгерим 👋», поиск няни */
+    /* 38.1: по макету — город и колокольчик, «Добрый вечер, Айгерим 👋», поиск зооняни */
     $h .= petgo_cl_home38_top($u, $hi);
     /* 36.0: «Сейчас» — самое важное одной карточкой (обновляется само) */
-    /* 42.14: адрес клиента и ближайшая няня — сразу под приветствием */
+    /* 42.14: адрес клиента и ближайшая зооняня — сразу под приветствием */
     $h .= (string) apply_filters('petgo_cl_home_top', '', $uid);
     $h .= '<div class="pgk-nowbox" data-k-now>' . petgo_cl_now_html($uid) . '</div>';
     $h .= '<button type="button" class="pg-b pgk-live" data-k-tab="map"' . ($live ? '' : ' hidden') . '><span class="pgk-live-av">' . petgo_cl_av($live ? $live['av'] : '', $live ? $live['name'] : '') . '</span><span class="pgk-live-t"><b data-k-live-name>' . esc_html($live ? $live['name'] : '') . '</b><span data-k-live-text>' . esc_html($live ? $live['text'] : '') . '</span></span><span class="pgk-live-go">' . esc_html($L('На карте')) . petgo_cl_icon('right') . '</span></button>';
@@ -307,7 +307,7 @@ function petgo_cl_dashboard() {
     $h .= petgo_cl_sheet('pet', $L('Новый питомец'), '<div data-k-pet-body></div>', $L('Карточки листаются — заполните, что знаете'), 'pgk-sheet-tall');
     $h .= '<template id="pgk-tpl-pet">' . petgo_pf_wizard('client') . '</template>';
     $h .= petgo_cl_sheet('book', $L('Заказ'), petgo_cl_book_form(), '', 'pgk-sheet-tall pgk-sheet-book');
-    $chat  = '<div class="pgk-chat"><div class="pgk-msgs" data-k-msgs><div class="pgk-msgs-in" data-k-msgs-in><div class="pgk-chat-hi"><span class="pgk-empty-i">' . petgo_cl_icon('chat') . '</span><b>' . esc_html($L('Менеджер PetGo')) . '</b><p>' . esc_html($cfg['ai'] ? $L('Помощник ответит сразу и может записать на свободное время. Менеджер подключится, если нужно.') : $L('Время прогулки, перенос, оплата, пожелания няне — пишите.')) . '</p></div></div></div>';
+    $chat  = '<div class="pgk-chat"><div class="pgk-msgs" data-k-msgs><div class="pgk-msgs-in" data-k-msgs-in><div class="pgk-chat-hi"><span class="pgk-empty-i">' . petgo_cl_icon('chat') . '</span><b>' . esc_html($L('Менеджер PetGo')) . '</b><p>' . esc_html($cfg['ai'] ? $L('Помощник ответит сразу и может записать на свободное время. Менеджер подключится, если нужно.') : $L('Время прогулки, перенос, оплата, пожелания зооняне — пишите.')) . '</p></div></div></div>';
     $chat .= '<form class="pgk-cf" data-k-send><label class="pg-b pgk-clip" aria-label="' . esc_attr($L('Фото')) . '"><input type="file" accept="image/*" class="pgw-vh" name="photo">' . petgo_cl_icon('clip') . '</label><textarea name="body" rows="1" maxlength="2000" data-kb-send placeholder="' . esc_attr($L('Сообщение')) . '"></textarea><button type="submit" class="pg-b pgk-send" aria-label="' . esc_attr($L('Отправить')) . '">' . petgo_cl_icon('send') . '</button></form></div>';
     /* 40.0: под заголовком чата — WhatsApp (открывается по нажатию) */
     $wa   = 'WhatsApp ' . petgo_site_phone_fmt(petgo_site_wa());
@@ -318,13 +318,13 @@ function petgo_cl_dashboard() {
         $rv .= '<input type="radio" name="rating" id="pgk-r' . $i . '" value="' . $i . '"' . ($i === 5 ? ' checked' : '') . '><label for="pgk-r' . $i . '">' . petgo_cl_icon('star') . '</label>';
     }
     $rv .= '</div><div class="pgk-list"><label class="pgk-f pgk-fa"><span>' . esc_html($L('Как всё прошло?')) . '</span><textarea name="text" rows="4" maxlength="1500" placeholder="' . esc_attr($L('Что понравилось, что можно сделать лучше')) . '"></textarea></label></div><p class="pgk-err" role="alert" hidden></p><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go"><span>' . esc_html($L('Отправить отзыв')) . '</span><i class="pg-spin" aria-hidden="true"></i></button><button type="button" class="pg-b pgk-link" data-k-rvlater>' . esc_html($L('Позже')) . '</button></form>';
-    $h .= petgo_cl_sheet('review', $L('Оцените няню'), $rv);
+    $h .= petgo_cl_sheet('review', $L('Оцените зооняню'), $rv);
     $h .= petgo_cl_sheet('post', '', '<article class="pgk-post" data-k-post-body></article>', '', 'pgk-sheet-tall');
-    /* 34.7: заказ — QR-код для няни появляется, когда нажимаешь на заказ */
+    /* 34.7: заказ — QR-код для зооняни появляется, когда нажимаешь на заказ */
     $h .= petgo_cl_sheet('order', $L('Заказ'), '<div class="pgk-ord" data-k-order-body><div class="pgk-map-load"><i class="pg-spin"></i></div></div>');
-    /* 38.1: няни (список, поиск, избранные), профиль няни, уведомления, личные данные */
+    /* 38.1: зооняни (список, поиск, избранные), профиль зооняни, уведомления, личные данные */
     /* 39.0: поиск и фильтр — разные: поиск ищет по имени, фильтр — сортировка, оценка, избранные */
-    $h .= petgo_cl_sheet('nannies', $L('Наши няни'), '<div class="pgk-nsrch"><label class="pgk-sbar pgk-sbar-in">' . petgo_cl_ic('search') . '<input type="search" data-k-nq placeholder="' . esc_attr($L('Поиск няни…')) . '" autocomplete="off" enterkeyhint="search"></label><button type="button" class="pg-b pgk-sfilt pgk-nf-b" data-k-nfilter aria-label="' . esc_attr($L('Фильтр')) . '">' . petgo_cl_ic('sliders') . '<i data-k-nf-n hidden></i></button></div><div class="pgk-nf-on" data-k-nf-on hidden></div><p class="pgk-nf-note">' . esc_html($L('Места — по хорошим отзывам: чем их больше, тем выше няня.')) . '</p><div class="pgk-ncs" data-k-nlist></div>', '', 'pgk-sheet-tall');
+    $h .= petgo_cl_sheet('nannies', $L('Наши зооняни'), '<div class="pgk-nsrch"><label class="pgk-sbar pgk-sbar-in">' . petgo_cl_ic('search') . '<input type="search" data-k-nq placeholder="' . esc_attr($L('Поиск зооняни…')) . '" autocomplete="off" enterkeyhint="search"></label><button type="button" class="pg-b pgk-sfilt pgk-nf-b" data-k-nfilter aria-label="' . esc_attr($L('Фильтр')) . '">' . petgo_cl_ic('sliders') . '<i data-k-nf-n hidden></i></button></div><div class="pgk-nf-on" data-k-nf-on hidden></div><p class="pgk-nf-note">' . esc_html($L('Места — по хорошим отзывам: чем их больше, тем выше зооняня.')) . '</p><div class="pgk-ncs" data-k-nlist></div>', '', 'pgk-sheet-tall');
     $nf  = '<div class="pgk-nf"><h4 class="pgk-gt">' . esc_html($L('Сначала')) . '</h4><div class="pgk-chips" data-nf="sort">';
     foreach (array('place' => 'По месту', 'rate' => 'По оценке', 'rn' => 'По отзывам', 'done' => 'По опыту') as $k => $t) {
         $nf .= '<button type="button" class="pg-b" data-v="' . $k . '">' . esc_html($L($t)) . '</button>';
@@ -345,7 +345,7 @@ function petgo_cl_dashboard() {
 
 /* ============================================================
    36.0 «СЕЙЧАС»: одна карточка с самым важным заказом и одной большой кнопкой.
-   Няня пришла — «Показать QR-код»; гуляют — «Где сейчас»; скоро прогулка — «QR-код для няни».
+   Зооняня пришла — «Показать QR-код»; гуляют — «Где сейчас»; скоро прогулка — «QR-код для зооняни».
    ============================================================ */
 function petgo_cl_now_order($uid) {
     $best = null;
@@ -393,25 +393,25 @@ function petgo_cl_now_html($uid) {
     };
     if ($door || $st === 'arrived' && $walk) {
         $back  = $door && in_array($door['ph'], array('back', 'leave'), true);
-        $title = $back ? ($walk ? $L('Няня привела питомца') : $L('Няня уходит')) : $L('Няня пришла');
+        $title = $back ? ($walk ? $L('Зооняня привела питомца') : $L('Зооняня уходит')) : $L('Зооняня пришла');
         $sub   = $nn . ' · ' . $pn;
-        $btn   = $qrb($L('Показать QR-код няне'));
+        $btn   = $qrb($L('Показать QR-код зооняне'));
         $cls   = 'hot';
     } elseif ($st === 'picked') {
         $title = petgo_site_lf('%s гуляет', $pn);
-        $sub   = ($nn !== '' ? petgo_site_lf('с няней %s', $nn) . ' · ' : '') . petgo_site_lf('до %s', wp_date('H:i', $end, petgo_tz()));
+        $sub   = ($nn !== '' ? petgo_site_lf('с зооняней %s', $nn) . ' · ' : '') . petgo_site_lf('до %s', wp_date('H:i', $end, petgo_tz()));
         $btn   = '<button type="button" class="pg-b pgk-btn pgk-btn-p" data-k-tab="map" data-k-focus="' . $pid . '">' . petgo_cl_icon('map') . esc_html($L('Где сейчас')) . '</button>' . $qrb($L('QR-код для возврата'), 'pgk-btn-s');
         $cls   = 'live';
     } elseif ($st === 'arrived') {
-        $title = $L('Няня у питомца');
+        $title = $L('Зооняня у питомца');
         $sub   = $nn . ' · ' . petgo_site_lf('до %s', wp_date('H:i', $end, petgo_tz()));
-        $btn   = $qrb($L('QR-код, когда няня уходит'), 'pgk-btn-s');
+        $btn   = $qrb($L('QR-код, когда зооняня уходит'), 'pgk-btn-s');
         $cls   = 'live';
     } else {
         $day   = wp_date('Y-m-d', $ts, petgo_tz()) === wp_date('Y-m-d', time(), petgo_tz()) ? $L('Сегодня') : $L('Завтра');
         $title = $day . ' ' . wp_date('H:i', $ts, petgo_tz());
-        $sub   = $pn . ' · ' . petgo_cl_svc_label(petgo_o($id, 'service')) . ($nn !== '' ? ' · ' . petgo_site_lf('няня %s', $nn) : '');
-        $btn   = $qrb($L('QR-код для няни'));
+        $sub   = $pn . ' · ' . petgo_cl_svc_label(petgo_o($id, 'service')) . ($nn !== '' ? ' · ' . petgo_site_lf('зооняня %s', $nn) : '');
+        $btn   = $qrb($L('QR-код для зооняни'));
         $cls   = '';
     }
     $av = $nid ? petgo_cl_av(petgo_user_avatar_url($nid), $nn) : petgo_cl_av(petgo_pet_avatar_url($pid), $pn);
@@ -540,7 +540,7 @@ function petgo_cl_petpage($pid, $s) {
     return $h . '<p class="pgk-ids">@' . esc_html(petgo_pet_nick($pid)) . ' · ID ' . esc_html(petgo_pet_code($pid)) . '</p>';
 }
 
-/* отчёт няни для клиента */
+/* отчёт зооняни для клиента */
 function petgo_rep_html($oid) {
     $r = get_post_meta($oid, '_report', true);
     if (!is_array($r)) {
@@ -610,10 +610,10 @@ function petgo_cl_walk_item($id) {
     } elseif (in_array($st, array('arrived', 'picked'), true)) {
         $acts .= '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-btn-sm" data-k-tab="map" data-k-focus="' . $pid . '">' . petgo_cl_icon('map') . esc_html($L('Смотреть на карте')) . '</button>';
     }
-    /* 34.7: пока няня не забрала питомца (не пришла на визит) — QR-код для неё */
+    /* 34.7: пока зооняня не забрала питомца (не пришла на визит) — QR-код для неё */
     $walk = petgo_o($id, 'service') === 'walk';
     if (in_array($st, array('new', 'assigned', 'arrived'), true) || ($walk && $st === 'picked')) {
-        $acts .= '<button type="button" class="pg-b pgk-btn pgk-btn-s pgk-btn-sm" data-k-order="' . (int) $id . '">' . petgo_cl_qr_icon() . esc_html($L('QR-код для няни')) . '</button>';
+        $acts .= '<button type="button" class="pg-b pgk-btn pgk-btn-s pgk-btn-sm" data-k-order="' . (int) $id . '">' . petgo_cl_qr_icon() . esc_html($L('QR-код для зооняни')) . '</button>';
     }
     return $h . ($acts !== '' ? '<div class="pgk-wacts">' . $acts . '</div>' : '') . '</article>';
 }
@@ -622,7 +622,7 @@ function petgo_cl_walks_html($uid) {
     $L    = 'petgo_site_l';
     $list = petgo_cl_orders($uid, 60);
     if (!$list) {
-        return '<div class="pgk-card pgk-empty"><span class="pgk-empty-i">' . petgo_cl_icon('route') . '</span><b>' . esc_html($L('Прогулок ещё не было')) . '</b><p>' . esc_html($L('Здесь появятся время, фото, маршрут, отчёт няни и оценка.')) . '</p><button type="button" class="pg-b pgk-btn pgk-btn-p" data-k-book="walk">' . esc_html($L('Заказать выгул')) . '</button></div>';
+        return '<div class="pgk-card pgk-empty"><span class="pgk-empty-i">' . petgo_cl_icon('route') . '</span><b>' . esc_html($L('Прогулок ещё не было')) . '</b><p>' . esc_html($L('Здесь появятся время, фото, маршрут, отчёт зооняни и оценка.')) . '</p><button type="button" class="pg-b pgk-btn pgk-btn-p" data-k-book="walk">' . esc_html($L('Заказать выгул')) . '</button></div>';
     }
     $h   = '<div class="pgk-walks">';
     $mon = '';
@@ -637,7 +637,7 @@ function petgo_cl_walks_html($uid) {
     return $h . '</div>';
 }
 
-/* заказ: каркас; содержимое (питомцы, дни, колёса времени, няни) рисует client.js */
+/* заказ: каркас; содержимое (питомцы, дни, колёса времени, зооняни) рисует client.js */
 function petgo_cl_book_form() {
     $L  = 'petgo_site_l';
     $g  = function ($title, $inner) {
@@ -648,21 +648,21 @@ function petgo_cl_book_form() {
     $h .= '<div class="pgk-step" data-step="1">';
     $h .= $g($L('Питомец'), '<div class="pgk-bk-pets" data-b="pet"></div>');
     $h .= $g($L('Услуга'), '<div class="pgk-sg" data-b="kind"></div>');
-    $h .= $g($L('День'), '<div class="pgk-bk-days" data-b="date"></div>' . (function_exists('petgo_lead_hours') && petgo_lead_hours() ? '<p class="pgk-hint">' . esc_html($L('Лучше заказывать заранее — за 12 часов. Срочный заказ можно оформить за 3 рабочих часа (рабочее время 08:30–20:30, ночь не считается), но няня может не успеть.')) . '</p>' : ''));
-    $h .= $g($L('Время'), '<div class="pgk-card pgk-wheel" data-b="time"><i class="pgk-wh-band" aria-hidden="true"></i><div class="pgk-wh-col" data-w="h" tabindex="0" aria-label="' . esc_attr($L('Часы')) . '"></div><span class="pgk-wh-sep">:</span><div class="pgk-wh-col" data-w="m" tabindex="0" aria-label="' . esc_attr($L('Минуты')) . '"></div></div><p class="pgk-urg" data-b="urg" hidden><b>' . esc_html($L('Срочный заказ')) . '</b><span>' . esc_html($L('До начала меньше 6 часов. Отправим заказ всем няням сразу — няня может успеть, а может и не успеть. Если никто не возьмёт, мы сообщим.')) . '</span></p>');
-    /* 39.4: длительность — только у выгула; у визита и недели — что сделает няня */
+    $h .= $g($L('День'), '<div class="pgk-bk-days" data-b="date"></div>' . (function_exists('petgo_lead_hours') && petgo_lead_hours() ? '<p class="pgk-hint">' . esc_html($L('Лучше заказывать заранее — за 12 часов. Срочный заказ можно оформить за 3 рабочих часа (рабочее время 08:30–20:30, ночь не считается), но зооняня может не успеть.')) . '</p>' : ''));
+    $h .= $g($L('Время'), '<div class="pgk-card pgk-wheel" data-b="time"><i class="pgk-wh-band" aria-hidden="true"></i><div class="pgk-wh-col" data-w="h" tabindex="0" aria-label="' . esc_attr($L('Часы')) . '"></div><span class="pgk-wh-sep">:</span><div class="pgk-wh-col" data-w="m" tabindex="0" aria-label="' . esc_attr($L('Минуты')) . '"></div></div><p class="pgk-urg" data-b="urg" hidden><b>' . esc_html($L('Срочный заказ')) . '</b><span>' . esc_html($L('До начала меньше 6 часов. Отправим заказ всем зооняням сразу — зооняня может успеть, а может и не успеть. Если никто не возьмёт, мы сообщим.')) . '</span></p>');
+    /* 39.4: длительность — только у выгула; у визита и недели — что сделает зооняня */
     $h .= str_replace('<div class="pgk-g">', '<div class="pgk-g" data-bg="dur">', $g($L('Длительность'), '<div class="pgk-sg" data-b="dur"></div>'));
-    $h .= str_replace('<div class="pgk-g">', '<div class="pgk-g" data-bg="tasks" hidden>', $g($L('Что сделает няня'), '<div class="pgk-card pgk-bk-tasks" data-b-tasks></div>'));
-    /* 41.0: няня — после времени: показываются только свободные в это время, ближайшие первыми */
-    $h .= $g($L('Свободные няни на это время'), '<div class="pgk-list" data-b="nanny"></div>');
+    $h .= str_replace('<div class="pgk-g">', '<div class="pgk-g" data-bg="tasks" hidden>', $g($L('Что сделает зооняня'), '<div class="pgk-card pgk-bk-tasks" data-b-tasks></div>'));
+    /* 41.0: зооняня — после времени: показываются только свободные в это время, ближайшие первыми */
+    $h .= $g($L('Свободные зооняни на это время'), '<div class="pgk-list" data-b="nanny"></div>');
     $h .= '</div>';
     /* шаг 2: зона прогулки — карта сразу открыта, карандаш на карте */
-    $h .= '<div class="pgk-step" data-step="2" hidden><h3 class="pgk-step-h">' . esc_html($L('Где гулять')) . '</h3><p class="pgk-step-p">' . esc_html($L('Необязательно. Нажмите карандаш на карте и обведите пальцем, где можно гулять. Няня получит предупреждение, если выйдет за границу.')) . '</p><div class="pgk-zw" data-k-zw></div></div>';
+    $h .= '<div class="pgk-step" data-step="2" hidden><h3 class="pgk-step-h">' . esc_html($L('Где гулять')) . '</h3><p class="pgk-step-p">' . esc_html($L('Необязательно. Нажмите карандаш на карте и обведите пальцем, где можно гулять. Зооняня получит предупреждение, если выйдет за границу.')) . '</p><div class="pgk-zw" data-k-zw></div></div>';
     /* шаг 3: адрес — карта с булавкой сразу открыта; подъезд, этаж, квартира, домофон — под картой */
     $h .= '<div class="pgk-step" data-step="3" hidden><h3 class="pgk-step-h">' . esc_html($L('Адрес')) . '</h3><div data-b-addr><input type="hidden" name="addr"><input type="hidden" name="lat"><input type="hidden" name="lng"><div class="pgk-aw" data-k-aw></div>'
         . '<div class="pgk-list pgk-adr-more"><label class="pgk-f"><small>' . esc_html($L('Подъезд')) . '</small><input type="text" name="a_ent" maxlength="10" inputmode="numeric"></label><label class="pgk-f"><small>' . esc_html($L('Этаж')) . '</small><input type="text" name="a_fl" maxlength="10" inputmode="numeric"></label>'
         . '<label class="pgk-f"><small>' . esc_html($L('Квартира')) . '</small><input type="text" name="a_apt" maxlength="10"></label><label class="pgk-f"><small>' . esc_html($L('Домофон')) . '</small><input type="text" name="a_code" maxlength="20"></label></div></div>';
-    $h .= $g($L('Комментарий'), '<div class="pgk-list"><label class="pgk-f pgk-fa"><textarea name="note" rows="2" maxlength="500" placeholder="' . esc_attr($L('Пожелания няне, как попасть и т. п.')) . '"></textarea></label></div>');
+    $h .= $g($L('Комментарий'), '<div class="pgk-list"><label class="pgk-f pgk-fa"><textarea name="note" rows="2" maxlength="500" placeholder="' . esc_attr($L('Пожелания зооняне, как попасть и т. п.')) . '"></textarea></label></div>');
     $h .= '</div>';
     $h .= '<div class="pgk-bk-bar"><div class="pgk-bk-sum" data-b="sum"></div><p class="pgk-err" role="alert" hidden></p><div class="pgk-bk-btns"><button type="button" class="pg-b pgk-btn pgk-bk-back" data-k-back hidden>' . esc_html($L('Назад')) . '</button><button type="button" class="pg-b pgk-btn pgk-btn-p pgk-bk-next" data-k-next>' . esc_html($L('Далее')) . '</button><button type="submit" class="pg-b pgk-btn pgk-btn-p pgk-go" hidden><span>' . esc_html($L(petgo_cl_uid() && petgo_cl_confirmed(petgo_cl_uid()) ? 'Заказать' : 'Отправить заявку')) . '<em data-b="price"></em></span><i class="pg-spin" aria-hidden="true"></i></button></div></div></form>';
     $h .= '<div class="pgk-done" hidden><span class="pgk-done-i">' . petgo_cl_icon('check') . '</span><b>' . esc_html($L('Заявка отправлена')) . '</b><p>' . esc_html($L('Менеджер подтвердит время или предложит другое — ответ придёт в чат «Менеджер».')) . '</p><button type="button" class="pg-b pgk-btn pgk-btn-p" data-k-bookdone>' . esc_html($L('Готово')) . '</button></div>';
@@ -703,17 +703,17 @@ function petgo_cl_me_form($u) {
 
 function petgo_cl_js_dict() {
     $o = array();
-    foreach (array('Сейчас', 'мин', 'ч', 'Последнее место', 'Фото', 'обновлено', 'только что', 'назад', 'Маршрут появится здесь, когда няня начнёт прогулку.', 'Сохранено', 'Не получилось — проверьте интернет.',
-        'Новый питомец', 'Анкета питомца', 'Няня', 'Прогулка', 'Прогулки', 'Все места', 'Отправлено', 'Отзыв для няни %s', 'Сохранить', 'Блог', 'ещё', 'Дома',
-        'Сегодня', 'Завтра', 'Любая свободная', 'Свободна', 'Занята в это время', 'Выберите питомца.', 'Выберите день и время.', 'Примерно', 'за неделю', 'Цену подтвердит менеджер', 'Помощник PetGo', 'печатает…', 'Оценить няню', 'Менеджер',
-        'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс', 'января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря', 'Нет нянь в списке — подберёт менеджер', 'Вчера', 'дней', 'Вы записаны', 'Ваш отзыв', 'Спасибо за оценку',
-        'Дайте няне отсканировать QR-код, когда она забирает питомца.', 'Дайте няне отсканировать QR-код, когда она придёт. Если вас не будет дома — няня отметит приход без QR, а вы увидите её место на карте.',
+    foreach (array('Сейчас', 'мин', 'ч', 'Последнее место', 'Фото', 'обновлено', 'только что', 'назад', 'Маршрут появится здесь, когда зооняня начнёт прогулку.', 'Сохранено', 'Не получилось — проверьте интернет.',
+        'Новый питомец', 'Анкета питомца', 'Зооняня', 'Прогулка', 'Прогулки', 'Все места', 'Отправлено', 'Отзыв для зооняни %s', 'Сохранить', 'Блог', 'ещё', 'Дома',
+        'Сегодня', 'Завтра', 'Любая свободная', 'Свободна', 'Занята в это время', 'Выберите питомца.', 'Выберите день и время.', 'Примерно', 'за неделю', 'Цену подтвердит менеджер', 'Помощник PetGo', 'печатает…', 'Оценить зооняню', 'Менеджер',
+        'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс', 'января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря', 'Нет зоонянь в списке — подберёт менеджер', 'Вчера', 'дней', 'Вы записаны', 'Ваш отзыв', 'Спасибо за оценку',
+        'Дайте зооняне отсканировать QR-код, когда она забирает питомца.', 'Дайте зооняне отсканировать QR-код, когда она придёт. Если вас не будет дома — зооняня отметит приход без QR, а вы увидите её место на карте.',
         'Укажите фамилию и имя, как в документе.', 'Отметьте, что прочитали договор и согласны.', 'Договор подписан', 'Подписан через eGov', 'Подписан в кабинете', 'Слишком много попыток. Попробуйте позже.', 'eGov сейчас не отвечает. Попробуйте ещё раз или подпишите без eGov.', 'Подпишите в eGov mobile', 'Откроется eGov mobile с договором. Подпишите его и вернитесь сюда — договор сохранится сам.', 'Открыть eGov mobile', 'Открыть eGov Business', 'Подписать с другого телефона', 'Отсканируйте QR-код в eGov mobile', 'Откройте eGov mobile на телефоне', 'Нажмите значок QR-сканера', 'Наведите камеру на код и подпишите договор', 'Ждём подпись…', 'Отмена', 'Договор открыт в eGov mobile — подпишите его там', 'Подпись отменена в eGov mobile.', 'Проверяем подпись…', 'Время на подпись вышло. Нажмите «Подписать через eGov» ещё раз.', 'Связь с eGov прервалась. Нажмите «Подписать через eGov» ещё раз.', 'Остался один шаг — договор', 'Подпишите его один раз — через eGov или прямо в кабинете. Он действует для всех заказов.', 'Подписать договор',
-        'Покажите QR-код няне', 'Когда няня забирает питомца', 'Когда няня возвращает питомца', 'Когда няня приходит', 'Когда няня уходит', 'Нет дома? Няня отметит без QR — вы увидите её на карте', 'Нет дома? Няня завершит без QR, заказ подтвердит менеджер', 'Камера не сработала — няня введёт эти цифры',
+        'Покажите QR-код зооняне', 'Когда зооняня забирает питомца', 'Когда зооняня возвращает питомца', 'Когда зооняня приходит', 'Когда зооняня уходит', 'Нет дома? Зооняня отметит без QR — вы увидите её на карте', 'Нет дома? Зооняня завершит без QR, заказ подтвердит менеджер', 'Камера не сработала — зооняня введёт эти цифры',
         'Доброе утро,', 'Добрый день,', 'Добрый вечер,', 'Доброй ночи,',
-        '%s дома', 'Визит завершён', 'Вернули в', 'Няня ушла в', 'ждёт подтверждения администратора', 'подтверждено QR-кодом', 'подтверждено', 'Прогулка началась', 'Няня пришла', '%s и няня %s', 'без QR — место отмечено на карте', 'Отчёт няни', 'QR-код для возврата', 'QR-код, когда няня уходит',
-        'Код для няни', 'Действует до', 'Няня ещё не назначена', 'Где сейчас', 'Заказ', 'мин', 'QR-код для няни', 'Передача подтверждена QR-кодом', 'Без QR — место отмечено на карте', 'Если вас не будет дома, няня заберёт питомца без QR, а вы увидите её место на карте.',
-        'Дайте няне отсканировать QR-код, когда она вернёт питомца.', 'Дайте няне отсканировать QR-код, когда она будет уходить.', 'Если вас не будет дома, няня завершит без QR, а заказ подтвердит администратор.', 'Питомец дома — подтверждено QR-кодом', 'Питомец дома — ждёт подтверждения администратора') as $s) {
+        '%s дома', 'Визит завершён', 'Вернули в', 'Зооняня ушла в', 'ждёт подтверждения администратора', 'подтверждено QR-кодом', 'подтверждено', 'Прогулка началась', 'Зооняня пришла', '%s и зооняня %s', 'без QR — место отмечено на карте', 'Отчёт зооняни', 'QR-код для возврата', 'QR-код, когда зооняня уходит',
+        'Код для зооняни', 'Действует до', 'Зооняня ещё не назначена', 'Где сейчас', 'Заказ', 'мин', 'QR-код для зооняни', 'Передача подтверждена QR-кодом', 'Без QR — место отмечено на карте', 'Если вас не будет дома, зооняня заберёт питомца без QR, а вы увидите её место на карте.',
+        'Дайте зооняне отсканировать QR-код, когда она вернёт питомца.', 'Дайте зооняне отсканировать QR-код, когда она будет уходить.', 'Если вас не будет дома, зооняня завершит без QR, а заказ подтвердит администратор.', 'Питомец дома — подтверждено QR-кодом', 'Питомец дома — ждёт подтверждения администратора') as $s) {
         $o[$s] = petgo_site_l($s);
     }
     return $o;

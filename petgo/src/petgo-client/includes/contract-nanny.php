@@ -4,13 +4,13 @@ if (!defined('ABSPATH')) {
 }
 
 /* ============================================================
-   42.18 ДОГОВОР С НЯНЕЙ
+   42.18 ДОГОВОР С ЗООНЯНЕЙ
    Договор возмездного оказания услуг (гражданско-правовой, не трудовой) между PetGo (Заказчик)
-   и няней (Исполнитель). Подписывается ТОЛЬКО электронной цифровой подписью в eGov mobile
-   (QR-подписание через SIGEX): няня читает договор, ставит галочку «прочитала и согласна»,
+   и зооняней (Исполнитель). Подписывается ТОЛЬКО электронной цифровой подписью в eGov mobile
+   (QR-подписание через SIGEX): зооняня читает договор, ставит галочку «прочитала и согласна»,
    подписывает в eGov. Проверяем: подписан именно этот PDF, сертификат НУЦ РК действует,
    ИИН в подписи совпадает с ИИН в договоре.
-   Без подписанного договора няня не может брать и принимать заказы (можно выключить в настройках).
+   Без подписанного договора зооняня не может брать и принимать заказы (можно выключить в настройках).
    Реквизиты Заказчика — те же, что в договоре с клиентами (Настройки → «Договор с клиентами»).
    ============================================================ */
 
@@ -46,9 +46,9 @@ function petgo_nct_is_nanny($uid) {
     return $u && function_exists('petgo_role_of') && petgo_role_of($u) === 'nanny';
 }
 
-/* без договора няня не берёт и не принимает заказы */
+/* без договора зооняня не берёт и не принимает заказы */
 function petgo_nct_block($uid) {
-    /* 42.19: договор обязателен всегда — без него няня не берёт, не принимает и не начинает заказ */
+    /* 42.19: договор обязателен всегда — без него зооняня не берёт, не принимает и не начинает заказ */
     return petgo_nct_ready() && petgo_nct_is_nanny($uid) && !petgo_nct_get($uid);
 }
 
@@ -103,7 +103,7 @@ function petgo_nct_blocks($d) {
     $h   = (int) $d['lead'];
     $B   = array();
     $B[] = array('title', 'Договор возмездного оказания услуг');
-    $B[] = array('sub', 'с исполнителем услуг по уходу за животными (няней PetGo) · № ' . $d['no']);
+    $B[] = array('sub', 'с исполнителем услуг по уходу за животными (зооняней PetGo) · № ' . $d['no']);
     $B[] = array('meta', $ex['city'] . ' · ' . $d['date']);
     $B[] = array('p', '**' . $ex['name'] . '**, ' . $ex['idt'] . ' ' . $ex['id'] . ', адрес: ' . $ex['addr'] . ', именуемый далее «Заказчик», с одной стороны, и **' . $nm . '**, ИИН ' . $iin . ', именуемый(ая) далее «Исполнитель», с другой стороны, вместе — «Стороны», заключили настоящий договор (далее — «Договор») о нижеследующем.');
 
@@ -228,7 +228,7 @@ function petgo_nct_file_url($uid, $f) {
     return add_query_arg(array('action' => 'petgo_nct_file', 'u' => (int) $uid, 'f' => $f, 'n' => wp_create_nonce('petgo_nct_file')), admin_url('admin-ajax.php'));
 }
 
-/* скачать: сама няня или администратор */
+/* скачать: сама зооняня или администратор */
 add_action('wp_ajax_petgo_nct_file', function () {
     $me  = get_current_user_id();
     $uid = isset($_GET['u']) ? (int) $_GET['u'] : 0;
@@ -326,7 +326,7 @@ add_action('wp_ajax_petgo_nct', function () {
         }
         $d   = $dr['d'];
         $iin = isset($s['subject']['2.5.4.5']) ? preg_replace('/\D/', '', $s['subject']['2.5.4.5']) : '';
-        /* 42.21: ФИО и ИИН — из ЭЦП. Это должна быть ЭЦП физлица, и один ИИН — один аккаунт няни */
+        /* 42.21: ФИО и ИИН — из ЭЦП. Это должна быть ЭЦП физлица, и один ИИН — один аккаунт зооняни */
         if (!petgo_iin_ok($iin)) {
             $out(false, array('msg' => 'Не удалось прочитать ИИН из ЭЦП. Подпишите личной ЭЦП в eGov mobile.'));
         }
@@ -368,10 +368,10 @@ add_action('wp_ajax_petgo_nct', function () {
             'stime' => $c['time'], 'chk' => $chk, 'rev' => function_exists('petgo_ctx_rev') ? petgo_ctx_rev('nanny') : 0,
         ));
         if (function_exists('petgo_audit')) {
-            petgo_audit('nct_signed', 'Няня ' . $fio . ' подписала договор № ' . $d['no'] . ' через eGov', $uid);
+            petgo_audit('nct_signed', 'Зооняня ' . $fio . ' подписала договор № ' . $d['no'] . ' через eGov', $uid);
         }
         if (function_exists('petgo_push_notify') && function_exists('petgo_push_users')) {
-            petgo_push_notify(petgo_push_users(array('owner', 'admin')), 'Няня подписала договор', $fio . ' · № ' . $d['no'] . ' · ЭЦП eGov', petgo_page_url(array('pg' => 'ncontract')));
+            petgo_push_notify(petgo_push_users(array('owner', 'admin')), 'Зооняня подписала договор', $fio . ' · № ' . $d['no'] . ' · ЭЦП eGov', petgo_page_url(array('pg' => 'ncontract')));
         }
         if (function_exists('petgo_bump')) {
             petgo_bump();
@@ -382,7 +382,7 @@ add_action('wp_ajax_petgo_nct', function () {
 });
 
 /* ============================================================
-   ПРИЛОЖЕНИЕ: страница «Договор» у няни, список у администратора
+   ПРИЛОЖЕНИЕ: страница «Договор» у зооняни, список у администратора
    ============================================================ */
 add_filter('petgo_app_title', function ($t, $pg) {
     return $pg === 'ncontract' ? 'Договор с PetGo' : $t;
@@ -449,7 +449,7 @@ function petgo_nct_admin_page() {
     $c = petgo_nct_cfg();
     echo '<div class="pgnct">';
     if (!petgo_nct_ready()) {
-        echo '<div class="pgc-card"><b>Сначала реквизиты PetGo</b><p class="mu">Договор с нянями берёт реквизиты из договора с клиентами. Заполните их, и няни смогут подписать договор.</p><a class="pgc-btn" href="' . esc_url(petgo_page_url(array('pg' => 'contract'))) . '">Заполнить реквизиты</a></div>';
+        echo '<div class="pgc-card"><b>Сначала реквизиты PetGo</b><p class="mu">Договор с зоонянями берёт реквизиты из договора с клиентами. Заполните их, и зооняни смогут подписать договор.</p><a class="pgc-btn" href="' . esc_url(petgo_page_url(array('pg' => 'contract'))) . '">Заполнить реквизиты</a></div>';
     }
     $rows = '';
     $n    = 0;
@@ -464,10 +464,10 @@ function petgo_nct_admin_page() {
         $rows .= '<div class="pgnct-li"><span class="pgnct-li-t"><b>' . esc_html($u->display_name) . '</b><small>' . ($r ? esc_html('№ ' . $r['no'] . ' · ' . wp_date('d.m.Y', (int) $r['at'], petgo_tz()) . ' · ЭЦП ' . (!empty($r['cert']['fio']) ? $r['cert']['fio'] : '') . ', ИИН ' . $r['iin']) : ($o ? esc_html('Подписан старый договор от ' . wp_date('d.m.Y', (int) $o['at'], petgo_tz()) . ' — ждём новую подпись') : 'Не подписан')) . '</small></span>'
             . ($r ? '<a class="pgc-btn sm" target="_blank" rel="noopener" data-ext href="' . esc_url(petgo_nct_file_url($u->ID, 'pdf')) . '">PDF</a><a class="pgc-btn sm sec" data-ext download href="' . esc_url(petgo_nct_file_url($u->ID, 'cms')) . '">.cms</a>' : ($o ? '<a class="pgc-btn sm sec" target="_blank" rel="noopener" data-ext href="' . esc_url(petgo_nct_file_url($u->ID, 'old')) . '">Старый PDF</a><span class="pgc-badge late">Новая редакция</span>' : '<span class="pgc-badge late">Нет договора</span>')) . '</div>';
     }
-    echo '<div class="pgc-card"><b>Договоры с нянями</b><p class="mu">Подписано ' . (int) $ok . ' из ' . (int) $n . '. Няня подписывает договор у себя в приложении: «Профиль» → «Договор с PetGo», только через eGov (ЭЦП).</p><div class="pgnct-list">' . ($rows !== '' ? $rows : '<p class="mu">Нянь пока нет.</p>') . '</div></div>';
+    echo '<div class="pgc-card"><b>Договоры с зоонянями</b><p class="mu">Подписано ' . (int) $ok . ' из ' . (int) $n . '. Зооняня подписывает договор у себя в приложении: «Профиль» → «Договор с PetGo», только через eGov (ЭЦП).</p><div class="pgnct-list">' . ($rows !== '' ? $rows : '<p class="mu">Зоонянь пока нет.</p>') . '</div></div>';
     echo petgo_form_open('nct_save');
-    echo '<div class="pgc-card"><b>Настройки</b><div class="pgf-list"><label class="pgf-row pgnct-payrow"><span>Выплаты няням</span><input type="text" name="pay" maxlength="200" value="' . esc_attr($c['pay']) . '"></label></div>';
-    echo '<p class="mu">Без подписанного договора няня не может брать, принимать и начинать заказы.</p>';
+    echo '<div class="pgc-card"><b>Настройки</b><div class="pgf-list"><label class="pgf-row pgnct-payrow"><span>Выплаты зооняням</span><input type="text" name="pay" maxlength="200" value="' . esc_attr($c['pay']) . '"></label></div>';
+    echo '<p class="mu">Без подписанного договора зооняня не может брать, принимать и начинать заказы.</p>';
     if (petgo_nct_ready()) {
         echo '<a class="pgc-btn sec" target="_blank" rel="noopener" data-ext href="' . esc_url(petgo_nct_file_url(get_current_user_id(), 'sample')) . '">Образец договора (PDF)</a>';
     }
@@ -475,7 +475,7 @@ function petgo_nct_admin_page() {
     if (function_exists('petgo_ctx_editor')) {
         echo petgo_ctx_editor('nanny');
     }
-    echo '<div class="pgc-card"><b>Как это работает</b><ul class="pgnct-ul"><li>Договор возмездного оказания услуг (гражданско-правовой, глава 33 ГК РК) — не трудовой: няня сама выбирает часы в графике.</li><li>Няня вводит ФИО, ИИН и адрес, читает договор, ставит галочку и подписывает ЭЦП в eGov mobile.</li><li>Сайт проверяет: подписан именно этот договор, ЭЦП выдана НУЦ РК и действует, ИИН в ЭЦП совпадает с ИИН в договоре.</li><li>PDF и файл подписи .cms хранятся в закрытой папке; скачать их могут только няня и администратор.</li></ul></div>';
+    echo '<div class="pgc-card"><b>Как это работает</b><ul class="pgnct-ul"><li>Договор возмездного оказания услуг (гражданско-правовой, глава 33 ГК РК) — не трудовой: зооняня сама выбирает часы в графике.</li><li>Зооняня вводит ФИО, ИИН и адрес, читает договор, ставит галочку и подписывает ЭЦП в eGov mobile.</li><li>Сайт проверяет: подписан именно этот договор, ЭЦП выдана НУЦ РК и действует, ИИН в ЭЦП совпадает с ИИН в договоре.</li><li>PDF и файл подписи .cms хранятся в закрытой папке; скачать их могут только зооняня и администратор.</li></ul></div>';
     echo '</div>';
 }
 
@@ -487,15 +487,15 @@ add_action('admin_post_petgo_nct_save', function () {
     petgo_back('ncontract');
 });
 
-/* настройки администратора: строка «Договор с нянями» */
+/* настройки администратора: строка «Договор с зоонянями» */
 add_filter('petgo_settings_rows', function ($rows) {
     if (function_exists('petgo_can') && petgo_can('admin')) {
-        $rows[] = array('icon' => 'reviews', 'title' => 'Договор с нянями', 'sub' => 'Подписание только через eGov (ЭЦП)', 'url' => petgo_page_url(array('pg' => 'ncontract')));
+        $rows[] = array('icon' => 'reviews', 'title' => 'Договор с зоонянями', 'sub' => 'Подписание только через eGov (ЭЦП)', 'url' => petgo_page_url(array('pg' => 'ncontract')));
     }
     return $rows;
 });
 
-/* у няни сверху — «Подпишите договор», пока не подписан */
+/* у зооняни сверху — «Подпишите договор», пока не подписан */
 add_action('petgo_app_top', function () {
     $uid = get_current_user_id();
     if (!petgo_nct_ready() || !petgo_nct_is_nanny($uid) || petgo_nct_get($uid) || (isset($_GET['pg']) && $_GET['pg'] === 'ncontract')) {
@@ -505,7 +505,7 @@ add_action('petgo_app_top', function () {
     echo '<a class="pgc-card pgnct-call" href="' . esc_url(petgo_page_url(array('pg' => 'ncontract'))) . '"><span class="pgnct-ic">' . petgo_nct_ic('doc') . '</span><span class="pgnct-call-t"><b>' . ($upd ? 'Договор обновлён — подпишите новую редакцию' : 'Подпишите договор с PetGo') . '</b><small>' . esc_html('Без договора нельзя брать, принимать и выполнять заказы. Подписание через eGov — 2 минуты.') . '</small></span><span class="pgc-btn sm">Открыть</span></a>';
 }, 4);
 
-/* в карточке сотрудника у администратора — договор няни */
+/* в карточке сотрудника у администратора — договор зооняни */
 add_filter('petgo_staff_card_extra', function ($h, $u) {
     if (!$u || !petgo_nct_is_nanny($u->ID)) {
         return $h;
@@ -522,7 +522,7 @@ add_filter('petgo_head_extra', function ($h) {
     return $h . '<link rel="stylesheet" href="' . esc_url(plugins_url('assets/nct.css', PETGO_CLIENT_FILE) . '?ver=' . $v) . '"><script src="' . esc_url(plugins_url('assets/nct.js', PETGO_CLIENT_FILE) . '?ver=' . $v) . '" defer></script>';
 });
 
-/* у няни в «Профиле» — строка «Договор с PetGo» (подписан — скачать) */
+/* у зооняни в «Профиле» — строка «Договор с PetGo» (подписан — скачать) */
 add_action('petgo_app_top', function () {
     $uid = get_current_user_id();
     if (!isset($_GET['pg']) || $_GET['pg'] !== 'me' || !petgo_nct_is_nanny($uid) || !($r = petgo_nct_get($uid))) {

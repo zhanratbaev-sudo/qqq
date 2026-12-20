@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PetGo Кабинет
  * Description: База PetGo и приложение для сотрудников (PWA): заказы, календарь, заявки, питомцы, клиенты, сотрудники, отзывы, чаты, уведомления. Сайт — плагин «PetGo Сайт», кабинет клиента — «PetGo Клиент», помощник — «PetGo ИИ».
- * Version: 42.39.0
+ * Version: 42.40.0
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: web.for made
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('PETGO_VER', '42.39.0');
+define('PETGO_VER', '42.40.0');
 define('PETGO_FILE', __FILE__);
 
 /* ============================================================
@@ -270,7 +270,7 @@ function petgo_nanny_obj($uid) {
     return ($u && in_array('petgo_nanny', (array) $u->roles, true)) ? $u : false;
 }
 
-/* кому можно назначить заказ: владелец — любому сотруднику и себе; админ/менеджер — только себе и няням */
+/* кому можно назначить заказ: владелец — любому сотруднику и себе; админ/менеджер — только себе и зооняням */
 function petgo_assignees() {
     static $c = null;
     if ($c === null) {
@@ -1096,7 +1096,7 @@ function petgo_h_order_new() {
         do_action('petgo_order_event', $id, 'assigned');
     }
     if ($slots) {
-        petgo_push_notify($nanny ? array($nanny) : petgo_push_users(array('owner', 'admin', 'manager')), $nanny ? 'Вам назначен заказ' : 'Новый заказ без няни', get_the_title($pet) . ' · ' . petgo_fmt($slots[0]), petgo_page_url(array('pg' => 'orders')));
+        petgo_push_notify($nanny ? array($nanny) : petgo_push_users(array('owner', 'admin', 'manager')), $nanny ? 'Вам назначен заказ' : 'Новый заказ без зооняни', get_the_title($pet) . ' · ' . petgo_fmt($slots[0]), petgo_page_url(array('pg' => 'orders')));
     }
     petgo_flash(petgo_t('ok_order'));
     petgo_back('orders');
@@ -1183,7 +1183,7 @@ function petgo_h_arrive() {
     update_post_meta($oid, '_acc', (int) petgo_p('acc'));
     update_post_meta($oid, '_arrived_at', time());
     update_post_meta($oid, '_status', 'arrived');
-    /* 36.0: выгул — няня у двери, у клиента сам открывается QR для передачи питомца */
+    /* 36.0: выгул — зооняня у двери, у клиента сам открывается QR для передачи питомца */
     if (petgo_o($oid, 'service') === 'walk' && function_exists('petgo_door')) {
         petgo_door($oid);
     }
@@ -1253,7 +1253,7 @@ function petgo_h_finish() {
     if ($pid) {
         petgo_photos_push($pid, array_merge(array('id' => wp_generate_password(10, false), 'url' => $r['url'], 'file' => '', 'by' => get_current_user_id(), 'order' => $oid, 't' => time()), function_exists('petgo_trk_last_geo') ? petgo_trk_last_geo($oid) : array()));
     }
-    /* 34.2: отчёт няни (настроение, что сделано); 34.9 — до смены статуса: клиент видит галочку сразу с отчётом */
+    /* 34.2: отчёт зооняни (настроение, что сделано); 34.9 — до смены статуса: клиент видит галочку сразу с отчётом */
     if (function_exists('petgo_rep_save')) {
         petgo_rep_save($oid);
     }
@@ -1268,7 +1268,7 @@ function petgo_h_finish() {
     if ($auto) {
         update_post_meta($oid, '_confirmed_at', time());
     }
-    /* уведомление клиенту «Оцените няню» */
+    /* уведомление клиенту «Оцените зооняню» */
     do_action('petgo_order_event', $oid, 'done');
     /* 36.0: уведомление — только если нужно действие (подтвердить заказ); по QR заказ закрыт сам — без уведомления, он попадёт в утреннюю сводку */
     if (!$auto) {
@@ -1622,7 +1622,7 @@ function petgo_admin_orders() {
     }
     $cnt = petgo_status_counts();
     if (petgo_can('office')) {
-        echo '<a class="pgc-btn sec pgm-open" href="' . esc_url(petgo_page_url(array('pg' => 'nmap'))) . '">' . petgo_icon('map') . 'Карта нянь</a>';
+        echo '<a class="pgc-btn sec pgm-open" href="' . esc_url(petgo_page_url(array('pg' => 'nmap'))) . '">' . petgo_icon('map') . 'Карта зоонянь</a>';
     }
     echo '<div class="pgc-chips">';
     foreach (array('active' => 'fl_active', 'done' => 'fl_done', 'cancel' => 'fl_cancel') as $k => $l) {
@@ -1739,7 +1739,7 @@ function petgo_staff_stats() {
 /* сотрудники: рейтинг по числу выполненных заказов, оценки клиентов, история заказов */
 function petgo_admin_staff() {
     $all = petgo_staff_users();
-    /* 42.12: владелец тоже в списке, если показывается на сайте как няня */
+    /* 42.12: владелец тоже в списке, если показывается на сайте как зооняня */
     if (function_exists('petgo_staff_on_site')) {
         $dc = petgo_done_counts();
         foreach (get_users(array('role' => 'administrator', 'number' => 20)) as $a) {
@@ -1849,9 +1849,9 @@ function petgo_admin_staff() {
 
 /* ---------- сотрудник: активные заказы по порядку ---------- */
 function petgo_render_nanny() {
-    /* 40.2: страницы, открытые и няне (бейдж, события) */
+    /* 40.2: страницы, открытые и зооняне (бейдж, события) */
     $pg = isset($_GET['pg']) ? sanitize_key(wp_unslash($_GET['pg'])) : '';
-    /* 41.0: страницы няни (профиль, доход, взять заказ, объявления), бейдж, события */
+    /* 41.0: страницы зооняни (профиль, доход, взять заказ, объявления), бейдж, события */
     if ($pg !== '' && $pg !== 'orders' && apply_filters('petgo_app_page', false, $pg)) {
         return;
     }
@@ -1968,13 +1968,13 @@ require_once __DIR__ . '/includes/digest.php';
 require_once __DIR__ . '/includes/i18n-v34.php';
 /* 34.5: API для новых плагинов PetGo — подключаются сами, остальные плагины обновлять не нужно */
 require_once __DIR__ . '/includes/api.php';
-/* 34.7: QR-код передачи питомца (няня сканирует у хозяина) */
+/* 34.7: QR-код передачи питомца (зооняня сканирует у хозяина) */
 require_once __DIR__ . '/includes/qr.php';
 /* 40.0: лента «Уведомления» сотрудника (колокольчик в шапке) */
 require_once __DIR__ . '/includes/feed.php';
 require_once __DIR__ . '/includes/badge.php';
 require_once __DIR__ . '/includes/tags.php';
-/* 41.0: породы, график и адрес няни, свободные няни, доход, «Взять заказ», «Для нянь», зона прогулки */
+/* 41.0: породы, график и адрес зооняни, свободные зооняни, доход, «Взять заказ», «Для зоонянь», зона прогулки */
 require_once __DIR__ . '/includes/breeds.php';
 require_once __DIR__ . '/includes/nanny.php';
 require_once __DIR__ . '/includes/nanny-app.php';
@@ -1984,7 +1984,7 @@ require_once __DIR__ . '/includes/orders43.php';
 require_once __DIR__ . '/includes/nmap.php';
 require_once __DIR__ . '/includes/caddr.php';
 require_once __DIR__ . '/includes/mail.php';
-/* 42.39: найма больше нет — ни на сайте, ни в приложении (раздел «Найм», страница /rabota/ и «Стать няней» убраны).
+/* 42.39: найма больше нет — ни на сайте, ни в приложении (раздел «Найм», страница /rabota/ и «Стать зооняней» убраны).
    Бывшие кандидаты (если остались) в консоль WordPress не попадают — сразу на сайт. */
 add_action('admin_init', function () {
     $u = wp_get_current_user();

@@ -175,7 +175,7 @@ function petgo_ajax_push_sub() {
 add_action('wp_ajax_petgo_push_peek', 'petgo_ajax_push_peek');
 add_action('wp_ajax_nopriv_petgo_push_peek', 'petgo_ajax_push_peek');
 function petgo_ajax_push_peek() {
-    /* 40.0: уведомления получают и клиенты (заказ подтверждён, няня пришла…) */
+    /* 40.0: уведомления получают и клиенты (заказ подтверждён, зооняня пришла…) */
     if (!is_user_logged_in() || (petgo_role_of() === '' && !(function_exists('petgo_cl_uid') && petgo_cl_uid()))) {
         wp_send_json(array('items' => array()));
     }

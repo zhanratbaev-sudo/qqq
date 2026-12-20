@@ -195,7 +195,7 @@ add_filter('petgo_site_dict_more', function ($d) {
         'Почта не привязана?'                 => array('Пошта байланбаған ба?', 'No email linked?'),
         'Нет аккаунта?'                       => array('Аккаунт жоқ па?', 'No account?'),
         'Уже есть аккаунт?'                   => array('Аккаунтыңыз бар ма?', 'Already have an account?'),
-        'Стать няней PetGo'                   => array('PetGo күтушісі болу', 'Become a PetGo sitter'),
+        'Стать зооняней PetGo'                   => array('PetGo күтушісі болу', 'Become a PetGo sitter'),
         'логин, почта или телефон'            => array('логин, пошта не телефон', 'login, email or phone'),
         'ваш пароль'                          => array('құпиясөзіңіз', 'your password'),
         'как к вам обращаться'                => array('сізге қалай жүгінейік', 'what should we call you'),

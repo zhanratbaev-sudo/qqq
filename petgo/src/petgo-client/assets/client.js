@@ -489,7 +489,7 @@
     panes.addEventListener("touchcancel", end, { passive: true });
   }
 
-  /* 39.2: потяните экран вниз (в самом верху) — приложение обновляется: новые питомцы, заказы, цены, няни.
+  /* 39.2: потяните экран вниз (в самом верху) — приложение обновляется: новые питомцы, заказы, цены, зооняни.
      Кружок со стрелкой едет за пальцем и крутится; дотянули — отпустите, и экран перезагрузится на той же вкладке. */
   function ptrInit() {
     var sc = D.getElementById("pg");
@@ -585,7 +585,7 @@
     body.innerHTML = ""; body.appendChild(D.importNode(tpl.content, true));
     if (tt) tt.textContent = p ? p.name : "";
     var sc = $(".pgk-sc", s); if (sc) sc.scrollTop = 0;
-    /* 34.8: сразу — то, что было при загрузке; через мгновение — свежее состояние (няня уже вернула питомца и т. п.) */
+    /* 34.8: сразу — то, что было при загрузке; через мгновение — свежее состояние (зооняня уже вернула питомца и т. п.) */
     api("petpage", { pet: pid }).then(function (j) {
       if (!j.ok || !j.h || !s.classList.contains("on")) return;
       var y = sc ? sc.scrollTop : 0;
@@ -601,7 +601,7 @@
   var TOUR = { i: 0, el: null, auto: false };
   var TOURS = [
     { t: "Добро пожаловать в My PetGo!", x: "Покажем, что где — это займёт полминуты. Нажимайте «Далее» или в любом месте экрана.", top: 1 },
-    { s: "[data-k-notifs]", t: "Уведомления", x: "Здесь всё о заказах: няня пришла, забрала питомца, вернула домой — с фото и отчётом.", top: 1 },
+    { s: "[data-k-notifs]", t: "Уведомления", x: "Здесь всё о заказах: зооняня пришла, забрала питомца, вернула домой — с фото и отчётом.", top: 1 },
     { s: ".pgk-svc3", t: "Услуги", x: "Выгул, визит домой или неделя визитов — нажмите, чтобы записаться." },
     { s: ".pgk-pets", t: "Мои питомцы", x: "Анкета, фото, прогулки и QR-адресник каждого питомца." },
     { s: ".pgk-tabbar .pgk-tb-paw", t: "Заказать", x: "Лапка — быстрый заказ: питомец, день и время за минуту." },
@@ -772,7 +772,7 @@
   function avHtml(p, cls) { return '<span class="pgk-av' + (cls ? " " + cls : "") + '">' + (p && p.av ? '<img src="' + esc(p.av) + '" alt="">' : "<b>" + esc(((p && (p.name || "")) || "?").charAt(0).toUpperCase()) + "</b>") + "</span>"; }
 
   /* ============================================================
-     ЗАКАЗ: питомец, услуга, день, время (колёса), длительность, няня
+     ЗАКАЗ: питомец, услуга, день, время (колёса), длительность, зооняня
      ============================================================ */
   var BK = { pet: 0, kind: "walk", date: "", h: 10, m: 0, dur: 60, nanny: 0, busy: [], free: null };
   var WD = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"], MON = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
@@ -828,7 +828,7 @@
     if (ks.indexOf(BK.kind) < 0) BK.kind = ks[0];
     seg(bpart("kind"), ks.map(function (k) { return [k, K.svcs[k].t]; }), BK.kind);
   }
-  /* 39.4: длительность — только у выгула; у визита и недели — что сделает няня (остальное — в комментарии) */
+  /* 39.4: длительность — только у выгула; у визита и недели — что сделает зооняня (остальное — в комментарии) */
   function bkDurs() {
     var sv = K.svcs[BK.kind] || K.svcs.walk, f = bf(), dg = $('[data-bg="dur"]', f), tg = $('[data-bg="tasks"]', f);
     var walk = sv.durs && sv.durs.length;
@@ -939,21 +939,21 @@
     q.value = f._street || ""; label();
     return api_;
   }
-  /* 41.0: няни — только свободные в выбранное время и подходящие питомцу (вес, порода), ближайшие первыми */
+  /* 41.0: зооняни — только свободные в выбранное время и подходящие питомцу (вес, порода), ближайшие первыми */
   function bkNannies() {
     var box = bpart("nanny"); if (!box) return;
     var list = K.nannies || [], ok = !!K.ok;
-    var anyT = ok ? T("Заказ увидят свободные няни рядом — первая, кто возьмёт, приедет.") : T("Подберёт менеджер.");
+    var anyT = ok ? T("Заказ увидят свободные зооняни рядом — первая, кто возьмёт, приедет.") : T("Подберёт менеджер.");
     var h = '<button type="button" class="pg-b pgk-row pgk-nrow' + (!BK.nanny ? " on" : "") + '" data-v="0"><span class="pgk-nany">' + ICON.users + '</span><span class="pgk-row-t"><b>' + esc(T("Любая свободная")) + "</b><small>" + esc(anyT) + "</small></span>" + ICON.check + "</button>";
-    if (BK.free === null) { box.innerHTML = h + '<div class="pgk-row"><span class="pgk-row-t"><small>' + esc(T("Ищем свободных нянь…")) + "</small></span></div>"; return; }
+    if (BK.free === null) { box.innerHTML = h + '<div class="pgk-row"><span class="pgk-row-t"><small>' + esc(T("Ищем свободных зоонянь…")) + "</small></span></div>"; return; }
     var by = {}; list.forEach(function (n) { by[n.id] = n; });
     var free = BK.free.filter(function (x) { return by[x.id]; });
     free.forEach(function (x) {
       var n = by[x.id], km = x.km !== null && x.km !== undefined ? String(x.km).replace(".", ",") + " " + T("км от вас") : "";
       h += '<button type="button" class="pg-b pgk-row pgk-nrow' + (BK.nanny === n.id ? " on" : "") + '" data-v="' + n.id + '">' + avHtml({ av: n.img, name: n.name }) + '<span class="pgk-row-t"><b>' + esc(n.name) + "</b><small>" + (n.rate ? svg(STAR) + " " + esc(n.rate) + " · " : "") + esc(km || T("Свободна")) + "</small></span>" + ICON.check + "</button>";
     });
-    if (!free.length) h += '<div class="pgk-row"><span class="pgk-row-t"><small>' + esc(T("В это время все няни заняты. Выберите другое время — или оставьте «Любая свободная», менеджер подберёт.")) + "</small></span></div>";
-    else if (ok) h += '<p class="pgk-hint">' + esc(T("Вы — наш постоянный клиент: заказ сразу уйдёт выбранной няне, без ожидания менеджера.")) + "</p>";
+    if (!free.length) h += '<div class="pgk-row"><span class="pgk-row-t"><small>' + esc(T("В это время все зооняни заняты. Выберите другое время — или оставьте «Любая свободная», менеджер подберёт.")) + "</small></span></div>";
+    else if (ok) h += '<p class="pgk-hint">' + esc(T("Вы — наш постоянный клиент: заказ сразу уйдёт выбранной зооняне, без ожидания менеджера.")) + "</p>";
     box.innerHTML = h;
   }
   /* 39.4: цена заказа: обычная, скидка первого заказа (час выгула / первый день недели / визит) и итог */
@@ -965,7 +965,7 @@
     cut = Math.min(cut, old);
     return { old: old, cut: cut, total: old - cut };
   }
-  /* первый заказ со скидкой 100% — у нянь «1-й час бесплатно» */
+  /* первый заказ со скидкой 100% — у зоонянь «1-й час бесплатно» */
   function firstFree() { var pr = K.price || {}; return !!(pr.first && pr.walk && pr.walk_cut >= pr.walk); }
   function freeTag() { return firstFree() ? T("первый час") : ""; }
   function discNote() {
@@ -980,7 +980,7 @@
     var price = bkPrice(), sv = K.svcs[BK.kind] || {};
     var d = BK.date ? new Date(BK.date + "T00:00:00") : null, st = BK.h * 60 + BK.m, en = st + BK.dur;
     var when = d ? T(WD[d.getDay()]).replace(/^./, function (c) { return c.toUpperCase(); }) + ", " + d.getDate() + " " + T(MON[d.getMonth()]) : "";
-    /* 39.4: у визита и недели — только время прихода няни */
+    /* 39.4: у визита и недели — только время прихода зооняни */
     when += " · " + pad(BK.h) + ":" + pad(BK.m) + (sv.durs && sv.durs.length ? "–" + pad(Math.floor(en / 60) % 24) + ":" + pad(en % 60) : "");
     if (sv.days > 1) when += " · " + sv.days + " " + T("дней");
     /* 39.4: первый заказ — скидка на первый час / первый день / визит: зачёркнутая цена и что именно бесплатно */
@@ -991,7 +991,7 @@
     box.innerHTML = "<b>" + esc(when) + "</b>" + (has ? "<strong>" + (price.cut ? "<s>" + money(price.old) + "</s> " : "") + (tot ? "≈ " + money(tot) : "0 ₸") + "</strong>" : "<span>" + esc(T("Цену подтвердит менеджер")) + "</span>");
     /* 38.1: сумма и на кнопке — «Отправить заявку · 3 000 ₸», как в макете */
     var pe = bpart("price"); if (pe) pe.textContent = has ? " · " + (tot ? "≈ " + money(tot) : "0 ₸") : "";
-    /* 42.32: срочный заказ — меньше 6 рабочих часов до начала: предупреждение, что няня может не успеть */
+    /* 42.32: срочный заказ — меньше 6 рабочих часов до начала: предупреждение, что зооняня может не успеть */
     var ug = bpart("urg"), soft = K && K.lead && K.lead.soft;
     if (ug) ug.hidden = !(soft && BK.date && (BK.date + " " + pad(BK.h) + ":" + pad(BK.m)) < soft);
   }
@@ -1058,7 +1058,7 @@
       BK.busy = j.busy || [];
       BK.free = j.free || (K.nannies || []).filter(function (n) { return BK.busy.indexOf(n.id) < 0; }).map(function (n) { return { id: n.id, km: null }; });
       var has = function (id) { return BK.free.some(function (x) { return x.id === id; }); };
-      /* няню выбрали (или пришли с сайта «Выбрать няню») — остаётся выбранной, пока свободна в это время */
+      /* зооняню выбрали (или пришли с сайта «Выбрать зооняню») — остаётся выбранной, пока свободна в это время */
       if (BK.want && has(BK.want)) BK.nanny = BK.want; else if (BK.nanny && !has(BK.nanny)) BK.nanny = 0;
       bkNannies();
     }).catch(function () {});
@@ -1316,7 +1316,7 @@
     if (!b || !K) return;
     e.preventDefault(); zoneEdit(BK.pet);
   });
-  /* 42.33: окно «Проверьте заказ» — день крупно, время, услуга, адрес, няня, сумма */
+  /* 42.33: окно «Проверьте заказ» — день крупно, время, услуга, адрес, зооняня, сумма */
   var FWD = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
   function bkConfirm(f, ad) {
     var old = $(".pgk-bkc"); if (old) old.remove();
@@ -1331,8 +1331,8 @@
     var o = D.createElement("div"); o.className = "pgk-bkc"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
     o.innerHTML = '<div class="pgk-bkc-in"><h3>' + esc(T("Проверьте заказ")) + "</h3>" +
       '<div class="pgk-bkc-day">' + (rel ? "<small>" + esc(rel) + "</small>" : "") + "<b>" + esc(day) + "</b><strong>" + esc(tm) + "</strong></div>" +
-      '<div class="pgk-bkc-list">' + row(T("Питомец"), pe ? pe.name : "") + row(T("Услуга"), sv.t || "") + row(T("Адрес"), ad) + row(T("Няня"), nn ? nn.name : T("любая свободная")) + (pr.old > 0 ? row(T("Сумма"), pr.total ? "≈ " + money(pr.total) : "0 ₸") : "") + "</div>" +
-      (ug && !ug.hidden ? '<p class="pgk-bkc-urg">' + esc(T("Срочный заказ: няня может не успеть.")) + "</p>" : "") +
+      '<div class="pgk-bkc-list">' + row(T("Питомец"), pe ? pe.name : "") + row(T("Услуга"), sv.t || "") + row(T("Адрес"), ad) + row(T("Зооняня"), nn ? nn.name : T("любая свободная")) + (pr.old > 0 ? row(T("Сумма"), pr.total ? "≈ " + money(pr.total) : "0 ₸") : "") + "</div>" +
+      (ug && !ug.hidden ? '<p class="pgk-bkc-urg">' + esc(T("Срочный заказ: зооняня может не успеть.")) + "</p>" : "") +
       '<button type="button" class="pg-b pgk-btn pgk-btn-p" data-cf-ok>' + esc(T("Да, всё верно — заказать")) + "</button>" +
       '<button type="button" class="pg-b pgk-btn" data-cf-no>' + esc(T("Изменить день или время")) + "</button></div>";
     (f.closest(".pgk-sheet") || D.body).appendChild(o);
@@ -1408,7 +1408,7 @@
     var cls = anim ? " new" : "", st = anim && i ? ' style="animation-delay:' + Math.min(i, 5) * 40 + 'ms"' : "";
     if (m.k === "sys" || m.k === "rv" || m.k === "loc" || m.k === "note" || m.k === "mgr") {
       var act = "";
-      if (m.k === "rv" && m.s) act = m.rv ? '<span class="pgk-myrv">' + stars(m.rv) + "<small>" + esc(T("Спасибо за оценку")) + "</small></span>" : '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-btn-sm" data-k-review="' + m.s + '">' + svg(STAR) + esc(T("Оценить няню")) + "</button>";
+      if (m.k === "rv" && m.s) act = m.rv ? '<span class="pgk-myrv">' + stars(m.rv) + "<small>" + esc(T("Спасибо за оценку")) + "</small></span>" : '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-btn-sm" data-k-review="' + m.s + '">' + svg(STAR) + esc(T("Оценить зооняню")) + "</button>";
       if (m.k === "loc" && m.pid) act = '<button type="button" class="pg-b pgk-btn pgk-btn-s pgk-btn-sm" data-k-tab="map" data-k-focus="' + m.pid + '">' + svg('<path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>') + esc(T("Где сейчас")) + "</button>";
       return '<div class="pgk-m pgk-m-pg' + cls + '" data-id="' + m.id + '"' + st + '><span class="pgk-m-av pgk-m-logo">' + LOGO + '</span><div class="pgk-m-b"><small>petgo.kz</small>' + (m.h ? "<p>" + m.h + "</p>" : "") + act + "<time>" + esc(m.tm) + "</time></div></div>";
     }
@@ -1516,7 +1516,7 @@
   function unread(n) { qa("[data-k-unread]").forEach(function (b) { b.textContent = n; b.hidden = !n; }); }
 
   /* ============================================================
-     34.7 ЗАКАЗ И QR-КОД ДЛЯ НЯНИ: появляется, когда нажимаешь на заказ; код действует 24 часа
+     34.7 ЗАКАЗ И QR-КОД ДЛЯ ЗООНЯНИ: появляется, когда нажимаешь на заказ; код действует 24 часа
      ============================================================ */
   function qrLib() { return W.qrcode ? Promise.resolve() : new Promise(function (ok, no) { var s = D.createElement("script"); s.src = K.qrjs; s.onload = ok; s.onerror = no; D.head.appendChild(s); }); }
   function qrSvg(text) {
@@ -1527,7 +1527,7 @@
   }
   /* 34.9: галочка как на сайте после отправки формы — круг появляется, галочка дорисовывается */
   function okSvg() { return '<svg class="pgk-ok-svg" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M24 41.5l11 11L57 29"/></svg>'; }
-  /* что случилось с заказом: «back» — вернули (визит закончен), «pick» — забрали (няня пришла), "" — ещё ничего */
+  /* что случилось с заказом: «back» — вернули (визит закончен), «pick» — забрали (зооняня пришла), "" — ещё ничего */
   function ordDone(o) {
     if (o.back || o.st === "done" || o.st === "confirmed") return "back";
     if (o.by || (o.walk && o.st === "picked")) return "pick";
@@ -1537,19 +1537,19 @@
     var t, sub = [], h;
     if (k === "back") {
       t = o.walk ? T("%s дома").replace("%s", o.pet) : T("Визит завершён");
-      if (o.back_at) sub.push((o.walk ? T("Вернули в") : T("Няня ушла в")) + " " + o.back_at);
+      if (o.back_at) sub.push((o.walk ? T("Вернули в") : T("Зооняня ушла в")) + " " + o.back_at);
       sub.push(T(o.back === "noqr" ? "ждёт подтверждения администратора" : (o.back === "qr" ? "подтверждено QR-кодом" : (o.st === "confirmed" ? "подтверждено" : "ждёт подтверждения администратора"))));
     } else {
-      t = o.walk ? T("Прогулка началась") : T("Няня пришла");
-      sub.push(o.walk ? T("%s и няня %s").replace("%s", o.pet).replace("%s", o.nn || "") : (o.nn || ""));
+      t = o.walk ? T("Прогулка началась") : T("Зооняня пришла");
+      sub.push(o.walk ? T("%s и зооняня %s").replace("%s", o.pet).replace("%s", o.nn || "") : (o.nn || ""));
       if (o.hand_at) sub.push(o.hand_at);
       sub.push(T(o.by === "noqr" ? "без QR — место отмечено на карте" : "подтверждено QR-кодом"));
     }
     h = '<div class="pgk-okv' + (live ? " in" : "") + '" role="status">' + okSvg() + "<b>" + esc(t) + "</b><p>" + esc(sub.filter(Boolean).join(" · ")) + "</p>" +
       /* забрали — QR для возврата уже новый, его можно открыть отсюда */
-      (k === "pick" && o.qr ? '<button type="button" class="pg-b pgk-btn pgk-okqr" data-k-order="' + o.id + '">' + ICON.qr + esc(T(o.walk ? "QR-код для возврата" : "QR-код, когда няня уходит")) + "</button>" : "") + "</div>";
+      (k === "pick" && o.qr ? '<button type="button" class="pg-b pgk-btn pgk-okqr" data-k-order="' + o.id + '">' + ICON.qr + esc(T(o.walk ? "QR-код для возврата" : "QR-код, когда зооняня уходит")) + "</button>" : "") + "</div>";
     if (k === "back" && (o.rep || o.rph)) {
-      h += '<div class="pgk-okrep' + (live ? " in" : "") + '"><b>' + esc(T("Отчёт няни")) + "</b>" + (o.rep || "") + (o.rph ? '<button type="button" class="pgk-okph" data-k-photo="' + esc(o.rph) + '"><img src="' + esc(o.rph) + '" alt="" decoding="async"></button>' : "") + "</div>";
+      h += '<div class="pgk-okrep' + (live ? " in" : "") + '"><b>' + esc(T("Отчёт зооняни")) + "</b>" + (o.rep || "") + (o.rph ? '<button type="button" class="pgk-okph" data-k-photo="' + esc(o.rph) + '"><img src="' + esc(o.rph) + '" alt="" decoding="async"></button>' : "") + "</div>";
     }
     return h;
   }
@@ -1567,14 +1567,14 @@
       var h = head;
       var k = ordDone(o);
       if (live) {
-        /* няня только что отсканировала: вместо QR — галочка (и отчёт, если вернули) */
+        /* зооняня только что отсканировала: вместо QR — галочка (и отчёт, если вернули) */
         h += ordOk(o, live, true);
       } else if (o.qr && W.qrcode) {
         /* 36.0: QR — первым и крупно; одна короткая подсказка; подробности заказа ниже */
-        var when = { pick: "Когда няня забирает питомца", back: "Когда няня возвращает питомца", arrive: "Когда няня приходит", leave: "Когда няня уходит" }[o.phase] || "";
-        var away = { pick: "Нет дома? Няня отметит без QR — вы увидите её на карте", arrive: "Нет дома? Няня отметит без QR — вы увидите её на карте", back: "Нет дома? Няня завершит без QR, заказ подтвердит менеджер", leave: "Нет дома? Няня завершит без QR, заказ подтвердит менеджер" }[o.phase] || "";
-        h = '<div class="pgk-qrhead"><b>' + esc(T("Покажите QR-код няне")) + "</b>" + (when ? "<small>" + esc(T(when)) + "</small>" : "") + "</div>";
-        h += '<div class="pgk-qr"><div class="pgk-qr-img">' + qrSvg(o.qr.url) + '</div><b class="pgk-qr-code">' + esc(o.qr.code) + "</b><small>" + esc(T("Камера не сработала — няня введёт эти цифры")) + "</small></div>";
+        var when = { pick: "Когда зооняня забирает питомца", back: "Когда зооняня возвращает питомца", arrive: "Когда зооняня приходит", leave: "Когда зооняня уходит" }[o.phase] || "";
+        var away = { pick: "Нет дома? Зооняня отметит без QR — вы увидите её на карте", arrive: "Нет дома? Зооняня отметит без QR — вы увидите её на карте", back: "Нет дома? Зооняня завершит без QR, заказ подтвердит менеджер", leave: "Нет дома? Зооняня завершит без QR, заказ подтвердит менеджер" }[o.phase] || "";
+        h = '<div class="pgk-qrhead"><b>' + esc(T("Покажите QR-код зооняне")) + "</b>" + (when ? "<small>" + esc(T(when)) + "</small>" : "") + "</div>";
+        h += '<div class="pgk-qr"><div class="pgk-qr-img">' + qrSvg(o.qr.url) + '</div><b class="pgk-qr-code">' + esc(o.qr.code) + "</b><small>" + esc(T("Камера не сработала — зооняня введёт эти цифры")) + "</small></div>";
         if (away) h += '<p class="pgk-qr-tip">' + esc(T(away)) + "</p>";
         h += head;
       } else if (k === "back") {
@@ -1582,14 +1582,14 @@
       } else if (o.by) {
         h += '<p class="pgk-qr-tip">' + esc(T(o.by === "qr" ? "Передача подтверждена QR-кодом" : "Без QR — место отмечено на карте")) + "</p>";
       }
-      h += '<div class="pgk-list"><div class="pgk-row pgk-nrow">' + (o.nn ? avHtml({ av: o.nav, name: o.nn }) + '<span class="pgk-row-t"><b>' + esc(o.nn) + "</b><small>" + esc(T("Няня")) + "</small></span>" : '<span class="pgk-nany">' + ICON.users + '</span><span class="pgk-row-t"><b>' + esc(T("Няня ещё не назначена")) + "</b></span>") + "</div></div>";
+      h += '<div class="pgk-list"><div class="pgk-row pgk-nrow">' + (o.nn ? avHtml({ av: o.nav, name: o.nn }) + '<span class="pgk-row-t"><b>' + esc(o.nn) + "</b><small>" + esc(T("Зооняня")) + "</small></span>" : '<span class="pgk-nany">' + ICON.users + '</span><span class="pgk-row-t"><b>' + esc(T("Зооняня ещё не назначена")) + "</b></span>") + "</div></div>";
       if (o.st === "arrived" || o.st === "picked") h += '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-go" data-k-tab="map" data-k-focus="' + o.pid + '">' + esc(T("Где сейчас")) + "</button>";
       /* 41.1: сумма и «Оплатить онлайн» */
       if (o.price) h += '<div class="pgk-list"><div class="pgk-row"><span class="pgk-row-t"><b>' + esc(money(o.price)) + '</b><small class="pgk-pay st-' + esc(o.pay || "unpaid") + '">' + esc(o.payl || "") + "</small></span></div></div>";
       if (o.payon) h += '<div class="pgk-paybox">' + payHtml(o.id) + "</div>";
       box.innerHTML = h;
     }
-    /* пока на экране QR — раз в 2 секунды спрашиваем, не отсканировала ли няня */
+    /* пока на экране QR — раз в 2 секунды спрашиваем, не отсканировала ли зооняня */
     function watch(o0) {
       var was = ordDone(o0), my = CL.ord = { id: id };
       function poll() {
@@ -1644,7 +1644,7 @@
     }
     if (CL.tab === "map") MapK.now();
   }
-  /* 36.0: няня у двери — QR-код открывается сам, на весь лист, один раз на каждый приход и возврат */
+  /* 36.0: зооняня у двери — QR-код открывается сам, на весь лист, один раз на каждый приход и возврат */
   function doorSeen(k) {
     try { return (JSON.parse(sessionStorage.getItem("pgk_door") || "[]")).indexOf(k) > -1; } catch (e) { return !!(CL.doorSeen || {})[k]; }
   }
@@ -1669,7 +1669,7 @@
     if (!K || !D.getElementById("pgk")) return;
     var anyLive = (K.pets || []).some(function (p) { return p.live; });
     var wait = CL.tab === "map" ? (anyLive ? 8000 : 30000) : (anyLive ? 15000 : 45000);
-    /* идёт заказ (няня едет, пришла, гуляют) — проверяем каждые 5 секунд, чтобы QR открылся сразу */
+    /* идёт заказ (зооняня едет, пришла, гуляют) — проверяем каждые 5 секунд, чтобы QR открылся сразу */
     if (CL.soon) wait = Math.min(wait, 5000);
     CL.timer = setTimeout(function () {
       if (D.hidden) { live(); return; }
@@ -1706,7 +1706,7 @@
     f.elements.order.value = oid;
     CL.rvAuto = !!auto;
     var fr = $("[data-k-rv-for]", s);
-    if (fr) fr.innerHTML = name ? avHtml({ av: av, name: name }, "sm") + "<b>" + esc(T("Отзыв для няни %s").replace("%s", name)) + "</b>" : "";
+    if (fr) fr.innerHTML = name ? avHtml({ av: av, name: name }, "sm") + "<b>" + esc(T("Отзыв для зооняни %s").replace("%s", name)) + "</b>" : "";
   }
 
   /* ---------- фото на весь экран ---------- */
@@ -1961,7 +1961,7 @@
         var ld = $(".pgk-map-load", el); if (ld) ld.remove();
         var a = $("[data-k-mattr]"); if (a) a.textContent = attr || "";
         var em = D.createElement("div"); em.className = "pgk-map-empty"; em.hidden = true;
-        em.innerHTML = '<span class="pgk-empty-i">' + ICON.route + "</span><p>" + esc(T("Маршрут появится здесь, когда няня начнёт прогулку.")) + "</p>";
+        em.innerHTML = '<span class="pgk-empty-i">' + ICON.route + "</span><p>" + esc(T("Маршрут появится здесь, когда зооняня начнёт прогулку.")) + "</p>";
         el.parentNode.appendChild(em);
       }).catch(function () {
         el.innerHTML = '<div class="pgk-map-load"><p>' + esc(T("Не получилось — проверьте интернет.")) + "</p></div>";
@@ -2067,7 +2067,7 @@
       if (K.pets && K.pets.length) tgOpen(0, K.tagc);
       else toast(T("Добавьте питомца — потом привяжите адресник"));
     }, 650);
-    /* 41.0: «Выбрать няню» на сайте — сразу заказ с этой няней (если она свободна в выбранное время) */
+    /* 41.0: «Выбрать зооняню» на сайте — сразу заказ с этой зооняней (если она свободна в выбранное время) */
     var qs = /[?&]nanny=(\d+)/.exec(location.search || ""), qb = /[?&]book=1/.test(location.search || "");
     if (qb) afterBoot(function () {
       try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {}
@@ -2080,9 +2080,9 @@
       try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {}
       toast(pq[1] === "ok" ? T("Оплата прошла — спасибо! Чек придёт от Freedom Pay.") : T("Оплата не прошла. Попробуйте ещё раз в карточке заказа."), pq[1] !== "ok");
     }, 400);
-    /* няня уже у двери, когда клиент открыл кабинет — QR сразу на экране */
+    /* зооняня уже у двери, когда клиент открыл кабинет — QR сразу на экране */
     if (K.door && K.door.length) afterBoot(function () { doorCheck(K.door); }, 450);
-    /* прогулка завершилась — кабинет сам предлагает оценить няню (один раз) */
+    /* прогулка завершилась — кабинет сам предлагает оценить зооняню (один раз) */
     if (K.rv) {
       var seen = ""; try { seen = sessionStorage.getItem("pgk_rv") || ""; } catch (x) {}
       if (seen !== String(K.rv.o)) afterBoot(function () {
@@ -2104,7 +2104,7 @@
       api("tw_fb_seen").catch(function () {});
     }, 1600);
   }
-  /* 39.3: всплывающее (QR у двери, «оцените няню», «оцените PetGo») — только после заставки */
+  /* 39.3: всплывающее (QR у двери, «оцените зооняню», «оцените PetGo») — только после заставки */
   function afterBoot(fn, ms) {
     if (W.PGKBoot && W.PGKBoot.after) W.PGKBoot.after(function () { setTimeout(fn, Math.min(ms, 700)); });
     else setTimeout(fn, ms);
@@ -2312,7 +2312,7 @@
   }
 
   /* ============================================================
-     38.1 КАБИНЕТ ПО МАКЕТУ: экран приветствия, няни (список, поиск, профиль), избранное, уведомления
+     38.1 КАБИНЕТ ПО МАКЕТУ: экран приветствия, зооняни (список, поиск, профиль), избранное, уведомления
      ============================================================ */
   var HEART = '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20Z"/>';
   var WALKI = '<circle cx="13" cy="4.5" r="1.8"/><path d="m9 21 2.2-6.5 2.8 2.5V21M8 10.5l2.5-3.2h3.2l2.5 3 2.3.7M11.2 14.5 12.5 9"/>';
@@ -2331,7 +2331,7 @@
   function rvWord(n) { n = +n || 0; return n + " " + nword(n, ["отзыв", "отзыва", "отзывов"], ["review", "reviews"], "пікір"); }
   function ordWord(n) { n = +n || 0; return n + " " + nword(n, ["заказ", "заказа", "заказов"], ["order", "orders"], "тапсырыс"); }
   function rateFmt(r) { var x = Number(r).toFixed(1); return K.lang === "en" ? x : x.replace(".", ","); }
-  function nRate(n) { return n.rate ? svg(STAR, "pg-i pgk-star") + "<em>" + esc(rateFmt(n.rate)) + "</em> <small>(" + esc(rvWord(n.rn)) + ")</small>" : "<small>" + esc(T("Новая няня")) + "</small>"; }
+  function nRate(n) { return n.rate ? svg(STAR, "pg-i pgk-star") + "<em>" + esc(rateFmt(n.rate)) + "</em> <small>(" + esc(rvWord(n.rn)) + ")</small>" : "<small>" + esc(T("Новая зооняня")) + "</small>"; }
   function ncard(n) {
     var pr = (K.price || {}).walk || 0, pl = +n.place || 0;
     return '<button type="button" class="pg-b pgk-nc" data-k-nanny="' + n.id + '"><span class="pgk-nc-av">' + avHtml({ av: n.img, name: n.name }) + (pl ? '<i class="pgk-place p' + Math.min(4, pl) + '" aria-label="' + esc(T("%s место").replace("%s", pl)) + '">' + pl + "</i>" : "") + '</span><span class="pgk-nc-b"><b>' + esc(n.name) + VER + "</b>" +
@@ -2341,7 +2341,7 @@
   }
   function emptyBox(icon, title, text) { return '<div class="pgk-empty38">' + icon + "<b>" + esc(title) + "</b>" + (text ? "<p>" + esc(text) + "</p>" : "") + "</div>"; }
 
-  /* 39.0 «Наши няни»: поиск — по имени и описанию; фильтр — отдельно (сортировка, оценка, избранные, с отзывами).
+  /* 39.0 «Наши зооняни»: поиск — по имени и описанию; фильтр — отдельно (сортировка, оценка, избранные, с отзывами).
      Места: 1, 2, 3 — у кого больше хороших отзывов; на главной — первые три, в «Все» — все (4, 5, 6…). */
   var NS = { q: "" }, NF0 = { sort: "place", min: 0, fav: false, rv: false }, NF = JSON.parse(JSON.stringify(NF0));
   function nfActive() { return (NF.sort !== "place" ? 1 : 0) + (NF.min ? 1 : 0) + (NF.fav ? 1 : 0) + (NF.rv ? 1 : 0); }
@@ -2363,7 +2363,7 @@
     NS.q = ""; if (q) q.value = "";
     if (mode === "fav") { NF = JSON.parse(JSON.stringify(NF0)); NF.fav = true; }
     else if (mode !== "keep") NF = JSON.parse(JSON.stringify(NF0));
-    $("[data-k-sht]", s).textContent = T(NF.fav && nfActive() === 1 ? "Избранные няни" : "Наши няни");
+    $("[data-k-sht]", s).textContent = T(NF.fav && nfActive() === 1 ? "Избранные зооняни" : "Наши зооняни");
     var sc = $(".pgk-sc", s); if (sc) sc.scrollTop = 0;
     nList();
     if (mode === "search" && q) setTimeout(function () { q.focus(); }, reduce ? 0 : 300);
@@ -2382,9 +2382,9 @@
     if (badge) { badge.textContent = n; badge.hidden = !n; }
     if (on) { on.hidden = !n; on.innerHTML = n ? nfLabel().map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + '<button type="button" class="pg-b" data-k-nf-clear aria-label="' + esc(T("Сбросить")) + '">' + svg('<path d="M6 6l12 12M18 6 6 18"/>') + "</button>" : ""; }
     var favOnly = NF.fav && !q;
-    box.innerHTML = list.length ? list.map(ncard).join("") : emptyBox('<span class="pgk-empty38-i">' + svg(favOnly ? HEART : '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>') + "</span>", T(favOnly ? "Избранные няни" : "Никого не нашли"), favOnly ? T("Нет избранных нянь — нажмите ♡ на карточке няни.") : "");
+    box.innerHTML = list.length ? list.map(ncard).join("") : emptyBox('<span class="pgk-empty38-i">' + svg(favOnly ? HEART : '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>') + "</span>", T(favOnly ? "Избранные зооняни" : "Никого не нашли"), favOnly ? T("Нет избранных зоонянь — нажмите ♡ на карточке зооняни.") : "");
   }
-  /* лист «Фильтр»: выбор применяется кнопкой «Показать нянь: N» — число меняется сразу */
+  /* лист «Фильтр»: выбор применяется кнопкой «Показать зоонянь: N» — число меняется сразу */
   var NFd = null;
   function nfOpen() {
     NFd = JSON.parse(JSON.stringify(NF));
@@ -2397,7 +2397,7 @@
     qa('[data-nf="min"] .pg-b', s).forEach(function (b) { b.classList.toggle("on", +b.getAttribute("data-v") === +NFd.min); });
     var fv = $('[data-nf="fav"]', s), rv = $('[data-nf="rv"]', s);
     if (fv) fv.checked = !!NFd.fav; if (rv) rv.checked = !!NFd.rv;
-    var c = $("[data-k-nf-cnt]", s); if (c) c.textContent = T("Показать нянь: %s").replace("%s", nFiltered(NFd).length);
+    var c = $("[data-k-nf-cnt]", s); if (c) c.textContent = T("Показать зоонянь: %s").replace("%s", nFiltered(NFd).length);
   }
   D.addEventListener("click", function (e) {
     var t = e.target, b;
@@ -2405,14 +2405,14 @@
     if ((b = t.closest("#pgk-nfilter [data-nf] .pg-b"))) { var g = b.parentNode.getAttribute("data-nf"), v = b.getAttribute("data-v"); NFd[g] = g === "min" ? +v : v; nfPaint(); return; }
     if (t.closest("[data-k-nf-reset]")) { NFd = JSON.parse(JSON.stringify(NF0)); nfPaint(); return; }
     if (t.closest("[data-k-nf-apply]")) { NF = NFd; NS.q = ""; kClose(true); setTimeout(function () { nannies("keep"); }, reduce ? 0 : 120); return; }
-    if (t.closest("[data-k-nf-clear]")) { NF = JSON.parse(JSON.stringify(NF0)); nList(); $("[data-k-sht]", D.getElementById("pgk-nannies")).textContent = T("Наши няни"); return; }
+    if (t.closest("[data-k-nf-clear]")) { NF = JSON.parse(JSON.stringify(NF0)); nList(); $("[data-k-sht]", D.getElementById("pgk-nannies")).textContent = T("Наши зооняни"); return; }
     if (t.closest("[data-k-nfilter]")) { e.preventDefault(); nfOpen(); }
   });
   D.addEventListener("change", function (e) {
     var t = e.target;
     if (K && NFd && t.matches && t.matches('#pgk-nfilter [data-nf]')) { NFd[t.getAttribute("data-nf")] = t.checked; nfPaint(); }
   });
-  /* профиль няни: большое фото, рейтинг, услуги, о себе, отзывы, «Заказать» и «Написать» */
+  /* профиль зооняни: большое фото, рейтинг, услуги, о себе, отзывы, «Заказать» и «Написать» */
   function nannyOpen(id) {
     var n = nnOf(id); if (!n) return;
     var s = kOpen("nanny"); if (!s) return;
@@ -2426,7 +2426,7 @@
       '<div class="pgk-np-m">' + meta.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" +
       '<div class="pgk-np-ok">' + svg('<path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6z"/><path d="M9 12l2.2 2.2L15 10.5"/>') + esc(T("Проверена PetGo")) + "</div>" +
       '<div class="pgk-np-tags">' + tags + "</div>" +
-      (n.bio ? '<h4 class="pgk-gt">' + esc(T("О няне")) + '</h4><p class="pgk-np-bio">' + esc(n.bio) + "</p>" : "") +
+      (n.bio ? '<h4 class="pgk-gt">' + esc(T("О зооняне")) + '</h4><p class="pgk-np-bio">' + esc(n.bio) + "</p>" : "") +
       (rv ? '<h4 class="pgk-gt">' + esc(T("Отзывы")) + '</h4><div class="pgk-nrvs">' + rv + "</div>" : "") + "</div>" +
       '<div class="pgk-np-go"><button type="button" class="pg-b pgk-btn pgk-btn-p" data-k-nbook="' + n.id + '"><span>' + esc(T("Заказать выгул или визит")) + "</span>" + (firstFree() ? "<em>0 ₸ · " + esc(freeTag()) + "</em>" : pr ? "<em>" + esc(T("от")) + " " + esc(money(pr)) + "</em>" : "") + '</button><button type="button" class="pg-b pgk-btn pgk-btn-o" data-k-nmsg="' + n.id + '">' + svg(CHATI) + esc(T("Написать")) + "</button></div></div>";
     var sc = $(".pgk-sc", s); if (sc) sc.scrollTop = 0;
@@ -2441,7 +2441,7 @@
     setTimeout(function () {
       chat();
       var ta = $("[data-k-send] textarea");
-      if (ta && n && !ta.value) { ta.value = T("Здравствуйте! Хочу заказать няню %s.").replace("%s", n.name); ta.dispatchEvent(new Event("input", { bubbles: true })); }
+      if (ta && n && !ta.value) { ta.value = T("Здравствуйте! Хочу заказать зооняню %s.").replace("%s", n.name); ta.dispatchEvent(new Event("input", { bubbles: true })); }
     }, reduce ? 0 : 120);
   }
   function favToggle(id) {
@@ -2453,10 +2453,10 @@
     api("fav", { id: id, on: on ? "1" : "0" }).then(function (j) { if (j && j.ok && j.fav) K.fav = j.fav; }).catch(function () {});
   }
 
-  /* уведомления: сообщения PetGo (заказ подтверждён, няня пришла, отчёт); точка на колокольчике — есть новые */
+  /* уведомления: сообщения PetGo (заказ подтверждён, зооняня пришла, отчёт); точка на колокольчике — есть новые */
   function nSeen() { try { return +localStorage.getItem("pgk_nseen_" + K.uid) || 0; } catch (x) { return 0; } }
   function bell() { var d = $("[data-k-bell]"); if (d && K) d.hidden = !(K.nlast && K.nlast > nSeen()); }
-  /* 40.0: значки уведомлений по смыслу: заявка, подтверждено, прогулка, няня пришла, дома, отмена, отзыв, карта */
+  /* 40.0: значки уведомлений по смыслу: заявка, подтверждено, прогулка, зооняня пришла, дома, отмена, отзыв, карта */
   var NTI = {
     cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
     check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>',
@@ -2470,7 +2470,7 @@
     qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h3v3M20.5 14v.01M14 20.5h3M20.5 17.5v3h-3"/>'
   };
   function ntAct(m) {
-    if (m.k === "rv" && m.s) return m.rv ? '<span class="pgk-myrv">' + stars(m.rv) + "<small>" + esc(T("Спасибо за оценку")) + "</small></span>" : '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-btn-sm" data-k-review="' + m.s + '">' + svg(STAR) + esc(T("Оценить няню")) + "</button>";
+    if (m.k === "rv" && m.s) return m.rv ? '<span class="pgk-myrv">' + stars(m.rv) + "<small>" + esc(T("Спасибо за оценку")) + "</small></span>" : '<button type="button" class="pg-b pgk-btn pgk-btn-p pgk-btn-sm" data-k-review="' + m.s + '">' + svg(STAR) + esc(T("Оценить зооняню")) + "</button>";
     if (m.k === "tag" && m.map) return '<a class="pg-b pgk-btn pgk-btn-s pgk-btn-sm" href="' + esc(m.map) + '" target="_blank" rel="noopener">' + svg(NTI.pin) + esc(T("Открыть карту")) + "</a>";
     if (m.k === "loc" && m.pid) return '<button type="button" class="pg-b pgk-btn pgk-btn-s pgk-btn-sm" data-k-tab="map" data-k-focus="' + m.pid + '">' + svg(NTI.pin) + esc(T("Где сейчас")) + "</button>";
     return "";
@@ -2483,7 +2483,7 @@
       var j = r[0], st = r[1], it = (j && j.items) || [], seen = nSeen(), h = "", day = "";
       /* уведомления на телефон выключены — сразу здесь можно включить */
       if (st === "off") h += '<div class="pgk-ntp"><span>' + svg(NTI.bell) + '</span><b>' + esc(T("Уведомления на телефон выключены")) + '</b><button type="button" class="pg-b pgk-btn pgk-btn-p pgk-btn-sm" data-k-push-on>' + esc(T("Включить")) + "</button></div>";
-      if (!it.length) { body.innerHTML = h + emptyBox(SLEEP, T("Пока нет уведомлений"), T("Здесь появятся подтверждения заказов, приход няни и отчёты о прогулках.")); bell(); return; }
+      if (!it.length) { body.innerHTML = h + emptyBox(SLEEP, T("Пока нет уведомлений"), T("Здесь появятся подтверждения заказов, приход зооняни и отчёты о прогулках.")); bell(); return; }
       it.forEach(function (m, i) {
         if (m.dl !== day) { h += (day ? "</div>" : "") + '<h4 class="pgk-ntd">' + esc(dayLabel(m.dl)) + '</h4><div class="pgk-card pgk-nts">'; day = m.dl; }
         h += '<div class="pgk-nt' + (m.id > seen ? " new" : "") + '" style="--i:' + Math.min(i, 8) + '"><span class="pgk-nt-i ic-' + esc(m.ic) + '">' + svg(NTI[m.ic] || NTI.bell) + '</span><div class="pgk-nt-t"><div class="pgk-nt-h"><b>' + esc(m.t) + "</b><time>" + esc(m.tm) + "</time></div>" + (m.x ? "<p>" + esc(m.x) + "</p>" : "") + ntAct(m) + "</div></div>";
@@ -2609,7 +2609,7 @@
     if ((b = t.closest("[data-k-lbx]")) || (t.classList && t.classList.contains("pgk-lb"))) { lbClose(); return; }
     if ((b = t.closest("[data-k-photo]"))) { e.preventDefault(); lightbox(b.getAttribute("data-k-photo"), b.getAttribute("data-k-cap")); return; }
     if (!K) return;
-    /* 38.1: избранное, няни, уведомления, личные данные */
+    /* 38.1: избранное, зооняни, уведомления, личные данные */
     if ((b = t.closest("[data-k-fav]"))) { e.preventDefault(); e.stopPropagation(); favToggle(+b.getAttribute("data-k-fav")); return; }
     if ((b = t.closest("[data-k-nanny]"))) { e.preventDefault(); nannyOpen(+b.getAttribute("data-k-nanny")); return; }
     if ((b = t.closest("[data-k-nannies]"))) { e.preventDefault(); nannies(b.getAttribute("data-k-nannies")); return; }

@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
    Большие картинки из «Медиафайлов» (PNG по 2–3 МБ) на сайте показываются уменьшенной копией WebP
    (или JPEG, если сервер не умеет WebP) — в 10–20 раз легче, грузятся сразу даже при слабом интернете.
    Копии лежат в uploads/petgo-fast/ и делаются один раз; оригинал не меняется.
-   Фото нянь — обычные файлы в uploads/petgo-pub/ (без запуска WordPress на каждое фото).
+   Фото зоонянь — обычные файлы в uploads/petgo-pub/ (без запуска WordPress на каждое фото).
    ============================================================ */
 
 function petgo_site_fast_dir($sub) {
@@ -90,7 +90,7 @@ function petgo_site_fast($u, $w = 1200) {
     return $url . '/' . $name;
 }
 
-/* фото няни — обычный файл с подписью в имени; без подписи адрес не угадать */
+/* фото зооняни — обычный файл с подписью в имени; без подписи адрес не угадать */
 function petgo_site_nanny_pub($uid, $file, $sig) {
     if (!function_exists('petgo_media_dir') || !function_exists('petgo_media_name_ok') || !petgo_media_name_ok($file)) {
         return '';
@@ -111,7 +111,7 @@ function petgo_site_nanny_pub($uid, $file, $sig) {
             wp_mkdir_p($dir);
             @file_put_contents($dir . '/index.php', "<?php\n// Silence is golden.\n"); // phpcs:ignore
         }
-        /* старые фото этой няни — убрать */
+        /* старые фото этой зооняни — убрать */
         foreach ((array) glob($dir . '/n' . (int) $uid . '-*') as $old) {
             @unlink($old); // phpcs:ignore
         }

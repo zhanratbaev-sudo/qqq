@@ -158,11 +158,11 @@ function petgo_lead_ajax() {
     if (petgo_site_lang() !== 'ru') {
         $extra[] = array('Язык', petgo_site_langs()[petgo_site_lang()][1]);
     }
-    /* 41.0: клиент выбрал няню на сайте */
+    /* 41.0: клиент выбрал зооняню на сайте */
     $nn = (int) petgo_p('nanny');
     $nu = $nn ? get_userdata($nn) : false;
     if (!$pet && $nu && in_array('petgo_nanny', (array) $nu->roles, true)) {
-        $extra[] = array('Няня', $nu->display_name);
+        $extra[] = array('Зооняня', $nu->display_name);
     }
     if ($pet) {
         $extra[] = array('Тип', 'Регистрация питомца');

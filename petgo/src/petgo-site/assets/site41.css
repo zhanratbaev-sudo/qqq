@@ -72,7 +72,7 @@ html.pg-html, body.pg-body { background: #F7F6F0; scroll-behavior: auto; }
 .pg .pg-svc .pg-slider { aspect-ratio: 16 / 8; }
 .pg .pg-picker { margin-bottom: 14px; }
 
-/* ---------- наши няни: такой же блок, как услуги ---------- */
+/* ---------- наши зооняни: такой же блок, как услуги ---------- */
 .pg .pg-nn41 .pg-nannies { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
 .pg .pg-nanny { padding: 14px; border-radius: 20px; }
 .pg .pg-nanny-ph { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; background: linear-gradient(160deg, #0d5d56, #024C46); }
@@ -112,7 +112,7 @@ html.pg-lang-out .pg { filter: none !important; }
 
 @media (prefers-reduced-motion: reduce) { .pg *, .pg-layer * { transition: none !important; animation: none !important; } }
 
-/* на главной на телефоне — няни лентой, как услуги: блок короче */
+/* на главной на телефоне — зооняни лентой, как услуги: блок короче */
 @media (max-width: 860px) {
   .pg .pg-nn-row .pg-nannies { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -20px; padding: 4px 20px 10px; scroll-padding: 0 20px; }
   .pg .pg-nn-row .pg-nannies::-webkit-scrollbar { display: none; }

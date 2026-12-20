@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 
 /* ============================================================
    САЙТ ДЛЯ КЛИЕНТОВ
-   Страницы: Главная, Услуги и цены, Няни, Отзывы, Кабинет. Плагин выводит их сам (см. includes/front.php).
+   Страницы: Главная, Услуги и цены, Зооняни, Отзывы, Кабинет. Плагин выводит их сам (см. includes/front.php).
    Всё содержимое — номера, тексты первого экрана, фото и видео, услуги, цены, скидка — меняется в WordPress:
    Настройки → PetGo Сайт (см. includes/site-admin.php).
    ============================================================ */
@@ -36,15 +36,15 @@ function petgo_site_defaults() {
         'g_client' => '',
         'hero_sec' => '5',
         'slides'   => array(
-            array('t' => 'Няня для вашего питомца в Алматы', 's' => 'Гуляем с собаками и навещаем кошек'),
+            array('t' => 'Зооняня для вашего питомца в Алматы', 's' => 'Гуляем с собаками и навещаем кошек'),
             array('t' => 'Первый заказ со скидкой {off}', 's' => 'Час выгула {walk} ₸ вместо {walk_old} ₸'),
             array('t' => 'Фото после каждого визита', 's' => 'Видно, как прошла прогулка'),
             array('t' => 'Уезжаете в отпуск?', 's' => 'Навестим питомца каждый день'),
         ),
         'hero_media' => array(array('u' => 'art:walk-gold', 's' => '')),
-        'checks'   => array('Обученные няни', 'Фото после каждого визита', 'Приход няни отмечается по геолокации'),
+        'checks'   => array('Обученные зооняни', 'Фото после каждого визита', 'Приход зооняни отмечается по геолокации'),
         'services' => array(
-            array('id' => 'walk', 'title' => 'Выгул собак', 'text' => 'Активная прогулка с обученной няней. Собака двигается, играет и возвращается довольной.', 'pet' => 'dog', 'tag' => '',
+            array('id' => 'walk', 'title' => 'Выгул собак', 'text' => 'Активная прогулка с обученной зооняней. Собака двигается, играет и возвращается довольной.', 'pet' => 'dog', 'tag' => '',
                 'list' => array('Безопасная прогулка на поводке', 'Игры по пути', 'Фото и видео с прогулки'), 'price' => '3000', 'unit' => 'за час', 'sale' => '1', 'btn' => 'Заказать выгул',
                 'media' => array('art:walk-gold', 'art:walk-gray', 'art:walk-cream')),
             array('id' => 'week-dog', 'title' => 'Ежедневные визиты на неделю', 'text' => 'Приходим к питомцу домой каждый день, чтобы он был сыт и не скучал.', 'pet' => 'dog', 'tag' => 'Для отпуска и поездок',
@@ -55,7 +55,7 @@ function petgo_site_defaults() {
                 'media' => array('art:cat-gray', 'art:cat-orange', 'art:cat-dark')),
         ),
         'ai_on'    => '1', 'ai_name' => 'Помощник PetGo', 'ai_key' => '', 'ai_model' => 'claude-opus-5-5', 'ai_day' => '500', 'ai_know' => '',
-        'faq'      => "Сколько стоит выгул? | Первый заказ — {walk} ₸ за час, дальше {walk_old} ₸ за час.\nКак проходит прогулка? | Няня приходит в назначенное время, отмечает приход по геолокации, гуляет с собакой и присылает фото.\nВы ухаживаете за кошками? | Да. Приходим домой каждый день: кормим, меняем лоток, играем и присылаем фото. Неделя визитов для первого заказа — {week} ₸.\nКак няня попадёт в квартиру? | Договоримся заранее: домофон, код, консьерж или ключи — как удобно вам.\nКак заказать? | Заполните заявку на сайте или напишите нам в WhatsApp. Мы свяжемся с вами и подберём няню.",
+        'faq'      => "Сколько стоит выгул? | Первый заказ — {walk} ₸ за час, дальше {walk_old} ₸ за час.\nКак проходит прогулка? | Зооняня приходит в назначенное время, отмечает приход по геолокации, гуляет с собакой и присылает фото.\nВы ухаживаете за кошками? | Да. Приходим домой каждый день: кормим, меняем лоток, играем и присылаем фото. Неделя визитов для первого заказа — {week} ₸.\nКак зооняня попадёт в квартиру? | Договоримся заранее: домофон, код, консьерж или ключи — как удобно вам.\nКак заказать? | Заполните заявку на сайте или напишите нам в WhatsApp. Мы свяжемся с вами и подберём зооняню.",
     );
 }
 
@@ -234,7 +234,25 @@ function petgo_site_cfg($fresh = false) {
             $c['slides'][$i]['s'] = $short[$sl['s']];
         }
     }
-    return $c;
+    /* 42.40: везде «зооняня» вместо «няня» — и в текстах сайта, сохранённых в настройках */
+    return petgo_site_zoo($c);
+}
+
+/* 42.40: «няня, няни, няню…» → «зооняня, зооняни, зооняню…» (ключи и пароли не трогаем) */
+function petgo_site_zoo($v, $k = '') {
+    if (is_array($v)) {
+        foreach ($v as $i => $x) {
+            $v[$i] = petgo_site_zoo($x, (string) $i);
+        }
+        return $v;
+    }
+    if (!is_string($v) || $v === '' || substr($k, -3) === 'key') {
+        return $v;
+    }
+    $r = preg_replace_callback('/(?<!\p{Cyrillic})([Нн])(ЯН|ян)(?=\p{Cyrillic})/u', function ($m) {
+        return $m[2] === 'ЯН' ? 'ЗООНЯН' : ($m[1] === 'Н' ? 'Зоон' : 'зоон') . 'ян';
+    }, $v);
+    return $r === null ? $v : $r;
 }
 
 function petgo_site_lines($s) {
@@ -430,7 +448,7 @@ function petgo_site_pages() {
     return (array) apply_filters('petgo_site_pages', array(
         'home'     => array('slug' => '', 'name' => $l('Главная'), 'title' => ''),
         'services' => array('slug' => 'uslugi', 'name' => $l('Услуги'), 'title' => $l('Услуги и цены')),
-        'nannies'  => array('slug' => 'nyani', 'name' => $l('Няни'), 'title' => $l('Наши няни')),
+        'nannies'  => array('slug' => 'nyani', 'name' => $l('Зооняни'), 'title' => $l('Наши зооняни')),
         'reviews'  => array('slug' => 'otzyvy', 'name' => $l('Отзывы'), 'title' => $l('Отзывы')),
         'account'  => array('slug' => 'lk', 'name' => $l('Кабинет'), 'title' => $l('Кабинет')),
         /* 34.0: анкета питомца (по ссылке из приложения или регистрация с сайта) — в меню не показывается */
@@ -559,7 +577,7 @@ function petgo_site_layer($page) {
     }
 
     /* листы снизу: заявка и регистрация питомца */
-    $h .= petgo_site_sheet('request', $l('Оставьте заявку'), $l('Мы свяжемся с вами и подберём няню.'), petgo_lead_form('request'));
+    $h .= petgo_site_sheet('request', $l('Оставьте заявку'), $l('Мы свяжемся с вами и подберём зооняню.'), petgo_lead_form('request'));
     /* лист регистрации есть на всех страницах: между страницами сайт переходит без перезагрузки */
     if ($page !== '') {
         /* 34.0: регистрация питомца — анкета карточками (см. includes/petform.php) */
@@ -597,7 +615,7 @@ function petgo_site_b_hero() {
         $media[] = array('u' => $mu, 's' => (int) $m['s']);
     }
     $h  = '<header class="pg-hero" id="pg-top"><div class="pg-hero-stage" id="pg-hero-stage" data-sec="' . (int) $c['hero_sec'] . '" data-media="' . esc_attr(wp_json_encode($media, JSON_UNESCAPED_SLASHES)) . '">';
-    $h .= '<div class="pg-hero-media" id="pg-hero-media" role="img" aria-label="' . esc_attr(petgo_site_l('Няня гуляет с собакой')) . '"></div>';
+    $h .= '<div class="pg-hero-media" id="pg-hero-media" role="img" aria-label="' . esc_attr(petgo_site_l('Зооняня гуляет с собакой')) . '"></div>';
     /* большое стекло над живой анимацией — без преломления (оно пересчитывается каждый кадр и тормозит), только размытие */
     $h .= '<div class="pg-hero-glass pg-glass"><div class="pg-hero-texts" id="pg-hero-texts">';
     foreach ($c['slides'] as $i => $s) {
@@ -631,7 +649,7 @@ function petgo_site_b_hero41() {
     $c  = petgo_site_cfg();
     $rv = petgo_site_reviews();
     $L  = 'petgo_site_l';
-    $s0 = isset($c['slides'][0]) ? $c['slides'][0] : array('t' => 'Няня для вашего питомца в Алматы', 's' => '');
+    $s0 = isset($c['slides'][0]) ? $c['slides'][0] : array('t' => 'Зооняня для вашего питомца в Алматы', 's' => '');
     $p  = null;
     foreach ($c['services'] as $sv) {
         $x = petgo_site_price($sv);
@@ -702,7 +720,7 @@ function petgo_site_b_hero42() {
     return str_replace('</div></header>', ($f !== '' ? '<ul class="pg-hero41-facts">' . $f . '</ul>' : '') . '</div></header>', $h);
 }
 
-/* 42.34 анимированные иконки шагов (видны на компьютере): заявка с телефона, подбор няни рядом, прогулка по маршруту */
+/* 42.34 анимированные иконки шагов (видны на компьютере): заявка с телефона, подбор зооняни рядом, прогулка по маршруту */
 function petgo_site_how_icon($i) {
     $I = array(
         '<svg viewBox="0 0 64 64" class="pg-hi pg-hi-req"><rect class="o" x="15" y="5" width="30" height="52" rx="7"/><path class="o" d="M26 10h8"/><path class="l l1" d="M21 22h18"/><path class="l l2" d="M21 29h12"/><path class="l l3" d="M21 36h15"/><g class="hb"><circle class="ok" cx="45" cy="47" r="10"/><path class="okc" d="M40.500 47.200l3 3 5.500-6"/></g></svg>',
@@ -719,8 +737,8 @@ function petgo_site_b_how41() {
     foreach (array(
         /* 42.38: чуть подробнее — что происходит на каждом шаге */
         array('Заявка', 'Оставьте заявку на сайте или напишите в WhatsApp — это займёт минуту.'),
-        array('Няня', 'Подберём проверенную няню рядом с вами и договоримся о времени.'),
-        array('Прогулка', 'Няня пришлёт фото, а маршрут прогулки вы увидите на карте в кабинете.'),
+        array('Зооняня', 'Подберём проверенную зооняню рядом с вами и договоримся о времени.'),
+        array('Прогулка', 'Зооняня пришлёт фото, а маршрут прогулки вы увидите на карте в кабинете.'),
     ) as $i => $x) {
         $h .= '<li><span class="pg-num">' . ($i + 1) . '</span><div>' . petgo_site_how_icon($i) . '<b>' . esc_html($L($x[0])) . '</b><p>' . esc_html($L($x[1])) . '</p></div></li>';
     }
@@ -741,7 +759,7 @@ function petgo_site_pricing_cfg() {
     return array('hour' => max(0, $g('pr_hour')), 'first' => max(0, $g('pr_first')), 'week' => min(90, $g('pr_week')), 'month' => min(90, $g('pr_month')));
 }
 
-/* 42.38: ставка няни за час / визит — цена на сайте никогда не опускается ниже неё (иначе PetGo в минусе) */
+/* 42.38: ставка зооняни за час / визит — цена на сайте никогда не опускается ниже неё (иначе PetGo в минусе) */
 function petgo_site_pay_floor() {
     $r = 0;
     if (function_exists('petgo_rate_hour')) {
@@ -754,7 +772,7 @@ function petgo_site_pay_floor() {
 }
 
 /* цена за период: сколько визитов, итог, за один визит.
-   42.38: неделя — сначала цена одного визита со скидкой (округлена вниз до 10 ₸, не ниже ставки няни), итог = визит × 7 */
+   42.38: неделя — сначала цена одного визита со скидкой (округлена вниз до 10 ₸, не ниже ставки зооняни), итог = визит × 7 */
 function petgo_site_pricing_calc($per, $vac = false) {
     $p    = petgo_site_pricing_cfg();
     $n    = $per === 'week' ? 7 : ($per === 'month' ? ($vac ? 30 : 20) : 1);
@@ -781,15 +799,15 @@ function petgo_site_b_pricing($head = true) {
     $ic_trip = '<svg viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/></svg>';
     /* 42.37: короткие тексты — каждая строка карточки помещается в одну линию на телефоне */
     $svc = array(
-        array('id' => 'visit', 'ic' => $ic_home, 't' => 'Визит домой', 'd' => 'Няня приходит к питомцу на час', 'w' => '7 визитов', 'u' => 'за визит',
+        array('id' => 'visit', 'ic' => $ic_home, 't' => 'Визит домой', 'd' => 'Зооняня приходит к питомцу на час', 'w' => '7 визитов', 'u' => 'за визит',
             'li' => array('Корм, вода и лоток', 'Игры и уборка', 'Фото-отчёт после визита')),
-        array('id' => 'walk', 'ic' => $ic_walk, 't' => 'Выгул собак', 'd' => 'Час прогулки с обученной няней', 'w' => '7 прогулок', 'u' => 'за прогулку', 'pop' => 1,
+        array('id' => 'walk', 'ic' => $ic_walk, 't' => 'Выгул собак', 'd' => 'Час прогулки с обученной зооняней', 'w' => '7 прогулок', 'u' => 'за прогулку', 'pop' => 1,
             'li' => array('Приход по геолокации', 'Маршрут на карте', 'Фото и видео с прогулки')),
         array('id' => 'trip', 'ic' => $ic_trip, 't' => 'Отпуск и поездки', 'd' => 'Навещаем каждый день, пока вас нет', 'w' => '7 дней', 'u' => 'за день', 'vac' => 1,
             'li' => array('Визит каждый день', 'Корм, прогулка, лоток', 'Отчёт с фото каждый день')),
     );
     $disc = $p['first'] > 0 && $p['first'] < $p['hour'];
-    /* только «День» и «Неделя»; скидка недели — настоящая (после проверки ставки няни) */
+    /* только «День» и «Неделя»; скидка недели — настоящая (после проверки ставки зооняни) */
     $pers = array('day' => 'День', 'week' => 'Неделя');
     $wk   = petgo_site_pricing_calc('week');
     $tabs = '<div class="pg-pr-tabs" role="tablist" aria-label="' . esc_attr($L('Период')) . '"><i class="pg-pr-ind" aria-hidden="true"></i>';
@@ -844,7 +862,7 @@ function petgo_site_b_services($head = true, $pet = '', $home = false) {
     $c   = petgo_site_cfg();
     $sv  = $c['services'];
     /* 42.1: на главной снова все услуги (и для кошек); новые услуги из настроек появляются сами */
-    /* 39.1: на страницах «Выгул собак» / «Няня для кошек» — только услуги для этого питомца */
+    /* 39.1: на страницах «Выгул собак» / «Зооняня для кошек» — только услуги для этого питомца */
     if ($pet !== '') {
         $sv = array_values(array_filter($sv, function ($s) use ($pet) {
             return $s['pet'] === $pet || $s['pet'] === 'all';
@@ -911,7 +929,7 @@ function petgo_site_b_services($head = true, $pet = '', $home = false) {
 
 function petgo_site_b_how() {
     $h = '<section class="pg-sec" id="pg-how"><div class="pg-wrap"><div class="pg-sec-head pg-rise"><h2 class="pg-h">' . esc_html(petgo_site_l('Как это работает')) . '</h2><p class="pg-sub">' . esc_html(petgo_site_l('Три простых шага.')) . '</p></div><div class="pg-steps pg-rise" id="pg-steps">';
-    foreach (array(array('Пишете нам', 'Расскажите, кто ваш питомец и что он любит.'), array('Подбираем няню', 'Обсуждаем детали и находим подходящий формат ухода.'), array('Отдыхаете спокойно', 'Няня заботится о питомце и присылает вам фото.')) as $i => $s) {
+    foreach (array(array('Пишете нам', 'Расскажите, кто ваш питомец и что он любит.'), array('Подбираем зооняню', 'Обсуждаем детали и находим подходящий формат ухода.'), array('Отдыхаете спокойно', 'Зооняня заботится о питомце и присылает вам фото.')) as $i => $s) {
         $h .= '<div class="pg-step"><button type="button" class="pg-b pg-step-h" aria-expanded="false"><span class="pg-num">' . ($i + 1) . '</span><b>' . esc_html(petgo_site_l($s[0])) . '</b><i class="pg-chev"></i></button><div class="pg-step-body"><div class="pg-step-in"><p class="pg-p">' . esc_html(petgo_site_l($s[1])) . '</p><div class="pg-ph pg-how-art"></div></div></div><i class="pg-prog"></i></div>';
     }
     return $h . '</div></div></section>';
@@ -956,8 +974,8 @@ function petgo_site_b_faq() {
 function petgo_site_b_apply($form = true) {
     $wa = petgo_site_wa();
     $L  = 'petgo_site_l';
-    $h  = '<section class="pg-sec" id="pg-apply"><div class="pg-wrap"><div class="pg-apply"><div class="pg-apply-copy pg-rise"><h2 class="pg-h">' . esc_html($L('Оставьте заявку')) . '</h2><p class="pg-sub">' . esc_html($L('Мы свяжемся и подберём няню.')) . '</p>';
-    $h .= '<ul class="pg-checks"><li>' . petgo_site_icon('check') . esc_html($L('Подберём няню под вашего питомца')) . '</li><li>' . petgo_site_icon('check') . esc_html($L('Напишем в WhatsApp или позвоним')) . '</li></ul>';
+    $h  = '<section class="pg-sec" id="pg-apply"><div class="pg-wrap"><div class="pg-apply"><div class="pg-apply-copy pg-rise"><h2 class="pg-h">' . esc_html($L('Оставьте заявку')) . '</h2><p class="pg-sub">' . esc_html($L('Мы свяжемся и подберём зооняню.')) . '</p>';
+    $h .= '<ul class="pg-checks"><li>' . petgo_site_icon('check') . esc_html($L('Подберём зооняню под вашего питомца')) . '</li><li>' . petgo_site_icon('check') . esc_html($L('Напишем в WhatsApp или позвоним')) . '</li></ul>';
     $h .= '<div class="pg-row"><a class="pg-btn pg-btn-second" href="https://wa.me/' . esc_attr($wa) . '" target="_blank" rel="noopener">' . petgo_site_icon('chat') . 'WhatsApp</a><a class="pg-btn pg-btn-second" href="tel:+' . esc_attr(petgo_site_phone()) . '">' . petgo_site_icon('phone') . '<span class="pg-tel-n">' . esc_html(petgo_site_phone_fmt()) . '</span><span class="pg-tel-t">' . esc_html($L('Позвонить')) . '</span></a></div></div>';
     $h .= '<div class="pg-apply-form pg-rise" id="form1">' . ($form ? '<div class="pg-form-card">' . petgo_lead_form('request') . '</div>' : '') . '</div>';
     return $h . petgo_site_b_faq() . '</div></div></section>';
@@ -995,7 +1013,7 @@ function petgo_site_b_foot() {
             $lg .= '<a href="' . esc_url(petgo_site_url($k)) . '">' . esc_html($p['name']) . '</a>';
         }
     }
-    return $h . '<div class="pg-foot-bot"><span>© ' . esc_html(wp_date('Y')) . ' PetGo.kz</span>' . ($lg !== '' ? '<nav class="pg-foot-legal" aria-label="' . esc_attr(petgo_site_l('Правила')) . '">' . $lg . '</nav>' : '') . '<span>' . esc_html(petgo_site_l('Няня для питомцев в Алматы')) . '</span></div></div></footer>';
+    return $h . '<div class="pg-foot-bot"><span>© ' . esc_html(wp_date('Y')) . ' PetGo.kz</span>' . ($lg !== '' ? '<nav class="pg-foot-legal" aria-label="' . esc_attr(petgo_site_l('Правила')) . '">' . $lg . '</nav>' : '') . '<span>' . esc_html(petgo_site_l('Зооняня для питомцев в Алматы')) . '</span></div></div></footer>';
 }
 
 /* ---------- страницы целиком ---------- */
@@ -1026,7 +1044,7 @@ function petgo_site_content($page, $a = array()) {
                 . petgo_site_b_cta($L('Не нашли нужную услугу?'), $L('Напишите нам — обсудим.'));
         case 'nannies':
             $list = petgo_site_nannies();
-            /* 42.0: страница одной няни — ?nanny=ID */
+            /* 42.0: страница одной зооняни — ?nanny=ID */
             $nid = isset($_GET['nanny']) ? (int) $_GET['nanny'] : 0;
             if ($nid) {
                 foreach ($list as $n) {
@@ -1035,13 +1053,13 @@ function petgo_site_content($page, $a = array()) {
                     }
                 }
             }
-            $h = petgo_site_b_title($L('Наши няни'), $list ? $L('Проверенные няни PetGo в Алматы') : $L('Скоро здесь появятся анкеты нянь PetGo.'));
+            $h = petgo_site_b_title($L('Наши зооняни'), $list ? $L('Проверенные зооняни PetGo в Алматы') : $L('Скоро здесь появятся анкеты зоонянь PetGo.'));
             $h .= petgo_site_b_nannies($list);
-            return $h . petgo_site_b_cta($L('Подберём няню для вас'), $L('Расскажем о няне рядом с вами'));
+            return $h . petgo_site_b_cta($L('Подберём зооняню для вас'), $L('Расскажем о зооняне рядом с вами'));
         case 'reviews':
             $rv = petgo_site_b_reviews(0, array($L('Отзывы'), $L('Отзывы хозяев после заказов')));
             return ($rv !== '' ? $rv : petgo_site_b_title($L('Отзывы'), $L('Отзывов пока нет. Они появятся здесь после первых заказов.')))
-                . petgo_site_b_cta($L('Хотите так же?'), $L('Оставьте заявку — подберём няню.'));
+                . petgo_site_b_cta($L('Хотите так же?'), $L('Оставьте заявку — подберём зооняню.'));
         case 'account':
             /* 34.0: кабинет клиента — вход, регистрация; после входа — питомцы, карта, прогулки (см. includes/client.php) */
             if (petgo_cl_uid() && function_exists('petgo_cl_dashboard')) {
@@ -1068,7 +1086,7 @@ function petgo_site_content($page, $a = array()) {
             $tok = isset($_GET['t']) ? sanitize_text_field(wp_unslash($_GET['t'])) : '';
             $inv = $tok !== '' ? petgo_inv_get($tok) : null;
             if ($inv && $inv['pet']) {
-                return petgo_site_b_title($L('Анкета уже заполнена'), $L('Спасибо! Питомец уже в нашей базе. Если нужно что-то изменить — напишите нам.')) . petgo_site_b_cta($L('Нужна няня?'), $L('Оставьте заявку — подберём няню.'));
+                return petgo_site_b_title($L('Анкета уже заполнена'), $L('Спасибо! Питомец уже в нашей базе. Если нужно что-то изменить — напишите нам.')) . petgo_site_b_cta($L('Нужна зооняня?'), $L('Оставьте заявку — подберём зооняню.'));
             }
             $mode = $inv ? 'invite' : 'site';
             $pre  = array();
@@ -1085,12 +1103,12 @@ function petgo_site_content($page, $a = array()) {
         case 'apply':
         case 'apply2':
             /* только форма заявки: без блоков главной, без FAQ — для перехода из Instagram */
-            return '<section class="pg-sec pg-sec-tight pg-solo-apply"><div class="pg-wrap pg-narrow"><div class="pg-rise"><h1 class="pg-h">' . esc_html($L('Оставьте заявку')) . '</h1><p class="pg-sub">' . esc_html($L('Мы свяжемся и подберём няню.')) . '</p></div>'
+            return '<section class="pg-sec pg-sec-tight pg-solo-apply"><div class="pg-wrap pg-narrow"><div class="pg-rise"><h1 class="pg-h">' . esc_html($L('Оставьте заявку')) . '</h1><p class="pg-sub">' . esc_html($L('Мы свяжемся и подберём зооняню.')) . '</p></div>'
                 . '<div class="pg-apply-form pg-rise" id="form1"><div class="pg-form-card">' . petgo_lead_form('request') . '</div></div></div></section>';
         default:
             $form = !isset($a['form']) || $a['form'] !== '0';
             /* 34.5: блоки главной по порядку; плагины добавляют свои (фильтр petgo_site_home_sections, ключ — порядок) */
-            /* 41.0: короче и сразу по делу — первый экран, услуги, наши няни, три шага, отзывы, заявка */
+            /* 41.0: короче и сразу по делу — первый экран, услуги, наши зооняни, три шага, отзывы, заявка */
             $sec = array(
                 10 => petgo_site_b_hero42(),
                 20 => petgo_site_b_pricing(true),

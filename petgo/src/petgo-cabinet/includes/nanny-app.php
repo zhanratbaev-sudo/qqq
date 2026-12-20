@@ -4,12 +4,12 @@ if (!defined('ABSPATH')) {
 }
 
 /* ============================================================
-   41.0 ПРИЛОЖЕНИЕ НЯНИ: нижнее меню на всю ширину — Заказы · Выполненные · Взять · Доход · Профиль
+   41.0 ПРИЛОЖЕНИЕ ЗООНЯНИ: нижнее меню на всю ширину — Заказы · Выполненные · Взять · Доход · Профиль
    - «Профиль»: фото, «О себе» (видно на сайте), график по неделям, адрес на карте, до скольких кг, породы.
    - «Доход»: сколько заработано (сегодня, неделя, месяц), график по дням, список заказов.
-   - «Взять»: заказы без няни, которые можно взять себе (клиент согласился на любую свободную няню).
-   - «Для нянь»: объявления и опросы от администратора.
-   Для администратора: «Доход нянь» (таблица как в Excel + выгрузка) и «Для нянь» (объявления, опросы, ответы).
+   - «Взять»: заказы без зооняни, которые можно взять себе (клиент согласился на любую свободную зооняню).
+   - «Для зоонянь»: объявления и опросы от администратора.
+   Для администратора: «Доход зоонянь» (таблица как в Excel + выгрузка) и «Для зоонянь» (объявления, опросы, ответы).
    ============================================================ */
 
 /* ставки: за час прогулки и за визит */
@@ -25,7 +25,7 @@ function petgo_money($n) {
     return number_format((int) $n, 0, '', "\u{00A0}") . "\u{00A0}₸";
 }
 
-/* заработок няни за заказ: прогулка — ставка × заказанные часы (сколько выбрал клиент, а не сколько гуляли), визит — ставка за визит.
+/* заработок зооняни за заказ: прогулка — ставка × заказанные часы (сколько выбрал клиент, а не сколько гуляли), визит — ставка за визит.
    Записывается в заказ при завершении: если ставку потом поменяют, старые заказы не пересчитываются */
 function petgo_order_earn($oid) {
     $e = get_post_meta($oid, '_earn', true);
@@ -52,7 +52,7 @@ add_action('petgo_order_event', function ($oid, $ev) {
     }
 }, 5, 2);
 
-/* выполненные заказы (завершены или подтверждены) за период; $uid = 0 — все няни */
+/* выполненные заказы (завершены или подтверждены) за период; $uid = 0 — все зооняни */
 function petgo_earn_orders($from, $to, $uid = 0) {
     $mq = array('relation' => 'AND',
         array('key' => '_status', 'value' => array('done', 'confirmed'), 'compare' => 'IN'),
@@ -86,7 +86,7 @@ add_filter('petgo_icon_svg', function ($svg, $n) {
     return isset($P[$n]) ? petgo_svg($P[$n]) : $svg;
 }, 10, 2);
 
-/* ---------- меню няни ---------- */
+/* ---------- меню зооняни ---------- */
 add_filter('petgo_nanny_nav', function ($items) {
     if (isset($items['done'])) {
         $items['done'][0] = 'Выполнено';
@@ -107,19 +107,19 @@ add_filter('petgo_nav_badge', function ($n, $k) {
     return $n;
 }, 10, 2);
 
-/* ---------- администратору: «Доход нянь» и «Для нянь» ---------- */
+/* ---------- администратору: «Доход зоонянь» и «Для зоонянь» ---------- */
 add_filter('petgo_nav_items', function ($items, $adm) {
     if ($adm && petgo_can('admin')) {
-        $items['payroll'] = array('Доход нянь', petgo_page_url(array('pg' => 'payroll')), 'sheet', 'd');
+        $items['payroll'] = array('Доход зоонянь', petgo_page_url(array('pg' => 'payroll')), 'sheet', 'd');
     }
     if ($adm) {
-        $items['ninfo'] = array('Для нянь', petgo_page_url(array('pg' => 'ninfo')), 'info', 'd');
+        $items['ninfo'] = array('Для зоонянь', petgo_page_url(array('pg' => 'ninfo')), 'info', 'd');
     }
     return $items;
 }, 10, 2);
 
 add_filter('petgo_app_title', function ($t, $pg) {
-    $m = array('me' => 'Профиль', 'earn' => 'Доход', 'jobs' => 'Взять заказ', 'info' => 'Для нянь', 'payroll' => 'Доход нянь', 'ninfo' => 'Для нянь', 'sched' => 'График');
+    $m = array('me' => 'Профиль', 'earn' => 'Доход', 'jobs' => 'Взять заказ', 'info' => 'Для зоонянь', 'payroll' => 'Доход зоонянь', 'ninfo' => 'Для зоонянь', 'sched' => 'График');
     return isset($m[$pg]) ? $m[$pg] : $t;
 }, 10, 2);
 
@@ -160,7 +160,7 @@ add_filter('petgo_head_extra', function ($h) {
 });
 
 /* ============================================================
-   ПРОФИЛЬ НЯНИ
+   ПРОФИЛЬ ЗООНЯНИ
    ============================================================ */
 function petgo_nn_edit_uid() {
     $me  = get_current_user_id();
@@ -223,11 +223,11 @@ function petgo_page_nn_me() {
 
     if ($own) {
         $un = petgo_ninfo_unread($uid);
-        echo '<a class="pgc-card pgn-row" href="' . esc_url(petgo_page_url(array('pg' => 'info'))) . '"><span class="pgn-ri">' . petgo_icon('info') . '</span><span class="pgn-rt"><b>Для нянь</b><small>Объявления и опросы от PetGo</small></span>' . ($un ? '<i class="pgc-bd">' . (int) $un . '</i>' : '') . petgo_icon('right') . '</a>';
+        echo '<a class="pgc-card pgn-row" href="' . esc_url(petgo_page_url(array('pg' => 'info'))) . '"><span class="pgn-ri">' . petgo_icon('info') . '</span><span class="pgn-rt"><b>Для зоонянь</b><small>Объявления и опросы от PetGo</small></span>' . ($un ? '<i class="pgc-bd">' . (int) $un . '</i>' : '') . petgo_icon('right') . '</a>';
         echo '<a class="pgc-card pgn-row" href="' . esc_url(petgo_page_url(array('pg' => 'badge'))) . '"><span class="pgn-ri">' . petgo_icon('idcard') . '</span><span class="pgn-rt"><b>Мой бейдж</b><small>ID-карта сотрудника для клиента</small></span>' . petgo_icon('right') . '</a>';
     }
     if (!$nanny) {
-        echo '<p class="mu">График, адрес и породы заполняют няни.</p></div>';
+        echo '<p class="mu">График, адрес и породы заполняют зооняни.</p></div>';
         return;
     }
 
@@ -392,7 +392,7 @@ add_action('admin_post_petgo_nn_sched', function () {
     petgo_back('me', array_merge(array('wk' => $mon->format('Y-m-d')), $uid !== get_current_user_id() ? array('uid' => $uid) : array()));
 });
 
-/* в карточке сотрудника у администратора — ссылка на профиль няни (график, адрес, породы) */
+/* в карточке сотрудника у администратора — ссылка на профиль зооняни (график, адрес, породы) */
 add_filter('petgo_staff_card_extra', function ($h, $u) {
     if ($u && petgo_role_of($u) === 'nanny') {
         $h .= '<a class="pgc-btn sec" href="' . esc_url(petgo_page_url(array('pg' => 'me', 'uid' => (int) $u->ID))) . '">' . petgo_icon('cal') . 'График, адрес и породы</a>';
@@ -401,7 +401,7 @@ add_filter('petgo_staff_card_extra', function ($h, $u) {
 }, 10, 2);
 
 /* ============================================================
-   ДОХОД НЯНИ
+   ДОХОД ЗООНЯНИ
    ============================================================ */
 function petgo_page_nn_earn() {
     $uid = get_current_user_id();
@@ -487,7 +487,7 @@ function petgo_plural_ru($n, $a, $b, $c) {
 }
 
 /* ============================================================
-   ДОХОД НЯНЬ (администратор): таблица, итоги, выгрузка в Excel, ставки
+   ДОХОД ЗООНЯНЬ (администратор): таблица, итоги, выгрузка в Excel, ставки
    ============================================================ */
 function petgo_payroll_range() {
     $m = isset($_REQUEST['m']) ? sanitize_text_field(wp_unslash($_REQUEST['m'])) : wp_date('Y-m', time(), petgo_tz());
@@ -503,7 +503,7 @@ function petgo_payroll_range() {
 /* $all — все заказы месяца (новые, назначенные, отменённые…); заработок — только у выполненных */
 function petgo_payroll_rows($from, $to, $nn, $all = false) {
     $rows = array();
-    $stl  = array('new' => 'Новый', 'assigned' => 'Назначен', 'arrived' => 'Няня на месте', 'picked' => 'Гуляют', 'done' => 'Ждёт подтверждения', 'confirmed' => 'Подтверждён', 'cancelled' => 'Отменён');
+    $stl  = array('new' => 'Новый', 'assigned' => 'Назначен', 'arrived' => 'Зооняня на месте', 'picked' => 'Гуляют', 'done' => 'Ждёт подтверждения', 'confirmed' => 'Подтверждён', 'cancelled' => 'Отменён');
     if ($all) {
         $mq = array('relation' => 'AND', array('key' => '_ts', 'value' => array((int) $from, (int) $to), 'compare' => 'BETWEEN', 'type' => 'NUMERIC'));
         if ($nn) {
@@ -559,7 +559,7 @@ function petgo_page_payroll() {
         $d->modify('-' . $i . ' month');
         echo '<option value="' . esc_attr($d->format('Y-m')) . '"' . selected($m, $d->format('Y-m'), false) . '>' . esc_html($M[0][(int) $d->format('n') - 1] . ' ' . $d->format('Y')) . '</option>';
     }
-    echo '</select><select name="nn" data-autosubmit><option value="0">Все няни</option>';
+    echo '</select><select name="nn" data-autosubmit><option value="0">Все зооняни</option>';
     foreach (petgo_nannies() as $u) {
         echo '<option value="' . (int) $u->ID . '"' . selected($nn, (int) $u->ID, false) . '>' . esc_html($u->display_name) . '</option>';
     }
@@ -578,7 +578,7 @@ function petgo_page_payroll() {
         }
         echo '</div>';
     }
-    echo '<div class="pgn-xl"><table><thead><tr><th>№</th><th>Дата</th><th>Время</th><th>Няня</th><th>Питомец</th><th>Клиент</th><th>Услуга</th><th>Часы</th><th>Статус</th><th>Сумма, ₸</th></tr></thead><tbody>';
+    echo '<div class="pgn-xl"><table><thead><tr><th>№</th><th>Дата</th><th>Время</th><th>Зооняня</th><th>Питомец</th><th>Клиент</th><th>Услуга</th><th>Часы</th><th>Статус</th><th>Сумма, ₸</th></tr></thead><tbody>';
     if (!$rows) {
         echo '<tr><td colspan="10" class="mu">Нет выполненных заказов за этот месяц.</td></tr>';
     }
@@ -587,7 +587,7 @@ function petgo_page_payroll() {
     }
     echo '</tbody>' . ($rows ? '<tfoot><tr><td colspan="9">Итого</td><td class="n">' . esc_html(number_format($all, 0, '', ' ')) . '</td></tr></tfoot>' : '') . '</table></div>';
 
-    echo '<h3 class="pgn-h">Ставки нянь</h3>' . petgo_form_open('rates', 'class="pgc-card pgn-pad pgn-rates"') . '<label class="pgn-l"><span>За 1 час прогулки, ₸</span><input type="number" name="hour" min="0" step="100" value="' . (int) petgo_rate_hour() . '"></label><label class="pgn-l"><span>За визит, ₸</span><input type="number" name="visit" min="0" step="100" value="' . (int) petgo_rate_visit() . '"></label><button class="pgc-btn" type="submit">Сохранить</button><p class="mu">Новая ставка — для заказов, которые завершатся после сохранения. Считаются заказанные клиентом часы.</p></form>';
+    echo '<h3 class="pgn-h">Ставки зоонянь</h3>' . petgo_form_open('rates', 'class="pgc-card pgn-pad pgn-rates"') . '<label class="pgn-l"><span>За 1 час прогулки, ₸</span><input type="number" name="hour" min="0" step="100" value="' . (int) petgo_rate_hour() . '"></label><label class="pgn-l"><span>За визит, ₸</span><input type="number" name="visit" min="0" step="100" value="' . (int) petgo_rate_visit() . '"></label><button class="pgc-btn" type="submit">Сохранить</button><p class="mu">Новая ставка — для заказов, которые завершатся после сохранения. Считаются заказанные клиентом часы.</p></form>';
     echo '</div>';
 }
 
@@ -618,7 +618,7 @@ add_action('admin_post_petgo_payroll_csv', function () {
             return preg_match('/^[=+\-@]/', $v) ? "'" . $v : $v;
         }, $a), ';');
     };
-    $put(array('№ заказа', 'Дата', 'Время', 'Няня', 'Питомец', 'Клиент', 'Адрес', 'Услуга', 'Часы', 'Статус', 'Сумма, ₸'));
+    $put(array('№ заказа', 'Дата', 'Время', 'Зооняня', 'Питомец', 'Клиент', 'Адрес', 'Услуга', 'Часы', 'Статус', 'Сумма, ₸'));
     $sum = 0;
     foreach ($rows as $r) {
         $sum += $r['sum'];
@@ -631,7 +631,7 @@ add_action('admin_post_petgo_payroll_csv', function () {
 });
 
 /* ============================================================
-   ВЗЯТЬ ЗАКАЗ: заказы без няни, где клиент согласился на любую свободную няню
+   ВЗЯТЬ ЗАКАЗ: заказы без зооняни, где клиент согласился на любую свободную зооняню
    ============================================================ */
 function petgo_jobs_open() {
     static $c = null;
@@ -646,7 +646,7 @@ function petgo_jobs_open() {
     return $c;
 }
 
-/* 42.26: «Взять» — все новые заказы без няни (кроме тех, от которых няня отказалась).
+/* 42.26: «Взять» — все новые заказы без зооняни (кроме тех, от которых зооняня отказалась).
    Почему заказ нельзя взять: 'kg' — питомец не подходит по весу/породе, 'busy' — в это время уже есть заказ.
    Вне графика заказ взять можно — только пометка. */
 function petgo_job_why($uid, $oid) {
@@ -677,7 +677,7 @@ function petgo_jobs_all($uid) {
     return $o;
 }
 
-/* какие заказы няня может взять прямо сейчас */
+/* какие заказы зооняня может взять прямо сейчас */
 function petgo_jobs_for($uid) {
     static $cache = array();
     if (isset($cache[$uid])) {
@@ -696,7 +696,7 @@ function petgo_page_nn_jobs() {
     $uid  = get_current_user_id();
     $all  = petgo_jobs_all($uid);
     $geo  = petgo_nn_geo($uid);
-    echo '<div class="pgn"><p class="mu pgn-note">Здесь все заказы без няни. Нажмите «Взять» — заказ сразу станет вашим. Если заказ вне вашего графика, его всё равно можно взять.</p>';
+    echo '<div class="pgn"><p class="mu pgn-note">Здесь все заказы без зооняни. Нажмите «Взять» — заказ сразу станет вашим. Если заказ вне вашего графика, его всё равно можно взять.</p>';
     if (!$all) {
         echo petgo_empty('jobs', 'Свободных заказов сейчас нет. Мы пришлём уведомление, когда появится новый.');
         echo '</div>';
@@ -756,12 +756,12 @@ add_action('admin_post_petgo_nn_take', function () {
     delete_post_meta($oid, '_open');
     delete_post_meta($oid, '_taking');
     do_action('petgo_order_event', $oid, 'assigned');
-    petgo_push_notify(petgo_push_users(array('owner', 'admin', 'manager')), 'Няня взяла заказ', $u->display_name . ' · ' . petgo_pet_name($oid) . ' · ' . petgo_fmt((int) petgo_o($oid, 'ts')), petgo_page_url(array('pg' => 'orders', 'o' => $oid)));
+    petgo_push_notify(petgo_push_users(array('owner', 'admin', 'manager')), 'Зооняня взяла заказ', $u->display_name . ' · ' . petgo_pet_name($oid) . ' · ' . petgo_fmt((int) petgo_o($oid, 'ts')), petgo_page_url(array('pg' => 'orders', 'o' => $oid)));
     petgo_flash('Заказ ваш: ' . petgo_pet_name($oid) . ', ' . petgo_fmt((int) petgo_o($oid, 'ts')));
     petgo_back('orders', array('o' => $oid));
 });
 
-/* новый открытый заказ — уведомление подходящим свободным няням */
+/* новый открытый заказ — уведомление подходящим свободным зооняням */
 function petgo_jobs_notify($oid) {
     $to = array();
     foreach (petgo_nn_active() as $id => $u) {
@@ -775,7 +775,7 @@ function petgo_jobs_notify($oid) {
 }
 
 /* ============================================================
-   ДЛЯ НЯНЬ: объявления и опросы
+   ДЛЯ ЗООНЯНЬ: объявления и опросы
    ============================================================ */
 function petgo_ninfo_all() {
     $x = get_option('petgo_ninfo', array());
@@ -858,11 +858,11 @@ function petgo_page_ninfo() {
     $ans = petgo_ninfo_ans();
     $nn  = petgo_nn_active();
     echo '<div class="pgn pgn-wide">';
-    echo '<h3 class="pgn-h">Новое сообщение няням</h3>' . petgo_form_open('ninfo_add', 'class="pgc-card pgn-pad pgn-nf"');
+    echo '<h3 class="pgn-h">Новое сообщение зооняням</h3>' . petgo_form_open('ninfo_add', 'class="pgc-card pgn-pad pgn-nf"');
     echo '<div class="pgn-seg pgn-segr"><label><input type="radio" name="type" value="note" checked><span>Объявление</span></label><label><input type="radio" name="type" value="poll"><span>Опрос</span></label></div>';
     echo '<input type="text" name="t" maxlength="140" placeholder="Заголовок или вопрос" required><textarea name="b" rows="3" maxlength="2000" placeholder="Текст (необязательно)"></textarea>';
-    echo '<textarea name="opts" rows="3" maxlength="1000" placeholder="Варианты ответа — каждый с новой строки. Пусто — няня отвечает своими словами." data-pgn-opts hidden></textarea>';
-    echo '<button class="pgc-btn" type="submit">' . petgo_icon('send') . 'Отправить всем няням</button><p class="mu">Няням придёт уведомление на телефон, сообщение будет в «Профиль → Для нянь».</p></form>';
+    echo '<textarea name="opts" rows="3" maxlength="1000" placeholder="Варианты ответа — каждый с новой строки. Пусто — зооняня отвечает своими словами." data-pgn-opts hidden></textarea>';
+    echo '<button class="pgc-btn" type="submit">' . petgo_icon('send') . 'Отправить всем зооняням</button><p class="mu">Зооняням придёт уведомление на телефон, сообщение будет в «Профиль → Для зоонянь».</p></form>';
     if ($all) {
         echo '<h3 class="pgn-h">Отправлено</h3>';
     }
@@ -924,7 +924,7 @@ add_action('admin_post_petgo_ninfo_add', function () {
     update_option('petgo_ninfo', array_slice($all, 0, 100), false);
     petgo_push_notify(array_keys(petgo_nn_active()), $type === 'poll' ? 'Опрос от PetGo' : 'Объявление PetGo', $t, petgo_page_url(array('pg' => 'info')));
     petgo_bump();
-    petgo_flash('Отправлено няням');
+    petgo_flash('Отправлено зооняням');
     petgo_back('ninfo');
 });
 
@@ -942,7 +942,7 @@ add_action('admin_post_petgo_ninfo_del', function () {
 });
 
 /* ============================================================
-   БЕЙДЖ КАК УВЕДОМЛЕНИЕ: за 15 минут до заказа (и пока няня не отметила приход) сверху появляется
+   БЕЙДЖ КАК УВЕДОМЛЕНИЕ: за 15 минут до заказа (и пока зооняня не отметила приход) сверху появляется
    ID-карта, как уведомление на iPhone. Нажать — бейдж на весь экран и «Я на месте». Смахнуть вверх или в сторону — убрать.
    Карточка стоит в начале страницы (не поверх), поэтому кнопки не закрывает.
    ============================================================ */
@@ -977,7 +977,7 @@ add_action('petgo_app_top', function ($adm) {
 
 /* ============================================================
    ПРОГУЛКА НЕ РАНЬШЕ ЗАКАЗАННОГО ВРЕМЕНИ: «Вернул(а)» и QR открываются только когда прошли все часы,
-   которые выбрал клиент (отсчёт — с момента, когда няня забрала собаку)
+   которые выбрал клиент (отсчёт — с момента, когда зооняня забрала собаку)
    ============================================================ */
 function petgo_walk_end_at($oid) {
     $st = (int) petgo_o($oid, 'picked_at');
@@ -1010,7 +1010,7 @@ add_action('admin_post_petgo_finish', function () {
 }, 1);
 
 /* ============================================================
-   ЗОНА ПРОГУЛКИ: клиент рисует её на карте, няня видит и получает предупреждения
+   ЗОНА ПРОГУЛКИ: клиент рисует её на карте, зооняня видит и получает предупреждения
    ============================================================ */
 function petgo_pet_zone($pid) {
     $z = get_post_meta((int) $pid, '_zone', true);
@@ -1064,9 +1064,9 @@ add_action('wp_ajax_petgo_zone', function () {
     if (time() - $last > 10 * MINUTE_IN_SECONDS) {
         $cu = (int) get_post_meta((int) petgo_o($oid, 'pet'), '_client', true);
         if ($cu && function_exists('petgo_cl_sys')) {
-            petgo_cl_sys($cu, sprintf('Няня %s вышла за зону прогулки с %s. Мы уже напомнили ей вернуться.', petgo_nanny_label($oid), petgo_pet_name($oid)), 'loc', $oid);
+            petgo_cl_sys($cu, sprintf('Зооняня %s вышла за зону прогулки с %s. Мы уже напомнили ей вернуться.', petgo_nanny_label($oid), petgo_pet_name($oid)), 'loc', $oid);
         }
-        petgo_push_notify(petgo_push_users(array('owner', 'admin', 'manager')), 'Няня вышла из зоны прогулки', petgo_nanny_label($oid) . ' · ' . petgo_pet_name($oid), petgo_page_url(array('pg' => 'orders', 'o' => $oid)));
+        petgo_push_notify(petgo_push_users(array('owner', 'admin', 'manager')), 'Зооняня вышла из зоны прогулки', petgo_nanny_label($oid) . ' · ' . petgo_pet_name($oid), petgo_page_url(array('pg' => 'orders', 'o' => $oid)));
     }
     wp_send_json(array('ok' => true, 'out' => true));
 });

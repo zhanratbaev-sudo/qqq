@@ -36,15 +36,15 @@ function petgo_ads_cfg($fresh = false) {
 function petgo_ads_seo_defaults() {
     /* 39.1: страницы других файлов и плагинов добавляют свои заголовки фильтром petgo_ads_seo_defaults */
     return (array) apply_filters('petgo_ads_seo_defaults', array(
-        'home'     => array('Выгул собак и няня для кошек в Алматы — PetGo', 'Выгул собак и визиты к кошкам и собакам на дом в Алматы. Проверенные няни, фото после каждого визита, приход по геолокации. Оставьте заявку — подберём няню.'),
-        'services' => array('Цены на выгул собак и визиты к питомцам в Алматы — PetGo', 'Выгул собак — {walk} ₸ за час для первого заказа, ежедневные визиты к кошкам и собакам на неделю. Фото и отчёт няни после каждого визита.'),
-        'nannies'  => array('Няни для собак и кошек в Алматы — PetGo', 'Проверенные догситтеры и кэтситтеры PetGo в Алматы. Подберём няню под характер и привычки вашего питомца.'),
-        'reviews'  => array('Отзывы о PetGo — выгул собак и няни в Алматы', 'Настоящие отзывы хозяев собак и кошек после заказов PetGo в Алматы.'),
+        'home'     => array('Выгул собак и зооняня для кошек в Алматы — PetGo', 'Выгул собак и визиты к кошкам и собакам на дом в Алматы. Проверенные зооняни, фото после каждого визита, приход по геолокации. Оставьте заявку — подберём зооняню.'),
+        'services' => array('Цены на выгул собак и визиты к питомцам в Алматы — PetGo', 'Выгул собак — {walk} ₸ за час для первого заказа, ежедневные визиты к кошкам и собакам на неделю. Фото и отчёт зооняни после каждого визита.'),
+        'nannies'  => array('Зооняни для собак и кошек в Алматы — PetGo', 'Проверенные догситтеры и кэтситтеры PetGo в Алматы. Подберём зооняню под характер и привычки вашего питомца.'),
+        'reviews'  => array('Отзывы о PetGo — выгул собак и зооняни в Алматы', 'Настоящие отзывы хозяев собак и кошек после заказов PetGo в Алматы.'),
     ));
 }
 
 function petgo_ads_seo_pages() {
-    return (array) apply_filters('petgo_ads_seo_pages', array('home' => 'Главная', 'services' => 'Услуги и цены', 'nannies' => 'Няни', 'reviews' => 'Отзывы'));
+    return (array) apply_filters('petgo_ads_seo_pages', array('home' => 'Главная', 'services' => 'Услуги и цены', 'nannies' => 'Зооняни', 'reviews' => 'Отзывы'));
 }
 
 /* ---------- подключение к приложению сотрудников (через API PetGo) ---------- */
@@ -372,7 +372,7 @@ add_action('update_option_petgo_site', function () {
 
 /* ============================================================
    39.0 ПОИСК: Яндекс и Bing узнают об изменениях сразу (IndexNow), услуги — в разметке компании,
-   короткий текст о сервисе внизу главной (те слова, по которым ищут: выгул собак, няня для кошек, догситтер…).
+   короткий текст о сервисе внизу главной (те слова, по которым ищут: выгул собак, зооняня для кошек, догситтер…).
    Google берёт страницы из карты сайта и Search Console — IndexNow он не поддерживает.
    ============================================================ */
 function petgo_ads_inow_key() {
@@ -441,7 +441,7 @@ add_action('petgo_ads_inow', function () {
     update_option('petgo_inow_last', time(), false);
 });
 
-/* районы и ЖК, где работают няни (их отмечает «PetGo Магазин» кругами на карте) */
+/* районы и ЖК, где работают зооняни (их отмечает «PetGo Магазин» кругами на карте) */
 function petgo_ads_areas() {
     return array_values(array_filter(array_map('strval', (array) apply_filters('petgo_site_service_areas', array()))));
 }
@@ -471,7 +471,7 @@ add_filter('petgo_site_schema', function ($g, $page) {
                 $g[$i]['hasOfferCatalog'] = array('@type' => 'OfferCatalog', 'name' => petgo_site_l('Услуги и цены'), 'itemListElement' => $items);
             }
             $g[$i]['alternateName'] = array('PetGo', 'ПетГо', 'petgo.kz');
-            $g[$i]['knowsAbout'] = array(petgo_site_l('Выгул собак'), petgo_site_l('Няня для кошек'), petgo_site_l('Визиты к питомцу на дом'));
+            $g[$i]['knowsAbout'] = array(petgo_site_l('Выгул собак'), petgo_site_l('Зооняня для кошек'), petgo_site_l('Визиты к питомцу на дом'));
             $areas = petgo_ads_areas();
             if ($areas) {
                 $g[$i]['areaServed'] = array_merge(array(array('@type' => 'City', 'name' => 'Алматы')), array_map(function ($a) {
@@ -488,11 +488,11 @@ add_filter('petgo_site_schema', function ($g, $page) {
 
 add_filter('petgo_site_dict_more', function ($d) {
     return array_merge($d, array(
-        'Выгул собак и няня для кошек в Алматы' => array('Алматыда ит серуендету және мысыққа күтуші', 'Dog walking and cat sitting in Almaty'),
-        'PetGo — сервис нянь для собак и кошек в Алматы. Догситтер погуляет с вашей собакой в удобное время: прогулка от часа, на поводке, с играми, фото и отчётом после каждого выгула. Кэтситтер приходит к кошке домой: кормит, меняет лоток, играет и присылает фото.' => array('PetGo — Алматыдағы иттер мен мысықтарға арналған күтушілер сервисі. Догситтер итіңізбен ыңғайлы уақытта серуендейді: бір сағаттан бастап, бауда, ойындармен, әр серуеннен кейін фото мен есеп жібереді. Кэтситтер мысыққа үйге келеді: тамақтандырады, науасын ауыстырады, ойнайды және фото жібереді.', 'PetGo is a dog walking and cat sitting service in Almaty. A dog sitter walks your dog at a time that suits you: from one hour, on a leash, with games, photos and a report after every walk. A cat sitter visits your cat at home: feeds, changes the litter, plays and sends photos.'),
-        'Уезжаете в отпуск или задерживаетесь на работе — закажите ежедневные визиты на неделю. Выгул собаки — {walk} ₸ за час для первого заказа. Приход няни отмечается по геолокации, а следить за прогулкой можно в приложении My PetGo.' => array('Демалысқа кетсеңіз немесе жұмыста кешіксеңіз — бір аптаға күнделікті келуге тапсырыс беріңіз. Итті серуендету — алғашқы тапсырыста сағатына {walk} ₸. Күтушінің келуі геолокация бойынша белгіленеді, ал серуенді My PetGo қосымшасында бақылауға болады.', 'Going on holiday or staying late at work? Book daily visits for a week. Dog walking is {walk} ₸ per hour for your first order. The sitter\'s arrival is confirmed by geolocation, and you can follow the walk in the My PetGo app.'),
+        'Выгул собак и зооняня для кошек в Алматы' => array('Алматыда ит серуендету және мысыққа күтуші', 'Dog walking and cat sitting in Almaty'),
+        'PetGo — сервис зоонянь для собак и кошек в Алматы. Догситтер погуляет с вашей собакой в удобное время: прогулка от часа, на поводке, с играми, фото и отчётом после каждого выгула. Кэтситтер приходит к кошке домой: кормит, меняет лоток, играет и присылает фото.' => array('PetGo — Алматыдағы иттер мен мысықтарға арналған күтушілер сервисі. Догситтер итіңізбен ыңғайлы уақытта серуендейді: бір сағаттан бастап, бауда, ойындармен, әр серуеннен кейін фото мен есеп жібереді. Кэтситтер мысыққа үйге келеді: тамақтандырады, науасын ауыстырады, ойнайды және фото жібереді.', 'PetGo is a dog walking and cat sitting service in Almaty. A dog sitter walks your dog at a time that suits you: from one hour, on a leash, with games, photos and a report after every walk. A cat sitter visits your cat at home: feeds, changes the litter, plays and sends photos.'),
+        'Уезжаете в отпуск или задерживаетесь на работе — закажите ежедневные визиты на неделю. Выгул собаки — {walk} ₸ за час для первого заказа. Приход зооняни отмечается по геолокации, а следить за прогулкой можно в приложении My PetGo.' => array('Демалысқа кетсеңіз немесе жұмыста кешіксеңіз — бір аптаға күнделікті келуге тапсырыс беріңіз. Итті серуендету — алғашқы тапсырыста сағатына {walk} ₸. Күтушінің келуі геолокация бойынша белгіленеді, ал серуенді My PetGo қосымшасында бақылауға болады.', 'Going on holiday or staying late at work? Book daily visits for a week. Dog walking is {walk} ₸ per hour for your first order. The sitter\'s arrival is confirmed by geolocation, and you can follow the walk in the My PetGo app.'),
         'Работаем в ЖК и районах:' => array('Жұмыс істейтін ТК мен аудандар:', 'We work in these complexes and districts:'),
-        'Выгул собак' => array('Итті серуендету', 'Dog walking'), 'Няня для кошек' => array('Мысыққа күтуші', 'Cat sitting'), 'Визиты к питомцу на дом' => array('Үйдегі жануарға келу', 'Home visits for pets'),
+        'Выгул собак' => array('Итті серуендету', 'Dog walking'), 'Зооняня для кошек' => array('Мысыққа күтуші', 'Cat sitting'), 'Визиты к питомцу на дом' => array('Үйдегі жануарға келу', 'Home visits for pets'),
     ));
 });
 

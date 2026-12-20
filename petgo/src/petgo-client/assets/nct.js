@@ -1,4 +1,4 @@
-/* PetGo 42.18 — договор няни: подпись только через eGov mobile (SIGEX, CMS_WITH_DATA) */
+/* PetGo 42.18 — договор зооняни: подпись только через eGov mobile (SIGEX, CMS_WITH_DATA) */
 (function () {
   "use strict";
   var D = document, S = { run: 0 };

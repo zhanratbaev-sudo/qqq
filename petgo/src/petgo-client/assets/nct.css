@@ -1,4 +1,4 @@
-/* PetGo 42.18 — договор няни */
+/* PetGo 42.18 — договор зооняни */
 .pgnct{display:flex;flex-direction:column;gap:12px}
 .pgnct-call,.pgnct-hd{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
 .pgnct-call{margin-bottom:12px;border:1.5px solid var(--ac,#2F7D5B)}

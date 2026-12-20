@@ -335,7 +335,7 @@ html.pgkb-open .pg-layer .pgk-tabbar { transform: translateY(110%); transition: 
 .pgk-wh-col b.on { color: var(--k-tx); font-weight: 600; }
 .pgk-wh-col b.off { opacity: .3; }
 .pgk-wh-sep { position: relative; z-index: 1; font-size: 22px; font-weight: 600; color: var(--k-tx); }
-/* няни */
+/* зооняни */
 .pgk-nn .pgk-row-i { display: none; }
 .pgk-nrow .pgk-av { width: 40px; height: 40px; }
 .pgk-nrow + .pgk-nrow::before { left: 68px !important; }
@@ -539,7 +539,7 @@ html.pgk-dark .pgk-bcard.pg-b.pg-b:active { box-shadow: inset 0 0 0 100vmax rgba
 .pgk-m-pg .pgk-btn, .pgk-m-pg .pgk-myrv { margin: 8px 0 2px; }
 .pgk-m-pg .pgk-myrv { justify-content: flex-start; }
 /* ============================================================
-   34.7 ЗАКАЗ: QR-код для няни (белая карточка в любой теме — камера читает уверенно)
+   34.7 ЗАКАЗ: QR-код для зооняни (белая карточка в любой теме — камера читает уверенно)
    ============================================================ */
 .pgk-ord { display: flex; flex-direction: column; gap: 14px; padding-bottom: 6px; }
 .pgk-ord .pgk-map-load { position: static; min-height: 220px; }
@@ -553,7 +553,7 @@ html.pgk-dark .pgk-bcard.pg-b.pg-b:active { box-shadow: inset 0 0 0 100vmax rgba
 .pgk-qr-code { font-size: 30px; font-weight: 700; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
 .pgk-qr-tip { margin: 0; padding: 0 4px; text-align: center; font-size: 15px; line-height: 1.45; color: var(--k-mu); }
 .pgk-qr-tip b { display: block; margin-bottom: 4px; font-size: 16px; color: var(--k-tx); }
-/* 34.9: няня отсканировала — QR уходит (ease-in, быстрее), появляется галочка как на сайте после отправки формы */
+/* 34.9: зооняня отсканировала — QR уходит (ease-in, быстрее), появляется галочка как на сайте после отправки формы */
 .pgk-qr.out, .pgk-qr-tip.out { animation: none; opacity: 0; transform: scale(.96); transition: opacity var(--k-pop-out) var(--k-in), transform var(--k-pop-out) var(--k-in), filter var(--k-pop-out) var(--k-in); }
 .pgk-okv { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 16px 18px; border-radius: 22px; background: var(--k-ok-bg); text-align: center; }
 .pgk-ok-svg { width: 84px; height: 84px; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; margin-bottom: 4px; }
@@ -1065,7 +1065,7 @@ html.pgk-dark .pgk-tb-paw i { box-shadow: 0 0 0 6px var(--k-card), 0 10px 22px r
 .pgk-back .pg-i { width: 24px; height: 24px; stroke-width: 2.2; }
 .pgk-back + .pgk-hd { padding-top: 4px; }
 
-/* ---------- «Наши няни»: поиск, сортировка, список ---------- */
+/* ---------- «Наши зооняни»: поиск, сортировка, список ---------- */
 .pgk-nsrch { margin: 2px 0 12px; }
 .pgk-sbar-in { cursor: text; box-shadow: none; }
 .pgk-sbar-in input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0 !important; background: none; box-shadow: none; -webkit-appearance: none; appearance: none; font: 400 17px/1 var(--k-font); color: var(--k-tx); }
@@ -1082,7 +1082,7 @@ html.pgk-dark .pgk-tb-paw i { box-shadow: 0 0 0 6px var(--k-card), 0 10px 22px r
 .pgk-zz text:nth-child(2) { animation-delay: .4s; } .pgk-zz text:nth-child(3) { animation-delay: .8s; }
 @keyframes pgkZz { 0%, 100% { opacity: .15; transform: translateY(2px); } 50% { opacity: .5; transform: none; } }
 
-/* ---------- профиль няни: большое фото, рейтинг, услуги, отзывы ---------- */
+/* ---------- профиль зооняни: большое фото, рейтинг, услуги, отзывы ---------- */
 .pg-layer .pgk-sheet-nanny .pgk-sh { position: absolute; z-index: 3; top: 0; left: 0; right: 0; background: none; }
 .pg-layer .pgk-sheet-nanny .pgk-grab { background: rgba(255, 255, 255, .8); }
 .pg-layer .pgk-sheet-nanny .pgk-x.pg-b.pg-b { width: 36px; height: 36px; background: rgba(255, 255, 255, .92); color: #0F2A26; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
@@ -1226,7 +1226,7 @@ html.pgk-dark .pgk-ab-top h2 { color: var(--k-tx); }
 .pgk-ab-lead b { display: block; margin-bottom: 4px; }
 
 /* ============================================================
-   39.0: места нянь (1 — золото, 2 — серебро, 3 — бронза, дальше — зелёный), поиск и фильтр отдельно
+   39.0: места зоонянь (1 — золото, 2 — серебро, 3 — бронза, дальше — зелёный), поиск и фильтр отдельно
    ============================================================ */
 .pgk-nc-av { position: relative; flex: none; }
 .pgk-place { position: absolute; left: -4px; bottom: -4px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font: 800 13px/1 var(--k-font); font-style: normal; color: #fff; background: var(--k-acc); box-shadow: 0 0 0 2.5px var(--k-card); }
@@ -1411,7 +1411,7 @@ html.pgk-touring, html.pgk-touring body { overflow: hidden; }
 .pgk-ct-hdl .pg-i { width: 18px; height: 18px; }
 .pgk-ct-hdl[aria-busy] { opacity: .6; }
 
-/* 41.0: подсказка под списком свободных нянь */
+/* 41.0: подсказка под списком свободных зоонянь */
 .pgk-hint { margin: 8px 4px 0; font-size: 13px; line-height: 1.35; opacity: .72; }
 .pgk-nrow .pgk-row-t small { white-space: normal; }
 

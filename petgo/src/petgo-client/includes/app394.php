@@ -152,7 +152,7 @@ add_filter('petgo_site_dict_more', function ($d) {
         'Ночь в Алматы. {pet}, сладких снов.' => array('Алматыда түн. {pet}, тәтті түс көр.', 'Night in Almaty. {pet}, sweet dreams.'),
         'Спокойной ночи!' => array('Тыныш түн!', 'Good night!'),
         /* заказ: услуги, адрес, скидка первого заказа */
-        'Что сделает няня' => array('Күтуші не істейді', 'What the sitter will do'),
+        'Что сделает зооняня' => array('Күтуші не істейді', 'What the sitter will do'),
         'Адрес' => array('Мекенжай', 'Address'),
         'Улица, дом, ЖК, подъезд, квартира' => array('Көше, үй, ТК, кіреберіс, пәтер', 'Street, building, complex, entrance, flat'),
         'Покормит' => array('Тамақтандырады', 'Feed'), 'Нальёт свежую воду' => array('Таза су құяды', 'Fresh water'), 'Почистит лоток' => array('Науаны тазалайды', 'Clean the litter box'),

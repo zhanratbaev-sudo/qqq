@@ -8,8 +8,8 @@ if (!defined('ABSPATH')) {
    - регистрация: имя, телефон, логин, пароль; вход по логину (или телефону) и паролю;
    - забыли пароль — заявка менеджеру, менеджер ставит новый пароль в приложении (раздел «Клиенты»);
    - у клиента и у каждого питомца свой ID и никнейм; свои фото (аватар клиента и питомцев);
-   - питомцы клиента, карта: где питомец сейчас (живая прогулка с телефона няни), где были все прогулки, фото на карте;
-   - история прогулок и отзыв няне после каждой прогулки;
+   - питомцы клиента, карта: где питомец сейчас (живая прогулка с телефона зооняни), где были все прогулки, фото на карте;
+   - история прогулок и отзыв зооняне после каждой прогулки;
    - «Для вас»: рекомендация менеджера, блог PetGo, групповые прогулки и акции; чат с менеджером.
    ============================================================ */
 
@@ -339,7 +339,7 @@ function petgo_cl_ajax() {
             $out['wk'] = petgo_cl_walks_sig($uid);
             $out['now'] = petgo_cl_now_html($uid);
         }
-        /* 36.0: няня у двери → у клиента сам открывается QR; пока идёт заказ — обновление чаще */
+        /* 36.0: зооняня у двери → у клиента сам открывается QR; пока идёт заказ — обновление чаще */
         $out = array_merge($out, petgo_cl_door_state($uid));
         /* 38.1: последнее уведомление — точка на колокольчике */
         if (function_exists('petgo_cl_notif_last')) {
@@ -347,7 +347,7 @@ function petgo_cl_ajax() {
         }
         petgo_cl_json(true, $out);
     }
-    /* 34.7: заказ — подробности и QR-код для няни (действует 24 часа, потом сам меняется) */
+    /* 34.7: заказ — подробности и QR-код для зооняни (действует 24 часа, потом сам меняется) */
     if ($op === 'order') {
         $oid = (int) petgo_p('order');
         if (get_post_type($oid) !== 'petgo_order' || !petgo_cl_owns($uid, (int) petgo_o($oid, 'pet'))) {
@@ -357,7 +357,7 @@ function petgo_cl_ajax() {
         $walk = petgo_o($oid, 'service') === 'walk';
         $ts   = (int) petgo_o($oid, 'ts');
         $pid  = (int) petgo_o($oid, 'pet');
-        /* 34.8: QR нужен дважды — когда няня забирает (приходит) и когда возвращает (уходит) */
+        /* 34.8: QR нужен дважды — когда зооняня забирает (приходит) и когда возвращает (уходит) */
         $phase = $walk ? (in_array($st, array('new', 'assigned', 'arrived'), true) ? 'pick' : ($st === 'picked' ? 'back' : '')) : (in_array($st, array('new', 'assigned'), true) ? 'arrive' : ($st === 'arrived' ? 'leave' : ''));
         $show = function_exists('petgo_qr') && $phase !== '';
         $q    = $show ? petgo_qr($oid) : null;
@@ -376,7 +376,7 @@ function petgo_cl_ajax() {
             $out['payl']  = $L(petgo_pay_label($out['pay']));
             $out['payon'] = petgo_pay_on() && $st !== 'cancelled' && petgo_pay_due($oid) > 0;
         }
-        /* 34.9: когда передали и когда вернули — кабинет сам меняет QR на галочку; при возврате — отчёт няни и фото */
+        /* 34.9: когда передали и когда вернули — кабинет сам меняет QR на галочку; при возврате — отчёт зооняни и фото */
         $ha = (int) get_post_meta($oid, '_hand_at', true);
         $ba = (int) get_post_meta($oid, '_back_at', true);
         $out['hand_at'] = $ha ? wp_date('H:i', $ha, petgo_tz()) : '';
@@ -600,7 +600,7 @@ function petgo_cl_ajax() {
         petgo_cl_say($uid, 'Хочу записаться: «' . $b['title'] . '»' . ($b['when'] !== '' ? ' · ' . $b['when'] : '') . ($pets ? "\nПитомцы: " . implode(', ', $pets) : ''));
         petgo_cl_json(true, array('msg' => $L('Заявка отправлена менеджеру!')));
     }
-    /* 34.2: заказ, проверка свободных нянь, отзыв позже, дом на карте, удаление кабинета (см. includes/client-plus.php) */
+    /* 34.2: заказ, проверка свободных зоонянь, отзыв позже, дом на карте, удаление кабинета (см. includes/client-plus.php) */
     do_action('petgo_cl_op', $op, $uid);
     petgo_cl_json(false, array('msg' => 'bad op'));
 }
@@ -620,7 +620,7 @@ function petgo_cl_pet_state($pid) {
     foreach ($os as $o) {
         $st = petgo_o($o->ID, 'status');
         if ($st === 'arrived' || $st === 'picked') {
-            /* 34.8: заказ «завис» (няня не завершила, прошло больше 6 часов после конца) — питомец не «гуляет» вечно */
+            /* 34.8: заказ «завис» (зооняня не завершила, прошло больше 6 часов после конца) — питомец не «гуляет» вечно */
             $end = (int) petgo_o($o->ID, 'ts') + max(30, (int) petgo_o($o->ID, 'dur')) * MINUTE_IN_SECONDS;
             if ($end + 6 * HOUR_IN_SECONDS < $now) {
                 continue;
@@ -655,13 +655,13 @@ function petgo_cl_pet_state($pid) {
         $o['end']   = (int) petgo_o($act, 'ts') + max(1, (int) petgo_o($act, 'dur')) * 60;
         if ($st === 'picked') {
             $o['st']   = 'walk';
-            $o['text'] = isset($W[$ls]) ? $L($W[$ls]) : petgo_site_lf('Гуляет с няней %s', $nn);
+            $o['text'] = isset($W[$ls]) ? $L($W[$ls]) : petgo_site_lf('Гуляет с зооняней %s', $nn);
         } elseif ($sv === 'walk') {
             $o['st']   = 'arrived';
-            $o['text'] = petgo_site_lf('Няня %s пришла', $nn);
+            $o['text'] = petgo_site_lf('Зооняня %s пришла', $nn);
         } else {
             $o['st']   = 'visit';
-            $o['text'] = isset($W[$ls]) ? $L($W[$ls]) : petgo_site_lf('Няня %s дома с питомцем', $nn);
+            $o['text'] = isset($W[$ls]) ? $L($W[$ls]) : petgo_site_lf('Зооняня %s дома с питомцем', $nn);
         }
         $tr = petgo_trk_points($act);
         if ($tr) {
@@ -676,13 +676,13 @@ function petgo_cl_pet_state($pid) {
         $o['photos'] = petgo_cl_order_photos($act, $pid);
     } elseif ($next) {
         $o['st']   = 'soon';
-        $o['text'] = petgo_site_lf('Няня придёт %s', wp_date('d.m в H:i', (int) petgo_o($next, 'ts'), petgo_tz()));
+        $o['text'] = petgo_site_lf('Зооняня придёт %s', wp_date('d.m в H:i', (int) petgo_o($next, 'ts'), petgo_tz()));
         $o['next'] = (int) petgo_o($next, 'ts');
     }
     return $o;
 }
 
-/* 36.0: у каких заказов няня сейчас у двери (QR ещё не отсканирован) и идёт ли заказ (чаще обновлять) */
+/* 36.0: у каких заказов зооняня сейчас у двери (QR ещё не отсканирован) и идёт ли заказ (чаще обновлять) */
 function petgo_cl_door_state($uid) {
     $door = array();
     $soon = false;
